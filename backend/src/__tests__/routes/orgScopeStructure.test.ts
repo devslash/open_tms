@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from 'fs';
-import { join } from 'path';
+import { basename, join, relative } from 'path';
 
 /**
  * Structural guard for #117.
@@ -62,17 +62,17 @@ describe('routes resolve the tenant from the request (#117)', () => {
   it('has no unscoped organization.findFirst outside the documented exceptions', () => {
     const offenders = files
       .map((file) => ({ file, lines: unscopedCalls(readFileSync(file, 'utf8')) }))
-      .filter(({ file, lines }) => lines.length > 0 && !ALLOWED.has(file.split('/').pop()!));
+      .filter(({ file, lines }) => lines.length > 0 && !ALLOWED.has(basename(file)));
 
     expect(
-      offenders.map(({ file, lines }) => `${file.split('/routes/')[1]}:${lines.join(',')}`)
+      offenders.map(({ file, lines }) => `${relative(ROUTES_DIR, file)}:${lines.join(',')}`)
     ).toEqual([]);
   });
 
   it('keeps every exception documented with a reason', () => {
     for (const [name, reason] of ALLOWED) {
       expect(reason.length).toBeGreaterThan(40);
-      expect(files.some((f) => f.endsWith(`/${name}`))).toBe(true);
+      expect(files.some((f) => basename(f) === name)).toBe(true);
     }
   });
 
