@@ -43,6 +43,9 @@ const mockTx = {
     findFirst: jest.fn(),
     findFirstOrThrow: jest.fn(),
   },
+  location: {
+    findFirst: jest.fn().mockResolvedValue(null),
+  },
   domainEventLog: {
     create: jest.fn().mockResolvedValue({}),
   },

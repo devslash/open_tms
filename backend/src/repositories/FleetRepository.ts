@@ -1,4 +1,4 @@
-import { PrismaClient, Trailer, Vehicle, Driver, VehicleDocument } from '@prisma/client';
+import { PrismaClient, Trailer, Vehicle, Driver, VehicleDocument, FuelRecord, OilChange } from '@prisma/client';
 
 export interface CreateTrailerDTO {
   orgId: string;
@@ -25,6 +25,31 @@ export interface CreateVehicleDocumentDTO {
   notes?: string | null;
 }
 
+export interface CreateFuelRecordDTO {
+  orgId: string;
+  vehicleId: string;
+  driverId?: string | null;
+  shipmentId?: string | null;
+  departureDate: Date;
+  kmStart: number;
+  kmEnd: number;
+  dieselLitres: number;
+  adBlueLitres?: number;
+  notes?: string | null;
+}
+
+export interface CreateOilChangeDTO {
+  orgId: string;
+  vehicleId: string;
+  date: Date;
+  kmAtChange: number;
+  oilKm?: number | null;
+  elements?: Record<string, boolean> | null;
+  nextDueKm?: number | null;
+  nextDueDate?: Date | null;
+  note?: string | null;
+}
+
 export interface IFleetRepository {
   vehicles(orgId: string): Promise<Vehicle[]>;
   drivers(orgId: string): Promise<Driver[]>;
@@ -37,6 +62,14 @@ export interface IFleetRepository {
   documentById(id: string, orgId: string): Promise<VehicleDocument | null>;
   createDocument(data: CreateVehicleDocumentDTO): Promise<VehicleDocument>;
   deleteDocument(id: string, orgId: string): Promise<boolean>;
+  fuelRecords(orgId: string): Promise<FuelRecord[]>;
+  fuelRecordById(id: string, orgId: string): Promise<FuelRecord | null>;
+  createFuelRecord(data: CreateFuelRecordDTO): Promise<FuelRecord>;
+  deleteFuelRecord(id: string, orgId: string): Promise<boolean>;
+  oilChanges(orgId: string): Promise<OilChange[]>;
+  oilChangeById(id: string, orgId: string): Promise<OilChange | null>;
+  createOilChange(data: CreateOilChangeDTO): Promise<OilChange>;
+  deleteOilChange(id: string, orgId: string): Promise<boolean>;
 }
 
 export class FleetRepository implements IFleetRepository {
@@ -116,6 +149,67 @@ export class FleetRepository implements IFleetRepository {
   async deleteDocument(id: string, orgId: string): Promise<boolean> {
     if (!(await this.documentById(id, orgId))) return false;
     await this.prisma.vehicleDocument.delete({ where: { id, orgId } });
+    return true;
+  }
+
+  async fuelRecords(orgId: string): Promise<FuelRecord[]> {
+    return this.prisma.fuelRecord.findMany({ where: { orgId }, orderBy: { departureDate: 'desc' } });
+  }
+
+  async fuelRecordById(id: string, orgId: string): Promise<FuelRecord | null> {
+    return this.prisma.fuelRecord.findFirst({ where: { id, orgId } });
+  }
+
+  async createFuelRecord(data: CreateFuelRecordDTO): Promise<FuelRecord> {
+    return this.prisma.fuelRecord.create({
+      data: {
+        orgId: data.orgId,
+        vehicleId: data.vehicleId,
+        driverId: data.driverId ?? null,
+        shipmentId: data.shipmentId ?? null,
+        departureDate: data.departureDate,
+        kmStart: data.kmStart,
+        kmEnd: data.kmEnd,
+        dieselLitres: data.dieselLitres,
+        adBlueLitres: data.adBlueLitres ?? 0,
+        notes: data.notes ?? null,
+      },
+    });
+  }
+
+  async deleteFuelRecord(id: string, orgId: string): Promise<boolean> {
+    if (!(await this.fuelRecordById(id, orgId))) return false;
+    await this.prisma.fuelRecord.delete({ where: { id, orgId } });
+    return true;
+  }
+
+  async oilChanges(orgId: string): Promise<OilChange[]> {
+    return this.prisma.oilChange.findMany({ where: { orgId }, orderBy: { date: 'desc' } });
+  }
+
+  async oilChangeById(id: string, orgId: string): Promise<OilChange | null> {
+    return this.prisma.oilChange.findFirst({ where: { id, orgId } });
+  }
+
+  async createOilChange(data: CreateOilChangeDTO): Promise<OilChange> {
+    return this.prisma.oilChange.create({
+      data: {
+        orgId: data.orgId,
+        vehicleId: data.vehicleId,
+        date: data.date,
+        kmAtChange: data.kmAtChange,
+        oilKm: data.oilKm ?? null,
+        elements: data.elements ?? undefined,
+        nextDueKm: data.nextDueKm ?? null,
+        nextDueDate: data.nextDueDate ?? null,
+        note: data.note ?? null,
+      },
+    });
+  }
+
+  async deleteOilChange(id: string, orgId: string): Promise<boolean> {
+    if (!(await this.oilChangeById(id, orgId))) return false;
+    await this.prisma.oilChange.delete({ where: { id, orgId } });
     return true;
   }
 }

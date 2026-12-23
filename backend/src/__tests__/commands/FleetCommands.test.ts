@@ -3,6 +3,10 @@ import { UpdateTrailerCommandHandler, UPDATE_TRAILER } from '../../commands/trai
 import { ArchiveTrailerCommandHandler, ARCHIVE_TRAILER } from '../../commands/trailers/ArchiveTrailerCommand';
 import { CreateVehicleDocumentCommandHandler, CREATE_VEHICLE_DOCUMENT } from '../../commands/vehicleDocuments/CreateVehicleDocumentCommand';
 import { DeleteVehicleDocumentCommandHandler, DELETE_VEHICLE_DOCUMENT } from '../../commands/vehicleDocuments/DeleteVehicleDocumentCommand';
+import { CreateFuelRecordCommandHandler, CREATE_FUEL_RECORD } from '../../commands/fuelRecords/CreateFuelRecordCommand';
+import { DeleteFuelRecordCommandHandler, DELETE_FUEL_RECORD } from '../../commands/fuelRecords/DeleteFuelRecordCommand';
+import { CreateOilChangeCommandHandler, CREATE_OIL_CHANGE } from '../../commands/oilChanges/CreateOilChangeCommand';
+import { DeleteOilChangeCommandHandler, DELETE_OIL_CHANGE } from '../../commands/oilChanges/DeleteOilChangeCommand';
 import { EVENT_TYPES } from '../../events/eventTypes';
 import { createTestCommand, mockEventBus } from '../helpers/testUtils';
 
@@ -31,7 +35,38 @@ const baseDocument = {
   updatedAt: new Date(),
 };
 
+const baseFuelRecord = {
+  id: 'fuel-1', orgId: 'test-org', vehicleId: 'veh-1', driverId: null, shipmentId: null,
+  departureDate: new Date(), kmStart: 1000, kmEnd: 1300, dieselLitres: 90, adBlueLitres: 4,
+  notes: null, createdAt: new Date(), updatedAt: new Date(),
+};
+
+const baseOilChange = {
+  id: 'oil-1', orgId: 'test-org', vehicleId: 'veh-1', date: new Date(), kmAtChange: 20000,
+  oilKm: null, elements: { oilFilter: true }, nextDueKm: 30000, nextDueDate: null, note: null,
+  createdAt: new Date(), updatedAt: new Date(),
+};
+
 const mockTx = {
+  vehicle: {
+    findFirst: jest.fn().mockImplementation(({ where }: any) =>
+      Promise.resolve(where.id === 'veh-1' && where.orgId === 'test-org' ? { id: 'veh-1' } : null),
+    ),
+  },
+  fuelRecord: {
+    create: jest.fn().mockResolvedValue(baseFuelRecord),
+    findFirst: jest.fn().mockImplementation(({ where }: any) =>
+      Promise.resolve(where.id === baseFuelRecord.id && where.orgId === baseFuelRecord.orgId ? baseFuelRecord : null),
+    ),
+    delete: jest.fn().mockResolvedValue(baseFuelRecord),
+  },
+  oilChange: {
+    create: jest.fn().mockResolvedValue(baseOilChange),
+    findFirst: jest.fn().mockImplementation(({ where }: any) =>
+      Promise.resolve(where.id === baseOilChange.id && where.orgId === baseOilChange.orgId ? baseOilChange : null),
+    ),
+    delete: jest.fn().mockResolvedValue(baseOilChange),
+  },
   trailer: {
     create: jest.fn().mockResolvedValue(baseTrailer),
     update: jest.fn().mockResolvedValue(baseTrailer),
@@ -145,6 +180,75 @@ describe('Fleet command handlers', () => {
       expect(result.success).toBe(false);
       expect(result.error).toMatch(/vehicle or a trailer/i);
       expect(mockTx.vehicleDocument.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('CreateFuelRecordCommandHandler', () => {
+    it('creates a fuel record and emits FUEL_RECORD_CREATED', async () => {
+      const { bus } = mockEventBus();
+      const handler = new CreateFuelRecordCommandHandler(mockPrisma, bus);
+      const result = await handler.execute(createTestCommand(CREATE_FUEL_RECORD, {
+        vehicleId: 'veh-1', departureDate: '2026-12-20T08:00:00.000Z',
+        kmStart: 1000, kmEnd: 1300, dieselLitres: 90, adBlueLitres: 4,
+      }));
+      expect(result.success).toBe(true);
+      expect(result.events[0].type).toBe(EVENT_TYPES.FUEL_RECORD_CREATED);
+      expect(mockTx.fuelRecord.create).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ orgId: 'test-org', vehicleId: 'veh-1', kmStart: 1000, kmEnd: 1300 }),
+      }));
+    });
+
+    it('rejects a return km lower than the start km', async () => {
+      const { bus } = mockEventBus();
+      const handler = new CreateFuelRecordCommandHandler(mockPrisma, bus);
+      const result = await handler.execute(createTestCommand(CREATE_FUEL_RECORD, {
+        vehicleId: 'veh-1', departureDate: '2026-12-20T08:00:00.000Z',
+        kmStart: 1300, kmEnd: 1000, dieselLitres: 90,
+      }));
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/retour/i);
+      expect(mockTx.fuelRecord.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('DeleteFuelRecordCommandHandler', () => {
+    it('deletes a fuel record and emits FUEL_RECORD_DELETED', async () => {
+      const { bus } = mockEventBus();
+      const handler = new DeleteFuelRecordCommandHandler(mockPrisma, bus);
+      const result = await handler.execute(createTestCommand(DELETE_FUEL_RECORD, { id: 'fuel-1' }));
+      expect(result.success).toBe(true);
+      expect(result.events[0].type).toBe(EVENT_TYPES.FUEL_RECORD_DELETED);
+    });
+
+    it('treats another org\'s fuel record as not found', async () => {
+      const { bus } = mockEventBus();
+      const handler = new DeleteFuelRecordCommandHandler(mockPrisma, bus);
+      const result = await handler.execute(createTestCommand(DELETE_FUEL_RECORD, { id: 'fuel-1' }, { orgId: 'other-org' }));
+      expect(result.success).toBe(false);
+      expect(mockTx.fuelRecord.delete).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('CreateOilChangeCommandHandler', () => {
+    it('creates an oil change and emits OIL_CHANGE_CREATED', async () => {
+      const { bus } = mockEventBus();
+      const handler = new CreateOilChangeCommandHandler(mockPrisma, bus);
+      const result = await handler.execute(createTestCommand(CREATE_OIL_CHANGE, {
+        vehicleId: 'veh-1', date: '2026-12-20T08:00:00.000Z', kmAtChange: 20000,
+        elements: { oilFilter: true }, nextDueKm: 30000,
+      }));
+      expect(result.success).toBe(true);
+      expect(result.events[0].type).toBe(EVENT_TYPES.OIL_CHANGE_CREATED);
+    });
+  });
+
+  describe('DeleteOilChangeCommandHandler', () => {
+    it('deletes an oil change and emits OIL_CHANGE_DELETED', async () => {
+      const { bus } = mockEventBus();
+      const handler = new DeleteOilChangeCommandHandler(mockPrisma, bus);
+      const result = await handler.execute(createTestCommand(DELETE_OIL_CHANGE, { id: 'oil-1' }));
+      expect(result.success).toBe(true);
+      expect(result.events[0].type).toBe(EVENT_TYPES.OIL_CHANGE_DELETED);
     });
   });
 

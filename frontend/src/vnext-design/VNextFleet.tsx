@@ -54,7 +54,38 @@ interface VehicleDocument {
   notes: string | null;
 }
 
-type Tab = 'trailers' | 'documents' | 'vehicles' | 'drivers';
+interface FuelRecord {
+  id: string;
+  vehicleId: string;
+  driverId: string | null;
+  departureDate: string;
+  kmStart: number;
+  kmEnd: number;
+  dieselLitres: string | number;
+  adBlueLitres: string | number;
+}
+
+interface OilChange {
+  id: string;
+  vehicleId: string;
+  date: string;
+  kmAtChange: number;
+  elements: Record<string, boolean> | null;
+  nextDueKm: number | null;
+  nextDueDate: string | null;
+  note: string | null;
+}
+
+type Tab = 'trailers' | 'documents' | 'vehicles' | 'drivers' | 'fuel' | 'maintenance';
+
+const OIL_ELEMENTS = [
+  { key: 'oilFilter', label: 'Filtre à huile' },
+  { key: 'airFilter', label: 'Filtre à air' },
+  { key: 'fuelFilter', label: 'Filtre gasoil' },
+  { key: 'adBlueFilter', label: 'Filtre AD Blue' },
+  { key: 'starter', label: 'Déclencheur' },
+  { key: 'tyres', label: 'Pneus' },
+];
 
 const DOCUMENT_TYPES = [
   { value: 'carte_autorisation', label: 'Carte d’autorisation' },
@@ -83,25 +114,36 @@ export default function VNextFleet() {
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [trailers, setTrailers] = useState<Trailer[]>([]);
   const [documents, setDocuments] = useState<VehicleDocument[]>([]);
+  const [fuelRecords, setFuelRecords] = useState<FuelRecord[]>([]);
+  const [oilChanges, setOilChanges] = useState<OilChange[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const [trailerForm, setTrailerForm] = useState({ id: '', plate: '', type: 'semi', capacityKg: '' });
   const [docForm, setDocForm] = useState({ type: 'carte_autorisation', expiresAt: '', target: '', notes: '' });
+  const [fuelForm, setFuelForm] = useState({ vehicleId: '', driverId: '', departureDate: '', kmStart: '', kmEnd: '', diesel: '', adBlue: '' });
+  const [oilForm, setOilForm] = useState({
+    vehicleId: '', date: '', kmAtChange: '', nextDueKm: '', nextDueDate: '', note: '',
+    elements: {} as Record<string, boolean>,
+  });
 
   const load = async () => {
     setLoading(true);
     try {
-      const [vRes, dRes, tRes, docRes] = await Promise.all([
+      const [vRes, dRes, tRes, docRes, fuelRes, oilRes] = await Promise.all([
         fetch(`${API_URL}/api/v1/fleet/vehicles`).then(r => r.json()),
         fetch(`${API_URL}/api/v1/fleet/drivers`).then(r => r.json()),
         fetch(`${API_URL}/api/v1/fleet/trailers`).then(r => r.json()),
         fetch(`${API_URL}/api/v1/fleet/documents`).then(r => r.json()),
+        fetch(`${API_URL}/api/v1/fleet/fuel-records`).then(r => r.json()),
+        fetch(`${API_URL}/api/v1/fleet/oil-changes`).then(r => r.json()),
       ]);
       setVehicles(vRes.data || []);
       setDrivers(dRes.data || []);
       setTrailers(tRes.data || []);
       setDocuments(docRes.data || []);
+      setFuelRecords(fuelRes.data || []);
+      setOilChanges(oilRes.data || []);
       setError('');
     } catch (e: any) {
       setError(e.message || 'Échec du chargement du parc');
@@ -173,11 +215,72 @@ export default function VNextFleet() {
     [documents],
   );
 
+  const addFuelRecord = async () => {
+    if (!fuelForm.vehicleId || !fuelForm.departureDate) return;
+    const res = await fetch(`${API_URL}/api/v1/fleet/fuel-records`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        vehicleId: fuelForm.vehicleId,
+        driverId: fuelForm.driverId || null,
+        departureDate: new Date(fuelForm.departureDate).toISOString(),
+        kmStart: Number(fuelForm.kmStart),
+        kmEnd: Number(fuelForm.kmEnd),
+        dieselLitres: Number(fuelForm.diesel),
+        adBlueLitres: fuelForm.adBlue ? Number(fuelForm.adBlue) : 0,
+      }),
+    });
+    const json = await res.json();
+    if (json.error) { setError(json.error); return; }
+    setFuelForm({ vehicleId: '', driverId: '', departureDate: '', kmStart: '', kmEnd: '', diesel: '', adBlue: '' });
+    load();
+  };
+
+  const deleteFuelRecord = async (id: string) => {
+    if (!confirm('Supprimer ce relevé carburant ?')) return;
+    await fetch(`${API_URL}/api/v1/fleet/fuel-records/${id}`, { method: 'DELETE' });
+    load();
+  };
+
+  const addOilChange = async () => {
+    if (!oilForm.vehicleId || !oilForm.date) return;
+    const res = await fetch(`${API_URL}/api/v1/fleet/oil-changes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        vehicleId: oilForm.vehicleId,
+        date: new Date(oilForm.date).toISOString(),
+        kmAtChange: Number(oilForm.kmAtChange),
+        elements: oilForm.elements,
+        nextDueKm: oilForm.nextDueKm ? Number(oilForm.nextDueKm) : null,
+        nextDueDate: oilForm.nextDueDate ? new Date(oilForm.nextDueDate).toISOString() : null,
+        note: oilForm.note || null,
+      }),
+    });
+    const json = await res.json();
+    if (json.error) { setError(json.error); return; }
+    setOilForm({ vehicleId: '', date: '', kmAtChange: '', nextDueKm: '', nextDueDate: '', note: '', elements: {} });
+    load();
+  };
+
+  const deleteOilChange = async (id: string) => {
+    if (!confirm('Supprimer cette vidange ?')) return;
+    await fetch(`${API_URL}/api/v1/fleet/oil-changes/${id}`, { method: 'DELETE' });
+    load();
+  };
+
+  const litresPer100 = (r: FuelRecord) => {
+    const km = r.kmEnd - r.kmStart;
+    return km > 0 ? ((Number(r.dieselLitres) / km) * 100).toFixed(1) : '—';
+  };
+
   const tabs: { key: Tab; label: string }[] = [
     { key: 'trailers', label: `Remorques (${trailers.filter(t => !t.archived).length})` },
     { key: 'documents', label: `Documents (${documents.length})` },
     { key: 'vehicles', label: `Camions (${vehicles.length})` },
     { key: 'drivers', label: `Chauffeurs (${drivers.length})` },
+    { key: 'fuel', label: `Carburant (${fuelRecords.length})` },
+    { key: 'maintenance', label: `Entretien (${oilChanges.length})` },
   ];
 
   if (loading) {
@@ -477,6 +580,211 @@ export default function VNextFleet() {
             </TableBody>
           </Table>
         </Card>
+      )}
+
+      {tab === 'fuel' && (
+        <div className="space-y-4">
+          <Card>
+            <CardHeader><CardTitle className="text-base">Nouveau relevé carburant</CardTitle></CardHeader>
+            <CardContent className="grid gap-4 md:grid-cols-4">
+              <div className="space-y-2">
+                <Label>Camion</Label>
+                <Select value={fuelForm.vehicleId} onValueChange={v => setFuelForm(f => ({ ...f, vehicleId: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Choisir…" /></SelectTrigger>
+                  <SelectContent>
+                    {vehicles.map(v => <SelectItem key={v.id} value={v.id}>{v.plate}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Chauffeur</Label>
+                <Select value={fuelForm.driverId || 'none'} onValueChange={v => setFuelForm(f => ({ ...f, driverId: v === 'none' ? '' : v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Aucun</SelectItem>
+                    {drivers.map(d => <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Date de départ</Label>
+                <Input type="date" value={fuelForm.departureDate} onChange={e => setFuelForm(f => ({ ...f, departureDate: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label>Km départ</Label>
+                <Input type="number" value={fuelForm.kmStart} onChange={e => setFuelForm(f => ({ ...f, kmStart: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label>Km retour</Label>
+                <Input type="number" value={fuelForm.kmEnd} onChange={e => setFuelForm(f => ({ ...f, kmEnd: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label>Gasoil (L)</Label>
+                <Input type="number" step="0.01" value={fuelForm.diesel} onChange={e => setFuelForm(f => ({ ...f, diesel: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label>AD Blue (L)</Label>
+                <Input type="number" step="0.01" value={fuelForm.adBlue} onChange={e => setFuelForm(f => ({ ...f, adBlue: e.target.value }))} />
+              </div>
+              <div className="flex items-end">
+                <Button variant="gradient" onClick={addFuelRecord} disabled={!fuelForm.vehicleId || !fuelForm.departureDate || !fuelForm.kmStart || !fuelForm.kmEnd || !fuelForm.diesel}>
+                  <Plus className="h-4 w-4" />
+                  Ajouter
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Camion</TableHead>
+                  <TableHead>Km</TableHead>
+                  <TableHead>Gasoil</TableHead>
+                  <TableHead>L/100 km</TableHead>
+                  <TableHead>AD Blue</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {fuelRecords.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={7} className="py-10 text-center text-sm text-muted-foreground">
+                      Aucun relevé carburant.
+                    </TableCell>
+                  </TableRow>
+                )}
+                {fuelRecords.map(r => (
+                  <TableRow key={r.id}>
+                    <TableCell>{new Date(r.departureDate).toLocaleDateString('fr-FR')}</TableCell>
+                    <TableCell className="font-mono text-sm">{vehicleName(r.vehicleId)}</TableCell>
+                    <TableCell>{r.kmStart} → {r.kmEnd} ({r.kmEnd - r.kmStart} km)</TableCell>
+                    <TableCell>{Number(r.dieselLitres).toLocaleString('fr-FR')} L</TableCell>
+                    <TableCell className="font-semibold">{litresPer100(r)}</TableCell>
+                    <TableCell>{Number(r.adBlueLitres).toLocaleString('fr-FR')} L</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" className="text-destructive" onClick={() => deleteFuelRecord(r.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        </div>
+      )}
+
+      {tab === 'maintenance' && (
+        <div className="space-y-4">
+          <Card>
+            <CardHeader><CardTitle className="text-base">Nouvelle vidange / entretien</CardTitle></CardHeader>
+            <CardContent className="grid gap-4 md:grid-cols-4">
+              <div className="space-y-2">
+                <Label>Camion</Label>
+                <Select value={oilForm.vehicleId} onValueChange={v => setOilForm(f => ({ ...f, vehicleId: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Choisir…" /></SelectTrigger>
+                  <SelectContent>
+                    {vehicles.map(v => <SelectItem key={v.id} value={v.id}>{v.plate}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Date</Label>
+                <Input type="date" value={oilForm.date} onChange={e => setOilForm(f => ({ ...f, date: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label>Km à la vidange</Label>
+                <Input type="number" value={oilForm.kmAtChange} onChange={e => setOilForm(f => ({ ...f, kmAtChange: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label>Prochaine échéance (km)</Label>
+                <Input type="number" value={oilForm.nextDueKm} onChange={e => setOilForm(f => ({ ...f, nextDueKm: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label>Prochaine échéance (date)</Label>
+                <Input type="date" value={oilForm.nextDueDate} onChange={e => setOilForm(f => ({ ...f, nextDueDate: e.target.value }))} />
+              </div>
+              <div className="space-y-2 md:col-span-2">
+                <Label>Éléments changés</Label>
+                <div className="flex flex-wrap gap-x-4 gap-y-2">
+                  {OIL_ELEMENTS.map(el => (
+                    <label key={el.key} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={!!oilForm.elements[el.key]}
+                        onChange={e => setOilForm(f => ({ ...f, elements: { ...f.elements, [el.key]: e.target.checked } }))}
+                        className="h-4 w-4 rounded border border-input bg-background accent-primary"
+                      />
+                      {el.label}
+                    </label>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Note</Label>
+                <Input value={oilForm.note} onChange={e => setOilForm(f => ({ ...f, note: e.target.value }))} />
+              </div>
+              <div className="flex items-end">
+                <Button variant="gradient" onClick={addOilChange} disabled={!oilForm.vehicleId || !oilForm.date || !oilForm.kmAtChange}>
+                  <Plus className="h-4 w-4" />
+                  Ajouter
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Camion</TableHead>
+                  <TableHead>Km</TableHead>
+                  <TableHead>Éléments</TableHead>
+                  <TableHead>Prochaine échéance</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {oilChanges.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={6} className="py-10 text-center text-sm text-muted-foreground">
+                      Aucune vidange enregistrée.
+                    </TableCell>
+                  </TableRow>
+                )}
+                {oilChanges.map(o => {
+                  const due = o.nextDueDate && new Date(o.nextDueDate).getTime() < Date.now();
+                  const changed = OIL_ELEMENTS.filter(el => o.elements?.[el.key]).map(el => el.label);
+                  return (
+                    <TableRow key={o.id}>
+                      <TableCell>{new Date(o.date).toLocaleDateString('fr-FR')}</TableCell>
+                      <TableCell className="font-mono text-sm">{vehicleName(o.vehicleId)}</TableCell>
+                      <TableCell>{o.kmAtChange.toLocaleString('fr-FR')} km</TableCell>
+                      <TableCell className="text-xs">{changed.length > 0 ? changed.join(', ') : '—'}</TableCell>
+                      <TableCell>
+                        <Badge variant={due ? 'destructive' : 'muted'}>
+                          {o.nextDueKm ? `${o.nextDueKm.toLocaleString('fr-FR')} km` : ''}
+                          {o.nextDueKm && o.nextDueDate ? ' · ' : ''}
+                          {o.nextDueDate ? new Date(o.nextDueDate).toLocaleDateString('fr-FR') : ''}
+                          {!o.nextDueKm && !o.nextDueDate ? '—' : ''}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="outline" size="sm" className="text-destructive" onClick={() => deleteOilChange(o.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </Card>
+        </div>
       )}
     </div>
   );

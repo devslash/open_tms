@@ -86,7 +86,7 @@ export class DocumentGenerationService implements IDocumentGenerationService {
         destination: true,
         customer: true,
         carrier: true,
-        loads: { include: { vehicle: true, driver: true } },
+        loads: { include: { vehicle: true, trailer: true, driver: true } },
         stops: { include: { location: true }, orderBy: { sequenceNumber: 'asc' } },
         orderShipments: {
           include: {
@@ -135,7 +135,10 @@ export class DocumentGenerationService implements IDocumentGenerationService {
       customer: shipment.customer,
       carrier: shipment.carrier || {},
       vehicle: shipment.loads[0]?.vehicle || null,
+      trailer: shipment.loads[0]?.trailer || null,
       driver: shipment.loads[0]?.driver || null,
+      cmrNumber: shipment.cmrNumber,
+      currency: shipment.currency,
       stops: shipment.stops.map(s => ({
         ...s,
         estimatedArrival: formatDate(s.estimatedArrival),

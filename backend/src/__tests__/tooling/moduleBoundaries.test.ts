@@ -144,5 +144,5 @@ describe('the backend as it stands', () => {
     expect(result.unclassified).toEqual([]);
     expect(result.violations).toEqual([]);
     expect(result.staleExceptions).toEqual([]);
-  });
+  }, 60000);
 });

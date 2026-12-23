@@ -9,6 +9,10 @@ import { UPDATE_TRAILER } from '../commands/trailers/UpdateTrailerCommand.js';
 import { ARCHIVE_TRAILER } from '../commands/trailers/ArchiveTrailerCommand.js';
 import { CREATE_VEHICLE_DOCUMENT } from '../commands/vehicleDocuments/CreateVehicleDocumentCommand.js';
 import { DELETE_VEHICLE_DOCUMENT } from '../commands/vehicleDocuments/DeleteVehicleDocumentCommand.js';
+import { CREATE_FUEL_RECORD } from '../commands/fuelRecords/CreateFuelRecordCommand.js';
+import { DELETE_FUEL_RECORD } from '../commands/fuelRecords/DeleteFuelRecordCommand.js';
+import { CREATE_OIL_CHANGE } from '../commands/oilChanges/CreateOilChangeCommand.js';
+import { DELETE_OIL_CHANGE } from '../commands/oilChanges/DeleteOilChangeCommand.js';
 import { registerOrgScope } from '../auth/orgScopeMiddleware.js';
 import { guardWrites } from '../auth/guardWrites.js';
 
@@ -28,6 +32,29 @@ const documentBody = z.object({
   trailerId: z.string().nullable().optional(),
   fileUrl: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
+});
+
+const fuelRecordBody = z.object({
+  vehicleId: z.string().min(1),
+  driverId: z.string().nullable().optional(),
+  shipmentId: z.string().nullable().optional(),
+  departureDate: z.string().min(1),
+  kmStart: z.number().int().nonnegative(),
+  kmEnd: z.number().int().nonnegative(),
+  dieselLitres: z.number().nonnegative(),
+  adBlueLitres: z.number().nonnegative().optional(),
+  notes: z.string().nullable().optional(),
+});
+
+const oilChangeBody = z.object({
+  vehicleId: z.string().min(1),
+  date: z.string().min(1),
+  kmAtChange: z.number().int().nonnegative(),
+  oilKm: z.number().int().nonnegative().nullable().optional(),
+  elements: z.record(z.boolean()).nullable().optional(),
+  nextDueKm: z.number().int().nonnegative().nullable().optional(),
+  nextDueDate: z.string().nullable().optional(),
+  note: z.string().nullable().optional(),
 });
 
 export async function fleetRoutes(server: FastifyInstance) {
@@ -60,6 +87,18 @@ export async function fleetRoutes(server: FastifyInstance) {
     schema: { tags: ['Fleet'], summary: 'List vehicle and trailer documents' },
   }, async (req: FastifyRequest) => {
     return { data: await repo.documents(req.orgId!), error: null };
+  });
+
+  server.get('/api/v1/fleet/fuel-records', {
+    schema: { tags: ['Fleet'], summary: 'List fuel records' },
+  }, async (req: FastifyRequest) => {
+    return { data: await repo.fuelRecords(req.orgId!), error: null };
+  });
+
+  server.get('/api/v1/fleet/oil-changes', {
+    schema: { tags: ['Fleet'], summary: 'List oil changes and maintenance' },
+  }, async (req: FastifyRequest) => {
+    return { data: await repo.oilChanges(req.orgId!), error: null };
   });
 
   // ── Trailer writes ─────────────────────────────────────────────────────
@@ -135,6 +174,78 @@ export async function fleetRoutes(server: FastifyInstance) {
       return { data: null, error: result.error };
     }
     return reply.code(201).send({ data: result.data, error: null });
+  });
+
+  server.post('/api/v1/fleet/fuel-records', {
+    schema: { tags: ['Fleet'], summary: 'Record fuel for a trip' },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    const body = fuelRecordBody.parse((req as any).body);
+    const result = await commandBus.dispatch({
+      type: CREATE_FUEL_RECORD,
+      orgId: req.orgId!,
+      actorId: (req as any).user?.id ?? null,
+      payload: body,
+      metadata: { correlationId: randomUUID(), source: 'api' },
+    });
+    if (!result.success) {
+      reply.code(400);
+      return { data: null, error: result.error };
+    }
+    return reply.code(201).send({ data: result.data, error: null });
+  });
+
+  server.delete('/api/v1/fleet/fuel-records/:id', {
+    schema: { tags: ['Fleet'], summary: 'Delete a fuel record' },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    const { id } = req.params as { id: string };
+    const result = await commandBus.dispatch({
+      type: DELETE_FUEL_RECORD,
+      orgId: req.orgId!,
+      actorId: (req as any).user?.id ?? null,
+      payload: { id },
+      metadata: { correlationId: randomUUID(), source: 'api' },
+    });
+    if (!result.success) {
+      reply.code(result.error?.includes('introuvable') ? 404 : 400);
+      return { data: null, error: result.error };
+    }
+    return { data: result.data, error: null };
+  });
+
+  server.post('/api/v1/fleet/oil-changes', {
+    schema: { tags: ['Fleet'], summary: 'Record an oil change / maintenance' },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    const body = oilChangeBody.parse((req as any).body);
+    const result = await commandBus.dispatch({
+      type: CREATE_OIL_CHANGE,
+      orgId: req.orgId!,
+      actorId: (req as any).user?.id ?? null,
+      payload: body,
+      metadata: { correlationId: randomUUID(), source: 'api' },
+    });
+    if (!result.success) {
+      reply.code(400);
+      return { data: null, error: result.error };
+    }
+    return reply.code(201).send({ data: result.data, error: null });
+  });
+
+  server.delete('/api/v1/fleet/oil-changes/:id', {
+    schema: { tags: ['Fleet'], summary: 'Delete an oil change' },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    const { id } = req.params as { id: string };
+    const result = await commandBus.dispatch({
+      type: DELETE_OIL_CHANGE,
+      orgId: req.orgId!,
+      actorId: (req as any).user?.id ?? null,
+      payload: { id },
+      metadata: { correlationId: randomUUID(), source: 'api' },
+    });
+    if (!result.success) {
+      reply.code(result.error?.includes('introuvable') ? 404 : 400);
+      return { data: null, error: result.error };
+    }
+    return { data: result.data, error: null };
   });
 
   server.delete('/api/v1/fleet/documents/:id', {

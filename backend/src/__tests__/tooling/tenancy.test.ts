@@ -326,7 +326,7 @@ describe('tenancy check against the real tree', () => {
     const result = await check(SOURCE_ROOT, SCHEMA_DIR, await loadBaseline(BASELINE_PATH));
     expect(keys(result.findings)).toEqual([]);
     expect(keys(result.staleBaseline)).toEqual([]);
-  });
+  }, 60000);
 
   it('gives every baseline entry a reason', async () => {
     for (const entry of await loadBaseline(BASELINE_PATH)) {

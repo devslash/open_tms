@@ -89,6 +89,10 @@ export const EVENT_TYPES = {
   TRAILER_ARCHIVED: 'trailer.archived',
   VEHICLE_DOCUMENT_CREATED: 'vehicle_document.created',
   VEHICLE_DOCUMENT_DELETED: 'vehicle_document.deleted',
+  FUEL_RECORD_CREATED: 'fuel_record.created',
+  FUEL_RECORD_DELETED: 'fuel_record.deleted',
+  OIL_CHANGE_CREATED: 'oil_change.created',
+  OIL_CHANGE_DELETED: 'oil_change.deleted',
 
   // Locations
   LOCATION_CREATED: 'location.created',
@@ -408,6 +412,10 @@ export const EVENT_SCHEMA_VERSIONS: Record<string, number> = {
   [EVENT_TYPES.TRAILER_ARCHIVED]: 1,
   [EVENT_TYPES.VEHICLE_DOCUMENT_CREATED]: 1,
   [EVENT_TYPES.VEHICLE_DOCUMENT_DELETED]: 1,
+  [EVENT_TYPES.FUEL_RECORD_CREATED]: 1,
+  [EVENT_TYPES.FUEL_RECORD_DELETED]: 1,
+  [EVENT_TYPES.OIL_CHANGE_CREATED]: 1,
+  [EVENT_TYPES.OIL_CHANGE_DELETED]: 1,
   [EVENT_TYPES.LOCATION_CREATED]: 1,
   [EVENT_TYPES.LOCATION_UPDATED]: 1,
   [EVENT_TYPES.GEOFENCE_CREATED]: 1,
