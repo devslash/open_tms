@@ -22,6 +22,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 interface Vehicle {
   id: string;
@@ -142,6 +149,7 @@ export default function VNextFleet() {
   const [docForm, setDocForm] = useState({ type: 'carte_autorisation', expiresAt: '', target: '', notes: '' });
   const [fuelForm, setFuelForm] = useState({ vehicleId: '', driverId: '', departureDate: '', kmStart: '', kmEnd: '', diesel: '', adBlue: '' });
   const [expenseForm, setExpenseForm] = useState({ vehicleId: '', date: '', amount: '' });
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [tankForm, setTankForm] = useState({ vehicleId: '', date: '', product: 'diesel', direction: 'in', litres: '' });
   const [oilForm, setOilForm] = useState({
     vehicleId: '', date: '', kmAtChange: '', nextDueKm: '', nextDueDate: '', note: '',
@@ -271,6 +279,26 @@ export default function VNextFleet() {
   const vehiclesNeedingOil = useMemo(
     () => vehicleRows.filter(r => r.oilDue || r.oilSoon),
     [vehicleRows],
+  );
+
+  const selectedVehicle = selectedVehicleId ? vehicleRows.find(r => r.v.id === selectedVehicleId) ?? null : null;
+  const selectedFuelRecords = useMemo(
+    () => fuelRecords
+      .filter(f => f.vehicleId === selectedVehicleId)
+      .sort((a, b) => new Date(a.departureDate).getTime() - new Date(b.departureDate).getTime()),
+    [fuelRecords, selectedVehicleId],
+  );
+  const selectedOilChanges = useMemo(
+    () => oilChanges.filter(o => o.vehicleId === selectedVehicleId),
+    [oilChanges, selectedVehicleId],
+  );
+  const selectedDocuments = useMemo(
+    () => documents.filter(d => d.vehicleId === selectedVehicleId),
+    [documents, selectedVehicleId],
+  );
+  const maxConsumption = Math.max(
+    1,
+    ...selectedFuelRecords.map(f => (f.kmEnd > f.kmStart ? (Number(f.dieselLitres) / (f.kmEnd - f.kmStart)) * 100 : 0)),
   );
 
   const addFuelRecord = async () => {
@@ -675,7 +703,7 @@ export default function VNextFleet() {
                   </TableRow>
                 )}
                 {vehicleRows.map(row => (
-                  <TableRow key={row.v.id}>
+                  <TableRow key={row.v.id} className="cursor-pointer" onClick={() => setSelectedVehicleId(row.v.id)}>
                     <TableCell className="font-mono text-sm font-semibold">{row.v.plate}</TableCell>
                     <TableCell>{row.v.type}</TableCell>
                     <TableCell className="text-right font-mono tabular-nums">
@@ -1094,6 +1122,113 @@ export default function VNextFleet() {
           </Card>
         </div>
       )}
+
+      <Dialog open={!!selectedVehicle} onOpenChange={open => !open && setSelectedVehicleId(null)}>
+        <DialogContent className="max-w-2xl">
+          {selectedVehicle && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="font-mono">Camion {selectedVehicle.v.plate}</DialogTitle>
+                <DialogDescription>
+                  {selectedVehicle.v.type}
+                  {selectedVehicle.v.capacityKg ? ` · ${selectedVehicle.v.capacityKg.toLocaleString('fr-FR')} kg` : ''}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  { label: 'Conso. moyenne', value: selectedVehicle.avg !== null ? `${selectedVehicle.avg.toFixed(1)} L/100` : '—' },
+                  { label: 'Dernier km', value: selectedVehicle.lastKm ? selectedVehicle.lastKm.toLocaleString('fr-FR') : '—' },
+                  { label: 'Vidanges', value: selectedOilChanges.length },
+                  { label: 'Documents', value: selectedDocuments.length },
+                ].map(k => (
+                  <div key={k.label} className="rounded-md border border-border px-3 py-2">
+                    <div className="text-lg font-bold tracking-tight">{k.value}</div>
+                    <div className="text-xs text-muted-foreground">{k.label}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div>
+                <h4 className="mb-2 text-sm font-semibold">Consommation par relevé</h4>
+                {selectedFuelRecords.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Aucun relevé carburant.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {selectedFuelRecords.map(f => {
+                      const km = f.kmEnd - f.kmStart;
+                      const consumption = km > 0 ? (Number(f.dieselLitres) / km) * 100 : 0;
+                      return (
+                        <div key={f.id} className="flex items-center gap-3 text-sm">
+                          <span className="w-24 shrink-0 text-xs text-muted-foreground">
+                            {new Date(f.departureDate).toLocaleDateString('fr-FR')}
+                          </span>
+                          <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                            <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (consumption / maxConsumption) * 100)}%` }} />
+                          </div>
+                          <span className="w-20 shrink-0 text-right font-mono tabular-nums">{consumption.toFixed(1)} L/100</span>
+                          <span className="w-16 shrink-0 text-right text-xs text-muted-foreground">{km} km</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h4 className="mb-2 text-sm font-semibold">Historique entretien</h4>
+                {selectedOilChanges.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Aucune vidange enregistrée.</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {selectedOilChanges.map(o => {
+                      const changed = OIL_ELEMENTS.filter(el => o.elements?.[el.key]).map(el => el.label);
+                      return (
+                        <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm">
+                          <span>
+                            <strong>{new Date(o.date).toLocaleDateString('fr-FR')}</strong>
+                            <span className="ml-2 text-muted-foreground">{o.kmAtChange.toLocaleString('fr-FR')} km</span>
+                            {changed.length > 0 && <span className="ml-2 text-xs text-muted-foreground">{changed.join(', ')}</span>}
+                          </span>
+                          {(o.nextDueKm || o.nextDueDate) && (
+                            <Badge variant={o.nextDueDate && new Date(o.nextDueDate).getTime() < Date.now() ? 'destructive' : 'muted'}>
+                              {o.nextDueKm ? `${o.nextDueKm.toLocaleString('fr-FR')} km` : ''}
+                              {o.nextDueKm && o.nextDueDate ? ' · ' : ''}
+                              {o.nextDueDate ? new Date(o.nextDueDate).toLocaleDateString('fr-FR') : ''}
+                            </Badge>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              <div>
+                <h4 className="mb-2 text-sm font-semibold">Documents et expirations</h4>
+                {selectedDocuments.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Aucun document.</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {selectedDocuments.map(d => {
+                      const state = expiryState(d.expiresAt);
+                      return (
+                        <li key={d.id} className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm">
+                          <span>{documentTypeLabel(d.type)}</span>
+                          <span className="flex items-center gap-2">
+                            <span className="text-muted-foreground">{new Date(d.expiresAt).toLocaleDateString('fr-FR')}</span>
+                            <Badge variant={state.variant}>{state.label}</Badge>
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
