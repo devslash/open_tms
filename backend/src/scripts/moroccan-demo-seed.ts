@@ -127,14 +127,25 @@ async function main() {
     { plate: '28764-F-5', type: 'Tracteur routier', capacityKg: 24000, carrier: 'Eurolines Cargo' },
   ];
 
+  // The client runs his own fleet: every truck, trailer and driver belongs to
+  // his own company, not to a third-party transport company.
+  const ownCarrier = await (async () => {
+    const existing = await prisma.carrier.findFirst({ where: { orgId, name: org.name } });
+    return existing
+      ? prisma.carrier.update({ where: { id: existing.id }, data: { isOwnCompany: true, country: 'MA' } })
+      : prisma.carrier.create({
+        data: { orgId, name: org.name, city: 'Casablanca', country: 'MA', isOwnCompany: true },
+      });
+  })();
+
   const vehicles: Record<string, { id: string; plate: string; type: string }> = {};
   for (const v of vehicleSeed) {
     vehicles[v.plate] = await prisma.vehicle.upsert({
       where: { orgId_plate: { orgId, plate: v.plate } },
-      update: {},
+      update: { carrierId: ownCarrier.id },
       create: {
         orgId,
-        carrierId: carriers[v.carrier].id,
+        carrierId: ownCarrier.id,
         plate: v.plate,
         type: v.type,
         capacityKg: v.capacityKg,
@@ -154,8 +165,8 @@ async function main() {
   for (const t of trailerSeed) {
     trailers[t.plate] = await prisma.trailer.upsert({
       where: { orgId_plate: { orgId, plate: t.plate } },
-      update: {},
-      create: { orgId, plate: t.plate, type: t.type, capacityKg: t.capacityKg },
+      update: { carrierId: ownCarrier.id },
+      create: { orgId, carrierId: ownCarrier.id, plate: t.plate, type: t.type, capacityKg: t.capacityKg },
     });
   }
 
@@ -173,9 +184,11 @@ async function main() {
   const drivers: Record<string, { id: string; name: string }> = {};
   for (const d of driverSeed) {
     const existing = await prisma.driver.findFirst({ where: { orgId, name: d.name } });
-    drivers[d.name] = existing ?? await prisma.driver.create({
-      data: { orgId, carrierId: carriers[d.carrier].id, name: d.name, phone: d.phone },
-    });
+    drivers[d.name] = existing
+      ? await prisma.driver.update({ where: { id: existing.id }, data: { carrierId: ownCarrier.id } })
+      : await prisma.driver.create({
+        data: { orgId, carrierId: ownCarrier.id, name: d.name, phone: d.phone },
+      });
   }
 
   // ── Suppliers ──────────────────────────────────────────────────────────

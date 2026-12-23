@@ -1277,6 +1277,54 @@ function NotesTab({ shipmentId }: { shipmentId: string }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingDraft, setEditingDraft] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [attachments, setAttachments] = useState<any[]>([]);
+  const [uploading, setUploading] = useState(false);
+
+  const loadAttachments = useCallback(() => {
+    fetch(`${API_URL}/api/v1/attachments?entityType=shipment&entityId=${shipmentId}`)
+      .then(r => r.json())
+      .then(json => setAttachments(json.data || []))
+      .catch(() => { });
+  }, [shipmentId]);
+
+  useEffect(() => { loadAttachments(); }, [loadAttachments]);
+
+  const uploadAttachment = async (file: File) => {
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      form.append('entityType', 'shipment');
+      form.append('entityId', shipmentId);
+      const res = await fetch(`${API_URL}/api/v1/attachments`, { method: 'POST', body: form });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.error) {
+        toast.error(json.error || 'Échec du chargement du fichier');
+        return;
+      }
+      loadAttachments();
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const downloadAttachment = async (a: any) => {
+    const res = await fetch(`${API_URL}/api/v1/attachments/${a.id}/download`);
+    if (!res.ok) { toast.error('Téléchargement impossible'); return; }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = a.fileName || 'fichier';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const deleteAttachment = async (id: string) => {
+    if (!window.confirm('Supprimer ce fichier ?')) return;
+    await fetch(`${API_URL}/api/v1/attachments/${id}`, { method: 'DELETE' });
+    loadAttachments();
+  };
 
   const loadComments = useCallback(() => {
     fetch(`${API_URL}/api/v1/comments?entityType=shipment&entityId=${shipmentId}`)
@@ -1521,9 +1569,53 @@ function NotesTab({ shipmentId }: { shipmentId: string }) {
               rows={2}
             />
             <Button variant="gradient" onClick={handleSubmit} disabled={submitting || !newComment.trim()} className="self-end">
-              {submitting ? '...' : 'Post'}
+              {submitting ? '...' : 'Publier'}
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Fichiers du trajet</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="space-y-2">
+            <Label>Charger un fichier (document, photo, preuve de livraison…)</Label>
+            <Input
+              type="file"
+              disabled={uploading}
+              onChange={e => {
+                const file = e.target.files?.[0];
+                if (file) uploadAttachment(file);
+                e.target.value = '';
+              }}
+            />
+            {uploading && <p className="text-xs text-muted-foreground">Chargement…</p>}
+          </div>
+          {attachments.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Aucun fichier pour ce voyage.</p>
+          ) : (
+            <div className="space-y-2">
+              {attachments.map((a: any) => (
+                <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-sm">
+                  <div className="min-w-0">
+                    <div className="truncate font-medium">{a.fileName}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {Math.max(1, Math.round((a.fileSize || 0) / 1024))} Ko · {a.createdAt ? new Date(a.createdAt).toLocaleDateString('fr-FR') : ''}
+                      {a.description ? ` · ${a.description}` : ''}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" onClick={() => downloadAttachment(a)}>Télécharger</Button>
+                    <Button variant="outline" size="sm" className="text-destructive" onClick={() => deleteAttachment(a.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

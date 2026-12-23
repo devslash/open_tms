@@ -166,7 +166,7 @@ const APPS: AppDef[] = [
         { to: '/carriers', icon: Truck, label: 'Transporteurs' },
         { to: '/fleet', icon: Container, label: 'Parc' },
         { to: '/carrier-bidding', icon: Handshake, label: 'Appels d’offres', hidden: true },
-        { to: '/carrier-cutoffs', icon: Clock, label: 'Cutoffs transporteurs' },
+        { to: '/carrier-cutoffs', icon: Clock, label: 'Cutoffs transporteurs', hidden: true },
         { to: '/customers', icon: Users, label: 'Clients' },
         { to: '/locations', icon: MapPin, label: 'Lieux' },
         { to: '/lanes', icon: Route, label: 'Lignes' },

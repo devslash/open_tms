@@ -61,9 +61,13 @@ export const NOTE_TAGS: {
   dotClass: string;
   activeClass: string;
 }[] = [
-  { key: '', label: 'None', dotClass: 'bg-muted-foreground', activeClass: 'border-primary/40 bg-card' },
-  { key: 'issue', label: 'Issue', variant: 'destructive', dotClass: 'bg-destructive', activeClass: 'border-destructive bg-destructive/10' },
-  { key: 'requirement', label: 'Additional requirement', variant: 'info', dotClass: 'bg-info', activeClass: 'border-info bg-info/10' },
+  { key: '', label: 'Aucun', dotClass: 'bg-muted-foreground', activeClass: 'border-primary/40 bg-card' },
+  { key: 'driver', label: 'Chauffeur', dotClass: 'bg-primary', activeClass: 'border-primary bg-primary/10' },
+  { key: 'behaviour', label: 'Comportement', variant: 'destructive', dotClass: 'bg-destructive', activeClass: 'border-destructive bg-destructive/10' },
+  { key: 'loading', label: 'Chargement', dotClass: 'bg-success', activeClass: 'border-success bg-success/10' },
+  { key: 'gps', label: 'GPS / MaLoc', variant: 'info', dotClass: 'bg-info', activeClass: 'border-info bg-info/10' },
+  { key: 'issue', label: 'Incident', variant: 'destructive', dotClass: 'bg-destructive', activeClass: 'border-destructive bg-destructive/10' },
+  { key: 'requirement', label: 'Exigence supplémentaire', variant: 'info', dotClass: 'bg-info', activeClass: 'border-info bg-info/10' },
 ];
 
 interface ShipmentNote {
@@ -630,7 +634,13 @@ export default function VNextCreateShipment() {
       setCustomers(cRes.data || []);
       setLocations(lRes.data || []);
       setLanes(laRes.data || []);
-      setCarriers(carRes.data || []);
+      const carrierList = carRes.data || [];
+      setCarriers(carrierList);
+      // The client runs his own fleet: default to his own company.
+      if (!id) {
+        const own = carrierList.find((c: any) => c.isOwnCompany);
+        if (own) setCarrierId(prev => prev || own.id);
+      }
       setDevicesList(devRes.data || []);
       setVehicles(vehRes.data || []);
       setTrailers((trlRes.data || []).filter((t: any) => !t.archived));

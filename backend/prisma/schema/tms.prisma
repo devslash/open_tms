@@ -432,6 +432,10 @@ model Carrier {
 
   // Carrier Validation (SOP-CL-001)
   validationTier       String? // "tier1" | "tier2" | "tier3" | null
+
+  // True for the transport company that owns this TMS: its own trucks,
+  // trailers and drivers. Forms default to it instead of a third party.
+  isOwnCompany         Boolean @default(false)
   registrationChecked  Boolean   @default(false)
   insuranceDocReceived Boolean   @default(false)
   insuranceVerified    Boolean   @default(false)
