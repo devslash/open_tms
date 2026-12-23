@@ -32,6 +32,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import { DonutChart } from '@/components/visuals/DonutChart';
 
 interface Shipment {
   id: string;
@@ -320,14 +321,14 @@ export default function VNextDashboard() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="tms-fade-up space-y-8">
       {pageHeader}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="tms-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map(stat => {
           const Icon = stat.icon;
           return (
-            <Card key={stat.label} className={stat.onClick ? 'cursor-pointer transition-colors hover:border-primary/40' : ''}>
+            <Card key={stat.label} className={cn('tms-lift', stat.onClick ? 'cursor-pointer hover:border-primary/40' : '')}>
               <button
                 type="button"
                 onClick={stat.onClick ?? undefined}
@@ -492,26 +493,16 @@ export default function VNextDashboard() {
           <CardTitle>Performance de livraison</CardTitle>
           <CardDescription>Statut de tous les voyages.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-5">
-          {(() => {
-            const total = shipments.length || 1;
-            const otherCount = shipments.length - completedCount - inProgressCount;
-            return [
-              { label: 'Terminés', count: completedCount, pct: parseFloat(((completedCount / total) * 100).toFixed(1)), tone: 'bg-success' },
-              { label: 'En cours', count: inProgressCount, pct: parseFloat(((inProgressCount / total) * 100).toFixed(1)), tone: 'bg-warning' },
-              { label: 'Autres', count: otherCount, pct: parseFloat(((otherCount / total) * 100).toFixed(1)), tone: 'bg-destructive' },
-            ];
-          })().map(row => (
-            <div key={row.label}>
-              <div className="mb-2 flex items-center justify-between text-sm">
-                <span className="font-medium">{row.label}</span>
-                <span className="text-muted-foreground">{row.count} voyages ({row.pct}%)</span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                <div className={cn('h-full rounded-full', row.tone)} style={{ width: `${row.pct}%` }} />
-              </div>
-            </div>
-          ))}
+        <CardContent>
+          <DonutChart
+            segments={[
+              { label: 'Terminés', value: completedCount, strokeClass: 'stroke-success', dotClass: 'bg-success' },
+              { label: 'En cours', value: inProgressCount, strokeClass: 'stroke-warning', dotClass: 'bg-warning' },
+              { label: 'Autres', value: Math.max(0, shipments.length - completedCount - inProgressCount), strokeClass: 'stroke-destructive', dotClass: 'bg-destructive' },
+            ]}
+            centerValue={shipments.length}
+            centerLabel="voyages"
+          />
         </CardContent>
       </Card>
     </div>

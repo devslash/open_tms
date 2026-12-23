@@ -683,7 +683,7 @@ export default function VNextLayout() {
         </header>
 
         <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8 print:p-0">
-          <div className="mx-auto max-w-[1440px] print:max-w-none">
+          <div className="tms-fade-in mx-auto max-w-[1440px] print:max-w-none">
             <ErrorBoundary>
               <Outlet />
             </ErrorBoundary>
