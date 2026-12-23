@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
+  CheckCircle2,
   CircleAlert,
   CreditCard,
   Loader2,
@@ -62,6 +63,16 @@ interface InvoiceData {
   taxRate?: number | string | null;
   exchangeRate?: number | string | null;
   withholdingCents?: number;
+  customerType?: string | null;
+  serviceNature?: string | null;
+  rasVatRate?: number | string | null;
+  rasVatCents?: number;
+  rasIsRate?: number | string | null;
+  rasIsCents?: number;
+  netToPayCents?: number | null;
+  vatCapturedCents?: number;
+  vatDeferredCents?: number;
+  paymentConfirmedAt?: string | null;
   totalCents: number;
   paidCents: number;
   balanceCents: number;
@@ -112,6 +123,8 @@ export default function VNextFinanceInvoiceDetail() {
   const [paymentMethod, setPaymentMethod] = useState('ach');
   const [paymentRef, setPaymentRef] = useState('');
   const [showPayment, setShowPayment] = useState(false);
+  const [showSettlement, setShowSettlement] = useState(false);
+  const [settlementAmount, setSettlementAmount] = useState('');
 
   const load = async () => {
     try {
@@ -147,6 +160,14 @@ export default function VNextFinanceInvoiceDetail() {
     setShowPayment(false);
     setPaymentAmount('');
     setPaymentRef('');
+  };
+
+  const confirmSettlement = async () => {
+    const cents = Math.round(parseFloat(settlementAmount) * 100);
+    if (!cents || cents < 0) { alert('Saisissez le montant reçu'); return; }
+    await doAction('confirm-settlement', { amountCents: cents, paymentMethod: 'wire' });
+    setShowSettlement(false);
+    setSettlementAmount('');
   };
 
   if (loading) {
@@ -200,7 +221,12 @@ export default function VNextFinanceInvoiceDetail() {
           )}
           {['sent', 'partial_paid', 'overdue'].includes(i.status) && (
             <Button size="sm" variant="default" onClick={() => setShowPayment(!showPayment)}>
-              <CreditCard className="h-4 w-4" /> Record Payment
+              <CreditCard className="h-4 w-4" /> Enregistrer un paiement
+            </Button>
+          )}
+          {['sent', 'partial_paid', 'overdue'].includes(i.status) && (
+            <Button size="sm" variant="outline" onClick={() => setShowSettlement(!showSettlement)}>
+              <CheckCircle2 className="h-4 w-4" /> Confirmer le règlement
             </Button>
           )}
           {i.paidCents === 0 && !['void', 'paid'].includes(i.status) && (
@@ -222,7 +248,7 @@ export default function VNextFinanceInvoiceDetail() {
             <h3 className="mb-4 text-base font-semibold">Record Payment</h3>
             <div className="flex flex-wrap items-end gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="payment-amount">Amount ($)</Label>
+                <Label htmlFor="payment-amount">Montant ({i.currency})</Label>
                 <Input
                   id="payment-amount"
                   type="number"
@@ -231,36 +257,67 @@ export default function VNextFinanceInvoiceDetail() {
                   max={i.balanceCents / 100}
                   value={paymentAmount}
                   onChange={e => setPaymentAmount(e.target.value)}
-                  placeholder={`Max ${(i.balanceCents / 100).toFixed(2)}`}
+                  placeholder={`Max ${(i.balanceCents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2 })}`}
                   className="w-[180px]"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Method</Label>
+                <Label>Mode</Label>
                 <Select value={paymentMethod} onValueChange={setPaymentMethod}>
                   <SelectTrigger className="w-[150px]"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="ach">ACH</SelectItem>
-                    <SelectItem value="wire">Wire</SelectItem>
-                    <SelectItem value="check">Check</SelectItem>
-                    <SelectItem value="credit_card">Credit Card</SelectItem>
+                    <SelectItem value="ach">Virement</SelectItem>
+                    <SelectItem value="wire">Transfert bancaire</SelectItem>
+                    <SelectItem value="check">Chèque</SelectItem>
+                    <SelectItem value="credit_card">Carte bancaire</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="payment-ref">Reference #</Label>
+                <Label htmlFor="payment-ref">Référence</Label>
                 <Input
                   id="payment-ref"
                   value={paymentRef}
                   onChange={e => setPaymentRef(e.target.value)}
-                  placeholder="Check #, ACH ref..."
+                  placeholder="N° chèque, référence virement..."
                   className="w-[200px]"
                 />
               </div>
               <Button onClick={recordPayment} disabled={!!actionLoading}>
-                {actionLoading === 'payments' ? 'Recording...' : 'Record'}
+                {actionLoading === 'payments' ? 'Enregistrement…' : 'Enregistrer'}
               </Button>
-              <Button variant="ghost" onClick={() => setShowPayment(false)}>Cancel</Button>
+              <Button variant="ghost" onClick={() => setShowPayment(false)}>Annuler</Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {showSettlement && (
+        <Card>
+          <CardContent className="p-5">
+            <h3 className="mb-2 text-base font-semibold">Confirmer le règlement client</h3>
+            <p className="mb-4 text-sm text-muted-foreground">
+              Enregistre le montant reçu et applique la retenue à la source : RAS TVA 75 % si l’attestation de
+              régularité fiscale est valide, sinon 100 % ; RAS IS 5 % pour honoraires, commissions et prestations
+              intellectuelles ou techniques. La TVA retenue devient un crédit.
+            </p>
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="settlement-amount">Montant reçu ({i.currency})</Label>
+                <Input
+                  id="settlement-amount"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={settlementAmount}
+                  onChange={e => setSettlementAmount(e.target.value)}
+                  className="w-[180px]"
+                />
+              </div>
+              <Button onClick={confirmSettlement} disabled={!!actionLoading}>
+                {actionLoading === 'confirm-settlement' ? 'Confirmation…' : 'Confirmer'}
+              </Button>
+              <Button variant="ghost" onClick={() => setShowSettlement(false)}>Annuler</Button>
             </div>
           </CardContent>
         </Card>
@@ -324,10 +381,28 @@ export default function VNextFinanceInvoiceDetail() {
                     <span>{Number(i.exchangeRate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })}</span>
                   </div>
                 )}
-                {!!i.withholdingCents && (
+                {!!i.rasVatCents && (
                   <div className="flex justify-between text-muted-foreground">
-                    <span>Retenue à la source (sur TVA)</span>
-                    <span className="font-mono tabular-nums">{formatMoney(i.withholdingCents)}</span>
+                    <span>RAS TVA ({Number(i.rasVatRate)} %)</span>
+                    <span className="font-mono tabular-nums">-{formatMoney(i.rasVatCents)}</span>
+                  </div>
+                )}
+                {!!i.rasIsCents && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>RAS IS ({Number(i.rasIsRate)} % du HT)</span>
+                    <span className="font-mono tabular-nums">-{formatMoney(i.rasIsCents)}</span>
+                  </div>
+                )}
+                {i.netToPayCents != null && (
+                  <div className="flex justify-between">
+                    <span className="font-semibold">Net à payer</span>
+                    <span className="font-mono tabular-nums font-semibold">{formatMoney(i.netToPayCents)}</span>
+                  </div>
+                )}
+                {i.vatCapturedCents != null && i.vatDeferredCents != null && (i.vatCapturedCents > 0 || i.vatDeferredCents > 0) && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>TVA captée / en attente</span>
+                    <span className="font-mono tabular-nums">{formatMoney(i.vatCapturedCents)} / {formatMoney(i.vatDeferredCents)}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-base">

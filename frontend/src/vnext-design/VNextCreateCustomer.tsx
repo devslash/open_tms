@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CircleAlert,
   CreditCard,
+  FileText,
   Loader2,
   Save,
   Settings2,
@@ -44,6 +45,10 @@ export default function VNextCreateCustomer() {
   const [invoiceConsolidation, setInvoiceConsolidation] = useState('per_shipment');
   const [autoInvoice, setAutoInvoice] = useState(false);
   const [taxId, setTaxId] = useState('');
+  const [customerType, setCustomerType] = useState('company');
+  const [withholdsVat, setWithholdsVat] = useState(false);
+  const [annualRevenue, setAnnualRevenue] = useState('');
+  const [taxCertificateValidUntil, setTaxCertificateValidUntil] = useState('');
   const [defaultMode, setDefaultMode] = useState('FTL');
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
@@ -66,6 +71,10 @@ export default function VNextCreateCustomer() {
         setInvoiceConsolidation(c.invoiceConsolidation || 'per_shipment');
         setAutoInvoice(c.autoInvoice || false);
         setTaxId(c.taxId || '');
+        setCustomerType(c.customerType || 'company');
+        setWithholdsVat(Boolean(c.withholdsVat));
+        setAnnualRevenue(c.annualRevenueMad ? String(c.annualRevenueMad) : '');
+        setTaxCertificateValidUntil(c.taxCertificateValidUntil ? c.taxCertificateValidUntil.slice(0, 10) : '');
         setPaymentTerms(c.paymentTermsDays ? `Net ${c.paymentTermsDays}` : 'Net 30');
       })
       .catch(err => setSubmitError(err.message))
@@ -87,6 +96,10 @@ export default function VNextCreateCustomer() {
         invoiceConsolidation,
         autoInvoice,
         taxId: taxId || undefined,
+        customerType,
+        withholdsVat,
+        annualRevenueMad: annualRevenue ? Math.round(parseFloat(annualRevenue)) : undefined,
+        taxCertificateValidUntil: taxCertificateValidUntil || null,
       };
       const url = isEdit ? `${API_URL}/api/v1/customers/${id}` : `${API_URL}/api/v1/customers`;
       const res = await fetch(url, {
@@ -248,8 +261,8 @@ export default function VNextCreateCustomer() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Tax ID (VAT/EIN)</Label>
-            <Input type="text" placeholder="e.g. 12-3456789" value={taxId} onChange={e => setTaxId(e.target.value)} />
+            <Label>Identifiant fiscal (ICE / IF)</Label>
+            <Input type="text" placeholder="ex. 001234567000089" value={taxId} onChange={e => setTaxId(e.target.value)} />
           </div>
           <div className="flex items-end">
             <label className="flex items-center gap-2 text-sm">
@@ -259,7 +272,55 @@ export default function VNextCreateCustomer() {
                 onChange={e => setAutoInvoice(e.target.checked)}
                 className="h-4 w-4 rounded border border-input bg-background accent-primary"
               />
-              Auto-generate draft invoices on delivery
+              Générer automatiquement les factures brouillon à la livraison
+            </label>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-4 w-4 text-primary" />
+            TVA et retenue à la source (RAS)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <Label>Type de client</Label>
+            <Select value={customerType} onValueChange={setCustomerType}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="individual">Particulier (personne physique)</SelectItem>
+                <SelectItem value="company">Société (personne morale)</SelectItem>
+                <SelectItem value="factory">Usine / industriel</SelectItem>
+                <SelectItem value="other">Autre</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Attestation de régularité fiscale valide jusqu’au</Label>
+            <Input type="date" value={taxCertificateValidUntil} onChange={e => setTaxCertificateValidUntil(e.target.value)} />
+            <p className="text-xs text-muted-foreground">
+              Attestation valide : RAS TVA 75 %, sinon 100 %.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label>Chiffre d’affaires annuel HT (DH)</Label>
+            <Input type="number" min="0" step="1000" placeholder="ex. 600000000" value={annualRevenue} onChange={e => setAnnualRevenue(e.target.value)} />
+            <p className="text-xs text-muted-foreground">
+              Seuils grand client : 500 M DH (2026), 350 M (2027), 200 M (2028).
+            </p>
+          </div>
+          <div className="flex items-end">
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={withholdsVat}
+                onChange={e => setWithholdsVat(e.target.checked)}
+                className="h-4 w-4 rounded border border-input bg-background accent-primary"
+              />
+              Assujetti à la RAS TVA (banque, assurance, grand client)
             </label>
           </div>
         </CardContent>

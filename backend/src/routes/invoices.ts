@@ -9,6 +9,7 @@ import { APPROVE_INVOICE, ApproveInvoicePayload } from '../commands/invoices/App
 import { SEND_INVOICE, SendInvoicePayload } from '../commands/invoices/SendInvoiceCommand.js';
 import { RECORD_PAYMENT, RecordPaymentPayload } from '../commands/invoices/RecordPaymentCommand.js';
 import { VOID_INVOICE, VoidInvoicePayload } from '../commands/invoices/VoidInvoiceCommand.js';
+import { CONFIRM_CLIENT_SETTLEMENT, ConfirmClientSettlementPayload } from '../commands/invoices/ConfirmClientSettlementCommand.js';
 import { guardWrites } from '../auth/guardWrites.js';
 import { commandFailureStatus } from '../commands/types.js';
 import { registerOrgScope } from '../auth/orgScopeMiddleware.js';
@@ -217,6 +218,53 @@ export async function invoiceRoutes(server: FastifyInstance) {
     try {
       const result = await commandBus.dispatch<RecordPaymentPayload, { id: string; invoiceStatus: string }>({
         type: RECORD_PAYMENT,
+        orgId: req.orgId!,
+        actorId: (req as any).user?.sub ?? null,
+        payload: { invoiceId: id, ...body },
+        metadata: { correlationId: crypto.randomUUID(), source: 'api' },
+      });
+      if (!result.success) {
+        reply.code(commandFailureStatus(result.error));
+        return { data: null, error: result.error };
+      }
+      return { data: result.data, error: null };
+    } catch (err: any) {
+      reply.code(400);
+      return { data: null, error: err.message };
+    }
+  });
+
+  // Confirm the client settlement: records the cash received plus the
+  // Moroccan withholdings (RAS TVA 75/100 %, RAS IS 5 %) and closes the invoice.
+  server.post('/api/v1/invoices/:id/confirm-settlement', {
+    schema: {
+      tags: ['Financial - Invoices'],
+      summary: 'Confirm the client settlement and capture the VAT withholding',
+      body: {
+        type: 'object',
+        required: ['amountCents'],
+        properties: {
+          amountCents: { type: 'integer', minimum: 0 },
+          paymentMethod: { type: 'string' },
+          referenceNumber: { type: 'string' },
+          receivedDate: { type: 'string' },
+          notes: { type: 'string' },
+        },
+      },
+    },
+  }, async (req: FastifyRequest, reply: FastifyReply) => {
+    const { id } = req.params as { id: string };
+    const body = z.object({
+      amountCents: z.number().int().nonnegative(),
+      paymentMethod: z.string().optional(),
+      referenceNumber: z.string().optional(),
+      receivedDate: z.string().optional(),
+      notes: z.string().optional(),
+    }).parse((req as any).body);
+
+    try {
+      const result = await commandBus.dispatch<ConfirmClientSettlementPayload, { id: string; invoiceStatus: string }>({
+        type: CONFIRM_CLIENT_SETTLEMENT,
         orgId: req.orgId!,
         actorId: (req as any).user?.sub ?? null,
         payload: { invoiceId: id, ...body },

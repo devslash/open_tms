@@ -119,6 +119,19 @@ model Invoice {
   exchangeRate     Decimal? @db.Decimal(12, 6) // to the organisation's base currency
   withholdingCents Int      @default(0) // retenue à la source (on the VAT)
 
+  // Moroccan VAT withholding (RAS TVA, LF 2026 art. 50-25) and RAS IS.
+  customerType       String? // snapshot at issue
+  serviceNature      String? // transport | honoraires | commission | intellectuel | technique | autre
+  rasVatRate         Decimal? @db.Decimal(5, 2) // 75 with a valid certificate, 100 without
+  rasVatCents        Int      @default(0)
+  rasIsRate          Decimal? @db.Decimal(5, 2) // 5 for fees/commissions/intellectual/technical
+  rasIsCents         Int      @default(0)
+  netToPayCents      Int? // TTC - RAS TVA - RAS IS
+  vatDeferredCents   Int      @default(0) // VAT awaiting the client's settlement confirmation
+  vatCapturedCents   Int      @default(0) // VAT actually captured
+  paymentConfirmedAt DateTime?
+  paymentConfirmedBy String?
+
   // Terms
   paymentTermsDays Int      @default(30)
   issueDate        DateTime @default(now())
@@ -194,6 +207,11 @@ model Payment {
 
   amountCents Int
   currency    String @default("USD")
+
+  // Moroccan withholdings settled by the client on this payment.
+  rasVatCents    Int     @default(0)
+  rasIsCents     Int     @default(0)
+  settlementType String? // cash | withholding
 
   paymentMethod   String? // check, ach, wire, credit_card
   referenceNumber String? // Check number, transaction ID

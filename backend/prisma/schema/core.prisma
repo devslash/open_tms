@@ -36,7 +36,13 @@ model Customer {
   currency             String  @default("USD")
   invoiceConsolidation String  @default("per_shipment") // per_shipment | weekly | monthly
   autoInvoice          Boolean @default(false) // auto-generate draft invoice on delivery
-  taxId                String? // VAT / EIN
+  taxId                String? // ICE / identifiant fiscal
+
+  // Moroccan VAT withholding (RAS TVA, LF 2026 art. 50-25)
+  customerType             String    @default("company") // individual | company | factory | other
+  withholdsVat             Boolean   @default(false) // bank, insurer or large client
+  annualRevenueMad       Int? // CA HT, to explain the large-client thresholds
+  taxCertificateValidUntil DateTime? // attestation de régularité fiscale
 
   // Broker: Target Margin
   targetMarginPercent Decimal? @db.Decimal(5, 2) // Target margin % for this customer (e.g., 15.00)

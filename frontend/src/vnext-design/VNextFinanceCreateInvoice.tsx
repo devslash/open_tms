@@ -57,9 +57,10 @@ export default function VNextFinanceCreateInvoice() {
   const [creating, setCreating] = useState(false);
   const [notes, setNotes] = useState('');
   const [invoiceCurrency, setInvoiceCurrency] = useState('');
+  const [serviceNature, setServiceNature] = useState('transport');
   const [taxRate, setTaxRate] = useState('');
   const [exchangeRate, setExchangeRate] = useState('');
-  const [withholdingRate, setWithholdingRate] = useState('');
+
 
   useEffect(() => {
     fetch(`${API_URL}/api/v1/invoices/ready-to-invoice`)
@@ -93,7 +94,7 @@ export default function VNextFinanceCreateInvoice() {
   const totalRevenue = selectedShipments.reduce((s, sh) => s + sh.totalRevenueCents, 0);
   const taxCents = Math.round((totalRevenue * (Number(taxRate) || 0)) / 100);
   const totalTtc = totalRevenue + taxCents;
-  const withholdingCents = Math.round((taxCents * (Number(withholdingRate) || 0)) / 100);
+
 
   const selectedCustomers = [...new Set(selectedShipments.map(s => s.customerId))];
   const canCreate = selected.size > 0 && selectedCustomers.length === 1;
@@ -109,9 +110,10 @@ export default function VNextFinanceCreateInvoice() {
           shipmentIds: [...selected],
           notes: notes || undefined,
           taxRate: taxRate ? Number(taxRate) : undefined,
+          serviceNature,
           currency: invoiceCurrency || undefined,
           exchangeRate: exchangeRate ? Number(exchangeRate) : undefined,
-          withholdingRate: withholdingRate ? Number(withholdingRate) : undefined,
+
         }),
       });
       const json = await res.json();
@@ -256,6 +258,22 @@ export default function VNextFinanceCreateInvoice() {
                       </Select>
                     </div>
                     <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Nature de prestation</label>
+                      <Select value={serviceNature} onValueChange={setServiceNature}>
+                        <SelectTrigger className="w-[150px]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="transport">Transport</SelectItem>
+                          <SelectItem value="honoraires">Honoraires</SelectItem>
+                          <SelectItem value="commission">Commission</SelectItem>
+                          <SelectItem value="intellectuel">Prestation intellectuelle</SelectItem>
+                          <SelectItem value="technique">Prestation technique</SelectItem>
+                          <SelectItem value="autre">Autre</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
                       <label className="text-xs text-muted-foreground">TVA (%)</label>
                       <Input
                         type="number"
@@ -280,17 +298,7 @@ export default function VNextFinanceCreateInvoice() {
                         className="w-[110px]"
                       />
                     </div>
-                    <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">Retenue (sur TVA %)</label>
-                      <Input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={withholdingRate}
-                        onChange={e => setWithholdingRate(e.target.value)}
-                        className="w-[110px]"
-                      />
-                    </div>
+
                     <Input
                       placeholder="Note (facultatif)"
                       value={notes}
@@ -312,7 +320,7 @@ export default function VNextFinanceCreateInvoice() {
               <span>HT : <strong className="font-mono tabular-nums">{formatMoney(totalRevenue)}</strong></span>
               <span>TVA : <strong className="font-mono tabular-nums">{formatMoney(taxCents)}</strong></span>
               <span>TTC : <strong className="font-mono tabular-nums">{formatMoney(totalTtc)}</strong></span>
-              <span>Retenue : <strong className="font-mono tabular-nums">{formatMoney(withholdingCents)}</strong></span>
+              <span className="text-muted-foreground">RAS TVA/IS calculée à la confirmation du règlement</span>
             </div>
           )}
         </>

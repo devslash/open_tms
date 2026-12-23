@@ -3,6 +3,7 @@ import { ApproveInvoiceCommandHandler, APPROVE_INVOICE } from '../../commands/in
 import { SendInvoiceCommandHandler, SEND_INVOICE } from '../../commands/invoices/SendInvoiceCommand';
 import { RecordPaymentCommandHandler, RECORD_PAYMENT } from '../../commands/invoices/RecordPaymentCommand';
 import { VoidInvoiceCommandHandler, VOID_INVOICE } from '../../commands/invoices/VoidInvoiceCommand';
+import { ConfirmClientSettlementCommandHandler, CONFIRM_CLIENT_SETTLEMENT } from '../../commands/invoices/ConfirmClientSettlementCommand';
 import { EVENT_TYPES } from '../../events/eventTypes';
 import { createTestCommand, mockEventBus } from '../helpers/testUtils';
 
@@ -68,6 +69,81 @@ const mockPrisma = {
 
 describe('Invoice Command Handlers', () => {
   beforeEach(() => jest.clearAllMocks());
+
+  describe('ConfirmClientSettlementCommandHandler', () => {
+    const rasInvoice = {
+      ...mockInvoice,
+      subtotalCents: 10000000, taxCents: 2000000, totalCents: 12000000,
+      paidCents: 0, balanceCents: 12000000, status: 'sent',
+      customerType: 'company', serviceNature: 'transport',
+      customer: {
+        id: 'cust-1', name: 'Acme Corp', customerType: 'company',
+        withholdsVat: true, taxCertificateValidUntil: new Date('2027-01-01T00:00:00.000Z'),
+      },
+    };
+
+    const makePrisma = (invoice: any) => {
+      const tx = {
+        ...mockTx,
+        invoice: { ...mockTx.invoice, findFirst: jest.fn().mockResolvedValue(invoice) },
+        payment: { create: jest.fn().mockResolvedValue({ id: 'pay-2' }) },
+      };
+      return { tx, prisma: { $transaction: jest.fn((fn: Function) => fn(tx)), domainEventLog: { findFirst: jest.fn().mockResolvedValue(null) } } as any };
+    };
+
+    it('records the cash, withholds 75 % of the VAT and closes the invoice', async () => {
+      const { tx, prisma } = makePrisma(rasInvoice);
+      const { bus } = mockEventBus();
+      const handler = new ConfirmClientSettlementCommandHandler(prisma, bus);
+
+      const result = await handler.execute(
+        createTestCommand(CONFIRM_CLIENT_SETTLEMENT, { invoiceId: 'inv-1', amountCents: 10500000 }),
+      );
+
+      expect(result.success).toBe(true);
+      expect(tx.payment.create).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ rasVatCents: 1500000, rasIsCents: 0 }),
+      }));
+      expect(tx.invoice.update).toHaveBeenCalledWith(expect.objectContaining({
+        where: { id: 'inv-1', orgId: 'test-org' },
+        data: expect.objectContaining({
+          status: 'paid', rasVatCents: 1500000, vatCapturedCents: 500000,
+          netToPayCents: 10500000, balanceCents: 0,
+        }),
+      }));
+      expect(result.events.map(e => e.type)).toContain(EVENT_TYPES.INVOICE_SETTLEMENT_CONFIRMED);
+    });
+
+    it('applies no withholding for an individual', async () => {
+      const { tx, prisma } = makePrisma({
+        ...rasInvoice,
+        customerType: 'individual',
+        customer: { ...rasInvoice.customer, customerType: 'individual' },
+      });
+      const { bus } = mockEventBus();
+      const handler = new ConfirmClientSettlementCommandHandler(prisma, bus);
+
+      await handler.execute(createTestCommand(CONFIRM_CLIENT_SETTLEMENT, { invoiceId: 'inv-1', amountCents: 12000000 }));
+
+      expect(tx.payment.create).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ rasVatCents: 0, rasIsCents: 0 }),
+      }));
+    });
+
+    it('treats another org\'s invoice as not found', async () => {
+      const { tx, prisma } = makePrisma(null);
+      const { bus } = mockEventBus();
+      const handler = new ConfirmClientSettlementCommandHandler(prisma, bus);
+
+      const result = await handler.execute(
+        createTestCommand(CONFIRM_CLIENT_SETTLEMENT, { invoiceId: 'inv-1', amountCents: 100 }, { orgId: 'other-org' }),
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe('Invoice not found');
+      expect(tx.payment.create).not.toHaveBeenCalled();
+    });
+  });
 
   describe('org scoping', () => {
     const txNoInvoice = { ...mockTx, invoice: { ...mockTx.invoice, findFirst: jest.fn().mockResolvedValue(null) } } as any;

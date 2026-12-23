@@ -6,7 +6,28 @@ import { Command } from '../types.js';
 
 export const UPDATE_CUSTOMER = 'customer.update';
 
-export class UpdateCustomerCommandHandler extends BaseCommandHandler<{ id: string; data: { name?: string; contactEmail?: string } }, { id: string }> {
+export interface UpdateCustomerData {
+  name?: string;
+  contactEmail?: string;
+  billingEmail?: string;
+  currency?: string;
+  paymentTermsDays?: number;
+  creditLimitCents?: number | null;
+  invoiceConsolidation?: string;
+  autoInvoice?: boolean;
+  taxId?: string | null;
+  customerType?: string;
+  withholdsVat?: boolean;
+  annualRevenueMad?: number | null;
+  taxCertificateValidUntil?: string | null;
+}
+
+export interface UpdateCustomerPayload {
+  id: string;
+  data: UpdateCustomerData;
+}
+
+export class UpdateCustomerCommandHandler extends BaseCommandHandler<UpdateCustomerPayload, { id: string }> {
   readonly commandType = UPDATE_CUSTOMER;
 
   constructor(prisma: PrismaClient, eventBus: PgBossEventBus) {
@@ -14,12 +35,21 @@ export class UpdateCustomerCommandHandler extends BaseCommandHandler<{ id: strin
   }
 
   protected async handle(
-    command: Command<{ id: string; data: { name?: string; contactEmail?: string } }>,
+    command: Command<UpdateCustomerPayload>,
     tx: TransactionClient,
     emit: EmitFn
   ): Promise<{ id: string }> {
     const { id, data } = command.payload;
-    const updated = await tx.customer.update({ where: { id, orgId: command.orgId }, data });
+    const { taxCertificateValidUntil, ...rest } = data;
+    const updated = await tx.customer.update({
+      where: { id, orgId: command.orgId },
+      data: {
+        ...rest,
+        ...(taxCertificateValidUntil !== undefined && {
+          taxCertificateValidUntil: taxCertificateValidUntil ? new Date(taxCertificateValidUntil) : null,
+        }),
+      },
+    });
 
     emit(this.createEvent(command, {
       type: EVENT_TYPES.CUSTOMER_UPDATED,

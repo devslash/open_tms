@@ -29,6 +29,7 @@ import { RecordCarrierPaymentCommandHandler } from '../../commands/carrierInvoic
 import { ApproveInvoiceCommandHandler } from '../../commands/invoices/ApproveInvoiceCommand.js';
 import { SendInvoiceCommandHandler } from '../../commands/invoices/SendInvoiceCommand.js';
 import { RecordPaymentCommandHandler } from '../../commands/invoices/RecordPaymentCommand.js';
+import { ConfirmClientSettlementCommandHandler } from '../../commands/invoices/ConfirmClientSettlementCommand.js';
 import { VoidInvoiceCommandHandler } from '../../commands/invoices/VoidInvoiceCommand.js';
 
 export function registerFinanceDependencies(prisma: PrismaClient): void {
@@ -89,6 +90,7 @@ export function registerFinanceCommandHandlers(bus: CommandBus, deps: CommandHan
   bus.register(new ApproveInvoiceCommandHandler(prisma, eventBus));
   bus.register(new SendInvoiceCommandHandler(prisma, eventBus));
   bus.register(new RecordPaymentCommandHandler(prisma, eventBus));
+  bus.register(new ConfirmClientSettlementCommandHandler(prisma, eventBus));
   bus.register(new VoidInvoiceCommandHandler(prisma, eventBus));
 
   // Carrier invoice commands

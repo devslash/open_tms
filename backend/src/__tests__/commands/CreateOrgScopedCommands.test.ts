@@ -67,7 +67,7 @@ describe('CreateCustomerCommandHandler — orgId plumbing', () => {
     );
 
     expect(tx.customer.create).toHaveBeenCalledWith({
-      data: { orgId: 'org-explicit', name: 'Acme', contactEmail: 'jane@acme.com' },
+      data: expect.objectContaining({ orgId: 'org-explicit', name: 'Acme', contactEmail: 'jane@acme.com' }),
     });
   });
 

@@ -10,6 +10,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
+import { computeRas } from '@open-tms/shared';
 
 const prisma = new PrismaClient();
 
@@ -67,28 +68,40 @@ async function main() {
 
   // ── Customers ──────────────────────────────────────────────────────────
   const customerSeed = [
-    { name: 'Atlas Distribution SARL', email: 'facturation@atlas-dist.ma', currency: 'MAD', country: 'MA' },
-    { name: 'Maroc Fresh Export', email: 'compta@marocfresh.ma', currency: 'EUR', country: 'MA' },
-    { name: 'Sahara Mining SA', email: 'finance@sahara-mining.ma', currency: 'MAD', country: 'MA' },
-    { name: 'Medina Retail Group', email: 'achats@medina-retail.ma', currency: 'MAD', country: 'MA' },
-    { name: 'Euromed Import', email: 'billing@euromed.fr', currency: 'EUR', country: 'FR' },
-    { name: 'Sahel Trading', email: 'compta@sahel-trading.sn', currency: 'XOF', country: 'SN' },
+    { name: 'Atlas Distribution SARL', email: 'facturation@atlas-dist.ma', currency: 'MAD', country: 'MA', type: 'company', withholds: false, certDays: null as number | null, ca: 120_000_000 },
+    { name: 'Maroc Fresh Export', email: 'compta@marocfresh.ma', currency: 'EUR', country: 'MA', type: 'company', withholds: true, certDays: 180 as number | null, ca: 700_000_000 },
+    { name: 'Sahara Mining SA', email: 'finance@sahara-mining.ma', currency: 'MAD', country: 'MA', type: 'factory', withholds: true, certDays: null as number | null, ca: 900_000_000 },
+    { name: 'Medina Retail Group', email: 'achats@medina-retail.ma', currency: 'MAD', country: 'MA', type: 'company', withholds: true, certDays: 60 as number | null, ca: 650_000_000 },
+    { name: 'Euromed Import', email: 'billing@euromed.fr', currency: 'EUR', country: 'FR', type: 'company', withholds: false, certDays: null as number | null, ca: 80_000_000 },
+    { name: 'Sahel Trading', email: 'compta@sahel-trading.sn', currency: 'XOF', country: 'SN', type: 'company', withholds: false, certDays: null as number | null, ca: 40_000_000 },
   ];
 
-  const customers: Record<string, { id: string; name: string }> = {};
+  const customers: Record<string, {
+    id: string; name: string; customerType: string; withholdsVat: boolean; taxCertificateValidUntil: Date | null;
+  }> = {};
   for (const c of customerSeed) {
+    const profile = {
+      customerType: c.type,
+      withholdsVat: c.withholds,
+      taxCertificateValidUntil: c.certDays != null ? at(c.certDays) : null,
+      annualRevenueMad: c.ca,
+    };
     const existing = await prisma.customer.findFirst({ where: { orgId, name: c.name } });
-    customers[c.name] = existing ?? await prisma.customer.create({
-      data: {
-        orgId,
-        name: c.name,
-        contactEmail: c.email,
-        billingEmail: c.email,
-        currency: c.currency,
-        billingCountry: c.country,
-        paymentTermsDays: 30,
-      },
-    });
+    const row = existing
+      ? await prisma.customer.update({ where: { id: existing.id }, data: profile })
+      : await prisma.customer.create({
+        data: {
+          orgId,
+          name: c.name,
+          contactEmail: c.email,
+          billingEmail: c.email,
+          currency: c.currency,
+          billingCountry: c.country,
+          paymentTermsDays: 30,
+          ...profile,
+        },
+      });
+    customers[c.name] = { id: row.id, name: row.name, ...profile };
   }
 
   // ── Carriers (transporteurs) ───────────────────────────────────────────
@@ -588,18 +601,34 @@ async function main() {
       }
       const taxCents = Math.round((subtotal * trip.invoice.taxRate) / 100);
       const totalCents = subtotal + taxCents;
-      const withholdingCents = Math.round((taxCents * trip.invoice.withholdingRate) / 100);
+      const profile = customers[trip.customer];
+      const ras = computeRas({
+        customerType: profile.customerType,
+        withholdsVat: profile.withholdsVat,
+        certificateValidUntil: profile.taxCertificateValidUntil,
+        subtotalCents: subtotal,
+        taxCents,
+        serviceNature: 'transport',
+      });
       const invoice = await prisma.invoice.create({
         data: {
           orgId,
           invoiceNumber: trip.invoice.number,
-          customerId: customers[trip.customer].id,
+          customerId: profile.id,
           status: trip.invoice.paidCents ? 'partial_paid' : 'sent',
           subtotalCents: subtotal,
           taxCents,
           taxRate: trip.invoice.taxRate,
           exchangeRate: trip.invoice.exchangeRate,
-          withholdingCents,
+          customerType: profile.customerType,
+          serviceNature: 'transport',
+          rasVatRate: ras.rasVatRate,
+          rasVatCents: ras.rasVatCents,
+          rasIsRate: ras.rasIsRate,
+          rasIsCents: ras.rasIsCents,
+          netToPayCents: ras.netToPayCents,
+          vatDeferredCents: ras.rasVatRate > 0 ? taxCents : 0,
+          withholdingCents: ras.rasVatCents + ras.rasIsCents,
           totalCents,
           paidCents: trip.invoice.paidCents ?? 0,
           balanceCents: totalCents - (trip.invoice.paidCents ?? 0),
@@ -635,6 +664,36 @@ async function main() {
         });
       }
     }
+  }
+
+  // Reconcile the RAS of demo invoices created by an earlier run.
+  for (const trip of trips) {
+    if (!trip.invoice) continue;
+    const invoice = await prisma.invoice.findFirst({ where: { orgId, invoiceNumber: trip.invoice.number } });
+    if (!invoice) continue;
+    const profile = customers[trip.customer];
+    const ras = computeRas({
+      customerType: profile.customerType,
+      withholdsVat: profile.withholdsVat,
+      certificateValidUntil: profile.taxCertificateValidUntil,
+      subtotalCents: invoice.subtotalCents,
+      taxCents: invoice.taxCents,
+      serviceNature: 'transport',
+    });
+    await prisma.invoice.update({
+      where: { id: invoice.id },
+      data: {
+        customerType: profile.customerType,
+        serviceNature: 'transport',
+        rasVatRate: ras.rasVatRate,
+        rasVatCents: ras.rasVatCents,
+        rasIsRate: ras.rasIsRate,
+        rasIsCents: ras.rasIsCents,
+        netToPayCents: ras.netToPayCents,
+        withholdingCents: ras.rasVatCents + ras.rasIsCents,
+        vatDeferredCents: ras.rasVatRate > 0 ? invoice.taxCents : 0,
+      },
+    });
   }
 
   const counts = {

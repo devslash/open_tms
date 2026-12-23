@@ -9,6 +9,17 @@ export const CREATE_CUSTOMER = 'customer.create';
 export interface CreateCustomerPayload {
   name: string;
   contactEmail?: string;
+  billingEmail?: string;
+  currency?: string;
+  paymentTermsDays?: number;
+  creditLimitCents?: number | null;
+  invoiceConsolidation?: string;
+  autoInvoice?: boolean;
+  taxId?: string | null;
+  customerType?: string;
+  withholdsVat?: boolean;
+  annualRevenueMad?: number | null;
+  taxCertificateValidUntil?: string | null;
   // Multi-tenancy: route handlers thread req.user.organizationId in here so
   // the row lands scoped on first write. Optional in the type for parity
   // with legacy callers (seed scripts, tests) that don't have a JWT.
@@ -27,7 +38,7 @@ export class CreateCustomerCommandHandler extends BaseCommandHandler<CreateCusto
     tx: TransactionClient,
     emit: EmitFn
   ): Promise<{ id: string; name: string }> {
-    const { name, contactEmail, orgId } = command.payload;
+    const { name, contactEmail, orgId, ...extra } = command.payload;
     // Prefer the explicit payload value over command.orgId so callers can
     // override (e.g. system actor creating on behalf of a tenant); fall
     // through to command.orgId for the standard JWT path. Customer.orgId
@@ -38,7 +49,24 @@ export class CreateCustomerCommandHandler extends BaseCommandHandler<CreateCusto
       throw new Error('orgId is required to create a Customer (multi-tenancy)');
     }
     const customer = await tx.customer.create({
-      data: { name, contactEmail, orgId: resolvedOrgId },
+      data: {
+        name,
+        contactEmail,
+        orgId: resolvedOrgId,
+        billingEmail: extra.billingEmail,
+        currency: extra.currency,
+        paymentTermsDays: extra.paymentTermsDays,
+        creditLimitCents: extra.creditLimitCents ?? undefined,
+        invoiceConsolidation: extra.invoiceConsolidation,
+        autoInvoice: extra.autoInvoice,
+        taxId: extra.taxId ?? undefined,
+        customerType: extra.customerType ?? 'company',
+        withholdsVat: extra.withholdsVat ?? false,
+        annualRevenueMad: extra.annualRevenueMad ?? undefined,
+        taxCertificateValidUntil: extra.taxCertificateValidUntil
+          ? new Date(extra.taxCertificateValidUntil)
+          : undefined,
+      },
     });
 
     emit(this.createEvent(command, {

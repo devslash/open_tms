@@ -10,6 +10,21 @@ import { ARCHIVE_CUSTOMER } from '../commands/customers/ArchiveCustomerCommand.j
 import { registerOrgScope } from '../auth/orgScopeMiddleware.js';
 import { guardWrites } from '../auth/guardWrites.js';
 
+const customerOptionalFields = {
+  contactEmail: z.string().email().optional(),
+  billingEmail: z.string().email().optional(),
+  currency: z.string().min(3).max(3).optional(),
+  paymentTermsDays: z.number().int().nonnegative().optional(),
+  creditLimitCents: z.number().int().nonnegative().nullable().optional(),
+  invoiceConsolidation: z.enum(['per_shipment', 'weekly', 'monthly']).optional(),
+  autoInvoice: z.boolean().optional(),
+  taxId: z.string().nullable().optional(),
+  customerType: z.enum(['individual', 'company', 'factory', 'other']).optional(),
+  withholdsVat: z.boolean().optional(),
+  annualRevenueMad: z.number().int().nonnegative().nullable().optional(),
+  taxCertificateValidUntil: z.string().nullable().optional(),
+};
+
 export async function customerRoutes(server: FastifyInstance) {
   const customersRepo = container.resolve<ICustomersRepository>(TOKENS.ICustomersRepository);
   const commandBus = container.resolve<ICommandBus>(TOKENS.ICommandBus);
@@ -30,7 +45,7 @@ export async function customerRoutes(server: FastifyInstance) {
   server.post('/api/v1/customers', async (req: FastifyRequest, reply: FastifyReply) => {
     const body = z.object({
       name: z.string().min(1),
-      contactEmail: z.string().email().optional()
+      ...customerOptionalFields,
     }).parse((req as any).body);
 
     const orgId = req.orgId!;
@@ -69,7 +84,7 @@ export async function customerRoutes(server: FastifyInstance) {
     const { id } = req.params as { id: string };
     const body = z.object({
       name: z.string().min(1).optional(),
-      contactEmail: z.string().email().optional()
+      ...customerOptionalFields,
     }).parse((req as any).body);
 
     const orgId = req.orgId!;

@@ -3,6 +3,7 @@ import { PgBossEventBus } from '../../events/PgBossEventBus.js';
 import { EVENT_TYPES } from '../../events/eventTypes.js';
 import { BaseCommandHandler, TransactionClient, EmitFn } from '../BaseCommandHandler.js';
 import { Command } from '../types.js';
+import { computeRas } from '@open-tms/shared';
 
 export interface CreateInvoicePayload {
   customerId: string;
@@ -15,8 +16,10 @@ export interface CreateInvoicePayload {
   currency?: string;
   /** Exchange rate from the charges' currency to the invoice currency. */
   exchangeRate?: number;
-  /** Withholding rate in percent, applied to the VAT amount. */
+  /** Withholding rate in percent, applied to the VAT amount (legacy, unused). */
   withholdingRate?: number;
+  /** transport | honoraires | commission | intellectuel | technique | autre. */
+  serviceNature?: string;
 }
 
 export const CREATE_INVOICE = 'invoice.create';
@@ -38,7 +41,10 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
     // Get customer
     const customer = await tx.customer.findFirst({
       where: { id: payload.customerId, orgId: command.orgId },
-      select: { id: true, name: true, paymentTermsDays: true, currency: true },
+      select: {
+        id: true, name: true, paymentTermsDays: true, currency: true,
+        customerType: true, withholdsVat: true, taxCertificateValidUntil: true,
+      },
     });
     if (!customer) throw new Error('Customer not found');
 
@@ -70,8 +76,17 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
     const taxRate = payload.taxRate ?? 0;
     const taxCents = Math.round((subtotalCents * taxRate) / 100);
     const totalCents = subtotalCents + taxCents;
-    // Retenue à la source: a share of the VAT, not of the total.
-    const withholdingCents = Math.round((taxCents * (payload.withholdingRate ?? 0)) / 100);
+    // RAS TVA / RAS IS: computed from the client's profile and the invoice
+    // date. Provisional here (issue date); recomputed at settlement.
+    const ras = computeRas({
+      customerType: customer.customerType,
+      withholdsVat: customer.withholdsVat,
+      certificateValidUntil: customer.taxCertificateValidUntil,
+      subtotalCents,
+      taxCents,
+      serviceNature: payload.serviceNature,
+    });
+    const withholdingCents = ras.rasVatCents + ras.rasIsCents;
 
     // Invoice number: YYYY + 4-digit sequence (e.g. 20260001).
     const today = new Date();
@@ -102,6 +117,15 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
         taxRate: payload.taxRate ?? null,
         exchangeRate,
         withholdingCents,
+        customerType: customer.customerType,
+        serviceNature: payload.serviceNature ?? null,
+        rasVatRate: ras.rasVatRate,
+        rasVatCents: ras.rasVatCents,
+        rasIsRate: ras.rasIsRate,
+        rasIsCents: ras.rasIsCents,
+        netToPayCents: ras.netToPayCents,
+        vatDeferredCents: ras.rasVatRate > 0 ? taxCents : 0,
+        vatCapturedCents: 0,
         totalCents,
         paidCents: 0,
         balanceCents: totalCents,
