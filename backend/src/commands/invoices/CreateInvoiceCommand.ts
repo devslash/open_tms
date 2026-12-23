@@ -9,6 +9,12 @@ export interface CreateInvoicePayload {
   shipmentIds: string[];
   notes?: string;
   internalNotes?: string;
+  /** VAT rate in percent, e.g. 20. Configurable per invoice. */
+  taxRate?: number;
+  /** Exchange rate to the organisation's base currency. */
+  exchangeRate?: number;
+  /** Withholding rate in percent, applied to the VAT amount. */
+  withholdingRate?: number;
 }
 
 export const CREATE_INVOICE = 'invoice.create';
@@ -49,19 +55,23 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
     }
 
     const subtotalCents = charges.reduce((sum: number, c: any) => sum + c.amountCents, 0);
-    const totalCents = subtotalCents;
+    const taxRate = payload.taxRate ?? 0;
+    const taxCents = Math.round((subtotalCents * taxRate) / 100);
+    const totalCents = subtotalCents + taxCents;
+    const withholdingCents = Math.round((taxCents * (payload.withholdingRate ?? 0)) / 100);
     const currency = charges[0].currency;
 
-    // Generate invoice number
+    // Invoice number: YYYY + 4-digit sequence (e.g. 20260001).
     const today = new Date();
-    const dateStr = today.toISOString().slice(0, 10).replace(/-/g, '');
-    const prefix = `INV-${dateStr}-`;
+    const prefix = `${today.getFullYear()}`;
     const latest = await tx.invoice.findFirst({
       where: { orgId: command.orgId, invoiceNumber: { startsWith: prefix } },
       orderBy: { invoiceNumber: 'desc' },
       select: { invoiceNumber: true },
     });
-    const seq = latest ? parseInt(latest.invoiceNumber.slice(prefix.length), 10) + 1 : 1;
+    const seq = latest && latest.invoiceNumber.length === prefix.length + 4
+      ? parseInt(latest.invoiceNumber.slice(prefix.length), 10) + 1
+      : 1;
     const invoiceNumber = `${prefix}${String(seq).padStart(4, '0')}`;
 
     const issueDate = new Date();
@@ -76,7 +86,10 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
         customerId: payload.customerId,
         status: 'draft',
         subtotalCents,
-        taxCents: 0,
+        taxCents,
+        taxRate: payload.taxRate ?? null,
+        exchangeRate: payload.exchangeRate ?? null,
+        withholdingCents,
         totalCents,
         paidCents: 0,
         balanceCents: totalCents,
@@ -110,6 +123,12 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
       data: { status: 'invoiced' },
     });
 
+    // Link every billed trip to its invoice (Voyage -> Facture).
+    await tx.shipment.updateMany({
+      where: { id: { in: payload.shipmentIds }, orgId: command.orgId },
+      data: { invoiceId: invoice.id },
+    });
+
     // Update shipment billing status
     const shipmentIds = [...new Set(charges.map((c: any) => c.shipmentId).filter(Boolean) as string[])];
     await tx.shipmentFinancialSummary.updateMany({
@@ -127,6 +146,8 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
         customerId: payload.customerId,
         customerName: customer.name,
         totalCents,
+        taxCents,
+        withholdingCents,
         currency,
         shipmentCount: shipmentIds.length,
         lineItemCount: charges.length,

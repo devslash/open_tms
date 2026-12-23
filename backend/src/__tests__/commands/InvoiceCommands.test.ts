@@ -21,10 +21,10 @@ const mockCharge = {
   status: 'approved', freightClass: null,
 };
 
-const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+const yearStr = String(new Date().getFullYear());
 
 const mockInvoice = {
-  id: 'inv-1', orgId: 'test-org', invoiceNumber: `INV-${todayStr}-0001`,
+  id: 'inv-1', orgId: 'test-org', invoiceNumber: `${yearStr}0001`,
   customerId: 'cust-1', status: 'draft',
   subtotalCents: 150000, taxCents: 0, totalCents: 150000,
   paidCents: 0, balanceCents: 150000, currency: 'USD',
@@ -53,6 +53,9 @@ const mockTx = {
     create: jest.fn().mockResolvedValue({ id: 'pay-1', amountCents: 150000 }),
   },
   shipmentFinancialSummary: {
+    updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+  },
+  shipment: {
     updateMany: jest.fn().mockResolvedValue({ count: 1 }),
   },
   domainEventLog: { create: jest.fn().mockResolvedValue({}) },
@@ -114,7 +117,7 @@ describe('Invoice Command Handlers', () => {
       );
 
       expect(result.success).toBe(true);
-      expect(result.data?.invoiceNumber).toBe(`INV-${todayStr}-0001`);
+      expect(result.data?.invoiceNumber).toBe(`${yearStr}0001`);
       expect(result.events).toHaveLength(1);
       expect(result.events[0].type).toBe(EVENT_TYPES.INVOICE_CREATED);
       expect(result.events[0].payload).toEqual(

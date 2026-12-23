@@ -59,6 +59,9 @@ interface InvoiceData {
   customer: { id: string; name: string; billingEmail?: string; contactEmail?: string };
   subtotalCents: number;
   taxCents: number;
+  taxRate?: number | string | null;
+  exchangeRate?: number | string | null;
+  withholdingCents?: number;
   totalCents: number;
   paidCents: number;
   balanceCents: number;
@@ -75,11 +78,11 @@ interface InvoiceData {
 }
 
 function formatMoney(cents: number): string {
-  return `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function formatDate(d?: string): string {
   if (!d) return '-';
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(d).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' | 'muted';
@@ -300,27 +303,45 @@ export default function VNextFinanceInvoiceDetail() {
             <div className="border-t p-5">
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="font-semibold">Subtotal</span>
+                  <span className="font-semibold">Sous-total</span>
                   <span className="font-mono tabular-nums font-semibold">{formatMoney(i.subtotalCents)}</span>
                 </div>
+                {i.taxRate != null && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Taux de TVA</span>
+                    <span>{Number(i.taxRate).toLocaleString('fr-FR')} %</span>
+                  </div>
+                )}
                 {i.taxCents > 0 && (
                   <div className="flex justify-between">
-                    <span>Tax</span>
+                    <span>TVA</span>
                     <span className="font-mono tabular-nums">{formatMoney(i.taxCents)}</span>
                   </div>
                 )}
+                {i.exchangeRate != null && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Taux de change</span>
+                    <span>{Number(i.exchangeRate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })}</span>
+                  </div>
+                )}
+                {!!i.withholdingCents && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Retenue à la source (sur TVA)</span>
+                    <span className="font-mono tabular-nums">{formatMoney(i.withholdingCents)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-base">
-                  <span className="font-bold">Total</span>
+                  <span className="font-bold">Total TTC</span>
                   <span className="font-mono tabular-nums font-bold">{formatMoney(i.totalCents)}</span>
                 </div>
                 {i.paidCents > 0 && (
                   <div className="flex justify-between text-success">
-                    <span>Paid</span>
+                    <span>Payé</span>
                     <span className="font-mono tabular-nums">-{formatMoney(i.paidCents)}</span>
                   </div>
                 )}
                 <div className={cn('flex justify-between font-bold', i.balanceCents > 0 ? 'text-destructive' : 'text-success')}>
-                  <span>Balance Due</span>
+                  <span>Solde dû</span>
                   <span className="font-mono tabular-nums">{formatMoney(i.balanceCents)}</span>
                 </div>
               </div>
@@ -330,7 +351,7 @@ export default function VNextFinanceInvoiceDetail() {
           {i.payments.length > 0 && (
             <Card>
               <div className="p-5">
-                <h2 className="text-lg font-semibold">Payment History</h2>
+                <h2 className="text-lg font-semibold">Historique des paiements</h2>
               </div>
               <Separator />
               <Table>

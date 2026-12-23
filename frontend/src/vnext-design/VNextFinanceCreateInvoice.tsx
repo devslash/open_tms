@@ -40,11 +40,11 @@ interface ReadyShipment {
 }
 
 function formatMoney(cents: number): string {
-  return `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function formatDate(d?: string | null): string {
   if (!d) return '-';
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(d).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 export default function VNextFinanceCreateInvoice() {
@@ -56,6 +56,9 @@ export default function VNextFinanceCreateInvoice() {
   const [customerFilter, setCustomerFilter] = useState('all');
   const [creating, setCreating] = useState(false);
   const [notes, setNotes] = useState('');
+  const [taxRate, setTaxRate] = useState('');
+  const [exchangeRate, setExchangeRate] = useState('');
+  const [withholdingRate, setWithholdingRate] = useState('');
 
   useEffect(() => {
     fetch(`${API_URL}/api/v1/invoices/ready-to-invoice`)
@@ -87,6 +90,9 @@ export default function VNextFinanceCreateInvoice() {
 
   const selectedShipments = shipments.filter(s => selected.has(s.shipmentId));
   const totalRevenue = selectedShipments.reduce((s, sh) => s + sh.totalRevenueCents, 0);
+  const taxCents = Math.round((totalRevenue * (Number(taxRate) || 0)) / 100);
+  const totalTtc = totalRevenue + taxCents;
+  const withholdingCents = Math.round((taxCents * (Number(withholdingRate) || 0)) / 100);
 
   const selectedCustomers = [...new Set(selectedShipments.map(s => s.customerId))];
   const canCreate = selected.size > 0 && selectedCustomers.length === 1;
@@ -101,6 +107,9 @@ export default function VNextFinanceCreateInvoice() {
           customerId: selectedCustomers[0],
           shipmentIds: [...selected],
           notes: notes || undefined,
+          taxRate: taxRate ? Number(taxRate) : undefined,
+          exchangeRate: exchangeRate ? Number(exchangeRate) : undefined,
+          withholdingRate: withholdingRate ? Number(withholdingRate) : undefined,
         }),
       });
       const json = await res.json();
@@ -114,7 +123,7 @@ export default function VNextFinanceCreateInvoice() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
@@ -131,23 +140,23 @@ export default function VNextFinanceCreateInvoice() {
     <div className="space-y-6">
       <div className="flex items-center gap-2 text-sm">
         <Button variant="ghost" size="sm" onClick={() => navigate('/finance/invoices')}>
-          <ArrowLeft className="h-4 w-4" /> Invoices
+          <ArrowLeft className="h-4 w-4" /> Factures
         </Button>
-        <span className="text-muted-foreground">/ Create Invoice</span>
+        <span className="text-muted-foreground">/ Nouvelle facture</span>
       </div>
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Create Invoice</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Select delivered shipments with approved charges to invoice</p>
+          <h1 className="text-3xl font-bold tracking-tight">Nouvelle facture</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Sélectionnez des voyages livrés avec des frais validés à facturer</p>
         </div>
       </div>
 
       {shipments.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
           <Receipt className="h-10 w-10" />
-          <h3 className="text-base font-medium">No shipments ready to invoice</h3>
-          <p className="max-w-md text-sm">Shipments are marked as ready to invoice when they are delivered and have approved revenue charges.</p>
+          <h3 className="text-base font-medium">Aucun voyage prêt à facturer</h3>
+          <p className="max-w-md text-sm">Un voyage est prêt à facturer lorsqu’il est livré et possède des frais de vente validés.</p>
         </div>
       ) : (
         <>
@@ -161,13 +170,13 @@ export default function VNextFinanceCreateInvoice() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Customers</SelectItem>
+                  <SelectItem value="all">Tous les clients</SelectItem>
                   {customers.map(([id, name]) => (
                     <SelectItem key={id} value={id}>{name}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <span className="text-sm text-muted-foreground">{filtered.length} shipments ready</span>
+              <span className="text-sm text-muted-foreground">{filtered.length} voyages prêts</span>
             </div>
 
             <Table>
@@ -181,11 +190,11 @@ export default function VNextFinanceCreateInvoice() {
                       onChange={selectAll}
                     />
                   </TableHead>
-                  <TableHead>Shipment</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead className="text-right">Revenue</TableHead>
-                  <TableHead className="text-right">Charges</TableHead>
-                  <TableHead>Delivered</TableHead>
+                  <TableHead>Voyage</TableHead>
+                  <TableHead>Client</TableHead>
+                  <TableHead className="text-right">Montant HT</TableHead>
+                  <TableHead className="text-right">Frais</TableHead>
+                  <TableHead>Livré le</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -221,28 +230,72 @@ export default function VNextFinanceCreateInvoice() {
               <CardContent className="p-5">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <strong>{selected.size} shipment{selected.size > 1 ? 's' : ''} selected</strong>
+                    <strong>{selected.size} voyage{selected.size > 1 ? 's' : ''} sélectionné{selected.size > 1 ? 's' : ''}</strong>
                     <span className="text-muted-foreground">|</span>
                     <strong className="text-lg font-mono tabular-nums">{formatMoney(totalRevenue)}</strong>
                     {selectedCustomers.length > 1 && (
-                      <Badge variant="destructive">Multiple customers - select only one</Badge>
+                      <Badge variant="destructive">Plusieurs clients - n’en sélectionner qu’un</Badge>
                     )}
                   </div>
-                  <div className="flex items-end gap-2">
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">TVA (%)</label>
+                      <Input
+                        type="number"
+                        min="0"
+                        max="100"
+                        placeholder="ex. 20"
+                        value={taxRate}
+                        onChange={e => setTaxRate(e.target.value)}
+                        className="w-[100px]"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Taux de change</label>
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.0001"
+                        placeholder="1,0000"
+                        value={exchangeRate}
+                        onChange={e => setExchangeRate(e.target.value)}
+                        className="w-[110px]"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Retenue (sur TVA %)</label>
+                      <Input
+                        type="number"
+                        min="0"
+                        max="100"
+                        value={withholdingRate}
+                        onChange={e => setWithholdingRate(e.target.value)}
+                        className="w-[110px]"
+                      />
+                    </div>
                     <Input
-                      placeholder="Invoice notes (optional)"
+                      placeholder="Note (facultatif)"
                       value={notes}
                       onChange={e => setNotes(e.target.value)}
-                      className="w-[250px]"
+                      className="w-[220px]"
                     />
                     <Button onClick={createInvoice} disabled={!canCreate || creating}>
                       <Receipt className="h-4 w-4" />
-                      {creating ? 'Creating...' : 'Create Invoice'}
+                      {creating ? 'Création…' : 'Créer la facture'}
                     </Button>
                   </div>
                 </div>
               </CardContent>
             </Card>
+          )}
+
+          {selected.size > 0 && (
+            <div className="flex flex-wrap gap-6 rounded-md border border-border bg-card px-5 py-3 text-sm">
+              <span>HT : <strong className="font-mono tabular-nums">{formatMoney(totalRevenue)}</strong></span>
+              <span>TVA : <strong className="font-mono tabular-nums">{formatMoney(taxCents)}</strong></span>
+              <span>TTC : <strong className="font-mono tabular-nums">{formatMoney(totalTtc)}</strong></span>
+              <span>Retenue : <strong className="font-mono tabular-nums">{formatMoney(withholdingCents)}</strong></span>
+            </div>
           )}
         </>
       )}

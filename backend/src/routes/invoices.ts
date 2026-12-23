@@ -92,6 +92,9 @@ export async function invoiceRoutes(server: FastifyInstance) {
           shipmentIds: { type: 'array', items: { type: 'string' }, minItems: 1 },
           notes: { type: 'string' },
           internalNotes: { type: 'string' },
+          taxRate: { type: 'number' },
+          exchangeRate: { type: 'number' },
+          withholdingRate: { type: 'number' },
         },
       },
     },
@@ -101,6 +104,9 @@ export async function invoiceRoutes(server: FastifyInstance) {
       shipmentIds: z.array(z.string()).min(1),
       notes: z.string().optional(),
       internalNotes: z.string().optional(),
+      taxRate: z.number().min(0).max(100).optional(),
+      exchangeRate: z.number().positive().optional(),
+      withholdingRate: z.number().min(0).max(100).optional(),
     }).parse((req as any).body);
 
     try {
