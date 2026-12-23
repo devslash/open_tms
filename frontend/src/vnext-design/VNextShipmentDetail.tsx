@@ -2759,25 +2759,46 @@ export default function VNextShipmentDetail() {
           <Card>
             <CardContent className="divide-y divide-border p-0">
               <section className="space-y-2 p-4 text-sm">
-                <Detail label="Carrier" value={shipment.carrier?.name || '-'} />
-                <Detail label="PRO Number" value={shipment.proNumber || '-'} />
+                <Detail label="Transporteur" value={shipment.carrier?.name || '-'} />
+                <Detail label="N° PRO" value={shipment.proNumber || '-'} />
+                <Detail label="N° CMR" value={shipment.cmrNumber || '-'} />
                 <Detail label="Mode" value={shipment.serviceLevel || '-'} />
                 <Detail
-                  label="Lane"
+                  label="Camion"
+                  value={shipment.loads?.[0]?.vehicle
+                    ? `${shipment.loads[0].vehicle.plate} (${shipment.loads[0].vehicle.type})`
+                    : '-'}
+                />
+                <Detail label="Remorque" value={shipment.loads?.[0]?.trailer?.plate || '-'} />
+                <Detail label="Chauffeur" value={shipment.loads?.[0]?.driver?.name || '-'} />
+                <Detail
+                  label="Frais de déplacement"
+                  value={((shipment.travelExpensesCents || 0) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2 })}
+                />
+                <Detail
+                  label="Facture"
+                  value={shipment.invoice ? (
+                    <Link to={`/finance/invoices/${shipment.invoice.id}`} className="text-primary hover:underline">
+                      {shipment.invoice.invoiceNumber}
+                    </Link>
+                  ) : '-'}
+                />
+                <Detail
+                  label="Ligne"
                   value={
                     shipment.laneId ? (
                       <Link to={`/lanes/${shipment.laneId}`} className="text-primary hover:underline">
-                        {shipment.lane?.name || 'View Lane'}
+                        {shipment.lane?.name || 'Voir la ligne'}
                       </Link>
                     ) : '-'
                   }
                 />
                 {routeDeviation && (
                   <Detail
-                    label="Route Status"
+                    label="État du trajet"
                     value={
                       <Badge variant={routeDeviation.severity === 'critical' ? 'destructive' : 'warning'}>
-                        {(routeDeviation.deviationMeters / 1000).toFixed(1)} km off route
+                        {(routeDeviation.deviationMeters / 1000).toFixed(1)} km hors trajet
                       </Badge>
                     }
                   />
@@ -2787,7 +2808,7 @@ export default function VNextShipmentDetail() {
               {(shipment.deviceAssignments || []).length > 0 && (
                 <section className="space-y-2 p-4 text-sm">
                   <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Assigned Devices
+                    Appareils assignés
                   </span>
                   <div className="flex flex-wrap gap-3">
                     {shipment.deviceAssignments.map((a: any) => (
@@ -2806,7 +2827,7 @@ export default function VNextShipmentDetail() {
                             )}
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            Assigned {a.assignedAt ? new Date(a.assignedAt).toLocaleDateString() : '-'}
+                            Assigné le {a.assignedAt ? new Date(a.assignedAt).toLocaleDateString('fr-FR') : '-'}
                           </div>
                         </div>
                       </div>
@@ -2822,7 +2843,7 @@ export default function VNextShipmentDetail() {
                   </span>
                   {shipment.tempControlled && (
                     <Detail
-                      label="Temperature"
+                      label="Température"
                       value={`${shipment.tempMinC ?? '?'}°C to ${shipment.tempMaxC ?? '?'}°C`}
                     />
                   )}

@@ -310,6 +310,7 @@ export async function shipmentRoutes(server: FastifyInstance) {
         },
         carrier: true,
         loads: { include: { vehicle: true, trailer: true, driver: true } },
+        invoice: { select: { id: true, invoiceNumber: true, status: true } },
         consolidationShipment: { select: { consolidation: { select: { id: true, reference: true, status: true } } } },
         events: { orderBy: { eventTime: 'desc' } },
         deviceAssignments: {
