@@ -68,12 +68,12 @@ type Period = '7d' | '30d' | 'mtd' | 'qtd' | 'ytd';
 
 function formatCents(cents: number): string {
   if (Math.abs(cents) >= 100000000) {
-    return `$${(cents / 100000000).toFixed(1)}M`;
+    return `${(cents / 100000000).toFixed(1)} M`;
   }
   if (Math.abs(cents) >= 100000) {
-    return `$${(cents / 100000).toFixed(1)}K`;
+    return `${(cents / 100000).toFixed(1)} K`;
   }
-  return `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function trendInfo(change: number | null): { Icon: typeof TrendingUp; cls: string; text: string } | null {

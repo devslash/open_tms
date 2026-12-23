@@ -259,10 +259,18 @@ export default function VNextLocations() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All countries</SelectItem>
-              <SelectItem value="US">United States</SelectItem>
+              <SelectItem value="all">Tous les pays</SelectItem>
+              <SelectItem value="MA">Maroc</SelectItem>
+              <SelectItem value="ES">Espagne</SelectItem>
+              <SelectItem value="FR">France</SelectItem>
+              <SelectItem value="SN">Sénégal</SelectItem>
+              <SelectItem value="CI">Côte d’Ivoire</SelectItem>
+              <SelectItem value="MR">Mauritanie</SelectItem>
+              <SelectItem value="TN">Tunisie</SelectItem>
+              <SelectItem value="DZ">Algérie</SelectItem>
+              <SelectItem value="US">États-Unis</SelectItem>
               <SelectItem value="CA">Canada</SelectItem>
-              <SelectItem value="MX">Mexico</SelectItem>
+              <SelectItem value="MX">Mexique</SelectItem>
             </SelectContent>
           </Select>
           <div className="inline-flex rounded-md border border-input">

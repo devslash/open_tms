@@ -15,7 +15,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev --name init",
     "seed": "tsx --env-file=.env src/scripts/comprehensive-seed.ts",
-    "seed:keep": "tsx --env-file=.env src/scripts/comprehensive-seed.ts --no-wipe"
+    "seed:keep": "tsx --env-file=.env src/scripts/comprehensive-seed.ts --no-wipe",
+    "seed:morocco": "tsx --env-file=.env src/scripts/moroccan-demo-seed.ts"
   },
   "dependencies": {
     "@fastify/cors": "^8.4.2",

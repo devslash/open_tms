@@ -39,7 +39,7 @@ export default function VNextCreateCustomer() {
   const [phone, setPhone] = useState('');
   const [paymentTerms, setPaymentTerms] = useState('Net 30');
   const [billingEmail, setBillingEmail] = useState('');
-  const [currency, setCurrency] = useState('USD');
+  const [currency, setCurrency] = useState('MAD');
   const [creditLimit, setCreditLimit] = useState('');
   const [invoiceConsolidation, setInvoiceConsolidation] = useState('per_shipment');
   const [autoInvoice, setAutoInvoice] = useState(false);
@@ -220,15 +220,18 @@ export default function VNextCreateCustomer() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="USD">USD</SelectItem>
-                <SelectItem value="EUR">EUR</SelectItem>
-                <SelectItem value="GBP">GBP</SelectItem>
+                <SelectItem value="MAD">MAD (dirham)</SelectItem>
+                <SelectItem value="EUR">EUR (euro)</SelectItem>
+                <SelectItem value="USD">USD (dollar)</SelectItem>
+                <SelectItem value="GBP">GBP (livre)</SelectItem>
+                <SelectItem value="XOF">XOF (franc CFA)</SelectItem>
+                <SelectItem value="MRU">MRU (ouguiya)</SelectItem>
                 <SelectItem value="CAD">CAD</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Credit limit ($)</Label>
+            <Label>Plafond de crédit</Label>
             <Input type="number" min="0" step="100" placeholder="No limit" value={creditLimit} onChange={e => setCreditLimit(e.target.value)} />
           </div>
           <div className="space-y-2">

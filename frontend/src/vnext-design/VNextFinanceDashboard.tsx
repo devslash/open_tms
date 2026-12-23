@@ -29,9 +29,9 @@ interface FinancialSummary {
 
 function formatMoney(cents: number): string {
   const abs = Math.abs(cents);
-  if (abs >= 100000000) return `$${(cents / 100000000).toFixed(1)}M`;
-  if (abs >= 100000) return `$${(cents / 100000).toFixed(0)}K`;
-  return `$${(cents / 100).toFixed(2)}`;
+  if (abs >= 100000000) return `${(cents / 100000000).toFixed(1)} M`;
+  if (abs >= 100000) return `${(cents / 100000).toFixed(0)} K`;
+  return (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 const TONES = {

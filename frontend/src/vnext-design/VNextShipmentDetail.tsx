@@ -236,7 +236,7 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
     );
   }
 
-  const fmtMoney = (c: number) => `$${(c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const fmtMoney = (c: number) => (c / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const margin = data.expectedRevenueCents - data.expectedCostCents;
   const marginPct = data.expectedRevenueCents > 0 ? Math.round((margin / data.expectedRevenueCents) * 100) : 0;
 
