@@ -46,10 +46,10 @@ async function main() {
     { name: 'Port de Nouakchott', city: 'Nouakchott', state: 'Nouakchott', country: 'MR', lat: 18.0735, lng: -15.9582, type: 'port' },
   ];
 
-  const locations: Record<string, { id: string }> = {};
+  const locations: Record<string, { id: string; country: string }> = {};
   for (const l of locationSeed) {
     const existing = await prisma.location.findFirst({ where: { orgId, name: l.name } });
-    locations[l.name] = existing ?? await prisma.location.create({
+    const row = existing ?? await prisma.location.create({
       data: {
         orgId,
         name: l.name,
@@ -62,6 +62,7 @@ async function main() {
         locationType: l.type,
       },
     });
+    locations[l.name] = { id: row.id, country: l.country };
   }
 
   // ── Customers ──────────────────────────────────────────────────────────
@@ -166,6 +167,7 @@ async function main() {
     { name: 'Ahmed Ould Cheikh', phone: '+212 664 11 22 33', carrier: 'Méditerranée Transit' },
     { name: 'Karim Bouazza', phone: '+225 07 08 09 10', carrier: 'Afrique Express' },
     { name: 'Omar Diallo', phone: '+221 77 123 45 67', carrier: 'Afrique Express' },
+    { name: 'Jean-Luc Moreau', phone: '+33 6 12 34 56 78', carrier: 'Eurolines Cargo' },
   ];
 
   const drivers: Record<string, { id: string; name: string }> = {};
@@ -416,15 +418,44 @@ async function main() {
         { days: 0, type: 'status_change', description: 'Voyage créé en brouillon' },
       ],
     },
+    {
+      reference: 'MA-2026-1006',
+      customer: 'Euromed Import',
+      carrier: 'Eurolines Cargo',
+      origin: 'Port de Marseille',
+      destination: 'Port de Casablanca',
+      customs: 'Port d’Algésiras',
+      status: 'in_progress',
+      pickupDays: -1,
+      deliveryDays: 4,
+      vehicle: '28764-F-5', trailer: 'R-3098-D-6', driver: 'Jean-Luc Moreau',
+      cmr: 'CMR-FR-2026-0006', travelExpensesCents: 52000, proNumber: 'EU-PRO-660006',
+      events: [
+        { days: -1, type: 'status_change', description: 'Voyage confirmé' },
+        { days: -1, type: 'picked_up', description: 'Chargement au Port de Marseille' },
+        { days: 0, type: 'departed', description: 'Départ vers Algésiras' },
+      ],
+      checkpoints: [
+        { lat: 43.4, lng: 3.2, fraction: 0.2 },
+        { lat: 38.0, lng: -2.5, fraction: 0.6 },
+      ],
+    },
   ];
 
   for (const trip of trips) {
-    const existing = await prisma.shipment.findFirst({ where: { orgId, reference: trip.reference } });
-    if (existing) continue;
-
     const origin = locations[trip.origin];
     const destination = locations[trip.destination];
     const customs = trip.customs ? locations[trip.customs] : null;
+    // Trip currency follows the origin country: Europe -> EUR, Morocco -> MAD.
+    const tripCurrency = origin.country === 'MA' ? 'MAD' : 'EUR';
+
+    const existing = await prisma.shipment.findFirst({ where: { orgId, reference: trip.reference } });
+    if (existing) {
+      if (!existing.currency) {
+        await prisma.shipment.update({ where: { id: existing.id }, data: { currency: tripCurrency } });
+      }
+      continue;
+    }
 
     const shipment = await prisma.shipment.create({
       data: {
@@ -440,6 +471,7 @@ async function main() {
         serviceLevel: 'FTL',
         proNumber: trip.proNumber,
         cmrNumber: trip.cmr,
+        currency: tripCurrency,
         travelExpensesCents: trip.travelExpensesCents,
       },
     });

@@ -25,6 +25,7 @@ export interface UpdateShipmentPayload {
     carrierId?: string | null;
     proNumber?: string | null;
     cmrNumber?: string | null;
+    currency?: string | null;
     travelExpensesCents?: number;
     // Truck, trailer and driver assignment (stored on the shipment's Load).
     vehicleId?: string | null;

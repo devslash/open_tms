@@ -15,6 +15,7 @@ import { BaseCommandHandler, TransactionClient, EmitFn } from '../BaseCommandHan
 import { Command } from '../types.js';
 import { reconcileShipmentDevices } from './reconcileShipmentDevices.js';
 import { syncShipmentStops, WaypointInput } from './syncShipmentStops.js';
+import { currencyForRoute } from '../../services/routeCurrency.js';
 
 export interface CreateShipmentPayload {
   reference?: string;
@@ -55,6 +56,7 @@ export interface CreateShipmentPayload {
   shipmentTypeId?: string;
   proNumber?: string;
   cmrNumber?: string;
+  currency?: string;
   travelExpensesCents?: number;
   // Truck, trailer and driver assignment (stored on a Load row).
   vehicleId?: string | null;
@@ -236,6 +238,16 @@ export class CreateShipmentCommandHandler extends BaseCommandHandler<CreateShipm
       ? body.reference
       : `DRAFT-${Date.now().toString(36).toUpperCase()}`;
 
+    // Trip currency follows the route when the caller did not choose one.
+    let tripCurrency: string | undefined = body.currency;
+    if (!tripCurrency && (finalOriginId || finalDestinationId)) {
+      const [originLoc, destinationLoc] = await Promise.all([
+        finalOriginId ? tx.location.findFirst({ where: { id: finalOriginId, orgId: orgIdToWrite }, select: { country: true } }) : null,
+        finalDestinationId ? tx.location.findFirst({ where: { id: finalDestinationId, orgId: orgIdToWrite }, select: { country: true } }) : null,
+      ]);
+      tripCurrency = currencyForRoute(originLoc?.country, destinationLoc?.country);
+    }
+
     if (body.shipmentTypeId) {
       await tx.shipmentType.findFirstOrThrow({ where: { id: body.shipmentTypeId, orgId: orgIdToWrite }, select: { id: true } });
     }
@@ -258,6 +270,7 @@ export class CreateShipmentCommandHandler extends BaseCommandHandler<CreateShipm
         shipmentTypeId: body.shipmentTypeId,
         proNumber: body.proNumber,
         cmrNumber: body.cmrNumber,
+        currency: tripCurrency,
         travelExpensesCents: body.travelExpensesCents ?? 0,
         serviceLevel: body.serviceLevel,
         items: body.items ?? [],

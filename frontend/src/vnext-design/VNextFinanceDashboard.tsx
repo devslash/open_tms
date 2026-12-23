@@ -121,7 +121,7 @@ export default function VNextFinanceDashboard() {
           });
         }
       } catch (e: any) {
-        if (!cancelled) setError(e.message || 'Failed to load data');
+        if (!cancelled) setError(e.message || 'Échec du chargement des données');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -134,7 +134,7 @@ export default function VNextFinanceDashboard() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
@@ -154,14 +154,14 @@ export default function VNextFinanceDashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Finance Dashboard</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Accounts receivable, payable, quotes, and disputes</p>
+          <h1 className="text-3xl font-bold tracking-tight">Tableau de bord finance</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Créances clients, dettes fournisseurs, devis et litiges</p>
         </div>
         <div className="flex gap-2">
           <Button variant="gradient" asChild>
             <Link to="/finance/quotes">
               <Plus className="h-4 w-4" />
-              New Quote
+              Nouveau devis
             </Link>
           </Button>
         </div>
@@ -169,32 +169,32 @@ export default function VNextFinanceDashboard() {
 
       <div>
         <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Accounts Receivable
+          Créances clients
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard icon={Receipt} tone="primary" value={formatMoney(s.invoices.balanceCents)} label="Outstanding Balance" />
-          <StatCard icon={FileEdit} tone="warning" value={s.invoices.draft} label="Draft Invoices" />
-          <StatCard icon={Send} tone="info" value={s.invoices.sent} label="Sent / Awaiting Payment" />
-          <StatCard icon={AlertTriangle} tone="destructive" value={s.invoices.overdue} label="Overdue" />
+          <StatCard icon={Receipt} tone="primary" value={formatMoney(s.invoices.balanceCents)} label="Encours" />
+          <StatCard icon={FileEdit} tone="warning" value={s.invoices.draft} label="Factures brouillon" />
+          <StatCard icon={Send} tone="info" value={s.invoices.sent} label="Envoyées / en attente" />
+          <StatCard icon={AlertTriangle} tone="destructive" value={s.invoices.overdue} label="En retard" />
         </div>
       </div>
 
       <div>
         <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Accounts Payable
+          Dettes fournisseurs
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard icon={Truck} tone="primary" value={formatMoney(s.carrierInvoices.totalCents)} label="Total Carrier Invoices" />
-          <StatCard icon={Inbox} tone="warning" value={s.carrierInvoices.received} label="Pending Review" />
-          <StatCard icon={CircleAlert} tone="destructive" value={s.carrierInvoices.discrepancy} label="Discrepancies" />
-          <StatCard icon={CheckCircle2} tone="success" value={s.carrierInvoices.approved} label="Approved for Payment" />
+          <StatCard icon={Truck} tone="primary" value={formatMoney(s.carrierInvoices.totalCents)} label="Total factures d’achat" />
+          <StatCard icon={Inbox} tone="warning" value={s.carrierInvoices.received} label="À vérifier" />
+          <StatCard icon={CircleAlert} tone="destructive" value={s.carrierInvoices.discrepancy} label="Écarts" />
+          <StatCard icon={CheckCircle2} tone="success" value={s.carrierInvoices.approved} label="Validées pour paiement" />
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-1 lg:grid-cols-2">
         <Card>
           <CardContent className="p-5">
-            <h3 className="text-base font-semibold">Quotes</h3>
+            <h3 className="text-base font-semibold">Devis</h3>
             <div className="mt-4 flex gap-6">
               <div>
                 <div className="text-2xl font-bold tracking-tight">{s.quotes.total}</div>
@@ -202,36 +202,36 @@ export default function VNextFinanceDashboard() {
               </div>
               <div>
                 <div className="text-2xl font-bold tracking-tight">{s.quotes.draft}</div>
-                <div className="text-xs text-muted-foreground">Draft</div>
+                <div className="text-xs text-muted-foreground">Brouillon</div>
               </div>
               <div>
                 <div className="text-2xl font-bold tracking-tight">{s.quotes.accepted}</div>
-                <div className="text-xs text-muted-foreground">Accepted</div>
+                <div className="text-xs text-muted-foreground">Acceptés</div>
               </div>
             </div>
             <Button variant="outline" className="mt-4 w-full" asChild>
-              <Link to="/finance/quotes">View Quotes</Link>
+              <Link to="/finance/quotes">Voir les devis</Link>
             </Button>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-5">
-            <h3 className="text-base font-semibold">Queries &amp; Disputes</h3>
+            <h3 className="text-base font-semibold">Requêtes et litiges</h3>
             <div className="mt-4 flex gap-6">
               <div>
                 <div className="text-2xl font-bold tracking-tight">{s.queries.raised}</div>
-                <div className="text-xs text-muted-foreground">Open</div>
+                <div className="text-xs text-muted-foreground">Ouvertes</div>
               </div>
               <div>
                 <div className="text-2xl font-bold tracking-tight">{s.queries.investigating}</div>
-                <div className="text-xs text-muted-foreground">Investigating</div>
+                <div className="text-xs text-muted-foreground">En cours</div>
               </div>
             </div>
             <Button variant="outline" className="mt-4 w-full" asChild>
               <Link to="/finance/queries">
                 <HandCoins className="h-4 w-4" />
-                View Queries
+                Voir les requêtes
               </Link>
             </Button>
           </CardContent>

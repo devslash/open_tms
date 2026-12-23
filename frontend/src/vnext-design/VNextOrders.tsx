@@ -444,7 +444,7 @@ export default function VNextOrders() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
@@ -479,14 +479,14 @@ export default function VNextOrders() {
   };
 
   const deliveryStats = [
-    { key: 'none', label: 'Not moving yet', value: deliveryCounts.none, icon: Clock, tone: 'bg-muted text-muted-foreground' },
-    { key: 'in_transit', label: 'In transit', value: deliveryCounts.in_transit, icon: Truck, tone: 'bg-info/15 text-info' },
-    { key: 'delivered', label: 'Delivered', value: deliveryCounts.delivered, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
+    { key: 'none', label: 'En attente', value: deliveryCounts.none, icon: Clock, tone: 'bg-muted text-muted-foreground' },
+    { key: 'in_transit', label: 'En transit', value: deliveryCounts.in_transit, icon: Truck, tone: 'bg-info/15 text-info' },
+    { key: 'delivered', label: 'Livré', value: deliveryCounts.delivered, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
     { key: 'exception', label: 'Exception', value: deliveryCounts.exception, icon: AlertTriangle, tone: 'bg-destructive/15 text-destructive' },
   ];
 
   const statusOptions = [
-    { value: 'all', label: 'All statuses' },
+    { value: 'all', label: 'Tous les statuts' },
     { value: 'pending', label: `${ORDER_STATUS_LABEL.pending} (${counts.pending})` },
     { value: 'verified', label: `${ORDER_STATUS_LABEL.verified} (${counts.available})` },
     { value: 'assigned', label: `${ORDER_STATUS_LABEL.assigned} (${counts.inShipment})` },
@@ -502,33 +502,33 @@ export default function VNextOrders() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Orders</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{orders.length - counts.archived} orders</p>
+          <h1 className="text-3xl font-bold tracking-tight">Commandes</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{orders.length - counts.archived} commandes</p>
         </div>
         <div className="flex gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
                 <Upload className="h-4 w-4" />
-                Import
+                Importer
                 <ChevronDown className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuItem onClick={() => navigate('/orders/import/csv')}>
                 <FileText className="h-4 w-4" />
-                Import from CSV
+                Importer un CSV
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => navigate('/orders/import/edi')}>
                 <Upload className="h-4 w-4" />
-                Import from EDI
+                Importer un EDI
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           {hasPermission('orders:write') && (
             <Button variant="gradient" onClick={() => navigate('/orders/create')}>
               <Plus className="h-4 w-4" />
-              New order
+              Nouvelle commande
             </Button>
           )}
         </div>
@@ -563,7 +563,7 @@ export default function VNextOrders() {
           <div className="relative min-w-[280px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search orders by ID, customer, route..."
+              placeholder="Rechercher par n°, client, trajet..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="pl-9"
@@ -584,17 +584,17 @@ export default function VNextOrders() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All modes</SelectItem>
+              <SelectItem value="all">Tous les modes</SelectItem>
               <SelectItem value="ftl">FTL</SelectItem>
               <SelectItem value="ltl">LTL</SelectItem>
             </SelectContent>
           </Select>
           <Select value={customerFilter} onValueChange={setCustomerFilter}>
             <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="All customers" />
+              <SelectValue placeholder="Tous les clients" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All customers</SelectItem>
+              <SelectItem value="all">Tous les clients</SelectItem>
               {customers.map(c => (
                 <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
               ))}
@@ -606,10 +606,10 @@ export default function VNextOrders() {
 
         {selectedInView.length > 0 && (
           <div className="flex flex-wrap items-center gap-3 border-b border-border bg-muted/40 px-4 py-3 md:px-6">
-            <span className="text-sm font-medium">{selectedInView.length} selected</span>
+            <span className="text-sm font-medium">{selectedInView.length} sélectionnée(s)</span>
             <Button variant="ghost" size="sm" onClick={clearSelection}>
               <X className="h-4 w-4" />
-              Clear
+              Effacer
             </Button>
             <div className="ml-auto flex items-center gap-2">
               {hasPermission('shipments:write') && (
@@ -632,14 +632,14 @@ export default function VNextOrders() {
                       : navigate(`/shipments/create?${buildShipQueryString(...selectedOrders)}`))}
                   >
                     {shippingTogether ? <Loader2 className="h-4 w-4 animate-spin" /> : <Truck className="h-4 w-4" />}
-                    Ship together
+                    Regrouper en voyage
                   </Button>
                 </>
               )}
               {hasPermission('orders:write') && (
                 <Button variant="outline" size="sm" disabled={bulkArchiving} onClick={handleBulkArchive}>
                   {bulkArchiving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Archive className="h-4 w-4" />}
-                  Archive
+                  Archiver
                 </Button>
               )}
               {hasPermission('orders:delete') && (
@@ -651,7 +651,7 @@ export default function VNextOrders() {
                   className="text-destructive hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
-                  Delete
+                  Supprimer
                 </Button>
               )}
             </div>
@@ -671,12 +671,12 @@ export default function VNextOrders() {
                   onChange={toggleAll}
                 />
               </TableHead>
-              <TableHead>Order</TableHead>
-              <TableHead>Customer</TableHead>
-              <TableHead>Route</TableHead>
-              <TableHead>Service</TableHead>
-              <TableHead>Dates</TableHead>
-              <TableHead>Delivery status</TableHead>
+                <TableHead>Commande</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Trajet</TableHead>
+                <TableHead>Service</TableHead>
+                <TableHead>Dates</TableHead>
+                <TableHead>Statut livraison</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="w-[120px]"></TableHead>
             </TableRow>

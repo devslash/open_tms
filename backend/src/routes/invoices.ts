@@ -93,6 +93,7 @@ export async function invoiceRoutes(server: FastifyInstance) {
           notes: { type: 'string' },
           internalNotes: { type: 'string' },
           taxRate: { type: 'number' },
+          currency: { type: 'string' },
           exchangeRate: { type: 'number' },
           withholdingRate: { type: 'number' },
         },
@@ -105,6 +106,7 @@ export async function invoiceRoutes(server: FastifyInstance) {
       notes: z.string().optional(),
       internalNotes: z.string().optional(),
       taxRate: z.number().min(0).max(100).optional(),
+      currency: z.string().min(3).max(3).optional(),
       exchangeRate: z.number().positive().optional(),
       withholdingRate: z.number().min(0).max(100).optional(),
     }).parse((req as any).body);

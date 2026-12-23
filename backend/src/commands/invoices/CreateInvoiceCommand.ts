@@ -11,7 +11,9 @@ export interface CreateInvoicePayload {
   internalNotes?: string;
   /** VAT rate in percent, e.g. 20. Configurable per invoice. */
   taxRate?: number;
-  /** Exchange rate to the organisation's base currency. */
+  /** Currency the invoice is issued in. Defaults to the charges' currency. */
+  currency?: string;
+  /** Exchange rate from the charges' currency to the invoice currency. */
   exchangeRate?: number;
   /** Withholding rate in percent, applied to the VAT amount. */
   withholdingRate?: number;
@@ -54,12 +56,22 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
       throw new Error('No approved revenue charges found for the selected shipments');
     }
 
-    const subtotalCents = charges.reduce((sum: number, c: any) => sum + c.amountCents, 0);
+    // The trip is priced in its own currency (EUR from Europe, MAD from
+    // Morocco); the invoice can be issued in another one with an exchange rate.
+    const sourceCurrency = charges[0].currency;
+    const currency = payload.currency ?? sourceCurrency;
+    const exchangeRate = currency === sourceCurrency ? null : payload.exchangeRate ?? null;
+    if (currency !== sourceCurrency && !exchangeRate) {
+      throw new Error(`Exchange rate is required to invoice ${sourceCurrency} in ${currency}`);
+    }
+    const convert = (cents: number) => (exchangeRate ? Math.round(cents * exchangeRate) : cents);
+
+    const subtotalCents = convert(charges.reduce((sum: number, c: any) => sum + c.amountCents, 0));
     const taxRate = payload.taxRate ?? 0;
     const taxCents = Math.round((subtotalCents * taxRate) / 100);
     const totalCents = subtotalCents + taxCents;
+    // Retenue à la source: a share of the VAT, not of the total.
     const withholdingCents = Math.round((taxCents * (payload.withholdingRate ?? 0)) / 100);
-    const currency = charges[0].currency;
 
     // Invoice number: YYYY + 4-digit sequence (e.g. 20260001).
     const today = new Date();
@@ -88,7 +100,7 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
         subtotalCents,
         taxCents,
         taxRate: payload.taxRate ?? null,
-        exchangeRate: payload.exchangeRate ?? null,
+        exchangeRate,
         withholdingCents,
         totalCents,
         paidCents: 0,
@@ -108,9 +120,9 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
             chargeType: charge.chargeType,
             description: charge.description,
             quantity: 1,
-            unitPriceCents: charge.amountCents,
-            totalCents: charge.amountCents,
-            currency: charge.currency,
+            unitPriceCents: convert(charge.amountCents),
+            totalCents: convert(charge.amountCents),
+            currency,
             freightClass: charge.freightClass,
           })),
         },

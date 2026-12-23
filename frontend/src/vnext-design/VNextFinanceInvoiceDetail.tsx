@@ -332,7 +332,7 @@ export default function VNextFinanceInvoiceDetail() {
                 )}
                 <div className="flex justify-between text-base">
                   <span className="font-bold">Total TTC</span>
-                  <span className="font-mono tabular-nums font-bold">{formatMoney(i.totalCents)}</span>
+                  <span className="font-mono tabular-nums font-bold">{formatMoney(i.totalCents)} {i.currency}</span>
                 </div>
                 {i.paidCents > 0 && (
                   <div className="flex justify-between text-success">

@@ -56,6 +56,7 @@ export default function VNextFinanceCreateInvoice() {
   const [customerFilter, setCustomerFilter] = useState('all');
   const [creating, setCreating] = useState(false);
   const [notes, setNotes] = useState('');
+  const [invoiceCurrency, setInvoiceCurrency] = useState('');
   const [taxRate, setTaxRate] = useState('');
   const [exchangeRate, setExchangeRate] = useState('');
   const [withholdingRate, setWithholdingRate] = useState('');
@@ -108,6 +109,7 @@ export default function VNextFinanceCreateInvoice() {
           shipmentIds: [...selected],
           notes: notes || undefined,
           taxRate: taxRate ? Number(taxRate) : undefined,
+          currency: invoiceCurrency || undefined,
           exchangeRate: exchangeRate ? Number(exchangeRate) : undefined,
           withholdingRate: withholdingRate ? Number(withholdingRate) : undefined,
         }),
@@ -239,6 +241,21 @@ export default function VNextFinanceCreateInvoice() {
                   </div>
                   <div className="flex flex-wrap items-end gap-2">
                     <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground">Devise de facturation</label>
+                      <Select value={invoiceCurrency || 'source'} onValueChange={v => setInvoiceCurrency(v === 'source' ? '' : v)}>
+                        <SelectTrigger className="w-[120px]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="source">Celle des frais</SelectItem>
+                          <SelectItem value="MAD">MAD</SelectItem>
+                          <SelectItem value="EUR">EUR</SelectItem>
+                          <SelectItem value="USD">USD</SelectItem>
+                          <SelectItem value="XOF">XOF</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1">
                       <label className="text-xs text-muted-foreground">TVA (%)</label>
                       <Input
                         type="number"
@@ -257,6 +274,7 @@ export default function VNextFinanceCreateInvoice() {
                         min="0"
                         step="0.0001"
                         placeholder="1,0000"
+                        title="Taux de la devise des frais vers la devise de facturation"
                         value={exchangeRate}
                         onChange={e => setExchangeRate(e.target.value)}
                         className="w-[110px]"

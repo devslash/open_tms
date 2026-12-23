@@ -2762,6 +2762,7 @@ export default function VNextShipmentDetail() {
                 <Detail label="Transporteur" value={shipment.carrier?.name || '-'} />
                 <Detail label="N° PRO" value={shipment.proNumber || '-'} />
                 <Detail label="N° CMR" value={shipment.cmrNumber || '-'} />
+                <Detail label="Devise" value={shipment.currency || '-'} />
                 <Detail label="Mode" value={shipment.serviceLevel || '-'} />
                 <Detail
                   label="Camion"

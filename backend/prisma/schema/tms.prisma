@@ -63,6 +63,10 @@ model Shipment {
   loads                  Load[]
   // Transport document and trip-level costing (client model).
   cmrNumber              String?
+  // Currency of the trip, driven by the origin/destination country
+  // (Europe -> Maroc = EUR, Maroc -> ... = MAD). The invoice can be issued in
+  // another currency with an exchange rate.
+  currency               String?
   travelExpensesCents    Int                @default(0)
   // The sales invoice billed for this trip, when it exists.
   invoice                Invoice?           @relation("ShipmentInvoice", fields: [invoiceId], references: [id])

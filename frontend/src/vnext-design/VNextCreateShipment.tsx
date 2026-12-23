@@ -273,6 +273,7 @@ export default function VNextCreateShipment() {
   const [laneDetail, setLaneDetail] = useState<any | null>(null);
   const [carrierId, setCarrierId] = useState('');
   const [cmrNumber, setCmrNumber] = useState('');
+  const [tripCurrency, setTripCurrency] = useState('');
   const [travelExpenses, setTravelExpenses] = useState('');
   const [vehicleId, setVehicleId] = useState('');
   const [trailerId, setTrailerId] = useState('');
@@ -704,6 +705,7 @@ export default function VNextCreateShipment() {
         setReference(s.reference || '');
         setProNumber(s.proNumber || '');
         setCmrNumber(s.cmrNumber || '');
+        setTripCurrency(s.currency || '');
         setTravelExpenses(s.travelExpensesCents ? String(s.travelExpensesCents / 100) : '');
         const load = Array.isArray(s.loads) ? s.loads[0] : null;
         setVehicleId(load?.vehicleId || '');
@@ -808,6 +810,7 @@ export default function VNextCreateShipment() {
         reference: reference || undefined,
         proNumber: proNumber || undefined,
         cmrNumber: cmrNumber || undefined,
+        currency: tripCurrency || undefined,
         travelExpensesCents: travelExpenses ? Math.round(Number(travelExpenses) * 100) : 0,
         vehicleId: vehicleId || null,
         trailerId: trailerId || null,
@@ -1114,6 +1117,21 @@ export default function VNextCreateShipment() {
               value={cmrNumber}
               onChange={e => setCmrNumber(e.target.value)}
             />
+          </div>
+          <div className="space-y-2">
+            <Label>Devise du voyage</Label>
+            <Select value={tripCurrency || 'auto'} onValueChange={v => setTripCurrency(v === 'auto' ? '' : v)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="auto">Selon le trajet (Europe = EUR, Maroc = MAD)</SelectItem>
+                <SelectItem value="MAD">MAD (dirham)</SelectItem>
+                <SelectItem value="EUR">EUR (euro)</SelectItem>
+                <SelectItem value="USD">USD (dollar)</SelectItem>
+                <SelectItem value="XOF">XOF (franc CFA)</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label>Frais de déplacement</Label>
