@@ -46,13 +46,13 @@ export default function CustomerLogin() {
           <div className="mb-2 flex flex-col items-center gap-4">
             <Logo size="lg" showWordmark={false} />
             <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-              For customers &amp; shippers
+              Espace clients et chargeurs
             </span>
             <h1 className="text-2xl font-bold tracking-tight">
-              Customer <span className="text-primary">Portal</span>
+              Portail <span className="text-primary">client</span>
             </h1>
             <p className="text-sm text-muted-foreground">
-              Track shipments, place &amp; manage orders, download invoices and documents for your account.
+              Suivez vos voyages, passez et gérez vos commandes, téléchargez vos factures et documents.
             </p>
           </div>
         </CardHeader>
@@ -78,7 +78,7 @@ export default function CustomerLogin() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="customer-password">Password</Label>
+              <Label htmlFor="customer-password">Mot de passe</Label>
               <Input
                 id="customer-password"
                 type="password"
@@ -86,7 +86,7 @@ export default function CustomerLogin() {
                 onChange={e => setPassword(e.target.value)}
                 required
                 autoComplete="current-password"
-                placeholder="Enter your password"
+                placeholder="Saisissez votre mot de passe"
               />
             </div>
             <Button
@@ -97,14 +97,14 @@ export default function CustomerLogin() {
               disabled={loading || !email || !password}
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {loading ? 'Signing in...' : 'Sign in'}
+              {loading ? 'Connexion…' : 'Se connecter'}
             </Button>
           </form>
 
           <div className="mt-6 border-t border-border pt-4 text-center text-xs text-muted-foreground">
-            Wrong portal?{' '}
+            Mauvais portail ?{' '}
             <Link to="/carrier-portal/login" className="font-medium text-primary hover:underline">
-              Carrier sign in
+              Connexion transporteur
             </Link>
             {' · '}
             <Link to="/login" className="font-medium text-primary hover:underline">

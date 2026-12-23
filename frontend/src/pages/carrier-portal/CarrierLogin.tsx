@@ -37,7 +37,7 @@ export default function CarrierLogin() {
         navigate('/carrier-portal');
       }
     } catch {
-      setError('Network error. Please try again.');
+      setError('Erreur réseau. Veuillez réessayer.');
     }
     setLoading(false);
   }
@@ -50,13 +50,13 @@ export default function CarrierLogin() {
           <div className="mb-2 flex flex-col items-center gap-4">
             <Logo size="lg" showWordmark={false} />
             <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-              For carriers &amp; brokers
+              Espace transporteurs
             </span>
             <h1 className="text-2xl font-bold tracking-tight">
-              Carrier <span className="text-primary">Portal</span>
+              Portail <span className="text-primary">transporteur</span>
             </h1>
             <p className="text-sm text-muted-foreground">
-              View load tenders, submit bids, and track your award &amp; bid history.
+              Consultez les appels d’offres, soumettez vos propositions et suivez votre historique.
             </p>
           </div>
         </CardHeader>
@@ -82,7 +82,7 @@ export default function CarrierLogin() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="carrier-password">Password</Label>
+              <Label htmlFor="carrier-password">Mot de passe</Label>
               <Input
                 id="carrier-password"
                 type="password"
@@ -90,7 +90,7 @@ export default function CarrierLogin() {
                 onChange={e => setPassword(e.target.value)}
                 required
                 autoComplete="current-password"
-                placeholder="Enter your password"
+                placeholder="Saisissez votre mot de passe"
               />
             </div>
             <Button
@@ -101,14 +101,14 @@ export default function CarrierLogin() {
               disabled={loading || !email || !password}
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {loading ? 'Signing in...' : 'Sign in'}
+              {loading ? 'Connexion…' : 'Se connecter'}
             </Button>
           </form>
 
           <div className="mt-6 border-t border-border pt-4 text-center text-xs text-muted-foreground">
-            Wrong portal?{' '}
+            Mauvais portail ?{' '}
             <Link to="/customer-portal/login" className="font-medium text-primary hover:underline">
-              Customer sign in
+              Connexion client
             </Link>
             {' · '}
             <Link to="/login" className="font-medium text-primary hover:underline">
