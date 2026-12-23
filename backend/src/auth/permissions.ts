@@ -42,6 +42,11 @@ export const PERMISSIONS = {
   LANES_READ: 'lanes:read',
   LANES_WRITE: 'lanes:write',
 
+  // Fleet: trucks, trailers, drivers, documents, fuel, maintenance
+  FLEET_READ: 'fleet:read',
+  FLEET_WRITE: 'fleet:write',
+  FLEET_DELETE: 'fleet:delete',
+
   // Devices / IoT
   DEVICES_READ: 'devices:read',
   DEVICES_WRITE: 'devices:write',
@@ -128,7 +133,7 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
     description: 'Operational user. Can manage shipments, orders, carriers, and tendering. Cannot change settings or manage users.',
     permissions: [
       'shipments:*', 'orders:*', 'carriers:read', 'customers:read',
-      'locations:read', 'lanes:read', 'devices:read',
+      'locations:read', 'lanes:read', 'devices:read', 'fleet:*',
       'issues:*', 'documents:*', 'tenders:*',
       'quotes:read', 'charges:read', 'invoices:read',
       'margin:view', 'credit:check', 'rate_confirmation:generate',
@@ -141,7 +146,7 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
     description: 'Brokerage administrator. Full access to brokerage operations, financial data, carrier management, and settings.',
     permissions: [
       'shipments:*', 'orders:*', 'carriers:*', 'customers:*',
-      'locations:*', 'lanes:*', 'devices:read',
+      'locations:*', 'lanes:*', 'devices:read', 'fleet:*',
       'issues:*', 'documents:*', 'tenders:*',
       'quotes:*', 'charges:*', 'invoices:*', 'carrier_invoices:*',
       'financial_reports:read',
@@ -160,7 +165,7 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
       'shipments:read', 'shipments:write', 'shipments:share',
       'orders:read', 'orders:write',
       'carriers:read', 'customers:read',
-      'locations:read', 'lanes:read',
+      'locations:read', 'lanes:read', 'fleet:read',
       'issues:read', 'issues:write',
       'documents:read', 'documents:generate',
       'tenders:read', 'tenders:write',
@@ -175,7 +180,7 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
     description: 'Read-only access. Can view all operational data but cannot make changes.',
     permissions: [
       'shipments:read', 'orders:read', 'carriers:read', 'customers:read',
-      'locations:read', 'lanes:read', 'devices:read',
+      'locations:read', 'lanes:read', 'devices:read', 'fleet:read',
       'issues:read', 'documents:read',
       'quotes:read', 'charges:read', 'invoices:read', 'carrier_invoices:read',
       'financial_reports:read',
@@ -190,7 +195,7 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
     name: 'finance',
     description: 'Financial operations. Full access to quotes, invoices, charges, carrier invoices, and financial reports.',
     permissions: [
-      'shipments:read', 'orders:read', 'carriers:read', 'customers:read',
+      'shipments:read', 'orders:read', 'carriers:read', 'customers:read', 'fleet:read',
       'quotes:*', 'charges:*', 'invoices:*', 'carrier_invoices:*',
       'financial_reports:read',
       'margin:view', 'credit:check',

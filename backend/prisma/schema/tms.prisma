@@ -61,6 +61,13 @@ model Shipment {
   carrier                Carrier?           @relation(fields: [carrierId], references: [id])
   carrierId              String? // Manual carrier assignment for non-lane shipments
   loads                  Load[]
+  // Transport document and trip-level costing (client model).
+  cmrNumber              String?
+  travelExpensesCents    Int                @default(0)
+  // The sales invoice billed for this trip, when it exists.
+  invoice                Invoice?           @relation("ShipmentInvoice", fields: [invoiceId], references: [id])
+  invoiceId              String?
+  fuelRecords            FuelRecord[]
   events                 ShipmentEvent[]
   orderShipments         OrderShipment[]
   stops                  ShipmentStop[] // Multi-stop route support
@@ -470,6 +477,7 @@ model Carrier {
   trackingEvents      CarrierTrackingEvent[]
 
   consolidations Consolidation[]
+  trailers       Trailer[]
   @@index([orgId])
 }
 
@@ -485,9 +493,15 @@ model Vehicle {
   capacityKg Int?
   capacityM3 Int?
   loads      Load[]
+  documents  VehicleDocument[]
+  fuelRecords   FuelRecord[]
+  fuelExpenses  FuelExpense[]
+  tankMovements TankMovement[]
+  oilChanges    OilChange[]
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
+  @@unique([orgId, plate])
   @@index([carrierId])
   @@index([orgId])
 }
@@ -503,6 +517,7 @@ model Driver {
   phone     String?
   email     String?
   loads     Load[]
+  fuelRecords FuelRecord[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -516,6 +531,8 @@ model Load {
   shipmentId String
   vehicle    Vehicle?  @relation(fields: [vehicleId], references: [id])
   vehicleId  String?
+  trailer    Trailer?  @relation(fields: [trailerId], references: [id])
+  trailerId  String?
   driver     Driver?   @relation(fields: [driverId], references: [id])
   driverId   String?
   assignedAt DateTime?
@@ -524,7 +541,143 @@ model Load {
 
   @@index([shipmentId])
   @@index([vehicleId])
+  @@index([trailerId])
   @@index([driverId])
+}
+
+// ─── Fleet: trailers, documents, suppliers, fuel, maintenance ───────────────
+
+model Trailer {
+  id         String   @id @default(uuid())
+  orgId      String
+  carrier    Carrier? @relation(fields: [carrierId], references: [id])
+  carrierId  String?
+  plate      String
+  type       String   @default("semi")
+  capacityKg Int?
+  archived   Boolean  @default(false)
+  loads      Load[]
+  documents  VehicleDocument[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([orgId, plate])
+  @@index([orgId])
+  @@index([carrierId])
+}
+
+model VehicleDocument {
+  id        String   @id @default(uuid())
+  orgId     String
+  // carte_autorisation | visite_technique | chronotachygraphe | assurance | autre
+  type      String
+  expiresAt DateTime
+  fileUrl   String?
+  notes     String?
+  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id])
+  vehicleId String?
+  trailer   Trailer? @relation(fields: [trailerId], references: [id])
+  trailerId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orgId])
+  @@index([vehicleId])
+  @@index([trailerId])
+  @@index([orgId, expiresAt])
+}
+
+model Supplier {
+  id           String   @id @default(uuid())
+  orgId        String
+  name         String
+  contactEmail String?
+  phone        String?
+  address      String?
+  archived     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([orgId, name])
+  @@index([orgId])
+}
+
+model FuelRecord {
+  id            String   @id @default(uuid())
+  orgId         String
+  shipment      Shipment? @relation(fields: [shipmentId], references: [id])
+  shipmentId    String?
+  vehicle       Vehicle  @relation(fields: [vehicleId], references: [id])
+  vehicleId     String
+  driver        Driver?  @relation(fields: [driverId], references: [id])
+  driverId      String?
+  departureDate DateTime
+  kmStart       Int
+  kmEnd         Int
+  dieselLitres  Decimal  @db.Decimal(10, 2)
+  adBlueLitres  Decimal  @default(0) @db.Decimal(10, 2)
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([orgId])
+  @@index([shipmentId])
+  @@index([vehicleId])
+  @@index([driverId])
+}
+
+model FuelExpense {
+  id          String   @id @default(uuid())
+  orgId       String
+  date        DateTime
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id])
+  vehicleId   String
+  amountCents Int
+  currency    String   @default("USD")
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([orgId])
+  @@index([vehicleId])
+}
+
+model TankMovement {
+  id        String   @id @default(uuid())
+  orgId     String
+  date      DateTime
+  vehicle   Vehicle? @relation(fields: [vehicleId], references: [id])
+  vehicleId String?
+  product   String // diesel | adblue
+  direction String // in | out
+  litres    Decimal  @db.Decimal(10, 2)
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orgId])
+  @@index([vehicleId])
+}
+
+model OilChange {
+  id         String   @id @default(uuid())
+  orgId      String
+  date       DateTime
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id])
+  vehicleId  String
+  kmAtChange Int
+  oilKm      Int?
+  // Changed parts: oil filter, air filter, fuel filter, AdBlue filter,
+  // starter ("declancheur"), tyres, ...
+  elements   Json?
+  nextDueKm  Int?
+  nextDueDate DateTime?
+  note       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([orgId])
+  @@index([vehicleId])
 }
 
 model Lane {

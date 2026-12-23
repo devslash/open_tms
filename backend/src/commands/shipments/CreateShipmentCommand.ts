@@ -54,6 +54,12 @@ export interface CreateShipmentPayload {
   deliveryWindowEnd?: string;
   shipmentTypeId?: string;
   proNumber?: string;
+  cmrNumber?: string;
+  travelExpensesCents?: number;
+  // Truck, trailer and driver assignment (stored on a Load row).
+  vehicleId?: string | null;
+  trailerId?: string | null;
+  driverId?: string | null;
   serviceLevel?: string;
   items?: Array<{
     sku: string;
@@ -251,6 +257,8 @@ export class CreateShipmentCommandHandler extends BaseCommandHandler<CreateShipm
         deliveryWindowEnd: body.deliveryWindowEnd ? new Date(body.deliveryWindowEnd) : undefined,
         shipmentTypeId: body.shipmentTypeId,
         proNumber: body.proNumber,
+        cmrNumber: body.cmrNumber,
+        travelExpensesCents: body.travelExpensesCents ?? 0,
         serviceLevel: body.serviceLevel,
         items: body.items ?? [],
         status: 'draft',
@@ -275,6 +283,19 @@ export class CreateShipmentCommandHandler extends BaseCommandHandler<CreateShipm
         lane: body.laneId ? { select: { id: true, name: true } } : false,
       },
     });
+
+    // Truck / trailer / driver assignment, one Load row per shipment.
+    if (body.vehicleId || body.trailerId || body.driverId) {
+      await tx.load.create({
+        data: {
+          shipmentId: shipment.id,
+          vehicleId: body.vehicleId ?? null,
+          trailerId: body.trailerId ?? null,
+          driverId: body.driverId ?? null,
+          assignedAt: new Date(),
+        },
+      });
+    }
 
     // Emit domain event
     emit(

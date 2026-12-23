@@ -83,6 +83,13 @@ export const EVENT_TYPES = {
   SHIPMENT_TYPE_UPDATED: 'shipment_type.updated',
   SHIPMENT_TYPE_ARCHIVED: 'shipment_type.archived',
 
+  // Fleet: trailers and vehicle documents
+  TRAILER_CREATED: 'trailer.created',
+  TRAILER_UPDATED: 'trailer.updated',
+  TRAILER_ARCHIVED: 'trailer.archived',
+  VEHICLE_DOCUMENT_CREATED: 'vehicle_document.created',
+  VEHICLE_DOCUMENT_DELETED: 'vehicle_document.deleted',
+
   // Locations
   LOCATION_CREATED: 'location.created',
   LOCATION_UPDATED: 'location.updated',
@@ -396,6 +403,11 @@ export const EVENT_SCHEMA_VERSIONS: Record<string, number> = {
   [EVENT_TYPES.SHIPMENT_TYPE_CREATED]: 1,
   [EVENT_TYPES.SHIPMENT_TYPE_UPDATED]: 1,
   [EVENT_TYPES.SHIPMENT_TYPE_ARCHIVED]: 1,
+  [EVENT_TYPES.TRAILER_CREATED]: 1,
+  [EVENT_TYPES.TRAILER_UPDATED]: 1,
+  [EVENT_TYPES.TRAILER_ARCHIVED]: 1,
+  [EVENT_TYPES.VEHICLE_DOCUMENT_CREATED]: 1,
+  [EVENT_TYPES.VEHICLE_DOCUMENT_DELETED]: 1,
   [EVENT_TYPES.LOCATION_CREATED]: 1,
   [EVENT_TYPES.LOCATION_UPDATED]: 1,
   [EVENT_TYPES.GEOFENCE_CREATED]: 1,

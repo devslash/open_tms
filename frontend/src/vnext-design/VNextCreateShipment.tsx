@@ -272,6 +272,14 @@ export default function VNextCreateShipment() {
   const [laneId, setLaneId] = useState('');
   const [laneDetail, setLaneDetail] = useState<any | null>(null);
   const [carrierId, setCarrierId] = useState('');
+  const [cmrNumber, setCmrNumber] = useState('');
+  const [travelExpenses, setTravelExpenses] = useState('');
+  const [vehicleId, setVehicleId] = useState('');
+  const [trailerId, setTrailerId] = useState('');
+  const [driverId, setDriverId] = useState('');
+  const [vehicles, setVehicles] = useState<any[]>([]);
+  const [trailers, setTrailers] = useState<any[]>([]);
+  const [drivers, setDrivers] = useState<any[]>([]);
   const [setAsLaneDefault, setSetAsLaneDefault] = useState(false);
   const [confirmReassign, setConfirmReassign] = useState(false);
 
@@ -614,12 +622,18 @@ export default function VNextCreateShipment() {
       fetch(`${API_URL}/api/v1/shipment-types`).then(r => r.json()),
       fetch(`${API_URL}/api/v1/carriers`).then(r => r.json()),
       fetch(`${API_URL}/api/v1/devices`).then(r => r.json()),
-    ]).then(([cRes, lRes, laRes, stRes, carRes, devRes]) => {
+      fetch(`${API_URL}/api/v1/fleet/vehicles`).then(r => r.json()),
+      fetch(`${API_URL}/api/v1/fleet/trailers`).then(r => r.json()),
+      fetch(`${API_URL}/api/v1/fleet/drivers`).then(r => r.json()),
+    ]).then(([cRes, lRes, laRes, stRes, carRes, devRes, vehRes, trlRes, drvRes]) => {
       setCustomers(cRes.data || []);
       setLocations(lRes.data || []);
       setLanes(laRes.data || []);
       setCarriers(carRes.data || []);
       setDevicesList(devRes.data || []);
+      setVehicles(vehRes.data || []);
+      setTrailers((trlRes.data || []).filter((t: any) => !t.archived));
+      setDrivers(drvRes.data || []);
       const presets: RestrictionPreset[] = (stRes.data || []).filter((t: RestrictionPreset) => {
         const keys = Object.keys(t.defaults || {});
         return keys.length === 0 || keys.some(k => RESTRICTION_KEYS.includes(k));
@@ -689,6 +703,12 @@ export default function VNextCreateShipment() {
         setCustomer(s.customerId || '');
         setReference(s.reference || '');
         setProNumber(s.proNumber || '');
+        setCmrNumber(s.cmrNumber || '');
+        setTravelExpenses(s.travelExpensesCents ? String(s.travelExpensesCents / 100) : '');
+        const load = Array.isArray(s.loads) ? s.loads[0] : null;
+        setVehicleId(load?.vehicleId || '');
+        setTrailerId(load?.trailerId || '');
+        setDriverId(load?.driverId || '');
         setMode(s.serviceLevel || '');
         setOriginLocation(s.originId || '');
         setDestLocation(s.destinationId || '');
@@ -787,6 +807,11 @@ export default function VNextCreateShipment() {
       const body: any = {
         reference: reference || undefined,
         proNumber: proNumber || undefined,
+        cmrNumber: cmrNumber || undefined,
+        travelExpensesCents: travelExpenses ? Math.round(Number(travelExpenses) * 100) : 0,
+        vehicleId: vehicleId || null,
+        trailerId: trailerId || null,
+        driverId: driverId || null,
         serviceLevel: mode || undefined,
         customerId: customer || undefined,
         originId: useCustomRoute ? (originLocation || undefined) : undefined,
@@ -1082,6 +1107,67 @@ export default function VNextCreateShipment() {
               <p className="text-xs text-warning">{checkProFormat(proNumber, selectedCarrier)}</p>
             )}
           </div>
+          <div className="space-y-2">
+            <Label>N° CMR</Label>
+            <Input
+              type="text"
+              value={cmrNumber}
+              onChange={e => setCmrNumber(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Frais de déplacement</Label>
+            <Input
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0,00"
+              value={travelExpenses}
+              onChange={e => setTravelExpenses(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Camion</Label>
+            <Select value={vehicleId || 'none'} onValueChange={v => setVehicleId(v === 'none' ? '' : v)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Aucun camion" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Aucun</SelectItem>
+                {vehicles.map((v: any) => (
+                  <SelectItem key={v.id} value={v.id}>{v.plate} ({v.type})</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Remorque</Label>
+            <Select value={trailerId || 'none'} onValueChange={v => setTrailerId(v === 'none' ? '' : v)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Aucune remorque" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Aucune</SelectItem>
+                {trailers.map((t: any) => (
+                  <SelectItem key={t.id} value={t.id}>{t.plate}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Chauffeur</Label>
+            <Select value={driverId || 'none'} onValueChange={v => setDriverId(v === 'none' ? '' : v)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Aucun chauffeur" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Aucun</SelectItem>
+                {drivers.map((d: any) => (
+                  <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </CardContent>
       </Card>
 
@@ -1100,7 +1186,7 @@ export default function VNextCreateShipment() {
               onChange={e => handleToggleCustomRoute(e.target.checked)}
               className="h-4 w-4 rounded border border-input bg-background accent-primary"
             />
-            Use a custom route instead of a lane
+            Utiliser un trajet personnalisé au lieu d’une ligne
           </label>
 
           {useCustomRoute ? (
@@ -1148,7 +1234,7 @@ export default function VNextCreateShipment() {
           ) : (
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Lane</Label>
+                <Label>Ligne</Label>
                 <Popover open={laneOpen} onOpenChange={setLaneOpen}>
                   <PopoverTrigger asChild>
                     <button

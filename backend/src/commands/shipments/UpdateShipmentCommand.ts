@@ -24,6 +24,12 @@ export interface UpdateShipmentPayload {
     laneId?: string | null;
     carrierId?: string | null;
     proNumber?: string | null;
+    cmrNumber?: string | null;
+    travelExpensesCents?: number;
+    // Truck, trailer and driver assignment (stored on the shipment's Load).
+    vehicleId?: string | null;
+    trailerId?: string | null;
+    driverId?: string | null;
     originId?: string;
     destinationId?: string;
     items?: Array<{ sku: string; description?: string; quantity: number; weightKg?: number; volumeM3?: number }>;
@@ -71,6 +77,11 @@ export class UpdateShipmentCommandHandler extends BaseCommandHandler<UpdateShipm
     delete updateData.devices;
     delete updateData.waypoints;
     delete updateData.pickupWaypoints;
+    // Assignment is stored on Load, not on Shipment.
+    const { vehicleId, trailerId, driverId } = data;
+    delete updateData.vehicleId;
+    delete updateData.trailerId;
+    delete updateData.driverId;
     if (data.laneId) {
       const lane = await tx.lane.findFirstOrThrow({ where: { id: data.laneId, orgId: command.orgId, archived: false } });
       updateData.originId = lane.originId;
@@ -82,6 +93,24 @@ export class UpdateShipmentCommandHandler extends BaseCommandHandler<UpdateShipm
     }
 
     const updated = await tx.shipment.update({ where: { id, orgId: command.orgId }, data: updateData });
+
+    // One Load per shipment for the truck/trailer/driver assignment: update the
+    // existing row instead of creating a duplicate.
+    if (vehicleId !== undefined || trailerId !== undefined || driverId !== undefined) {
+      const existingLoad = await tx.load.findFirst({
+        where: { shipmentId: id, shipment: { orgId: command.orgId } },
+        orderBy: { createdAt: 'asc' },
+      });
+      const assignment = { vehicleId: vehicleId ?? null, trailerId: trailerId ?? null, driverId: driverId ?? null };
+      if (existingLoad) {
+        await tx.load.updateMany({
+          where: { id: existingLoad.id, shipment: { orgId: command.orgId } },
+          data: assignment,
+        });
+      } else if (assignment.vehicleId || assignment.trailerId || assignment.driverId) {
+        await tx.load.create({ data: { shipmentId: id, ...assignment, assignedAt: new Date() } });
+      }
+    }
 
     // Rebuild the stop list from the route, but ONLY while the shipment is a
     // draft — in-flight shipments carry stop-level progress we must not wipe.

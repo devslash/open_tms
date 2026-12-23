@@ -10,6 +10,7 @@ export const TOKENS = {
   ILocationsRepository: Symbol.for('ILocationsRepository'),
   IShipmentsRepository: Symbol.for('IShipmentsRepository'),
   IShipmentTypesRepository: Symbol.for('IShipmentTypesRepository'),
+  IFleetRepository: Symbol.for('IFleetRepository'),
 
   // Shipment sharing
   IShipmentShareRepository: Symbol.for('IShipmentShareRepository'),

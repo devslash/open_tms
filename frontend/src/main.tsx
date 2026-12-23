@@ -161,6 +161,7 @@ import VNextQualityCapaEffectiveness from './vnext-design/VNextQualityCapaEffect
 
 // Packaging, cutoffs and returns
 import VNextPackagingTypes from './vnext-design/VNextPackagingTypes';
+import VNextFleet from './vnext-design/VNextFleet';
 import VNextCutoffDashboard from './vnext-design/VNextCutoffDashboard';
 import VNextCarrierCutoffs from './vnext-design/VNextCarrierCutoffs';
 import VNextReturns from './vnext-design/VNextReturns';
@@ -381,6 +382,7 @@ root.render(
 
           {/* Packaging, cutoffs and returns */}
           <Route path="packaging-types" element={<VNextPackagingTypes />} />
+          <Route path="fleet" element={<VNextFleet />} />
           <Route path="cutoff-monitor" element={<VNextCutoffDashboard />} />
           <Route path="carrier-cutoffs" element={<VNextCarrierCutoffs />} />
           <Route path="returns" element={<VNextReturns />} />

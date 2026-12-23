@@ -211,6 +211,11 @@ export async function shipmentRoutes(server: FastifyInstance) {
       deliveryWindowEnd: flexibleDate.optional(),
       shipmentTypeId: z.string().uuid().optional(),
       proNumber: z.string().optional(),
+      cmrNumber: z.string().optional(),
+      travelExpensesCents: z.number().int().nonnegative().optional(),
+      vehicleId: z.string().uuid().nullable().optional(),
+      trailerId: z.string().uuid().nullable().optional(),
+      driverId: z.string().uuid().nullable().optional(),
       serviceLevel: z.enum(['FTL', 'LTL']).optional(),
       items: z.array(z.object({
         sku: z.string(),
@@ -304,7 +309,7 @@ export async function shipmentRoutes(server: FastifyInstance) {
           }
         },
         carrier: true,
-        loads: { include: { vehicle: true, driver: true } },
+        loads: { include: { vehicle: true, trailer: true, driver: true } },
         consolidationShipment: { select: { consolidation: { select: { id: true, reference: true, status: true } } } },
         events: { orderBy: { eventTime: 'desc' } },
         deviceAssignments: {
@@ -612,6 +617,11 @@ export async function shipmentRoutes(server: FastifyInstance) {
       laneId: z.string().uuid().nullable().optional(),
       carrierId: z.string().uuid().nullable().optional(),
       proNumber: z.string().nullable().optional(),
+      cmrNumber: z.string().nullable().optional(),
+      travelExpensesCents: z.number().int().nonnegative().optional(),
+      vehicleId: z.string().uuid().nullable().optional(),
+      trailerId: z.string().uuid().nullable().optional(),
+      driverId: z.string().uuid().nullable().optional(),
       serviceLevel: z.enum(['FTL', 'LTL']).nullable().optional(),
       originId: z.string().uuid().optional(),
       destinationId: z.string().uuid().optional(),

@@ -51,6 +51,7 @@ import { mapRoutes } from '../map.js';
 import { rmaRoutes } from '../rma.js';
 import { cutoffMonitorRoutes } from '../cutoffMonitor.js';
 import { packagingTypesRoutes } from '../packagingTypes.js';
+import { fleetRoutes } from '../fleet.js';
 import { edi940Routes } from '../edi940.js';
 import { customerRmaApiRoutes } from '../customerRmaApi.js';
 import { edi180Routes } from '../edi180.js';
@@ -121,6 +122,7 @@ export async function registerTmsAuthenticatedRoutes(app: FastifyInstance): Prom
   await app.register(rmaRoutes);
   await app.register(cutoffMonitorRoutes);
   await app.register(packagingTypesRoutes);
+  await app.register(fleetRoutes);
   await app.register(edi940Routes);
   await app.register(customerRmaApiRoutes);
   await app.register(edi180Routes);

@@ -1,0 +1,483 @@
+import { useEffect, useMemo, useState } from 'react';
+import { CircleAlert, Loader2, Plus, Trash2 } from 'lucide-react';
+
+import { API_URL } from '../api';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+
+interface Vehicle {
+  id: string;
+  plate: string;
+  type: string;
+  capacityKg: number | null;
+  carrierId: string;
+}
+
+interface Driver {
+  id: string;
+  name: string;
+  phone: string | null;
+}
+
+interface Trailer {
+  id: string;
+  plate: string;
+  type: string;
+  capacityKg: number | null;
+  archived: boolean;
+}
+
+interface VehicleDocument {
+  id: string;
+  type: string;
+  expiresAt: string;
+  vehicleId: string | null;
+  trailerId: string | null;
+  notes: string | null;
+}
+
+type Tab = 'trailers' | 'documents' | 'vehicles' | 'drivers';
+
+const DOCUMENT_TYPES = [
+  { value: 'carte_autorisation', label: 'Carte d’autorisation' },
+  { value: 'visite_technique', label: 'Visite technique' },
+  { value: 'chronotachygraphe', label: 'Certificat chronotachygraphe' },
+  { value: 'assurance', label: 'Assurance' },
+  { value: 'autre', label: 'Autre' },
+];
+
+const TRAILER_TYPES = ['semi', 'plateau', 'fourgon', 'citerne', 'frigo', 'porte-conteneur'];
+
+function documentTypeLabel(type: string) {
+  return DOCUMENT_TYPES.find(t => t.value === type)?.label ?? type;
+}
+
+function expiryState(iso: string): { label: string; variant: 'destructive' | 'warning' | 'success' } {
+  const days = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
+  if (days < 0) return { label: `Expiré (${Math.abs(days)} j)`, variant: 'destructive' };
+  if (days <= 30) return { label: `Bientôt (${days} j)`, variant: 'warning' };
+  return { label: `Valide (${days} j)`, variant: 'success' };
+}
+
+export default function VNextFleet() {
+  const [tab, setTab] = useState<Tab>('trailers');
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [trailers, setTrailers] = useState<Trailer[]>([]);
+  const [documents, setDocuments] = useState<VehicleDocument[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [trailerForm, setTrailerForm] = useState({ id: '', plate: '', type: 'semi', capacityKg: '' });
+  const [docForm, setDocForm] = useState({ type: 'carte_autorisation', expiresAt: '', target: '', notes: '' });
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [vRes, dRes, tRes, docRes] = await Promise.all([
+        fetch(`${API_URL}/api/v1/fleet/vehicles`).then(r => r.json()),
+        fetch(`${API_URL}/api/v1/fleet/drivers`).then(r => r.json()),
+        fetch(`${API_URL}/api/v1/fleet/trailers`).then(r => r.json()),
+        fetch(`${API_URL}/api/v1/fleet/documents`).then(r => r.json()),
+      ]);
+      setVehicles(vRes.data || []);
+      setDrivers(dRes.data || []);
+      setTrailers(tRes.data || []);
+      setDocuments(docRes.data || []);
+      setError('');
+    } catch (e: any) {
+      setError(e.message || 'Échec du chargement du parc');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const vehicleName = (id: string | null) => vehicles.find(v => v.id === id)?.plate ?? '—';
+  const trailerName = (id: string | null) => trailers.find(t => t.id === id)?.plate ?? '—';
+
+  const saveTrailer = async () => {
+    if (!trailerForm.plate.trim()) return;
+    const payload = {
+      plate: trailerForm.plate.trim(),
+      type: trailerForm.type,
+      capacityKg: trailerForm.capacityKg ? Number(trailerForm.capacityKg) : null,
+    };
+    const url = trailerForm.id
+      ? `${API_URL}/api/v1/fleet/trailers/${trailerForm.id}`
+      : `${API_URL}/api/v1/fleet/trailers`;
+    const res = await fetch(url, {
+      method: trailerForm.id ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const json = await res.json();
+    if (json.error) { setError(json.error); return; }
+    setTrailerForm({ id: '', plate: '', type: 'semi', capacityKg: '' });
+    load();
+  };
+
+  const archiveTrailer = async (id: string) => {
+    if (!confirm('Archiver cette remorque ?')) return;
+    await fetch(`${API_URL}/api/v1/fleet/trailers/${id}`, { method: 'DELETE' });
+    load();
+  };
+
+  const addDocument = async () => {
+    if (!docForm.expiresAt || !docForm.target) return;
+    const [kind, targetId] = docForm.target.split(':');
+    const res = await fetch(`${API_URL}/api/v1/fleet/documents`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: docForm.type,
+        expiresAt: new Date(docForm.expiresAt).toISOString(),
+        vehicleId: kind === 'vehicle' ? targetId : null,
+        trailerId: kind === 'trailer' ? targetId : null,
+        notes: docForm.notes || null,
+      }),
+    });
+    const json = await res.json();
+    if (json.error) { setError(json.error); return; }
+    setDocForm({ type: 'carte_autorisation', expiresAt: '', target: '', notes: '' });
+    load();
+  };
+
+  const deleteDocument = async (id: string) => {
+    if (!confirm('Supprimer ce document ?')) return;
+    await fetch(`${API_URL}/api/v1/fleet/documents/${id}`, { method: 'DELETE' });
+    load();
+  };
+
+  const expiringSoon = useMemo(
+    () => documents.filter(d => new Date(d.expiresAt).getTime() - Date.now() < 30 * 86400000).length,
+    [documents],
+  );
+
+  const tabs: { key: Tab; label: string }[] = [
+    { key: 'trailers', label: `Remorques (${trailers.filter(t => !t.archived).length})` },
+    { key: 'documents', label: `Documents (${documents.length})` },
+    { key: 'vehicles', label: `Camions (${vehicles.length})` },
+    { key: 'drivers', label: `Chauffeurs (${drivers.length})` },
+  ];
+
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <h3 className="text-lg font-medium">Chargement…</h3>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Parc</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Camions, remorques, chauffeurs et documents avec dates d’expiration.
+        </p>
+      </div>
+
+      {error && (
+        <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+          <CircleAlert className="h-5 w-5" />
+          {error}
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        {tabs.map(t => (
+          <Button
+            key={t.key}
+            variant={tab === t.key ? 'secondary' : 'ghost'}
+            size="sm"
+            onClick={() => setTab(t.key)}
+          >
+            {t.label}
+          </Button>
+        ))}
+        {expiringSoon > 0 && (
+          <Badge variant="warning" className="self-center">
+            {expiringSoon} document(s) à renouveler sous 30 jours
+          </Badge>
+        )}
+      </div>
+
+      {tab === 'trailers' && (
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">
+                {trailerForm.id ? 'Modifier la remorque' : 'Nouvelle remorque'}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 md:grid-cols-4">
+              <div className="space-y-2">
+                <Label>Immatriculation</Label>
+                <Input
+                  value={trailerForm.plate}
+                  onChange={e => setTrailerForm(f => ({ ...f, plate: e.target.value }))}
+                  placeholder="AB-123-CD"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Type</Label>
+                <Select value={trailerForm.type} onValueChange={v => setTrailerForm(f => ({ ...f, type: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {TRAILER_TYPES.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Capacité (kg)</Label>
+                <Input
+                  type="number"
+                  value={trailerForm.capacityKg}
+                  onChange={e => setTrailerForm(f => ({ ...f, capacityKg: e.target.value }))}
+                />
+              </div>
+              <div className="flex items-end gap-2">
+                <Button variant="gradient" onClick={saveTrailer}>
+                  <Plus className="h-4 w-4" />
+                  {trailerForm.id ? 'Enregistrer' : 'Ajouter'}
+                </Button>
+                {trailerForm.id && (
+                  <Button variant="outline" onClick={() => setTrailerForm({ id: '', plate: '', type: 'semi', capacityKg: '' })}>
+                    Annuler
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Immatriculation</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Capacité</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {trailers.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="py-10 text-center text-sm text-muted-foreground">
+                      Aucune remorque enregistrée.
+                    </TableCell>
+                  </TableRow>
+                )}
+                {trailers.map(t => (
+                  <TableRow key={t.id}>
+                    <TableCell className="font-mono text-sm font-semibold">{t.plate}</TableCell>
+                    <TableCell>{t.type}</TableCell>
+                    <TableCell>{t.capacityKg ? `${t.capacityKg} kg` : '—'}</TableCell>
+                    <TableCell>
+                      <Badge variant={t.archived ? 'muted' : 'success'}>
+                        {t.archived ? 'Archivée' : 'Active'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="inline-flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setTrailerForm({ id: t.id, plate: t.plate, type: t.type, capacityKg: t.capacityKg ? String(t.capacityKg) : '' })}
+                        >
+                          Modifier
+                        </Button>
+                        {!t.archived && (
+                          <Button variant="outline" size="sm" className="text-destructive" onClick={() => archiveTrailer(t.id)}>
+                            Archiver
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        </div>
+      )}
+
+      {tab === 'documents' && (
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Ajouter un document</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 md:grid-cols-5">
+              <div className="space-y-2">
+                <Label>Type</Label>
+                <Select value={docForm.type} onValueChange={v => setDocForm(f => ({ ...f, type: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {DOCUMENT_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Expiration</Label>
+                <Input
+                  type="date"
+                  value={docForm.expiresAt}
+                  onChange={e => setDocForm(f => ({ ...f, expiresAt: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Camion ou remorque</Label>
+                <Select value={docForm.target} onValueChange={v => setDocForm(f => ({ ...f, target: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Choisir…" /></SelectTrigger>
+                  <SelectContent>
+                    {vehicles.map(v => (
+                      <SelectItem key={v.id} value={`vehicle:${v.id}`}>Camion {v.plate}</SelectItem>
+                    ))}
+                    {trailers.filter(t => !t.archived).map(t => (
+                      <SelectItem key={t.id} value={`trailer:${t.id}`}>Remorque {t.plate}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Note</Label>
+                <Input
+                  value={docForm.notes}
+                  onChange={e => setDocForm(f => ({ ...f, notes: e.target.value }))}
+                />
+              </div>
+              <div className="flex items-end">
+                <Button variant="gradient" onClick={addDocument} disabled={!docForm.expiresAt || !docForm.target}>
+                  <Plus className="h-4 w-4" />
+                  Ajouter
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Document</TableHead>
+                  <TableHead>Camion / Remorque</TableHead>
+                  <TableHead>Expiration</TableHead>
+                  <TableHead>État</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {documents.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="py-10 text-center text-sm text-muted-foreground">
+                      Aucun document enregistré.
+                    </TableCell>
+                  </TableRow>
+                )}
+                {documents.map(d => {
+                  const state = expiryState(d.expiresAt);
+                  return (
+                    <TableRow key={d.id}>
+                      <TableCell>{documentTypeLabel(d.type)}</TableCell>
+                      <TableCell>
+                        {d.vehicleId ? `Camion ${vehicleName(d.vehicleId)}` : d.trailerId ? `Remorque ${trailerName(d.trailerId)}` : '—'}
+                      </TableCell>
+                      <TableCell>{new Date(d.expiresAt).toLocaleDateString('fr-FR')}</TableCell>
+                      <TableCell><Badge variant={state.variant}>{state.label}</Badge></TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="outline" size="sm" className="text-destructive" onClick={() => deleteDocument(d.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </Card>
+        </div>
+      )}
+
+      {tab === 'vehicles' && (
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Immatriculation</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Capacité</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {vehicles.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={3} className="py-10 text-center text-sm text-muted-foreground">
+                    Aucun camion enregistré.
+                  </TableCell>
+                </TableRow>
+              )}
+              {vehicles.map(v => (
+                <TableRow key={v.id}>
+                  <TableCell className="font-mono text-sm font-semibold">{v.plate}</TableCell>
+                  <TableCell>{v.type}</TableCell>
+                  <TableCell>{v.capacityKg ? `${v.capacityKg} kg` : '—'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+
+      {tab === 'drivers' && (
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nom</TableHead>
+                <TableHead>Téléphone</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {drivers.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={2} className="py-10 text-center text-sm text-muted-foreground">
+                    Aucun chauffeur enregistré.
+                  </TableCell>
+                </TableRow>
+              )}
+              {drivers.map(d => (
+                <TableRow key={d.id}>
+                  <TableCell>{d.name}</TableCell>
+                  <TableCell>{d.phone || '—'}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+    </div>
+  );
+}

@@ -164,6 +164,7 @@ const APPS: AppDef[] = [
       ]},
       { title: 'RÃ©seau', items: [
         { to: '/carriers', icon: Truck, label: 'Transporteurs' },
+        { to: '/fleet', icon: Container, label: 'Parc' },
         { to: '/carrier-bidding', icon: Handshake, label: 'Appels dâ€™offres', hidden: true },
         { to: '/carrier-cutoffs', icon: Clock, label: 'Cutoffs transporteurs' },
         { to: '/customers', icon: Users, label: 'Clients' },
@@ -390,7 +391,7 @@ function GlobalSearch() {
         <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-[70vh] overflow-y-auto rounded-md border border-border bg-popover shadow-md">
           {!loading && count === 0 && (
             <div className="px-4 py-6 text-center text-sm text-muted-foreground">
-              Aucun résultat pour "{query.trim()}"
+              Aucun rï¿½sultat pour "{query.trim()}"
             </div>
           )}
 
@@ -430,7 +431,7 @@ function GlobalSearch() {
                   onClick={() => go(`/carriers/${c.id}/edit`)}
                   primary={c.name}
                   secondary={c.mcNumber ? `MC ${c.mcNumber}` : undefined}
-                  meta={c.archived ? 'archivé' : undefined}
+                  meta={c.archived ? 'archivï¿½' : undefined}
                 />
               ))}
             </SearchGroup>
@@ -444,7 +445,7 @@ function GlobalSearch() {
                   onClick={() => go(`/customers/${c.id}/edit`)}
                   primary={c.name}
                   secondary={c.contactEmail || undefined}
-                  meta={c.archived ? 'archivé' : undefined}
+                  meta={c.archived ? 'archivï¿½' : undefined}
                 />
               ))}
             </SearchGroup>
@@ -670,11 +671,11 @@ export default function VNextLayout() {
                 )}
                 <DropdownMenuItem onClick={() => navigate('/settings/users')}>
                   <Users className="h-4 w-4" />
-                  Gérer les utilisateurs
+                  Gï¿½rer les utilisateurs
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={logout}>
                   <LogOut className="h-4 w-4" />
-                  Se déconnecter
+                  Se dï¿½connecter
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

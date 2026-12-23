@@ -11,6 +11,16 @@ import { TOKENS } from '../tokens.js';
 import { CommandBus } from '../../commands/CommandBus.js';
 import type { CommandHandlerDeps } from '../moduleRegistration.js';
 import { ShipmentTypesRepository } from '../../repositories/ShipmentTypesRepository.js';
+import { FleetRepository } from '../../repositories/FleetRepository.js';
+import {
+  CreateTrailerCommandHandler,
+  UpdateTrailerCommandHandler,
+  ArchiveTrailerCommandHandler,
+} from '../../commands/trailers/index.js';
+import {
+  CreateVehicleDocumentCommandHandler,
+  DeleteVehicleDocumentCommandHandler,
+} from '../../commands/vehicleDocuments/index.js';
 import { CarriersRepository } from '../../repositories/CarriersRepository.js';
 import { ShipmentsRepository } from '../../repositories/ShipmentsRepository.js';
 import { LanesRepository } from '../../repositories/LanesRepository.js';
@@ -249,6 +259,10 @@ export function registerTmsDependencies(prisma: PrismaClient): void {
 
   container.singleton(TOKENS.IShipmentTypesRepository).toFactory(() => {
     return new ShipmentTypesRepository(container.resolve(TOKENS.PrismaClient));
+  });
+
+  container.singleton(TOKENS.IFleetRepository).toFactory(() => {
+    return new FleetRepository(container.resolve(TOKENS.PrismaClient));
   });
 
   container.singleton(TOKENS.ILanesRepository).toFactory(() => {
@@ -662,6 +676,13 @@ export function registerTmsCommandHandlers(bus: CommandBus, deps: CommandHandler
   bus.register(new CreateShipmentTypeCommandHandler(prisma, eventBus));
   bus.register(new UpdateShipmentTypeCommandHandler(prisma, eventBus));
   bus.register(new ArchiveShipmentTypeCommandHandler(prisma, eventBus));
+
+  // Fleet commands: trailers and vehicle documents
+  bus.register(new CreateTrailerCommandHandler(prisma, eventBus));
+  bus.register(new UpdateTrailerCommandHandler(prisma, eventBus));
+  bus.register(new ArchiveTrailerCommandHandler(prisma, eventBus));
+  bus.register(new CreateVehicleDocumentCommandHandler(prisma, eventBus));
+  bus.register(new DeleteVehicleDocumentCommandHandler(prisma, eventBus));
 
   // Lane commands
   bus.register(new CreateLaneCommandHandler(prisma, eventBus));

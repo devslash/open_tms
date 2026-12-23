@@ -476,6 +476,9 @@ export async function financialReportRoutes(server: FastifyInstance) {
         invoice: {
           select: { invoiceNumber: true, customerId: true, customer: { select: { name: true } } },
         },
+        carrierInvoice: {
+          select: { invoiceNumber: true, carrier: { select: { name: true } } },
+        },
       },
       orderBy: { receivedDate: 'asc' },
       take: 50000,
@@ -486,8 +489,8 @@ export async function financialReportRoutes(server: FastifyInstance) {
     for (const p of payments) {
       rows.push([
         fmtD(p.receivedDate),
-        p.invoice.invoiceNumber,
-        csvEscape(p.invoice.customer.name),
+        p.invoice?.invoiceNumber ?? p.carrierInvoice?.invoiceNumber ?? '',
+        csvEscape(p.invoice?.customer.name ?? p.carrierInvoice?.carrier?.name ?? ''),
         fmtCents(p.amountCents),
         p.paymentMethod || '',
         csvEscape(p.referenceNumber),
