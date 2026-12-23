@@ -215,6 +215,39 @@ export default function VNextFleet() {
     [documents],
   );
 
+  const vehicleRows = useMemo(() => vehicles.map(v => {
+    const fuels = fuelRecords.filter(f => f.vehicleId === v.id);
+    const totalKm = fuels.reduce((s, f) => s + (f.kmEnd - f.kmStart), 0);
+    const totalLitres = fuels.reduce((s, f) => s + Number(f.dieselLitres), 0);
+    const avg = totalKm > 0 ? (totalLitres / totalKm) * 100 : null;
+    const lastKm = fuels.reduce((m, f) => Math.max(m, f.kmEnd), 0);
+    const oil = [...oilChanges]
+      .filter(o => o.vehicleId === v.id)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())[0];
+    const docs = documents.filter(d => d.vehicleId === v.id);
+    const now = Date.now();
+    const expired = docs.filter(d => new Date(d.expiresAt).getTime() < now).length;
+    const soon = docs.filter(d => {
+      const t = new Date(d.expiresAt).getTime();
+      return t >= now && t < now + 30 * 86400000;
+    }).length;
+    const oilDue = Boolean(oil?.nextDueKm && lastKm && lastKm >= oil.nextDueKm)
+      || Boolean(oil?.nextDueDate && new Date(oil.nextDueDate).getTime() < now);
+    const oilSoon = Boolean(oil?.nextDueKm && lastKm && oil.nextDueKm - lastKm < 2000)
+      || Boolean(oil?.nextDueDate && new Date(oil.nextDueDate).getTime() < now + 30 * 86400000);
+    return { v, avg, lastKm, oil, expired, soon, oilDue, oilSoon };
+  }), [vehicles, fuelRecords, oilChanges, documents]);
+
+  const averageConsumption = useMemo(() => {
+    const rows = vehicleRows.filter(r => r.avg !== null);
+    return rows.length > 0 ? rows.reduce((s, r) => s + (r.avg as number), 0) / rows.length : null;
+  }, [vehicleRows]);
+
+  const vehiclesNeedingOil = useMemo(
+    () => vehicleRows.filter(r => r.oilDue || r.oilSoon),
+    [vehicleRows],
+  );
+
   const addFuelRecord = async () => {
     if (!fuelForm.vehicleId || !fuelForm.departureDate) return;
     const res = await fetch(`${API_URL}/api/v1/fleet/fuel-records`, {
@@ -525,33 +558,79 @@ export default function VNextFleet() {
       )}
 
       {tab === 'vehicles' && (
-        <Card>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Immatriculation</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Capacité</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {vehicles.length === 0 && (
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: 'Camions', value: vehicles.length },
+              { label: 'Carburant moyen', value: averageConsumption !== null ? `${averageConsumption.toFixed(1)} L/100` : '—' },
+              { label: 'Vidanges à planifier', value: vehiclesNeedingOil.length },
+              { label: 'Documents à renouveler', value: documents.filter(d => new Date(d.expiresAt).getTime() < Date.now() + 30 * 86400000).length },
+            ].map(k => (
+              <Card key={k.label}>
+                <CardContent className="p-5">
+                  <div className="text-2xl font-bold tracking-tight">{k.value}</div>
+                  <div className="mt-1 text-sm text-muted-foreground">{k.label}</div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <Card>
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={3} className="py-10 text-center text-sm text-muted-foreground">
-                    Aucun camion enregistré.
-                  </TableCell>
+                  <TableHead>Immatriculation</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead className="text-right">Conso. moy.</TableHead>
+                  <TableHead className="text-right">Dernier km</TableHead>
+                  <TableHead>Dernière vidange</TableHead>
+                  <TableHead>Prochaine échéance</TableHead>
+                  <TableHead>Documents</TableHead>
                 </TableRow>
-              )}
-              {vehicles.map(v => (
-                <TableRow key={v.id}>
-                  <TableCell className="font-mono text-sm font-semibold">{v.plate}</TableCell>
-                  <TableCell>{v.type}</TableCell>
-                  <TableCell>{v.capacityKg ? `${v.capacityKg} kg` : '—'}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
+              </TableHeader>
+              <TableBody>
+                {vehicles.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={7} className="py-10 text-center text-sm text-muted-foreground">
+                      Aucun camion enregistré.
+                    </TableCell>
+                  </TableRow>
+                )}
+                {vehicleRows.map(row => (
+                  <TableRow key={row.v.id}>
+                    <TableCell className="font-mono text-sm font-semibold">{row.v.plate}</TableCell>
+                    <TableCell>{row.v.type}</TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
+                      {row.avg !== null ? `${row.avg.toFixed(1)} L/100` : '—'}
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
+                      {row.lastKm ? row.lastKm.toLocaleString('fr-FR') : '—'}
+                    </TableCell>
+                    <TableCell>
+                      {row.oil
+                        ? `${new Date(row.oil.date).toLocaleDateString('fr-FR')} · ${row.oil.kmAtChange.toLocaleString('fr-FR')} km`
+                        : '—'}
+                    </TableCell>
+                    <TableCell>
+                      {row.oil?.nextDueKm || row.oil?.nextDueDate ? (
+                        <Badge variant={row.oilDue ? 'destructive' : row.oilSoon ? 'warning' : 'muted'}>
+                          {row.oil.nextDueKm ? `${row.oil.nextDueKm.toLocaleString('fr-FR')} km` : ''}
+                          {row.oil.nextDueKm && row.oil.nextDueDate ? ' · ' : ''}
+                          {row.oil.nextDueDate ? new Date(row.oil.nextDueDate).toLocaleDateString('fr-FR') : ''}
+                        </Badge>
+                      ) : '—'}
+                    </TableCell>
+                    <TableCell>
+                      {row.expired > 0 && <Badge variant="destructive">{row.expired} expiré(s)</Badge>}
+                      {row.soon > 0 && <Badge variant="warning" className="ml-1">{row.soon} bientôt</Badge>}
+                      {row.expired === 0 && row.soon === 0 && <span className="text-sm text-muted-foreground">OK</span>}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+        </div>
       )}
 
       {tab === 'drivers' && (
