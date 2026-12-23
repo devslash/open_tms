@@ -49,39 +49,39 @@ interface CpAppDef {
 
 const APPS: CpAppDef[] = [
   {
-    key: 'portal', icon: Building2, label: 'Customer Portal', basePath: '/customer-portal',
+    key: 'portal', icon: Building2, label: 'Portail client', basePath: '/customer-portal',
     sections: [
       { title: 'Overview', items: [
-        { to: '/customer-portal', icon: LayoutDashboard, label: 'Dashboard', end: true },
+        { to: '/customer-portal', icon: LayoutDashboard, label: 'Tableau de bord', end: true },
       ]},
       { title: 'Operations', items: [
-        { to: '/customer-portal/orders', icon: Package, label: 'Orders' },
-        { to: '/customer-portal/shipments', icon: Truck, label: 'Shipments' },
-        { to: '/customer-portal/issues', icon: Bug, label: 'Issues' },
-        { to: '/customer-portal/returns', icon: Undo2, label: 'Returns' },
+        { to: '/customer-portal/orders', icon: Package, label: 'Commandes' },
+        { to: '/customer-portal/shipments', icon: Truck, label: 'Voyages' },
+        { to: '/customer-portal/issues', icon: Bug, label: 'Incidents' },
+        { to: '/customer-portal/returns', icon: Undo2, label: 'Retours' },
       ]},
       { title: 'Finance & Docs', items: [
-        { to: '/customer-portal/invoices', icon: FileSpreadsheet, label: 'Invoices' },
+        { to: '/customer-portal/invoices', icon: FileSpreadsheet, label: 'Factures' },
         { to: '/customer-portal/documents', icon: FileText, label: 'Documents' },
       ]},
       { title: 'Account', items: [
-        { to: '/customer-portal/profile', icon: User, label: 'Profile' },
+        { to: '/customer-portal/profile', icon: User, label: 'Profil' },
       ]},
     ],
   },
   {
-    key: 'developer', icon: Code, label: 'Developer', basePath: '/customer-portal/developer',
+    key: 'developer', icon: Code, label: 'Espace développeur', basePath: '/customer-portal/developer',
     sections: [
       { title: 'Overview', items: [
-        { to: '/customer-portal/developer', icon: LayoutDashboard, label: 'Dashboard', end: true },
+        { to: '/customer-portal/developer', icon: LayoutDashboard, label: 'Tableau de bord', end: true },
       ]},
       { title: 'Access', items: [
-        { to: '/customer-portal/developer/api-keys', icon: Key, label: 'API Keys' },
+        { to: '/customer-portal/developer/api-keys', icon: Key, label: 'Clés API' },
         { to: '/customer-portal/developer/webhooks', icon: Webhook, label: 'Webhooks' },
       ]},
       { title: 'Integrations', items: [
-        { to: '/customer-portal/developer/edi', icon: Cable, label: 'EDI Setup' },
-        { to: '/customer-portal/developer/logs', icon: History, label: 'Integration Logs' },
+        { to: '/customer-portal/developer/edi', icon: Cable, label: 'Configuration EDI' },
+        { to: '/customer-portal/developer/logs', icon: History, label: 'Journaux d’intégration' },
       ]},
     ],
   },
@@ -195,7 +195,7 @@ export function CustomerPortalLayout() {
             type="button"
             onClick={() => setSidebarOpen(o => !o)}
             className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground lg:hidden"
-            aria-label="Toggle sidebar"
+            aria-label="Afficher ou masquer le menu"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -208,7 +208,7 @@ export function CustomerPortalLayout() {
               type="button"
               onClick={() => setAppGridOpen(true)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-              aria-label="Switch app"
+              aria-label="Changer d’application"
               title="Switch app"
             >
               <Grid3x3 className="h-4 w-4" />
@@ -217,7 +217,7 @@ export function CustomerPortalLayout() {
               type="button"
               onClick={handleLogout}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-              aria-label="Logout"
+              aria-label="Déconnexion"
               title="Logout"
             >
               <LogOut className="h-4 w-4" />
@@ -240,7 +240,7 @@ export function CustomerPortalLayout() {
       <Dialog open={appGridOpen} onOpenChange={setAppGridOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Switch app</DialogTitle>
+            <DialogTitle>Changer d’application</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3">
             {APPS.map(app => {

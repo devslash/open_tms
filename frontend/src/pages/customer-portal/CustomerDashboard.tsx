@@ -38,8 +38,21 @@ export function customerFetch(url: string, opts?: RequestInit) {
 }
 
 function formatCents(cents: number): string {
-  return `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+
+const STATUS_LABELS: Record<string, string> = {
+  in_transit: 'En transit',
+  delivered: 'Livré',
+  booked: 'Réservé',
+  exception: 'Exception',
+  at_pickup: 'Au chargement',
+  at_delivery: 'À la livraison',
+  draft: 'Brouillon',
+  ready: 'Prêt',
+  in_progress: 'En cours',
+  complete: 'Terminé',
+};
 
 interface DashboardData {
   stats: {
@@ -95,14 +108,14 @@ export default function CustomerDashboard() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
   if (!data) {
     return (
       <div className="rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-        Failed to load dashboard
+        Impossible de charger le tableau de bord
       </div>
     );
   }
@@ -115,13 +128,13 @@ export default function CustomerDashboard() {
     sub?: string;
     to?: string;
   }> = [
-    { tone: 'primary', icon: Truck, label: 'Active shipments', value: data.stats.activeShipments, to: '/customer-portal/shipments?status=active' },
-    { tone: 'success', icon: CheckCircle2, label: 'Delivered', value: data.stats.recentDeliveries, to: '/customer-portal/shipments?status=delivered' },
-    { tone: 'warning', icon: Bug, label: 'Open issues', value: data.stats.openIssues, to: '/customer-portal/issues?status=open' },
+    { tone: 'primary', icon: Truck, label: 'Voyages actifs', value: data.stats.activeShipments, to: '/customer-portal/shipments?status=active' },
+    { tone: 'success', icon: CheckCircle2, label: 'Livrés', value: data.stats.recentDeliveries, to: '/customer-portal/shipments?status=delivered' },
+    { tone: 'warning', icon: Bug, label: 'Incidents ouverts', value: data.stats.openIssues, to: '/customer-portal/issues?status=open' },
     {
       tone: 'info',
       icon: Receipt,
-      label: 'Outstanding invoices',
+      label: 'Factures impayées',
       value: data.stats.outstandingInvoiceCount,
       sub: formatCents(data.stats.outstandingBalanceCents),
       to: '/customer-portal/invoices?status=outstanding',
@@ -132,7 +145,7 @@ export default function CustomerDashboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">
-          Welcome back{user.name ? `, ${user.name}` : ''}
+          Bon retour{user.name ? `, ${user.name}` : ''}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">{user.customerName}</p>
       </div>
@@ -167,22 +180,22 @@ export default function CustomerDashboard() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Recent shipments</CardTitle>
+          <CardTitle>Voyages récents</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <Separator />
           {data.recentShipments.length === 0 ? (
-            <div className="px-6 py-12 text-center text-sm text-muted-foreground">No recent shipments</div>
+            <div className="px-6 py-12 text-center text-sm text-muted-foreground">Aucun voyage récent</div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Reference</TableHead>
-                  <TableHead>Route</TableHead>
-                  <TableHead>Carrier</TableHead>
-                  <TableHead>Pickup</TableHead>
-                  <TableHead>Delivery</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>Référence</TableHead>
+                  <TableHead>Trajet</TableHead>
+                  <TableHead>Transporteur</TableHead>
+                  <TableHead>Chargement</TableHead>
+                  <TableHead>Livraison</TableHead>
+                  <TableHead>Statut</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -198,13 +211,13 @@ export default function CustomerDashboard() {
                     </TableCell>
                     <TableCell className="text-sm">{s.carrierName || '-'}</TableCell>
                     <TableCell className="text-sm">
-                      {s.pickupDate ? new Date(s.pickupDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '-'}
+                      {s.pickupDate ? new Date(s.pickupDate).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' }) : '-'}
                     </TableCell>
                     <TableCell className="text-sm">
-                      {s.deliveryDate ? new Date(s.deliveryDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '-'}
+                      {s.deliveryDate ? new Date(s.deliveryDate).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' }) : '-'}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant(s.status)}>{s.status}</Badge>
+                      <Badge variant={statusVariant(s.status)}>{STATUS_LABELS[s.status] ?? s.status}</Badge>
                     </TableCell>
                   </TableRow>
                 ))}
