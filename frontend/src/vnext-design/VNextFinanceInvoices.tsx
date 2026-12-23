@@ -48,13 +48,25 @@ interface Invoice {
   lineItems: any[];
 }
 
-function formatMoney(cents: number): string {
-  return `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function formatMoney(cents: number, currency?: string): string {
+  const amount = (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return currency ? `${amount} ${currency}` : amount;
 }
 
 function formatDate(d: string): string {
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(d).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric', year: 'numeric' });
 }
+
+const STATUS_LABELS: Record<string, string> = {
+  draft: 'Brouillon',
+  approved: 'Validée',
+  sent: 'Envoyée',
+  partial_paid: 'Partiellement payée',
+  paid: 'Payée',
+  overdue: 'En retard',
+  void: 'Annulée',
+  disputed: 'Contestée',
+};
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' | 'muted';
 
@@ -115,7 +127,7 @@ export default function VNextFinanceInvoices() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
@@ -132,14 +144,14 @@ export default function VNextFinanceInvoices() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Invoices</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{invoices.length} invoices</p>
+          <h1 className="text-3xl font-bold tracking-tight">Factures de vente</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{invoices.length} factures</p>
         </div>
         <div className="flex gap-2">
           <Button variant="gradient" asChild>
             <Link to="/finance/invoices/create">
               <Plus className="h-4 w-4" />
-              New Invoice
+              Nouvelle facture
             </Link>
           </Button>
         </div>
@@ -161,7 +173,7 @@ export default function VNextFinanceInvoices() {
               <Wallet className="h-5 w-5" />
             </div>
             <div className="mt-3 text-2xl font-bold tracking-tight font-mono tabular-nums">{formatMoney(stats.outstanding)}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Outstanding</div>
+            <div className="mt-1 text-sm text-muted-foreground">Encours</div>
           </CardContent>
         </Card>
         <Card>
@@ -170,7 +182,7 @@ export default function VNextFinanceInvoices() {
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div className="mt-3 text-2xl font-bold tracking-tight">{stats.overdue}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Overdue</div>
+            <div className="mt-1 text-sm text-muted-foreground">En retard</div>
           </CardContent>
         </Card>
         <Card>
@@ -179,7 +191,7 @@ export default function VNextFinanceInvoices() {
               <FileEdit className="h-5 w-5" />
             </div>
             <div className="mt-3 text-2xl font-bold tracking-tight">{stats.draft}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Drafts</div>
+            <div className="mt-1 text-sm text-muted-foreground">Brouillons</div>
           </CardContent>
         </Card>
       </div>
@@ -190,7 +202,7 @@ export default function VNextFinanceInvoices() {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               className="pl-9"
-              placeholder="Search invoices..."
+              placeholder="Rechercher une facture..."
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
@@ -200,14 +212,14 @@ export default function VNextFinanceInvoices() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="draft">Draft</SelectItem>
-              <SelectItem value="approved">Approved</SelectItem>
-              <SelectItem value="sent">Sent</SelectItem>
-              <SelectItem value="partial_paid">Partial Paid</SelectItem>
-              <SelectItem value="paid">Paid</SelectItem>
-              <SelectItem value="overdue">Overdue</SelectItem>
-              <SelectItem value="void">Void</SelectItem>
+              <SelectItem value="all">Tous les statuts</SelectItem>
+              <SelectItem value="draft">Brouillon</SelectItem>
+              <SelectItem value="approved">Validée</SelectItem>
+              <SelectItem value="sent">Envoyée</SelectItem>
+              <SelectItem value="partial_paid">Partiellement payée</SelectItem>
+              <SelectItem value="paid">Payée</SelectItem>
+              <SelectItem value="overdue">En retard</SelectItem>
+              <SelectItem value="void">Annulée</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -215,19 +227,19 @@ export default function VNextFinanceInvoices() {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
             <Receipt className="h-8 w-8" />
-            <h3 className="text-base font-medium">No invoices found</h3>
+            <h3 className="text-base font-medium">Aucune facture trouvée</h3>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Invoice #</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>N° facture</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Statut</TableHead>
                 <TableHead className="text-right">Total</TableHead>
-                <TableHead className="text-right">Balance</TableHead>
-                <TableHead>Issue Date</TableHead>
-                <TableHead>Due Date</TableHead>
+                <TableHead className="text-right">Solde</TableHead>
+                <TableHead>Date d’émission</TableHead>
+                <TableHead>Échéance</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -238,11 +250,11 @@ export default function VNextFinanceInvoices() {
                   </TableCell>
                   <TableCell>{inv.customer.name}</TableCell>
                   <TableCell>
-                    <Badge variant={statusVariant(inv.status)}>{inv.status.replace(/_/g, ' ')}</Badge>
+                    <Badge variant={statusVariant(inv.status)}>{STATUS_LABELS[inv.status] ?? inv.status.replace(/_/g, ' ')}</Badge>
                   </TableCell>
-                  <TableCell className="text-right font-mono tabular-nums font-medium">{formatMoney(inv.totalCents)}</TableCell>
+                  <TableCell className="text-right font-mono tabular-nums font-medium">{formatMoney(inv.totalCents, inv.currency)}</TableCell>
                   <TableCell className={cn('text-right font-mono tabular-nums font-medium', inv.balanceCents > 0 ? 'text-destructive' : 'text-success')}>
-                    {formatMoney(inv.balanceCents)}
+                    {formatMoney(inv.balanceCents, inv.currency)}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{formatDate(inv.issueDate)}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{formatDate(inv.dueDate)}</TableCell>
