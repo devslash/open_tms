@@ -109,12 +109,12 @@ function statusLabel(status: string): string {
 
 function formatDate(d?: string): string {
   if (!d) return '-';
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return new Date(d).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' });
 }
 
 function formatDateTime(d?: string): string {
   if (!d) return '-';
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(d).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function csvEscape(value: unknown): string {
@@ -126,8 +126,8 @@ function csvEscape(value: unknown): string {
 
 function exportShipmentsCsv(rows: Shipment[]): void {
   const headers = [
-    'Reference', 'Status', 'Customer', 'Origin', 'Destination', 'Carrier', 'Lane',
-    'Pickup Date', 'Delivery Date', 'PRO #', 'Created', 'Updated',
+    'Référence', 'Statut', 'Client', 'Origine', 'Destination', 'Transporteur', 'Ligne',
+    'Date de chargement', 'Date de déchargement', 'N° PRO', 'Créé', 'Mis à jour',
   ];
   const lines = [headers.join(',')];
   for (const s of rows) {
@@ -258,7 +258,7 @@ export default function VNextShipments() {
           setError('');
         }
       } catch (err: any) {
-        if (!cancelled) setError(err.message || 'Failed to load shipments');
+        if (!cancelled) setError(err.message || 'Échec du chargement des voyages');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -511,11 +511,11 @@ export default function VNextShipments() {
   };
 
   const stats = [
-    { key: 'draft', label: 'Draft', value: statusCounts.draft, icon: FilePenLine },
-    { key: 'ready', label: 'Ready', value: statusCounts.ready, icon: CalendarCheck },
-    { key: 'in_progress', label: 'In progress', value: statusCounts.in_progress, icon: Truck },
-    { key: 'complete', label: 'Complete', value: statusCounts.complete, icon: CheckCircle2 },
-    { key: 'issue', label: 'Issues', value: statusCounts.issue, icon: AlertTriangle },
+    { key: 'draft', label: 'Brouillon', value: statusCounts.draft, icon: FilePenLine },
+    { key: 'ready', label: 'Prêt', value: statusCounts.ready, icon: CalendarCheck },
+    { key: 'in_progress', label: 'En cours', value: statusCounts.in_progress, icon: Truck },
+    { key: 'complete', label: 'Terminé', value: statusCounts.complete, icon: CheckCircle2 },
+    { key: 'issue', label: 'Incidents', value: statusCounts.issue, icon: AlertTriangle },
   ] as const;
 
   const filteredIds = useMemo(() => filtered.map(s => s.id), [filtered]);
@@ -573,19 +573,19 @@ export default function VNextShipments() {
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Bulk update failed', { duration: 8000 });
+        toast.error(json.error || 'Échec de la mise à jour groupée', { duration: 8000 });
         return;
       }
       const results: Array<{ id: string; success: boolean; error: string | null }> = json.data?.results ?? [];
       const ok = results.filter(r => r.success);
       const failed = results.filter(r => !r.success);
       if (failed.length === 0) {
-        toast.success(`${ok.length} shipment${ok.length === 1 ? '' : 's'} moved to ${statusLabel(bulkStatus)}`);
+        toast.success(`${ok.length} voyage${ok.length === 1 ? '' : 's'} passé(s) à ${statusLabel(bulkStatus)}`);
       } else {
         // Surface the first distinct reason so skips aren't silent.
-        const reason = failed[0]?.error ?? 'blocked';
+        const reason = failed[0]?.error ?? 'bloqué';
         toast.warning(
-          `${ok.length} moved, ${failed.length} skipped. e.g. ${reason}`,
+          `${ok.length} modifié(s), ${failed.length} ignoré(s). Ex. : ${reason}`,
           { duration: 9000 },
         );
       }
@@ -597,7 +597,7 @@ export default function VNextShipments() {
       clearSelection();
       setBulkStatus('');
     } catch {
-      toast.error('Bulk update failed');
+      toast.error('Échec de la mise à jour groupée');
     } finally {
       setBulkBusy(false);
     }
@@ -615,17 +615,17 @@ export default function VNextShipments() {
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Bulk archive failed', { duration: 8000 });
+        toast.error(json.error || 'Échec de l’archivage groupé', { duration: 8000 });
         return;
       }
       const results: Array<{ id: string; success: boolean; error: string | null }> = json.data?.results ?? [];
       const ok = results.filter(r => r.success);
       const failed = results.filter(r => !r.success);
       if (failed.length === 0) {
-        toast.success(`${ok.length} shipment${ok.length === 1 ? '' : 's'} archived`);
+        toast.success(`${ok.length} voyage${ok.length === 1 ? '' : 's'} archivé(s)`);
       } else {
-        const reason = failed[0]?.error ?? 'blocked';
-        toast.warning(`${ok.length} archived, ${failed.length} skipped. e.g. ${reason}`, { duration: 9000 });
+        const reason = failed[0]?.error ?? 'bloqué';
+        toast.warning(`${ok.length} archivé(s), ${failed.length} ignoré(s). Ex. : ${reason}`, { duration: 9000 });
       }
       // Archived shipments are excluded from this list by default, so drop them locally
       // instead of triggering a refetch — an immediate refetch would race the async
@@ -634,7 +634,7 @@ export default function VNextShipments() {
       setShipments(prev => prev.filter(s => !okIds.has(s.id)));
       clearSelection();
     } catch {
-      toast.error('Bulk archive failed');
+      toast.error('Échec de l’archivage groupé');
     } finally {
       setBulkArchiving(false);
     }
@@ -652,17 +652,17 @@ export default function VNextShipments() {
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Bulk delete failed', { duration: 8000 });
+        toast.error(json.error || 'Échec de la suppression groupée', { duration: 8000 });
         return;
       }
       const results: Array<{ id: string; success: boolean; error: string | null }> = json.data?.results ?? [];
       const ok = results.filter(r => r.success);
       const failed = results.filter(r => !r.success);
       if (failed.length === 0) {
-        toast.success(`${ok.length} shipment${ok.length === 1 ? '' : 's'} deleted`);
+        toast.success(`${ok.length} voyage${ok.length === 1 ? '' : 's'} supprimé(s)`);
       } else {
-        const reason = failed[0]?.error ?? 'blocked';
-        toast.warning(`${ok.length} deleted, ${failed.length} skipped. e.g. ${reason}`, { duration: 9000 });
+        const reason = failed[0]?.error ?? 'bloqué';
+        toast.warning(`${ok.length} supprimé(s), ${failed.length} ignoré(s). Ex. : ${reason}`, { duration: 9000 });
       }
       // Deleted shipments disappear from every view, so drop them locally instead of
       // triggering a refetch — an immediate refetch would race the async read-model
@@ -671,7 +671,7 @@ export default function VNextShipments() {
       setShipments(prev => prev.filter(s => !okIds.has(s.id)));
       clearSelection();
     } catch {
-      toast.error('Bulk delete failed');
+      toast.error('Échec de la suppression groupée');
     } finally {
       setBulkDeleting(false);
       setConfirmBulkDelete(false);
@@ -682,7 +682,7 @@ export default function VNextShipments() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
@@ -700,17 +700,17 @@ export default function VNextShipments() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Shipments</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{shipments.length} total shipments</p>
+          <h1 className="text-3xl font-bold tracking-tight">Voyages</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{shipments.length} voyages au total</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => exportShipmentsCsv(filtered)}>
             <Download className="h-4 w-4" />
-            Export
+            Exporter
           </Button>
           <Button variant="gradient" onClick={() => navigate('/shipments/create')}>
             <Plus className="h-4 w-4" />
-            New shipment
+            Nouveau voyage
           </Button>
         </div>
       </div>
@@ -750,7 +750,7 @@ export default function VNextShipments() {
               onClick={() => setViewMode('table')}
             >
               <ListIcon className="h-4 w-4" />
-              Table
+              Tableau
             </Button>
             <Separator orientation="vertical" />
             <Button
@@ -760,7 +760,7 @@ export default function VNextShipments() {
               onClick={() => setViewMode('map')}
             >
               <MapIcon className="h-4 w-4" />
-              Map
+              Carte
             </Button>
           </div>
 
@@ -775,7 +775,7 @@ export default function VNextShipments() {
                   className="rounded-r-none"
                   onClick={() => setMapActiveOnly(false)}
                 >
-                  All shipments
+                  Tous les voyages
                 </Button>
                 <Separator orientation="vertical" />
                 <Button
@@ -784,16 +784,16 @@ export default function VNextShipments() {
                   className="rounded-l-none"
                   onClick={() => setMapActiveOnly(true)}
                 >
-                  Active only
+                  Actifs seulement
                 </Button>
               </div>
 
               <Select value={mapLaneFilter} onValueChange={setMapLaneFilter}>
                 <SelectTrigger className="w-[200px]">
-                  <SelectValue placeholder="All lanes" />
+                  <SelectValue placeholder="Toutes les lignes" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All lanes</SelectItem>
+                  <SelectItem value="all">Toutes les lignes</SelectItem>
                   {lanesInView.map(l => (
                     <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>
                   ))}
@@ -808,7 +808,7 @@ export default function VNextShipments() {
                   className="h-4 w-4 rounded border border-input bg-background accent-primary"
                 />
                 <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: MARKER_COLORS.info }} />
-                Lanes
+                Lignes
               </label>
               <label className={cn('flex select-none items-center gap-1.5 text-sm', showLanes ? 'cursor-pointer' : 'cursor-not-allowed opacity-50')}>
                 <input
@@ -819,11 +819,11 @@ export default function VNextShipments() {
                   className="h-4 w-4 rounded border border-input bg-background accent-primary"
                 />
                 <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: COLOR_ROUTE }} />
-                Planned routes
+                Trajets planifiés
               </label>
 
               <span className="ml-auto text-sm text-muted-foreground">
-                {mapShipments.length} of {filtered.length} shown on map
+                {mapShipments.length} sur {filtered.length} affichés sur la carte
               </span>
             </>
           )}
@@ -839,7 +839,7 @@ export default function VNextShipments() {
           <div className="relative min-w-[280px] max-w-sm flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search by ID, customer, origin, destination, carrier..."
+              placeholder="Rechercher par n°, client, origine, destination, transporteur..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="pl-9"
@@ -851,21 +851,21 @@ export default function VNextShipments() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses ({statusCounts.all})</SelectItem>
-              <SelectItem value="draft">Draft ({statusCounts.draft})</SelectItem>
-              <SelectItem value="ready">Ready ({statusCounts.ready})</SelectItem>
-              <SelectItem value="in_progress">In progress ({statusCounts.in_progress})</SelectItem>
-              <SelectItem value="complete">Complete ({statusCounts.complete})</SelectItem>
-              <SelectItem value="issue">Issues ({statusCounts.issue})</SelectItem>
+              <SelectItem value="all">Tous les statuts ({statusCounts.all})</SelectItem>
+              <SelectItem value="draft">Brouillon ({statusCounts.draft})</SelectItem>
+              <SelectItem value="ready">Prêt ({statusCounts.ready})</SelectItem>
+              <SelectItem value="in_progress">En cours ({statusCounts.in_progress})</SelectItem>
+              <SelectItem value="complete">Terminé ({statusCounts.complete})</SelectItem>
+              <SelectItem value="issue">Incidents ({statusCounts.issue})</SelectItem>
             </SelectContent>
           </Select>
 
           <Select value={typeFilter} onValueChange={setTypeFilter}>
             <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="All types" />
+              <SelectValue placeholder="Tous les types" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All types</SelectItem>
+              <SelectItem value="all">Tous les types</SelectItem>
               {sortedShipmentTypes.map(t => (
                 <SelectItem key={t.id} value={t.id}>
                   <span className="inline-flex items-center gap-2">
@@ -885,10 +885,10 @@ export default function VNextShipments() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="createdAt">Sort: Created</SelectItem>
-              <SelectItem value="updatedAt">Sort: Updated</SelectItem>
-              <SelectItem value="pickupDate">Sort: Pickup</SelectItem>
-              <SelectItem value="deliveryDate">Sort: Delivery</SelectItem>
+              <SelectItem value="createdAt">Tri : création</SelectItem>
+              <SelectItem value="updatedAt">Tri : mise à jour</SelectItem>
+              <SelectItem value="pickupDate">Tri : chargement</SelectItem>
+              <SelectItem value="deliveryDate">Tri : déchargement</SelectItem>
             </SelectContent>
           </Select>
 
@@ -896,8 +896,8 @@ export default function VNextShipments() {
             variant="outline"
             size="icon"
             onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-            title={sortOrder === 'asc' ? 'Ascending (oldest first)' : 'Descending (newest first)'}
-            aria-label="Toggle sort order"
+            title={sortOrder === 'asc' ? 'Croissant (plus ancien d’abord)' : 'Décroissant (plus récent d’abord)'}
+            aria-label="Inverser l’ordre de tri"
           >
             {sortOrder === 'asc' ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
           </Button>
@@ -906,42 +906,42 @@ export default function VNextShipments() {
         <Separator />
 
         <div className="grid grid-cols-[110px_170px_24px_170px_auto] items-center gap-3 px-4 py-3 text-sm md:px-6">
-          <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Created</div>
+          <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Créé</div>
           <DatePicker
             type="date"
             value={createdFrom}
             onChange={e => setCreatedFrom(e.target.value)}
-            aria-label="Created from"
+            aria-label="Créé à partir du"
           />
-          <div className="text-center text-xs text-muted-foreground">to</div>
+          <div className="text-center text-xs text-muted-foreground">au</div>
           <DatePicker
             type="date"
             value={createdTo}
             onChange={e => setCreatedTo(e.target.value)}
-            aria-label="Created to"
+            aria-label="Créé jusqu’au"
           />
           <div className="justify-self-end">
             {hasDateFilters && (
               <Button variant="ghost" size="sm" onClick={clearDateFilters}>
                 <X className="h-4 w-4" />
-                Clear
+                Effacer
               </Button>
             )}
           </div>
 
-          <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Updated</div>
+          <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Mis à jour</div>
           <DatePicker
             type="date"
             value={updatedFrom}
             onChange={e => setUpdatedFrom(e.target.value)}
-            aria-label="Updated from"
+            aria-label="Mis à jour à partir du"
           />
-          <div className="text-center text-xs text-muted-foreground">to</div>
+          <div className="text-center text-xs text-muted-foreground">au</div>
           <DatePicker
             type="date"
             value={updatedTo}
             onChange={e => setUpdatedTo(e.target.value)}
-            aria-label="Updated to"
+            aria-label="Mis à jour jusqu’au"
           />
           <div />
         </div>
@@ -950,16 +950,16 @@ export default function VNextShipments() {
 
         {selectedInView.length > 0 && (
           <div className="flex flex-wrap items-center gap-3 border-b border-border bg-muted/40 px-4 py-3 md:px-6">
-            <span className="text-sm font-medium">{selectedInView.length} selected</span>
+            <span className="text-sm font-medium">{selectedInView.length} sélectionné(s)</span>
             <Button variant="ghost" size="sm" onClick={clearSelection}>
               <X className="h-4 w-4" />
-              Clear
+              Effacer
             </Button>
             <div className="ml-auto flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Move to</span>
+              <span className="text-sm text-muted-foreground">Passer à</span>
               <Select value={bulkStatus} onValueChange={setBulkStatus}>
                 <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Select status..." />
+                  <SelectValue placeholder="Choisir un statut..." />
                 </SelectTrigger>
                 <SelectContent>
                   {SHIPMENT_LIFECYCLE.map(st => (
@@ -973,12 +973,12 @@ export default function VNextShipments() {
                 disabled={!bulkStatus || bulkBusy}
                 onClick={handleBulkApply}
               >
-                {bulkBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Apply'}
+                {bulkBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Appliquer'}
               </Button>
               {hasPermission('shipments:write') && (
                 <Button variant="outline" size="sm" disabled={bulkArchiving} onClick={handleBulkArchive}>
                   {bulkArchiving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Archive className="h-4 w-4" />}
-                  Archive
+                  Archiver
                 </Button>
               )}
               {hasPermission('shipments:delete') && (
@@ -990,7 +990,7 @@ export default function VNextShipments() {
                   className="text-destructive hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4" />
-                  Delete
+                  Supprimer
                 </Button>
               )}
             </div>
@@ -1004,21 +1004,21 @@ export default function VNextShipments() {
                 <TableHead className="w-10">
                   <input
                     type="checkbox"
-                    aria-label="Select all shipments"
+                    aria-label="Tout sélectionner"
                     className="h-4 w-4 cursor-pointer accent-primary"
                     checked={allSelected}
                     ref={el => { if (el) el.indeterminate = selectedInView.length > 0 && !allSelected; }}
                     onChange={toggleAll}
                   />
                 </TableHead>
-                <TableHead>Shipment</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Route</TableHead>
-                <TableHead>Carrier</TableHead>
-                <TableHead>Lane</TableHead>
+                <TableHead>Voyage</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Trajet</TableHead>
+                <TableHead>Transporteur</TableHead>
+                <TableHead>Ligne</TableHead>
                 <TableHead>Dates</TableHead>
-                <TableHead>Updated</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Mis à jour</TableHead>
+                <TableHead>Statut</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -1033,7 +1033,7 @@ export default function VNextShipments() {
                     <TableCell onClick={e => e.stopPropagation()}>
                       <input
                         type="checkbox"
-                        aria-label={`Select ${s.reference || s.id}`}
+                        aria-label={`Sélectionner ${s.reference || s.id}`}
                         className="h-4 w-4 cursor-pointer accent-primary"
                         checked={selected.has(s.id)}
                         onChange={() => toggleOne(s.id)}
@@ -1055,7 +1055,7 @@ export default function VNextShipments() {
                     <TableCell>
                       <div className="text-sm">{s.origin ? `${s.origin.city}, ${s.origin.state}` : '-'}</div>
                       <div className="text-xs text-muted-foreground">
-                        to {s.destination ? `${s.destination.city}, ${s.destination.state}` : '-'}
+                        vers {s.destination ? `${s.destination.city}, ${s.destination.state}` : '-'}
                       </div>
                     </TableCell>
                     <TableCell className="text-sm">
@@ -1067,7 +1067,7 @@ export default function VNextShipments() {
                     </TableCell>
                     <TableCell className="whitespace-nowrap">
                       <div className="text-sm">{formatDate(s.pickupDate)}</div>
-                      <div className="text-xs text-muted-foreground">to {formatDate(s.deliveryDate)}</div>
+                      <div className="text-xs text-muted-foreground">vers {formatDate(s.deliveryDate)}</div>
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                       {formatDateTime(s.updatedAt)}
@@ -1076,7 +1076,7 @@ export default function VNextShipments() {
                       <div className="flex items-center gap-1.5">
                         <Badge variant={statusVariant(s.status)}>{statusLabel(s.status)}</Badge>
                         {s.hasException && (
-                          <Badge variant="destructive" className="gap-1" title="Has an open exception">
+                          <Badge variant="destructive" className="gap-1" title="Exception ouverte">
                             <AlertTriangle className="h-3 w-3" />
                           </Badge>
                         )}
@@ -1092,8 +1092,8 @@ export default function VNextShipments() {
         {viewMode === 'table' && filtered.length === 0 && (
           <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
             <SearchX className="h-8 w-8" />
-            <h3 className="text-base font-medium">No shipments found</h3>
-            <p className="text-sm">Try adjusting your search or filters</p>
+            <h3 className="text-base font-medium">Aucun voyage trouvé</h3>
+            <p className="text-sm">Modifiez votre recherche ou vos filtres</p>
           </div>
         )}
       </Card>
@@ -1102,17 +1102,18 @@ export default function VNextShipments() {
       <Dialog open={confirmBulkDelete} onOpenChange={setConfirmBulkDelete}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete {selectedInView.length} shipment{selectedInView.length === 1 ? '' : 's'}?</DialogTitle>
+            <DialogTitle>Supprimer {selectedInView.length} voyage{selectedInView.length === 1 ? '' : 's'} ?</DialogTitle>
             <DialogDescription>
-              Selected shipments will be removed from all views. Records are retained for audit
-              but cannot be restored from the UI. This is different from archiving.
+              Les voyages sélectionnés seront retirés de toutes les vues. Les enregistrements sont
+              conservés pour l’audit mais ne peuvent pas être restaurés depuis l’interface. C’est
+              différent de l’archivage.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmBulkDelete(false)} disabled={bulkDeleting}>Cancel</Button>
+            <Button variant="outline" onClick={() => setConfirmBulkDelete(false)} disabled={bulkDeleting}>Annuler</Button>
             <Button variant="destructive" onClick={handleBulkDelete} disabled={bulkDeleting}>
               {bulkDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-              Delete {selectedInView.length} shipment{selectedInView.length === 1 ? '' : 's'}
+              Supprimer {selectedInView.length} voyage{selectedInView.length === 1 ? '' : 's'}
             </Button>
           </DialogFooter>
         </DialogContent>

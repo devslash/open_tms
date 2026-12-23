@@ -36,14 +36,14 @@ export default function Login() {
       const json = await res.json();
 
       if (json.error || !json.data?.token) {
-        setError(json.error || 'Login failed. Please try again.');
+        setError(json.error || 'Échec de la connexion. Veuillez réessayer.');
       } else {
         localStorage.setItem('auth_token', json.data.token);
         localStorage.setItem('auth_user', JSON.stringify(json.data.user));
         navigate(returnTo, { replace: true });
       }
     } catch {
-      setError('Network error. Please try again.');
+      setError('Erreur réseau. Veuillez réessayer.');
     }
     setLoading(false);
   }
@@ -68,7 +68,7 @@ export default function Login() {
                 </>
               )}
             </h1>
-            <p className="text-sm text-muted-foreground">Sign in to continue</p>
+            <p className="text-sm text-muted-foreground">Connectez-vous pour continuer</p>
           </div>
         </CardHeader>
         <CardContent>
@@ -93,7 +93,7 @@ export default function Login() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="login-password">Password</Label>
+              <Label htmlFor="login-password">Mot de passe</Label>
               <Input
                 id="login-password"
                 type="password"
@@ -101,7 +101,7 @@ export default function Login() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 autoComplete="current-password"
-                placeholder="Enter your password"
+                placeholder="Saisissez votre mot de passe"
               />
             </div>
             <Button
@@ -112,7 +112,7 @@ export default function Login() {
               disabled={loading || !email || !password}
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {loading ? 'Signing in...' : 'Sign in'}
+              {loading ? 'Connexion…' : 'Se connecter'}
             </Button>
           </form>
 
@@ -121,18 +121,18 @@ export default function Login() {
               to="/forgot-password"
               className="text-muted-foreground transition-colors hover:text-primary"
             >
-              Forgot password?
+Mot de passe oublié ?
             </Link>
           </div>
         </CardContent>
       </Card>
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs text-muted-foreground">
         <Link to="/carrier-portal/login" className="transition-colors hover:text-primary">
-          Carrier login
+          Espace transporteur
         </Link>
         <span className="mx-2 opacity-50">·</span>
         <Link to="/customer-portal/login" className="transition-colors hover:text-primary">
-          Customer login
+          Espace client
         </Link>
       </div>
     </div>

@@ -73,21 +73,21 @@ export function applyShipmentTypeDefaults<T extends ShipmentFields>(
 }
 
 export const SHIPMENT_FIELD_LABELS: Record<string, string> = {
-  reference: 'Reference',
-  customerId: 'Customer',
-  originId: 'Origin',
+  reference: 'Référence',
+  customerId: 'Client',
+  originId: 'Origine',
   destinationId: 'Destination',
-  pickupDate: 'Pickup date',
-  deliveryDate: 'Delivery date',
-  pickupWindowStart: 'Pickup window start',
-  pickupWindowEnd: 'Pickup window end',
-  deliveryWindowStart: 'Delivery window start',
-  deliveryWindowEnd: 'Delivery window end',
-  proNumber: 'PRO number',
-  items: 'Items',
-  carrierId: 'Carrier',
-  laneId: 'Lane',
-  route: 'Origin & destination (or a lane)',
+  pickupDate: 'Date de chargement',
+  deliveryDate: 'Date de déchargement',
+  pickupWindowStart: 'Début de la fenêtre de chargement',
+  pickupWindowEnd: 'Fin de la fenêtre de chargement',
+  deliveryWindowStart: 'Début de la fenêtre de déchargement',
+  deliveryWindowEnd: 'Fin de la fenêtre de déchargement',
+  proNumber: 'Numéro PRO',
+  items: 'Articles',
+  carrierId: 'Transporteur',
+  laneId: 'Ligne',
+  route: 'Origine et destination (ou une ligne)',
 };
 
 /**
@@ -99,13 +99,13 @@ export const SHIPMENT_LIFECYCLE = ['draft', 'ready', 'in_progress', 'complete'] 
 export type ShipmentLifecycleStatus = (typeof SHIPMENT_LIFECYCLE)[number];
 
 export const SHIPMENT_STATUS_LABELS: Record<string, string> = {
-  draft: 'Draft',
-  ready: 'Ready',
-  in_progress: 'In Progress',
-  complete: 'Complete',
+  draft: 'Brouillon',
+  ready: 'Prêt',
+  in_progress: 'En cours',
+  complete: 'Terminé',
   // Orthogonal to the lifecycle above — set by archive/unarchive, not by
   // TransitionShipmentStatusCommand.
-  archived: 'Archived',
+  archived: 'Archivé',
 };
 
 /**

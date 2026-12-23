@@ -61,11 +61,11 @@ export default function VNextCustomers() {
     async function fetchCustomers() {
       try {
         const res = await fetch(`${API_URL}/api/v1/customers`);
-        if (!res.ok) throw new Error(`Failed to fetch customers (${res.status})`);
+        if (!res.ok) throw new Error(`Échec du chargement des clients (${res.status})`);
         const json = await res.json();
         setCustomers(json.data || []);
       } catch (err: any) {
-        setError(err.message || 'Failed to load customers');
+        setError(err.message || 'Échec du chargement des clients');
       } finally {
         setLoading(false);
       }
@@ -94,7 +94,7 @@ export default function VNextCustomers() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
@@ -109,25 +109,25 @@ export default function VNextCustomers() {
   }
 
   const statTiles = [
-    { label: 'Total customers', value: stats.total, icon: Users, tone: 'bg-primary/10 text-primary' },
-    { label: 'Active', value: stats.active, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
-    { label: 'Total shipments', value: stats.totalShipments, icon: Truck, tone: 'bg-info/15 text-info' },
-    { label: 'Total orders', value: stats.totalOrders, icon: FileText, tone: 'bg-warning/15 text-warning' },
+    { label: 'Clients', value: stats.total, icon: Users, tone: 'bg-primary/10 text-primary' },
+    { label: 'Actifs', value: stats.active, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
+    { label: 'Voyages', value: stats.totalShipments, icon: Truck, tone: 'bg-info/15 text-info' },
+    { label: 'Commandes', value: stats.totalOrders, icon: FileText, tone: 'bg-warning/15 text-warning' },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Customers</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Clients</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {customers.length} customers in your account
+            {customers.length} clients dans votre compte
           </p>
         </div>
         {hasPermission('customers:write') && (
           <Button variant="gradient" onClick={() => navigate('/customers/create')}>
             <Plus className="h-4 w-4" />
-            New customer
+            Nouveau client
           </Button>
         )}
       </div>
@@ -154,7 +154,7 @@ export default function VNextCustomers() {
           <div className="relative min-w-[280px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search by name, contact, or email..."
+              placeholder="Rechercher par nom, contact ou email..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="pl-9"
@@ -165,9 +165,9 @@ export default function VNextCustomers() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses ({stats.total})</SelectItem>
-              <SelectItem value="active">Active ({stats.active})</SelectItem>
-              <SelectItem value="inactive">Inactive ({customers.filter(c => c.archived).length})</SelectItem>
+              <SelectItem value="all">Tous les statuts ({stats.total})</SelectItem>
+              <SelectItem value="active">Actifs ({stats.active})</SelectItem>
+              <SelectItem value="inactive">Inactifs ({customers.filter(c => c.archived).length})</SelectItem>
             </SelectContent>
           </Select>
           <div className="ml-auto inline-flex rounded-md border border-input">
@@ -205,7 +205,7 @@ export default function VNextCustomers() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-base font-semibold">{c.name}</span>
                       <Badge variant={c.archived ? 'destructive' : 'success'}>
-                        {c.archived ? 'Inactive' : 'Active'}
+                        {c.archived ? 'Inactif' : 'Actif'}
                       </Badge>
                     </div>
                     <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
@@ -216,11 +216,11 @@ export default function VNextCustomers() {
                 </div>
                 <div className="grid grid-cols-2 gap-3 border-t border-border pt-3">
                   <div>
-                    <div className="text-xs text-muted-foreground">Shipments</div>
+                    <div className="text-xs text-muted-foreground">Voyages</div>
                     <div className="text-sm font-semibold">{c._count?.shipments ?? 0}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Orders</div>
+                    <div className="text-xs text-muted-foreground">Commandes</div>
                     <div className="text-sm font-semibold">{c._count?.orders ?? 0}</div>
                   </div>
                 </div>
@@ -231,8 +231,8 @@ export default function VNextCustomers() {
             <Card className="col-span-full">
               <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
                 <SearchX className="h-8 w-8" />
-                <h3 className="text-base font-medium">No customers found</h3>
-                <p className="text-sm">Try adjusting your search or filters</p>
+                <h3 className="text-base font-medium">Aucun client trouvé</h3>
+                <p className="text-sm">Modifiez votre recherche ou vos filtres</p>
               </div>
             </Card>
           )}
@@ -242,11 +242,11 @@ export default function VNextCustomers() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
+                <TableHead>Nom</TableHead>
                 <TableHead>Email</TableHead>
-                <TableHead>Shipments</TableHead>
-                <TableHead>Orders</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Voyages</TableHead>
+                <TableHead>Commandes</TableHead>
+                <TableHead>Statut</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -268,7 +268,7 @@ export default function VNextCustomers() {
                   <TableCell className="text-sm font-semibold text-primary">{c._count?.orders ?? 0}</TableCell>
                   <TableCell>
                     <Badge variant={c.archived ? 'destructive' : 'success'}>
-                      {c.archived ? 'Inactive' : 'Active'}
+                      {c.archived ? 'Inactif' : 'Actif'}
                     </Badge>
                   </TableCell>
                 </TableRow>
@@ -278,7 +278,7 @@ export default function VNextCustomers() {
                   <TableCell colSpan={5}>
                     <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
                       <SearchX className="h-8 w-8" />
-                      <h3 className="text-base font-medium">No customers found</h3>
+                      <h3 className="text-base font-medium">Aucun client trouvé</h3>
                     </div>
                   </TableCell>
                 </TableRow>

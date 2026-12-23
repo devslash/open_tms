@@ -96,7 +96,7 @@ describe('TransitionShipmentStatusCommandHandler', () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toMatch(/Missing required fields/i);
-    expect(result.error).toMatch(/Carrier/);
+    expect(result.error).toMatch(/Transporteur/);
     expect(update).not.toHaveBeenCalled();
   });
 

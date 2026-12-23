@@ -926,12 +926,12 @@ export default function VNextCreateShipment() {
           <ArrowLeft className="inline h-4 w-4" /> Shipments
         </Link>
         <ChevronRight className="h-3 w-3" />
-        <span>{isEdit ? 'Edit shipment' : 'New shipment'}</span>
+        <span>{isEdit ? 'Modifier le voyage' : 'Nouveau voyage'}</span>
       </div>
 
       <div>
         <h1 className="text-3xl font-bold tracking-tight">
-          {isEdit ? 'Edit shipment' : 'New shipment'}
+          {isEdit ? 'Modifier le voyage' : 'Nouveau voyage'}
         </h1>
       </div>
 
@@ -940,20 +940,20 @@ export default function VNextCreateShipment() {
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <CardTitle className="flex items-center gap-2">
               <Package className="h-4 w-4 text-primary" />
-              Orders
+              Commandes
               {attachedOrders.length > 0 && <span className="text-sm font-normal text-muted-foreground">({attachedOrders.length})</span>}
             </CardTitle>
             <Popover open={orderPickerOpen} onOpenChange={openOrderPicker}>
               <PopoverTrigger asChild>
                 <Button type="button" variant="outline" size="sm">
                   <Plus className="h-4 w-4" />
-                  Add order
+                  Ajouter une commande
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-[420px] p-1" align="end">
                 <Input
                   autoFocus
-                  placeholder="Search available orders..."
+                  placeholder="Rechercher des commandes disponibles..."
                   value={orderSearch}
                   onChange={e => setOrderSearch(e.target.value)}
                   className="mb-1"
@@ -961,11 +961,11 @@ export default function VNextCreateShipment() {
                 <div className="max-h-64 overflow-y-auto">
                   {orderCandidates === null ? (
                     <div className="flex items-center gap-2 px-2 py-1.5 text-sm text-muted-foreground">
-                      <Loader2 className="h-4 w-4 animate-spin" /> Loading orders...
+                      <Loader2 className="h-4 w-4 animate-spin" /> Chargement des commandes…
                     </div>
                   ) : pickableOrders.length === 0 ? (
                     <div className="px-2 py-1.5 text-sm text-muted-foreground">
-                      No available orders that can share this shipment.
+                      Aucune commande disponible ne peut être rattachée à ce voyage.
                     </div>
                   ) : (
                     pickableOrders.map((o: any) => (
@@ -977,7 +977,7 @@ export default function VNextCreateShipment() {
                       >
                         <span className="font-medium">{o.orderNumber} <span className="font-normal text-muted-foreground">{o.customer?.name}</span></span>
                         <span className="text-xs text-muted-foreground">
-                          {o.serviceLevel} · {o.destinationId ? locationName(o.destinationId) : 'No destination'}
+                          {o.serviceLevel} · {o.destinationId ? locationName(o.destinationId) : 'Sans destination'}
                         </span>
                       </button>
                     ))
@@ -989,7 +989,7 @@ export default function VNextCreateShipment() {
           <CardContent className="space-y-3">
             {attachedOrders.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                No orders attached. Add orders to fill in the shipment from them; you can still change anything they fill in.
+                Aucune commande rattachée. Ajoutez des commandes pour pré-remplir le voyage ; tout reste modifiable.
               </p>
             ) : (
               <div className="space-y-1">
@@ -1029,15 +1029,15 @@ export default function VNextCreateShipment() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Info className="h-4 w-4 text-primary" />
-            Basic information
+            Informations générales
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Customer</Label>
+            <Label>Client</Label>
             <Select value={customer} onValueChange={setCustomer}>
               <SelectTrigger>
-                <SelectValue placeholder="Select customer..." />
+                <SelectValue placeholder="Choisir un client..." />
               </SelectTrigger>
               <SelectContent>
                 {customers.map((c: any) => (
@@ -1047,10 +1047,10 @@ export default function VNextCreateShipment() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Reference</Label>
+            <Label>Référence</Label>
             <Input
               type="text"
-              placeholder="Auto-generated if left blank"
+              placeholder="Généré automatiquement si vide"
               value={reference}
               onChange={e => setReference(e.target.value)}
             />
@@ -1059,7 +1059,7 @@ export default function VNextCreateShipment() {
             <Label>Mode</Label>
             <Select value={mode} onValueChange={setMode}>
               <SelectTrigger>
-                <SelectValue placeholder="Select mode..." />
+                <SelectValue placeholder="Choisir un mode..." />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="FTL">FTL</SelectItem>
@@ -1068,10 +1068,10 @@ export default function VNextCreateShipment() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>PRO number</Label>
+            <Label>Numéro PRO</Label>
             <Input
               type="text"
-              placeholder="Enter PRO number"
+              placeholder="Saisir le numéro PRO"
               value={proNumber}
               onChange={e => setProNumber(e.target.value)}
             />
@@ -1089,7 +1089,7 @@ export default function VNextCreateShipment() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-primary" />
-            Lane
+            Ligne
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -1106,10 +1106,10 @@ export default function VNextCreateShipment() {
           {useCustomRoute ? (
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>Origin</Label>
+                <Label>Origine</Label>
                 <Select value={originLocation} onValueChange={setOriginLocation}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select origin..." />
+                    <SelectValue placeholder="Choisir l’origine..." />
                   </SelectTrigger>
                   <SelectContent>
                     {locations.map((l: any) => (
@@ -1119,10 +1119,10 @@ export default function VNextCreateShipment() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Destination</Label>
-                <Select value={destLocation} onValueChange={setDestLocation}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select destination..." />
+            <Label>Destination</Label>
+            <Select value={destLocation} onValueChange={setDestLocation}>
+              <SelectTrigger>
+                <SelectValue placeholder="Choisir la destination..." />
                   </SelectTrigger>
                   <SelectContent>
                     {locations.map((l: any) => (
@@ -1132,10 +1132,10 @@ export default function VNextCreateShipment() {
                 </Select>
               </div>
               <div className="space-y-2 md:col-span-2">
-                <Label>Carrier</Label>
-                <Select value={carrierId} onValueChange={setCarrierId}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select carrier..." />
+            <Label>Transporteur</Label>
+            <Select value={carrierId} onValueChange={setCarrierId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Choisir un transporteur..." />
                   </SelectTrigger>
                   <SelectContent>
                     {carriers.map((c: any) => (
@@ -1260,11 +1260,11 @@ export default function VNextCreateShipment() {
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label>Pickup date</Label>
+              <Label>Date de chargement</Label>
               <DatePicker type="date" value={pickupDate} onChange={e => setPickupDate(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label>Delivery date</Label>
+              <Label>Date de déchargement</Label>
               <DatePicker
                 type="date"
                 value={deliveryDate}
@@ -1309,7 +1309,7 @@ export default function VNextCreateShipment() {
             {hasPickupWindow && (
               <>
                 <div className="space-y-2">
-                  <Label>Pickup window start</Label>
+                  <Label>Début fenêtre de chargement</Label>
                   <DatePicker
                     type="datetime-local"
                     value={pickupWindowStart}
@@ -1317,7 +1317,7 @@ export default function VNextCreateShipment() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Pickup window end</Label>
+                  <Label>Fin fenêtre de chargement</Label>
                   <DatePicker
                     type="datetime-local"
                     value={pickupWindowEnd}
@@ -1330,7 +1330,7 @@ export default function VNextCreateShipment() {
             {hasDeliveryWindow && (
               <>
                 <div className="space-y-2">
-                  <Label>Delivery window start</Label>
+                  <Label>Début fenêtre de déchargement</Label>
                   <DatePicker
                     type="datetime-local"
                     value={deliveryWindowStart}
@@ -1338,7 +1338,7 @@ export default function VNextCreateShipment() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Delivery window end</Label>
+                  <Label>Fin fenêtre de déchargement</Label>
                   <DatePicker
                     type="datetime-local"
                     value={deliveryWindowEnd}
@@ -1357,7 +1357,7 @@ export default function VNextCreateShipment() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-primary" />
-            Stops <span className="text-xs font-normal text-muted-foreground">(optional, between origin and destination)</span>
+            Arrêts <span className="text-xs font-normal text-muted-foreground">(facultatif, entre l’origine et la destination)</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -1419,10 +1419,10 @@ export default function VNextCreateShipment() {
                 )}
               </div>
               <div className="space-y-2">
-                <Label>Equipment type</Label>
+                <Label>Type d’équipement</Label>
                 <Select value={equipmentType} onValueChange={setEquipmentType}>
                   <SelectTrigger>
-                    <SelectValue placeholder="No preference" />
+                    <SelectValue placeholder="Aucune préférence" />
                   </SelectTrigger>
                   <SelectContent>
                     {EQUIPMENT_TYPES.map(eq => (
@@ -1443,11 +1443,11 @@ export default function VNextCreateShipment() {
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <Label>Min temp (°C)</Label>
+                      <Label>Temp. min (°C)</Label>
                       <Input type="number" value={tempMinC} onChange={e => setTempMinC(e.target.value)} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Max temp (°C)</Label>
+                      <Label>Temp. max (°C)</Label>
                       <Input type="number" value={tempMaxC} onChange={e => setTempMaxC(e.target.value)} />
                     </div>
                   </div>
@@ -1469,11 +1469,11 @@ export default function VNextCreateShipment() {
                   {humidityControlled && (
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-2">
-                        <Label>Min humidity (%)</Label>
+                        <Label>Humidité min (%)</Label>
                         <Input type="number" min={0} max={100} value={humidityMinPct} onChange={e => setHumidityMinPct(e.target.value)} />
                       </div>
                       <div className="space-y-2">
-                        <Label>Max humidity (%)</Label>
+                        <Label>Humidité max (%)</Label>
                         <Input type="number" min={0} max={100} value={humidityMaxPct} onChange={e => setHumidityMaxPct(e.target.value)} />
                       </div>
                     </div>
@@ -1483,15 +1483,15 @@ export default function VNextCreateShipment() {
               {hazmat && (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label>UN number</Label>
-                    <Input placeholder="e.g. UN1203" value={unNumber} onChange={e => setUnNumber(e.target.value)} />
+                    <Label>Numéro UN</Label>
+                    <Input placeholder="ex. UN1203" value={unNumber} onChange={e => setUnNumber(e.target.value)} />
                   </div>
                   <div className="space-y-2">
-                    <Label>Hazmat class</Label>
-                    <Input placeholder="e.g. 3" value={hazmatClass} onChange={e => setHazmatClass(e.target.value)} />
+                    <Label>Classe de danger</Label>
+                    <Input placeholder="ex. 3" value={hazmatClass} onChange={e => setHazmatClass(e.target.value)} />
                   </div>
                   <div className="space-y-2">
-                    <Label>Packing group</Label>
+                    <Label>Groupe d’emballage</Label>
                     <Select value={packingGroup} onValueChange={setPackingGroup}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select..." />
@@ -1504,7 +1504,7 @@ export default function VNextCreateShipment() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Proper shipping name</Label>
+                    <Label>Désignation officielle</Label>
                     <Input value={properShippingName} onChange={e => setProperShippingName(e.target.value)} />
                   </div>
                 </div>
@@ -1518,12 +1518,12 @@ export default function VNextCreateShipment() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Radio className="h-4 w-4 text-primary" />
-            Devices
+            Appareils de suivi
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {pendingDevices.length === 0 && (
-            <p className="text-sm text-muted-foreground">No tracking devices attached yet.</p>
+            <p className="text-sm text-muted-foreground">Aucun appareil de suivi attaché.</p>
           )}
           {pendingDevices.length > 0 && (
             <div className="space-y-2">
@@ -1645,7 +1645,7 @@ export default function VNextCreateShipment() {
           {addingNote ? (
             <div className="space-y-3 rounded-md border border-border p-4">
               <div className="space-y-2">
-                <Label>Tag</Label>
+                <Label>Étiquette</Label>
                 <div className="flex flex-wrap gap-2">
                   {NOTE_TAGS.map(t => (
                     <button
@@ -1669,7 +1669,7 @@ export default function VNextCreateShipment() {
                   className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   rows={3}
                   autoFocus
-                  placeholder="Enter note details..."
+                  placeholder="Saisir le détail de la note..."
                   value={noteDraft}
                   onChange={e => setNoteDraft(e.target.value)}
                 />
@@ -1679,14 +1679,14 @@ export default function VNextCreateShipment() {
                   Cancel
                 </Button>
                 <Button variant="gradient" onClick={handleAddNote} disabled={!noteDraft.trim()}>
-                  Add note
+                  Ajouter la note
                 </Button>
               </div>
             </div>
           ) : (
             <Button variant="outline" onClick={() => setAddingNote(true)}>
               <Plus className="h-4 w-4" />
-              Add note
+              Ajouter une note
             </Button>
           )}
         </CardContent>
@@ -1701,15 +1701,15 @@ export default function VNextCreateShipment() {
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button variant="outline" asChild>
-          <Link to={isEdit && id ? `/shipments/${id}` : '/shipments'}>Cancel</Link>
+          <Link to={isEdit && id ? `/shipments/${id}` : '/shipments'}>Annuler</Link>
         </Button>
         <Button variant="gradient" onClick={handleSubmit} disabled={submitting || !!dateError || !!restrictionError}>
           {isEdit ? <Save className="h-4 w-4" /> : <PencilLine className="h-4 w-4" />}
           {submitting
-            ? 'Saving...'
+            ? 'Enregistrement…'
             : isEdit
-              ? 'Update shipment'
-              : 'Create shipment'}
+              ? 'Mettre à jour le voyage'
+              : 'Créer le voyage'}
         </Button>
       </div>
 

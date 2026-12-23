@@ -79,14 +79,14 @@ const STATUS_VARIANT = {
 } as const;
 
 const STATUS_LABEL: Record<string, string> = {
-  draft: 'Draft',
-  ready: 'Ready',
-  in_progress: 'In progress',
-  complete: 'Completed',
+  draft: 'Brouillon',
+  ready: 'Prêt',
+  in_progress: 'En cours',
+  complete: 'Terminé',
 };
 
 function statusToBadge(status?: string) {
-  if (!status) return { label: 'Unknown', variant: 'muted' as const };
+  if (!status) return { label: 'Inconnu', variant: 'muted' as const };
   const variant = (STATUS_VARIANT as Record<string, string>)[status] ?? 'muted';
   const label = STATUS_LABEL[status] ?? status;
   return { label, variant: variant as 'success' | 'info' | 'warning' | 'muted' };
@@ -96,11 +96,11 @@ function relativeTime(iso?: string): string {
   if (!iso) return '';
   const diff = Date.now() - new Date(iso).getTime();
   const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 60) return `il y a ${mins} min`;
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
+  if (hrs < 24) return `il y a ${hrs} h`;
   const days = Math.floor(hrs / 24);
-  return `${days}d ago`;
+  return `il y a ${days} j`;
 }
 
 // Monday 00:00 (local) of the week containing `d`.
@@ -135,8 +135,8 @@ export default function VNextDashboard() {
           fetch(`${API_URL}/api/v1/shipments`),
           fetch(`${API_URL}/api/v1/orders`),
         ]);
-        if (!shipRes.ok) throw new Error('Failed to load shipments');
-        if (!ordRes.ok) throw new Error('Failed to load orders');
+        if (!shipRes.ok) throw new Error('Échec du chargement des voyages');
+        if (!ordRes.ok) throw new Error('Échec du chargement des commandes');
         const shipJson = await shipRes.json();
         const ordJson = await ordRes.json();
         if (!cancelled) {
@@ -156,7 +156,7 @@ export default function VNextDashboard() {
           })
           .catch(() => {});
       } catch (e: any) {
-        if (!cancelled) setError(e.message || 'Failed to load data');
+        if (!cancelled) setError(e.message || 'Échec du chargement des données');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -171,7 +171,7 @@ export default function VNextDashboard() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
@@ -180,7 +180,7 @@ export default function VNextDashboard() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-destructive">
         <CircleAlert className="h-8 w-8" />
-        <h3 className="text-lg font-medium">Error</h3>
+        <h3 className="text-lg font-medium">Erreur</h3>
         <p className="text-sm text-muted-foreground">{error}</p>
       </div>
     );
@@ -223,8 +223,8 @@ export default function VNextDashboard() {
     .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
     .slice(0, 5);
 
-  const fmtDay = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  const weekLabel = `This week · ${fmtDay(weekStart)} – ${fmtDay(weekEnd)}`;
+  const fmtDay = (d: Date) => d.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' });
+  const weekLabel = `Cette semaine · ${fmtDay(weekStart)} – ${fmtDay(weekEnd)}`;
 
   // No real activity this week → frosted "awaiting data" view rather than a wall of zeros.
   const noActivityThisWeek =
@@ -234,11 +234,11 @@ export default function VNextDashboard() {
     exceptionsThisWeek.length === 0;
 
   const stats = [
-    { label: 'Shipments created', value: shipmentsThisWeek.length, icon: Truck, tone: 'primary', onClick: () => navigate('/shipments') },
-    { label: 'Orders created', value: ordersThisWeek.length, icon: Package, tone: 'accent', onClick: () => navigate('/orders') },
-    { label: 'In progress', value: inProgressCount, icon: Truck, tone: 'warning', onClick: () => navigate('/shipments') },
-    { label: 'Completed', value: completedCount, icon: CheckCircle2, tone: 'success', onClick: () => navigate('/shipments') },
-    { label: 'On-time delivery', value: onTimeRate === null ? '—' : `${onTimeRate}%`, icon: Percent, tone: onTimeTone },
+    { label: 'Voyages créés', value: shipmentsThisWeek.length, icon: Truck, tone: 'primary', onClick: () => navigate('/shipments') },
+    { label: 'Commandes créées', value: ordersThisWeek.length, icon: Package, tone: 'accent', onClick: () => navigate('/orders') },
+    { label: 'En cours', value: inProgressCount, icon: Truck, tone: 'warning', onClick: () => navigate('/shipments') },
+    { label: 'Terminés', value: completedCount, icon: CheckCircle2, tone: 'success', onClick: () => navigate('/shipments') },
+    { label: 'Livraison à l’heure', value: onTimeRate === null ? '—' : `${onTimeRate}%`, icon: Percent, tone: onTimeTone },
   ];
 
   const tones = {
@@ -254,17 +254,17 @@ export default function VNextDashboard() {
       <div>
         <div className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">{weekLabel}</div>
         <h1 className="mt-2 text-4xl font-bold tracking-tight">
-          <GradientText>Dashboard</GradientText>
+          <GradientText>Tableau de bord</GradientText>
         </h1>
       </div>
       <div className="flex gap-2">
         <Button variant="outline" disabled={noActivityThisWeek}>
           <Download className="h-4 w-4" />
-          Export
+          Exporter
         </Button>
         <Button variant="gradient" onClick={() => navigate('/shipments/create')}>
           <Plus className="h-4 w-4" />
-          New shipment
+          Nouveau voyage
         </Button>
       </div>
     </div>
@@ -302,15 +302,15 @@ export default function VNextDashboard() {
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Inbox className="h-7 w-7" />
               </div>
-              <h2 className="text-xl font-semibold">Awaiting data this week</h2>
+              <h2 className="text-xl font-semibold">En attente de données cette semaine</h2>
               <p className="text-sm text-muted-foreground">
-                Nothing has moved through Open TMS since {fmtDay(weekStart)}. As shipments,
-                orders, and exceptions are created this week, your live metrics will appear
-                here automatically.
+                Aucun mouvement dans Open TMS depuis le {fmtDay(weekStart)}. Dès que des voyages,
+                commandes et exceptions sont créés cette semaine, vos indicateurs apparaissent
+                ici automatiquement.
               </p>
               <Button variant="gradient" className="mt-2" onClick={() => navigate('/shipments/create')}>
                 <Plus className="h-4 w-4" />
-                Create your first shipment
+                Créer votre premier voyage
               </Button>
             </div>
           </div>
@@ -351,11 +351,11 @@ export default function VNextDashboard() {
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Recent shipments</CardTitle>
-              <CardDescription>Created this week.</CardDescription>
+              <CardTitle>Voyages récents</CardTitle>
+              <CardDescription>Créés cette semaine.</CardDescription>
             </div>
             <Button variant="outline" size="sm" onClick={() => navigate('/shipments')}>
-              View all
+              Tout voir
               <ArrowRight className="h-4 w-4" />
             </Button>
           </CardHeader>
@@ -363,22 +363,22 @@ export default function VNextDashboard() {
             <Separator />
             {recentShipments.length === 0 ? (
               <div className="px-6 py-12 text-center text-sm text-muted-foreground">
-                No shipments created this week
+                Aucun voyage créé cette semaine
               </div>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Shipment</TableHead>
-                    <TableHead>Route</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>Voyage</TableHead>
+                    <TableHead>Trajet</TableHead>
+                    <TableHead>Statut</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {recentShipments.map(s => {
                     const badge = statusToBadge(s.status);
-                    const origin = s.originCity && s.originState ? `${s.originCity}, ${s.originState}` : s.originCity || 'N/A';
-                    const dest = s.destinationCity && s.destinationState ? `${s.destinationCity}, ${s.destinationState}` : s.destinationCity || 'N/A';
+                    const origin = s.originCity && s.originState ? `${s.originCity}, ${s.originState}` : s.originCity || '—';
+                    const dest = s.destinationCity && s.destinationState ? `${s.destinationCity}, ${s.destinationState}` : s.destinationCity || '—';
                     return (
                       <TableRow
                         key={s.id}
@@ -390,7 +390,7 @@ export default function VNextDashboard() {
                         </TableCell>
                         <TableCell>
                           <div className="text-sm">{origin}</div>
-                          <div className="text-xs text-muted-foreground">to {dest}</div>
+                          <div className="text-xs text-muted-foreground">vers {dest}</div>
                         </TableCell>
                         <TableCell>
                           <Badge variant={badge.variant}>{badge.label}</Badge>
@@ -407,17 +407,17 @@ export default function VNextDashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Active issues</CardTitle>
-              <CardDescription>Open exceptions waiting for review.</CardDescription>
+              <CardTitle>Incidents actifs</CardTitle>
+              <CardDescription>Exceptions ouvertes en attente de traitement.</CardDescription>
             </div>
             <Button variant="outline" size="sm" onClick={() => navigate('/issues')}>
-              View board
+              Voir le tableau
               <ArrowRight className="h-4 w-4" />
             </Button>
           </CardHeader>
           <CardContent className="space-y-3">
             {activeIssues.length === 0 ? (
-              <div className="py-8 text-center text-sm text-muted-foreground">No active issues</div>
+              <div className="py-8 text-center text-sm text-muted-foreground">Aucun incident actif</div>
             ) : (
               activeIssues.map(issue => {
                 const sev = (() => {
@@ -445,7 +445,7 @@ export default function VNextDashboard() {
                     <div className="flex-1">
                       <div className="text-sm font-medium text-foreground">{issue.title}</div>
                       <div className="text-xs text-muted-foreground">
-                        {issue.sourceEntityId || 'N/A'} &middot; {relativeTime(issue.createdAt)}
+                        {issue.sourceEntityId || '—'} &middot; {relativeTime(issue.createdAt)}
                       </div>
                     </div>
                     <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -460,16 +460,16 @@ export default function VNextDashboard() {
       {slaSummary && slaSummary.total > 0 && (
         <Card className="cursor-pointer transition-colors hover:border-primary/40" onClick={() => navigate('/sla')}>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>SLA health</CardTitle>
+            <CardTitle>Santé SLA</CardTitle>
             <ExternalLink className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-4 gap-4 text-center">
               {[
-                { label: 'Active', value: slaSummary.active, color: 'text-info' },
-                { label: 'Warning', value: slaSummary.warning, color: 'text-warning' },
-                { label: 'Breached', value: slaSummary.breached, color: 'text-destructive' },
-                { label: 'Met', value: slaSummary.met, color: 'text-success' },
+                { label: 'Actifs', value: slaSummary.active, color: 'text-info' },
+                { label: 'À surveiller', value: slaSummary.warning, color: 'text-warning' },
+                { label: 'Dépassés', value: slaSummary.breached, color: 'text-destructive' },
+                { label: 'Respectés', value: slaSummary.met, color: 'text-success' },
               ].map(s => (
                 <div key={s.label}>
                   <div className={cn('text-3xl font-bold tracking-tight', s.color)}>{s.value}</div>
@@ -480,7 +480,7 @@ export default function VNextDashboard() {
             {slaSummary.breached > 0 && (
               <div className="mt-4 flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                 <AlertTriangle className="h-4 w-4" />
-                {slaSummary.breached} SLA{slaSummary.breached > 1 ? 's' : ''} breached - click to view details
+                {slaSummary.breached} SLA dépassé{slaSummary.breached > 1 ? 's' : ''} - cliquez pour voir le détail
               </div>
             )}
           </CardContent>
@@ -489,23 +489,23 @@ export default function VNextDashboard() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Delivery performance</CardTitle>
-          <CardDescription>Status of all shipments.</CardDescription>
+          <CardTitle>Performance de livraison</CardTitle>
+          <CardDescription>Statut de tous les voyages.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           {(() => {
             const total = shipments.length || 1;
             const otherCount = shipments.length - completedCount - inProgressCount;
             return [
-              { label: 'Completed', count: completedCount, pct: parseFloat(((completedCount / total) * 100).toFixed(1)), tone: 'bg-success' },
-              { label: 'In progress', count: inProgressCount, pct: parseFloat(((inProgressCount / total) * 100).toFixed(1)), tone: 'bg-warning' },
-              { label: 'Other', count: otherCount, pct: parseFloat(((otherCount / total) * 100).toFixed(1)), tone: 'bg-destructive' },
+              { label: 'Terminés', count: completedCount, pct: parseFloat(((completedCount / total) * 100).toFixed(1)), tone: 'bg-success' },
+              { label: 'En cours', count: inProgressCount, pct: parseFloat(((inProgressCount / total) * 100).toFixed(1)), tone: 'bg-warning' },
+              { label: 'Autres', count: otherCount, pct: parseFloat(((otherCount / total) * 100).toFixed(1)), tone: 'bg-destructive' },
             ];
           })().map(row => (
             <div key={row.label}>
               <div className="mb-2 flex items-center justify-between text-sm">
                 <span className="font-medium">{row.label}</span>
-                <span className="text-muted-foreground">{row.count} shipments ({row.pct}%)</span>
+                <span className="text-muted-foreground">{row.count} voyages ({row.pct}%)</span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                 <div className={cn('h-full rounded-full', row.tone)} style={{ width: `${row.pct}%` }} />

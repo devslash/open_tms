@@ -123,6 +123,9 @@ interface NavItem {
   label: string;
   end?: boolean;
   badge?: string;
+  // Hidden from the navigation but the route stays reachable. Used to focus
+  // the app on the TMS core without deleting modules.
+  hidden?: boolean;
 }
 
 interface AppDef {
@@ -134,67 +137,69 @@ interface AppDef {
   // If set, the app is only shown/accessible when the user holds ANY of these
   // permissions. Omitted = visible to every authenticated user (reads are open).
   requiredAnyPermission?: string[];
+  // Hidden from the app switcher and navigation; routes remain mounted.
+  hidden?: boolean;
 }
 
 const APPS: AppDef[] = [
   {
-    key: 'operations', icon: Truck, label: 'Operations', basePath: '/',
+    key: 'operations', icon: Truck, label: 'Exploitation', basePath: '/',
     sections: [
-      { title: 'Operations', items: [
-        { to: '/', icon: LayoutDashboard, label: 'Dashboard', end: true },
-        { to: '/map', icon: MapIcon, label: 'Map View' },
-        { to: '/sla', icon: Timer, label: 'SLA Dashboard' },
-        { to: '/shipments', icon: Truck, label: 'Shipments' },
-        { to: '/orders', icon: FileText, label: 'Orders' },
-        { to: '/consolidations', icon: Container, label: 'Consolidations' },
-        { to: '/cold-chain/capa', icon: AlertTriangle, label: 'CAPA Reports' },
-        { to: '/agent-decisions', icon: Bot, label: 'Agent Decisions' },
-        { to: '/automation-rules', icon: Zap, label: 'Automation Rules' },
-        { to: '/devices', icon: Locate, label: 'Devices' },
-        { to: '/cutoff-monitor', icon: AlarmClock, label: 'Cutoff At Risk' },
+      { title: 'Exploitation', items: [
+        { to: '/', icon: LayoutDashboard, label: 'Tableau de bord', end: true },
+        { to: '/map', icon: MapIcon, label: 'Carte' },
+        { to: '/sla', icon: Timer, label: 'Tableau SLA', hidden: true },
+        { to: '/shipments', icon: Truck, label: 'Voyages' },
+        { to: '/orders', icon: FileText, label: 'Commandes' },
+        { to: '/consolidations', icon: Container, label: 'Consolidations', hidden: true },
+        { to: '/cold-chain/capa', icon: AlertTriangle, label: 'Rapports CAPA', hidden: true },
+        { to: '/agent-decisions', icon: Bot, label: 'Décisions agent', hidden: true },
+        { to: '/automation-rules', icon: Zap, label: 'Règles automatiques', hidden: true },
+        { to: '/devices', icon: Locate, label: 'Appareils', hidden: true },
+        { to: '/cutoff-monitor', icon: AlarmClock, label: 'Cutoffs à risque' },
       ]},
-      { title: 'Returns', items: [
-        { to: '/returns', icon: Undo2, label: 'Returns / RMA' },
-        { to: '/returns/refund-review', icon: Landmark, label: 'Refund Review' },
+      { title: 'Retours', items: [
+        { to: '/returns', icon: Undo2, label: 'Retours / RMA', hidden: true },
+        { to: '/returns/refund-review', icon: Landmark, label: 'Revue remboursements', hidden: true },
       ]},
-      { title: 'Network', items: [
-        { to: '/carriers', icon: Truck, label: 'Carriers' },
-        { to: '/carrier-bidding', icon: Handshake, label: 'Carrier Bidding' },
-        { to: '/carrier-cutoffs', icon: Clock, label: 'Carrier Cutoffs' },
-        { to: '/customers', icon: Users, label: 'Customers' },
-        { to: '/locations', icon: MapPin, label: 'Locations' },
-        { to: '/lanes', icon: Route, label: 'Lanes' },
-        { to: '/packaging-types', icon: Boxes, label: 'Packaging Types' },
+      { title: 'Réseau', items: [
+        { to: '/carriers', icon: Truck, label: 'Transporteurs' },
+        { to: '/carrier-bidding', icon: Handshake, label: 'Appels d’offres', hidden: true },
+        { to: '/carrier-cutoffs', icon: Clock, label: 'Cutoffs transporteurs' },
+        { to: '/customers', icon: Users, label: 'Clients' },
+        { to: '/locations', icon: MapPin, label: 'Lieux' },
+        { to: '/lanes', icon: Route, label: 'Lignes' },
+        { to: '/packaging-types', icon: Boxes, label: 'Emballages', hidden: true },
       ]},
     ],
   },
   {
-    key: 'triage', icon: Siren, label: 'Triage', basePath: '/triage',
+    key: 'triage', icon: Siren, label: 'Triage', basePath: '/triage', hidden: true,
     sections: [
-      { title: 'Triage Centre', items: [
-        { to: '/triage', icon: Radar, label: 'Signal Dashboard', end: true },
-        { to: '/triage/board', icon: Bug, label: 'All Issues' },
-        { to: '/triage/search', icon: Search, label: 'Search' },
-        { to: '/triage/spot-check', icon: FileSearch, label: 'Spot Check' },
-        { to: '/triage/reports', icon: BarChart3, label: 'Reports' },
+      { title: 'Centre de triage', items: [
+        { to: '/triage', icon: Radar, label: 'Tableau des signaux', end: true },
+        { to: '/triage/board', icon: Bug, label: 'Tous les incidents' },
+        { to: '/triage/search', icon: Search, label: 'Recherche' },
+        { to: '/triage/spot-check', icon: FileSearch, label: 'Contrôle ponctuel' },
+        { to: '/triage/reports', icon: BarChart3, label: 'Rapports' },
       ]},
     ],
   },
   {
-    key: 'reports', icon: BarChart3, label: 'Reports', basePath: '/reports',
+    key: 'reports', icon: BarChart3, label: 'Rapports', basePath: '/reports',
     sections: [
-      { title: 'Overview', items: [
-        { to: '/reports', icon: LayoutDashboard, label: 'Dashboard', end: true },
+      { title: 'Vue d’ensemble', items: [
+        { to: '/reports', icon: LayoutDashboard, label: 'Tableau de bord', end: true },
       ]},
-      { title: 'Operational', items: [
-        { to: '/reports/daily', icon: Calendar, label: 'Daily Report' },
-        { to: '/reports/locations', icon: MapPin, label: 'Location Activity' },
-        { to: '/sla', icon: Timer, label: 'SLA Compliance' },
+      { title: 'Exploitation', items: [
+        { to: '/reports/daily', icon: Calendar, label: 'Rapport journalier' },
+        { to: '/reports/locations', icon: MapPin, label: 'Activité par lieu' },
+        { to: '/sla', icon: Timer, label: 'Conformité SLA', hidden: true },
       ]},
-      { title: 'Financial', items: [
-        { to: '/finance/margin-reports', icon: TrendingUp, label: 'Margin Reports' },
-        { to: '/finance/aging', icon: Hourglass, label: 'AR Aging' },
-        { to: '/finance/exports', icon: Download, label: 'Export to CSV' },
+      { title: 'Finance', items: [
+        { to: '/finance/margin-reports', icon: TrendingUp, label: 'Marges' },
+        { to: '/finance/aging', icon: Hourglass, label: 'Encours clients' },
+        { to: '/finance/exports', icon: Download, label: 'Export CSV' },
       ]},
       { title: 'Documents', items: [
         { to: '/documents', icon: FileText, label: 'Documents' },
@@ -205,85 +210,85 @@ const APPS: AppDef[] = [
     key: 'finance', icon: Landmark, label: 'Finance', basePath: '/finance',
     sections: [
       { title: 'Finance', items: [
-        { to: '/finance', icon: LayoutDashboard, label: 'Dashboard', end: true },
-        { to: '/finance/quotes', icon: FileSpreadsheet, label: 'Quotes' },
-        { to: '/finance/invoices', icon: Receipt, label: 'Invoices' },
-        { to: '/finance/carrier-invoices', icon: Truck, label: 'Carrier Invoices' },
-        { to: '/finance/payments', icon: CreditCard, label: 'Record Payments' },
+        { to: '/finance', icon: LayoutDashboard, label: 'Tableau de bord', end: true },
+        { to: '/finance/quotes', icon: FileSpreadsheet, label: 'Devis' },
+        { to: '/finance/invoices', icon: Receipt, label: 'Factures de vente' },
+        { to: '/finance/carrier-invoices', icon: Truck, label: 'Factures d’achat' },
+        { to: '/finance/payments', icon: CreditCard, label: 'Paiements' },
       ]},
-      { title: 'Brokerage', items: [
-        { to: '/finance/commissions', icon: DollarSign, label: 'Commissions' },
-        { to: '/finance/margin-reports', icon: TrendingUp, label: 'Margin Reports' },
+      { title: 'Courtage', items: [
+        { to: '/finance/commissions', icon: DollarSign, label: 'Commissions', hidden: true },
+        { to: '/finance/margin-reports', icon: TrendingUp, label: 'Marges' },
       ]},
-      { title: 'Disputes', items: [
-        { to: '/finance/queries', icon: HelpCircle, label: 'Queries & Disputes' },
-        { to: '/finance/credit-notes', icon: StickyNote, label: 'Credit Notes' },
+      { title: 'Litiges', items: [
+        { to: '/finance/queries', icon: HelpCircle, label: 'Requêtes et litiges', hidden: true },
+        { to: '/finance/credit-notes', icon: StickyNote, label: 'Avoirs', hidden: true },
       ]},
-      { title: 'Reports', items: [
-        { to: '/finance/aging', icon: BarChart3, label: 'AR Aging' },
-        { to: '/finance/exports', icon: Download, label: 'Export to CSV' },
+      { title: 'Rapports', items: [
+        { to: '/finance/aging', icon: BarChart3, label: 'Encours clients' },
+        { to: '/finance/exports', icon: Download, label: 'Export CSV' },
       ]},
     ],
   },
   {
-    key: 'quality', icon: BadgeCheck, label: 'Quality', basePath: '/quality',
+    key: 'quality', icon: BadgeCheck, label: 'Qualité', basePath: '/quality', hidden: true,
     sections: [
-      { title: 'Quality Centre', items: [
-        { to: '/quality', icon: LayoutDashboard, label: 'Dashboard', end: true },
-        { to: '/quality/summaries', icon: BarChart3, label: 'Issue Analysis' },
-        { to: '/quality/capa', icon: AlertTriangle, label: 'CAPA Management' },
-        { to: '/quality/sop-checklists', icon: ListChecks, label: 'SOP Checklists' },
-        { to: '/quality/sop-audits', icon: ClipboardCheck, label: 'GDP Audits' },
+      { title: 'Centre qualité', items: [
+        { to: '/quality', icon: LayoutDashboard, label: 'Tableau de bord', end: true },
+        { to: '/quality/summaries', icon: BarChart3, label: 'Analyse des incidents' },
+        { to: '/quality/capa', icon: AlertTriangle, label: 'Gestion CAPA' },
+        { to: '/quality/sop-checklists', icon: ListChecks, label: 'Listes SOP' },
+        { to: '/quality/sop-audits', icon: ClipboardCheck, label: 'Audits GDP' },
       ]},
-      { title: 'Reports', items: [
-        { to: '/quality/carrier-scorecard', icon: Truck, label: 'Carrier Scorecard' },
-        { to: '/quality/lane-analysis', icon: Route, label: 'Lane Analysis' },
-        { to: '/quality/capa-effectiveness', icon: TrendingUp, label: 'CAPA Effectiveness' },
+      { title: 'Rapports', items: [
+        { to: '/quality/carrier-scorecard', icon: Truck, label: 'Score transporteurs' },
+        { to: '/quality/lane-analysis', icon: Route, label: 'Analyse des lignes' },
+        { to: '/quality/capa-effectiveness', icon: TrendingUp, label: 'Efficacité CAPA' },
       ]},
     ],
   },
   {
-    key: 'integrations', icon: Network, label: 'Integrations', basePath: '/integrations',
+    key: 'integrations', icon: Network, label: 'Intégrations', basePath: '/integrations',
     requiredAnyPermission: ['integrations:write', 'edi:write'],
     sections: [
-      { title: 'Integrations', items: [
-        { to: '/integrations', icon: LayoutDashboard, label: 'Overview', end: true },
-        { to: '/integrations/api-keys', icon: Key, label: 'API Keys' },
-        { to: '/integrations/webhook-logs', icon: Webhook, label: 'Webhook Logs' },
-        { to: '/integrations/edi', icon: Network, label: 'EDI Dashboard' },
-        { to: '/integrations/edi/partners', icon: Handshake, label: 'Trading Partners' },
-        { to: '/integrations/edi/logs', icon: ClipboardList, label: 'Transaction Log' },
-        { to: '/integrations/edi/import', icon: Upload, label: 'EDI Import' },
-        { to: '/integrations/carrier-tracking', icon: Locate, label: 'Carrier Tracking' },
+      { title: 'Intégrations', items: [
+        { to: '/integrations', icon: LayoutDashboard, label: 'Vue d’ensemble', end: true },
+        { to: '/integrations/api-keys', icon: Key, label: 'Clés API' },
+        { to: '/integrations/webhook-logs', icon: Webhook, label: 'Journaux webhooks' },
+        { to: '/integrations/edi', icon: Network, label: 'Tableau de bord EDI' },
+        { to: '/integrations/edi/partners', icon: Handshake, label: 'Partenaires EDI' },
+        { to: '/integrations/edi/logs', icon: ClipboardList, label: 'Journal des transactions' },
+        { to: '/integrations/edi/import', icon: Upload, label: 'Import EDI' },
+        { to: '/integrations/carrier-tracking', icon: Locate, label: 'Suivi transporteurs' },
       ]},
     ],
   },
   {
-    key: 'admin', icon: Shield, label: 'Admin', basePath: '/settings',
+    key: 'admin', icon: Shield, label: 'Administration', basePath: '/settings',
     requiredAnyPermission: ['settings:write', 'users:write', 'roles:write'],
     sections: [
-      { title: 'Settings', items: [
-        { to: '/settings', icon: SettingsIcon, label: 'General', end: true },
-        { to: '/settings/theme', icon: Palette, label: 'Theme & Branding' },
+      { title: 'Paramètres', items: [
+        { to: '/settings', icon: SettingsIcon, label: 'Général', end: true },
+        { to: '/settings/theme', icon: Palette, label: 'Thème et marque' },
         { to: '/settings/email', icon: Mail, label: 'Email' },
-        { to: '/settings/email-templates', icon: MailCheck, label: 'Email Templates' },
-        { to: '/settings/document-templates', icon: FileText, label: 'Doc Templates' },
-        { to: '/settings/custom-fields', icon: SlidersHorizontal, label: 'Custom Fields' },
-        { to: '/settings/shipment-types', icon: Tags, label: 'Shipment Types' },
+        { to: '/settings/email-templates', icon: MailCheck, label: 'Modèles d’email' },
+        { to: '/settings/document-templates', icon: FileText, label: 'Modèles de documents' },
+        { to: '/settings/custom-fields', icon: SlidersHorizontal, label: 'Champs personnalisés' },
+        { to: '/settings/shipment-types', icon: Tags, label: 'Types de voyage' },
         { to: '/settings/archives', icon: Archive, label: 'Archives' },
-        { to: '/settings/maps', icon: MapIcon, label: 'Maps & Geocoding' },
-        { to: '/settings/sla', icon: Timer, label: 'SLA Policies' },
-        { to: '/settings/llm', icon: Bot, label: 'AI / LLM' },
-        { to: '/settings/iot-vendors', icon: Radio, label: 'IoT Vendors' },
-        { to: '/settings/agents', icon: Brain, label: 'Agent Config' },
-        { to: '/settings/skills', icon: Wrench, label: 'Skills' },
-        { to: '/settings/skill-chains', icon: GitBranch, label: 'Skill Chains' },
-        { to: '/settings/roles', icon: Shield, label: 'Roles & Permissions' },
-        { to: '/settings/users', icon: Users, label: 'Users' },
-        { to: '/settings/portal-users', icon: Key, label: 'Portal Users' },
+        { to: '/settings/maps', icon: MapIcon, label: 'Cartes et géocodage' },
+        { to: '/settings/sla', icon: Timer, label: 'Politiques SLA', hidden: true },
+        { to: '/settings/llm', icon: Bot, label: 'IA / LLM', hidden: true },
+        { to: '/settings/iot-vendors', icon: Radio, label: 'Fournisseurs IoT', hidden: true },
+        { to: '/settings/agents', icon: Brain, label: 'Configuration agent', hidden: true },
+        { to: '/settings/skills', icon: Wrench, label: 'Compétences', hidden: true },
+        { to: '/settings/skill-chains', icon: GitBranch, label: 'Chaînes de compétences', hidden: true },
+        { to: '/settings/roles', icon: Shield, label: 'Rôles et permissions' },
+        { to: '/settings/users', icon: Users, label: 'Utilisateurs' },
+        { to: '/settings/portal-users', icon: Key, label: 'Utilisateurs portail' },
       ]},
-      { title: 'Development', items: [
-        { to: '/style-guide', icon: Palette, label: 'Style Guide' },
+      { title: 'Développement', items: [
+        { to: '/style-guide', icon: Palette, label: 'Guide de style', hidden: true },
       ]},
     ],
   },
@@ -359,7 +364,7 @@ function GlobalSearch() {
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="search"
-        placeholder="Search shipments, orders, carriers..."
+        placeholder="Rechercher un voyage, une commande, un transporteur..."
         className="pl-9 pr-9"
         value={query}
         onChange={e => setQuery(e.target.value)}
@@ -385,12 +390,12 @@ function GlobalSearch() {
         <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-[70vh] overflow-y-auto rounded-md border border-border bg-popover shadow-md">
           {!loading && count === 0 && (
             <div className="px-4 py-6 text-center text-sm text-muted-foreground">
-              No results for "{query.trim()}"
+              Aucun r�sultat pour "{query.trim()}"
             </div>
           )}
 
           {results.shipments.length > 0 && (
-            <SearchGroup icon={Truck} label="Shipments">
+            <SearchGroup icon={Truck} label="Voyages">
               {results.shipments.map(s => (
                 <SearchResultRow
                   key={s.id}
@@ -404,7 +409,7 @@ function GlobalSearch() {
           )}
 
           {results.orders.length > 0 && (
-            <SearchGroup icon={FileText} label="Orders">
+            <SearchGroup icon={FileText} label="Commandes">
               {results.orders.map(o => (
                 <SearchResultRow
                   key={o.id}
@@ -418,28 +423,28 @@ function GlobalSearch() {
           )}
 
           {results.carriers.length > 0 && (
-            <SearchGroup icon={Handshake} label="Carriers">
+            <SearchGroup icon={Handshake} label="Transporteurs">
               {results.carriers.map(c => (
                 <SearchResultRow
                   key={c.id}
                   onClick={() => go(`/carriers/${c.id}/edit`)}
                   primary={c.name}
                   secondary={c.mcNumber ? `MC ${c.mcNumber}` : undefined}
-                  meta={c.archived ? 'archived' : undefined}
+                  meta={c.archived ? 'archiv�' : undefined}
                 />
               ))}
             </SearchGroup>
           )}
 
           {results.customers.length > 0 && (
-            <SearchGroup icon={Users} label="Customers">
+            <SearchGroup icon={Users} label="Clients">
               {results.customers.map(c => (
                 <SearchResultRow
                   key={c.id}
                   onClick={() => go(`/customers/${c.id}/edit`)}
                   primary={c.name}
                   secondary={c.contactEmail || undefined}
-                  meta={c.archived ? 'archived' : undefined}
+                  meta={c.archived ? 'archiv�' : undefined}
                 />
               ))}
             </SearchGroup>
@@ -515,7 +520,7 @@ export default function VNextLayout() {
 
   const canAccessApp = (app: AppDef) =>
     !app.requiredAnyPermission || app.requiredAnyPermission.some(p => hasPermission(p));
-  const visibleApps = APPS.filter(canAccessApp);
+  const visibleApps = APPS.filter(app => !app.hidden && canAccessApp(app));
 
   const activeAppKey = detectApp(location.pathname);
   const activeApp = APPS.find(a => a.key === activeAppKey) || APPS[0];
@@ -546,7 +551,10 @@ export default function VNextLayout() {
           <Logo size="md" />
         </div>
         <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
-          {activeApp.sections.map(section => (
+          {activeApp.sections
+            .map(section => ({ ...section, items: section.items.filter(item => !item.hidden) }))
+            .filter(section => section.items.length > 0)
+            .map(section => (
             <div key={section.title}>
               <div className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {section.title}
@@ -601,7 +609,7 @@ export default function VNextLayout() {
             type="button"
             onClick={() => setSidebarOpen(o => !o)}
             className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground lg:hidden"
-            aria-label="Toggle sidebar"
+            aria-label="Afficher ou masquer le menu"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -622,8 +630,8 @@ export default function VNextLayout() {
               type="button"
               onClick={() => setAppGridOpen(true)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-              aria-label="Switch app"
-              title="Switch app"
+              aria-label="Changer d'application"
+              title="Changer d'application"
             >
               <Grid3x3 className="h-4 w-4" />
             </button>
@@ -643,7 +651,7 @@ export default function VNextLayout() {
                 <button
                   type="button"
                   className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-brand-gradient text-xs font-semibold text-white"
-                  title={user ? `${user.firstName} ${user.lastName}` : 'Account'}
+                  title={user ? `${user.firstName} ${user.lastName}` : 'Compte'}
                 >
                   {initials || '?'}
                 </button>
@@ -662,11 +670,11 @@ export default function VNextLayout() {
                 )}
                 <DropdownMenuItem onClick={() => navigate('/settings/users')}>
                   <Users className="h-4 w-4" />
-                  Manage users
+                  G�rer les utilisateurs
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={logout}>
                   <LogOut className="h-4 w-4" />
-                  Sign out
+                  Se d�connecter
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -686,7 +694,7 @@ export default function VNextLayout() {
       <Dialog open={appGridOpen} onOpenChange={setAppGridOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Switch app</DialogTitle>
+            <DialogTitle>Changer d'application</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             {visibleApps.map(app => {
