@@ -123,18 +123,18 @@ export default function VNextPackagingTypes() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this packaging type? If it is referenced by any trackable units it will be deactivated instead.')) return;
+    if (!confirm('Supprimer cet emballage ? S’il est utilisé par des unités de suivi, il sera désactivé à la place.')) return;
     await fetch(`${API_URL}/api/v1/packaging-types/${id}`, { method: 'DELETE' });
     load();
   };
 
   const handleSeed = async () => {
-    if (!confirm('Add any missing standard packaging types (pallets + cartons + crates + drums + ...) to your catalogue?')) return;
+    if (!confirm('Ajouter les emballages standards manquants (palettes, cartons, caisses, fûts…) à votre catalogue ?')) return;
     setSeeding(true);
     try {
       const res = await fetch(`${API_URL}/api/v1/packaging-types/seed-standards`, { method: 'POST' });
       const data = await res.json();
-      alert(`Seed complete. Created: ${data.data.created}, skipped (already exist): ${data.data.skipped}.`);
+      alert(`Chargement terminé. Créés : ${data.data.created}, ignorés (déjà présents) : ${data.data.skipped}.`);
       load();
     } finally { setSeeding(false); }
   };
@@ -145,30 +145,30 @@ export default function VNextPackagingTypes() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Packaging Types</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Emballages</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Catalogue of pallets, cartons, crates, drums, totes, and more. Used for cartonization, palletization planning, and BOL totals.
+            Catalogue des palettes, cartons, caisses, fûts, bacs et autres. Utilisé pour la cartonisation, le plan de palettisation et les totaux du connaissement.
           </p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleSeed} disabled={seeding}>
-            {seeding ? 'Seeding...' : 'Load standard types'}
+            {seeding ? 'Chargement…' : 'Charger les types standards'}
           </Button>
           <Button variant="gradient" onClick={openCreate}>
             <Plus className="h-4 w-4" />
-            New type
+            Nouveau type
           </Button>
         </div>
       </div>
 
       <div className="flex items-center gap-2 text-sm">
-        <span className="text-muted-foreground">Filter by kind:</span>
+        <span className="text-muted-foreground">Filtrer par type :</span>
         <Select value={kindFilter} onValueChange={v => setKindFilter(v as any)}>
           <SelectTrigger className="w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All kinds</SelectItem>
+            <SelectItem value="all">Tous les types</SelectItem>
             {KINDS.map(k => (<SelectItem key={k} value={k}>{k}</SelectItem>))}
           </SelectContent>
         </Select>
@@ -184,12 +184,12 @@ export default function VNextPackagingTypes() {
       {showForm && (
         <Card>
           <CardHeader>
-            <CardTitle>{editing ? 'Edit packaging type' : 'New packaging type'}</CardTitle>
+            <CardTitle>{editing ? 'Modifier l’emballage' : 'Nouvel emballage'}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>Kind</Label>
+                <Label>Type</Label>
                 <Select value={form.kind} onValueChange={v => setForm(f => ({ ...f, kind: v as PackagingKind }))}>
                   <SelectTrigger>
                     <SelectValue />
@@ -204,7 +204,7 @@ export default function VNextPackagingTypes() {
                 <Input value={form.code} onChange={e => setForm(f => ({ ...f, code: e.target.value }))} placeholder="EUR1, CARTON_M, DRUM_55GAL..." disabled={!!editing} />
               </div>
               <div className="space-y-2 md:col-span-2">
-                <Label>Name</Label>
+                <Label>Nom</Label>
                 <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />
               </div>
               <div className="space-y-2 md:col-span-2">
@@ -212,37 +212,37 @@ export default function VNextPackagingTypes() {
                 <Input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} />
               </div>
               <div className="space-y-2">
-                <Label>Length (mm)</Label>
+                <Label>Longueur (mm)</Label>
                 <Input type="number" value={form.lengthMm} onChange={e => setForm(f => ({ ...f, lengthMm: e.target.value }))} />
               </div>
               <div className="space-y-2">
-                <Label>Width (mm)</Label>
+                <Label>Largeur (mm)</Label>
                 <Input type="number" value={form.widthMm} onChange={e => setForm(f => ({ ...f, widthMm: e.target.value }))} />
               </div>
               <div className="space-y-2">
-                <Label>Height (mm)</Label>
+                <Label>Hauteur (mm)</Label>
                 <Input type="number" value={form.heightMm} onChange={e => setForm(f => ({ ...f, heightMm: e.target.value }))} />
               </div>
               <div className="space-y-2">
-                <Label>Max stack height (mm, optional)</Label>
-                <Input type="number" value={form.maxStackHeightMm} onChange={e => setForm(f => ({ ...f, maxStackHeightMm: e.target.value }))} placeholder="unlimited" />
+                <Label>Hauteur d’empilement max (mm, facultatif)</Label>
+                <Input type="number" value={form.maxStackHeightMm} onChange={e => setForm(f => ({ ...f, maxStackHeightMm: e.target.value }))} placeholder="illimité" />
               </div>
               <div className="space-y-2">
-                <Label>Tare weight (g, optional)</Label>
-                <Input type="number" value={form.tareWeightGrams} onChange={e => setForm(f => ({ ...f, tareWeightGrams: e.target.value }))} placeholder="n/a" />
+                <Label>Poids à vide (g, facultatif)</Label>
+                <Input type="number" value={form.tareWeightGrams} onChange={e => setForm(f => ({ ...f, tareWeightGrams: e.target.value }))} placeholder="n/d" />
               </div>
               <div className="space-y-2">
-                <Label>Max load (g, SWL, optional)</Label>
-                <Input type="number" value={form.maxLoadGrams} onChange={e => setForm(f => ({ ...f, maxLoadGrams: e.target.value }))} placeholder="n/a" />
+                <Label>Charge max (g, CMU, facultatif)</Label>
+                <Input type="number" value={form.maxLoadGrams} onChange={e => setForm(f => ({ ...f, maxLoadGrams: e.target.value }))} placeholder="n/d" />
               </div>
               <div className="space-y-2">
-                <Label>Material (optional)</Label>
+                <Label>Matériau (facultatif)</Label>
                 <Select value={form.material || 'none'} onValueChange={v => setForm(f => ({ ...f, material: v === 'none' ? '' : v }))}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">- none -</SelectItem>
+                    <SelectItem value="none">- aucun -</SelectItem>
                     {MATERIALS.map(m => (
                       <SelectItem key={m} value={m}>{m}</SelectItem>
                     ))}
@@ -252,21 +252,21 @@ export default function VNextPackagingTypes() {
             </div>
             <div className="mt-4 flex flex-wrap gap-3">
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={form.reusable} onChange={e => setForm(f => ({ ...f, reusable: e.target.checked }))} className="h-4 w-4 rounded border border-input bg-background accent-primary" /> Reusable
+                <input type="checkbox" checked={form.reusable} onChange={e => setForm(f => ({ ...f, reusable: e.target.checked }))} className="h-4 w-4 rounded border border-input bg-background accent-primary" /> Réutilisable
               </label>
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={form.isoCertified} onChange={e => setForm(f => ({ ...f, isoCertified: e.target.checked }))} className="h-4 w-4 rounded border border-input bg-background accent-primary" /> ISPM-15 certified
+                <input type="checkbox" checked={form.isoCertified} onChange={e => setForm(f => ({ ...f, isoCertified: e.target.checked }))} className="h-4 w-4 rounded border border-input bg-background accent-primary" /> Certifié ISPM-15
               </label>
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={form.stackable} onChange={e => setForm(f => ({ ...f, stackable: e.target.checked }))} className="h-4 w-4 rounded border border-input bg-background accent-primary" /> Stackable
+                <input type="checkbox" checked={form.stackable} onChange={e => setForm(f => ({ ...f, stackable: e.target.checked }))} className="h-4 w-4 rounded border border-input bg-background accent-primary" /> Empilable
               </label>
               <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={form.active} onChange={e => setForm(f => ({ ...f, active: e.target.checked }))} className="h-4 w-4 rounded border border-input bg-background accent-primary" /> Active
+                <input type="checkbox" checked={form.active} onChange={e => setForm(f => ({ ...f, active: e.target.checked }))} className="h-4 w-4 rounded border border-input bg-background accent-primary" /> Actif
               </label>
             </div>
             <div className="mt-4 flex gap-2">
-              <Button variant="gradient" onClick={handleSave}>{editing ? 'Save' : 'Create'}</Button>
-              <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+              <Button variant="gradient" onClick={handleSave}>{editing ? 'Enregistrer' : 'Créer'}</Button>
+              <Button variant="outline" onClick={() => setShowForm(false)}>Annuler</Button>
             </div>
           </CardContent>
         </Card>
@@ -276,16 +276,16 @@ export default function VNextPackagingTypes() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Kind</TableHead>
+              <TableHead>Type</TableHead>
               <TableHead>Code</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Size (L x W x H cm)</TableHead>
-              <TableHead>Tare</TableHead>
-              <TableHead>Max load</TableHead>
-              <TableHead>Max stack</TableHead>
-              <TableHead>Material</TableHead>
-              <TableHead>Flags</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>Nom</TableHead>
+              <TableHead>Taille (L x l x H cm)</TableHead>
+              <TableHead>À vide</TableHead>
+              <TableHead>Charge max</TableHead>
+              <TableHead>Empilage max</TableHead>
+              <TableHead>Matériau</TableHead>
+              <TableHead>Options</TableHead>
+              <TableHead>Statut</TableHead>
               <TableHead></TableHead>
             </TableRow>
           </TableHeader>
@@ -300,7 +300,7 @@ export default function VNextPackagingTypes() {
             {!loading && filteredRows.length === 0 && (
               <TableRow>
                 <TableCell colSpan={11} className="py-12 text-center text-sm text-muted-foreground">
-                  No packaging types yet. Click <strong>Load standard types</strong> to seed EUR pallets, cartons, drums, totes, and more.
+                  Aucun emballage pour l’instant. Cliquez sur <strong>Charger les types standards</strong> pour ajouter palettes EUR, cartons, fûts, bacs et autres.
                 </TableCell>
               </TableRow>
             )}
@@ -319,18 +319,18 @@ export default function VNextPackagingTypes() {
                 <TableCell>{p.material ?? '-'}</TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-1">
-                    {p.reusable && <Badge variant="secondary">reusable</Badge>}
+                    {p.reusable && <Badge variant="secondary">réutilisable</Badge>}
                     {p.isoCertified && <Badge variant="info">ISPM-15</Badge>}
-                    {p.stackable && <Badge variant="secondary">stackable</Badge>}
+                    {p.stackable && <Badge variant="secondary">empilable</Badge>}
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={p.active ? 'success' : 'muted'}>{p.active ? 'Active' : 'Inactive'}</Badge>
+                  <Badge variant={p.active ? 'success' : 'muted'}>{p.active ? 'Actif' : 'Inactif'}</Badge>
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="inline-flex gap-2">
-                    <Button variant="outline" size="sm" onClick={() => openEdit(p)}>Edit</Button>
-                    <Button variant="outline" size="sm" className="text-destructive" onClick={() => handleDelete(p.id)}>Delete</Button>
+                    <Button variant="outline" size="sm" onClick={() => openEdit(p)}>Modifier</Button>
+                    <Button variant="outline" size="sm" className="text-destructive" onClick={() => handleDelete(p.id)}>Supprimer</Button>
                   </div>
                 </TableCell>
               </TableRow>
