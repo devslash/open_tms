@@ -65,6 +65,23 @@ interface FuelRecord {
   adBlueLitres: string | number;
 }
 
+interface FuelExpense {
+  id: string;
+  vehicleId: string;
+  date: string;
+  amountCents: number;
+  currency: string;
+}
+
+interface TankMovement {
+  id: string;
+  vehicleId: string | null;
+  date: string;
+  product: string;
+  direction: string;
+  litres: string | number;
+}
+
 interface OilChange {
   id: string;
   vehicleId: string;
@@ -115,6 +132,8 @@ export default function VNextFleet() {
   const [trailers, setTrailers] = useState<Trailer[]>([]);
   const [documents, setDocuments] = useState<VehicleDocument[]>([]);
   const [fuelRecords, setFuelRecords] = useState<FuelRecord[]>([]);
+  const [fuelExpenses, setFuelExpenses] = useState<FuelExpense[]>([]);
+  const [tankMovements, setTankMovements] = useState<TankMovement[]>([]);
   const [oilChanges, setOilChanges] = useState<OilChange[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -122,6 +141,8 @@ export default function VNextFleet() {
   const [trailerForm, setTrailerForm] = useState({ id: '', plate: '', type: 'semi', capacityKg: '' });
   const [docForm, setDocForm] = useState({ type: 'carte_autorisation', expiresAt: '', target: '', notes: '' });
   const [fuelForm, setFuelForm] = useState({ vehicleId: '', driverId: '', departureDate: '', kmStart: '', kmEnd: '', diesel: '', adBlue: '' });
+  const [expenseForm, setExpenseForm] = useState({ vehicleId: '', date: '', amount: '' });
+  const [tankForm, setTankForm] = useState({ vehicleId: '', date: '', product: 'diesel', direction: 'in', litres: '' });
   const [oilForm, setOilForm] = useState({
     vehicleId: '', date: '', kmAtChange: '', nextDueKm: '', nextDueDate: '', note: '',
     elements: {} as Record<string, boolean>,
@@ -130,13 +151,15 @@ export default function VNextFleet() {
   const load = async () => {
     setLoading(true);
     try {
-      const [vRes, dRes, tRes, docRes, fuelRes, oilRes] = await Promise.all([
+      const [vRes, dRes, tRes, docRes, fuelRes, oilRes, expRes, tankRes] = await Promise.all([
         fetch(`${API_URL}/api/v1/fleet/vehicles`).then(r => r.json()),
         fetch(`${API_URL}/api/v1/fleet/drivers`).then(r => r.json()),
         fetch(`${API_URL}/api/v1/fleet/trailers`).then(r => r.json()),
         fetch(`${API_URL}/api/v1/fleet/documents`).then(r => r.json()),
         fetch(`${API_URL}/api/v1/fleet/fuel-records`).then(r => r.json()),
         fetch(`${API_URL}/api/v1/fleet/oil-changes`).then(r => r.json()),
+        fetch(`${API_URL}/api/v1/fleet/fuel-expenses`).then(r => r.json()),
+        fetch(`${API_URL}/api/v1/fleet/tank-movements`).then(r => r.json()),
       ]);
       setVehicles(vRes.data || []);
       setDrivers(dRes.data || []);
@@ -144,6 +167,8 @@ export default function VNextFleet() {
       setDocuments(docRes.data || []);
       setFuelRecords(fuelRes.data || []);
       setOilChanges(oilRes.data || []);
+      setFuelExpenses(expRes.data || []);
+      setTankMovements(tankRes.data || []);
       setError('');
     } catch (e: any) {
       setError(e.message || 'Échec du chargement du parc');
@@ -301,6 +326,59 @@ export default function VNextFleet() {
     await fetch(`${API_URL}/api/v1/fleet/oil-changes/${id}`, { method: 'DELETE' });
     load();
   };
+
+  const addFuelExpense = async () => {
+    if (!expenseForm.vehicleId || !expenseForm.date || !expenseForm.amount) return;
+    const res = await fetch(`${API_URL}/api/v1/fleet/fuel-expenses`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        vehicleId: expenseForm.vehicleId,
+        date: new Date(expenseForm.date).toISOString(),
+        amountCents: Math.round(Number(expenseForm.amount) * 100),
+      }),
+    });
+    const json = await res.json();
+    if (json.error) { setError(json.error); return; }
+    setExpenseForm({ vehicleId: '', date: '', amount: '' });
+    load();
+  };
+
+  const deleteFuelExpense = async (id: string) => {
+    if (!confirm('Supprimer cette dépense carburant ?')) return;
+    await fetch(`${API_URL}/api/v1/fleet/fuel-expenses/${id}`, { method: 'DELETE' });
+    load();
+  };
+
+  const addTankMovement = async () => {
+    if (!tankForm.date || !tankForm.litres) return;
+    const res = await fetch(`${API_URL}/api/v1/fleet/tank-movements`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        date: new Date(tankForm.date).toISOString(),
+        vehicleId: tankForm.vehicleId || null,
+        product: tankForm.product,
+        direction: tankForm.direction,
+        litres: Number(tankForm.litres),
+      }),
+    });
+    const json = await res.json();
+    if (json.error) { setError(json.error); return; }
+    setTankForm({ vehicleId: '', date: '', product: 'diesel', direction: 'in', litres: '' });
+    load();
+  };
+
+  const deleteTankMovement = async (id: string) => {
+    if (!confirm('Supprimer ce mouvement de cuve ?')) return;
+    await fetch(`${API_URL}/api/v1/fleet/tank-movements/${id}`, { method: 'DELETE' });
+    load();
+  };
+
+  const tankStock = (product: string) =>
+    tankMovements
+      .filter(m => m.product === product)
+      .reduce((s, m) => s + (m.direction === 'in' ? 1 : -1) * Number(m.litres), 0);
 
   const litresPer100 = (r: FuelRecord) => {
     const km = r.kmEnd - r.kmStart;
@@ -745,6 +823,157 @@ export default function VNextFleet() {
                     <TableCell>{Number(r.adBlueLitres).toLocaleString('fr-FR')} L</TableCell>
                     <TableCell className="text-right">
                       <Button variant="outline" size="sm" className="text-destructive" onClick={() => deleteFuelRecord(r.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+
+          <Card>
+            <CardHeader><CardTitle className="text-base">Dépenses carburant</CardTitle></CardHeader>
+            <CardContent className="grid gap-4 md:grid-cols-4">
+              <div className="space-y-2">
+                <Label>Camion</Label>
+                <Select value={expenseForm.vehicleId} onValueChange={v => setExpenseForm(f => ({ ...f, vehicleId: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Choisir…" /></SelectTrigger>
+                  <SelectContent>
+                    {vehicles.map(v => <SelectItem key={v.id} value={v.id}>{v.plate}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Date</Label>
+                <Input type="date" value={expenseForm.date} onChange={e => setExpenseForm(f => ({ ...f, date: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label>Montant</Label>
+                <Input type="number" step="0.01" min="0" value={expenseForm.amount} onChange={e => setExpenseForm(f => ({ ...f, amount: e.target.value }))} />
+              </div>
+              <div className="flex items-end">
+                <Button variant="gradient" onClick={addFuelExpense} disabled={!expenseForm.vehicleId || !expenseForm.date || !expenseForm.amount}>
+                  <Plus className="h-4 w-4" />
+                  Ajouter
+                </Button>
+              </div>
+            </CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Camion</TableHead>
+                  <TableHead className="text-right">Montant</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {fuelExpenses.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={4} className="py-8 text-center text-sm text-muted-foreground">Aucune dépense carburant.</TableCell>
+                  </TableRow>
+                )}
+                {fuelExpenses.map(e => (
+                  <TableRow key={e.id}>
+                    <TableCell>{new Date(e.date).toLocaleDateString('fr-FR')}</TableCell>
+                    <TableCell className="font-mono text-sm">{vehicleName(e.vehicleId)}</TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">
+                      {(e.amountCents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} {e.currency}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" className="text-destructive" onClick={() => deleteFuelExpense(e.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle className="text-base">Cuve</CardTitle>
+              <div className="flex gap-2 text-sm">
+                <Badge variant="secondary">Gasoil : {tankStock('diesel').toLocaleString('fr-FR')} L</Badge>
+                <Badge variant="info">AD Blue : {tankStock('adblue').toLocaleString('fr-FR')} L</Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="grid gap-4 md:grid-cols-6">
+              <div className="space-y-2">
+                <Label>Date</Label>
+                <Input type="date" value={tankForm.date} onChange={e => setTankForm(f => ({ ...f, date: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label>Produit</Label>
+                <Select value={tankForm.product} onValueChange={v => setTankForm(f => ({ ...f, product: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="diesel">Gasoil</SelectItem>
+                    <SelectItem value="adblue">AD Blue</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Sens</Label>
+                <Select value={tankForm.direction} onValueChange={v => setTankForm(f => ({ ...f, direction: v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="in">Entrée</SelectItem>
+                    <SelectItem value="out">Sortie</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Litres</Label>
+                <Input type="number" step="0.01" min="0" value={tankForm.litres} onChange={e => setTankForm(f => ({ ...f, litres: e.target.value }))} />
+              </div>
+              <div className="space-y-2">
+                <Label>Camion (facultatif)</Label>
+                <Select value={tankForm.vehicleId || 'none'} onValueChange={v => setTankForm(f => ({ ...f, vehicleId: v === 'none' ? '' : v }))}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Aucun</SelectItem>
+                    {vehicles.map(v => <SelectItem key={v.id} value={v.id}>{v.plate}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-end">
+                <Button variant="gradient" onClick={addTankMovement} disabled={!tankForm.date || !tankForm.litres}>
+                  <Plus className="h-4 w-4" />
+                  Ajouter
+                </Button>
+              </div>
+            </CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Produit</TableHead>
+                  <TableHead>Sens</TableHead>
+                  <TableHead className="text-right">Litres</TableHead>
+                  <TableHead>Camion</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {tankMovements.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">Aucun mouvement de cuve.</TableCell>
+                  </TableRow>
+                )}
+                {tankMovements.map(m => (
+                  <TableRow key={m.id}>
+                    <TableCell>{new Date(m.date).toLocaleDateString('fr-FR')}</TableCell>
+                    <TableCell className="uppercase">{m.product}</TableCell>
+                    <TableCell>
+                      <Badge variant={m.direction === 'in' ? 'success' : 'warning'}>{m.direction === 'in' ? 'Entrée' : 'Sortie'}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right font-mono tabular-nums">{Number(m.litres).toLocaleString('fr-FR')} L</TableCell>
+                    <TableCell className="font-mono text-sm">{m.vehicleId ? vehicleName(m.vehicleId) : '—'}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" className="text-destructive" onClick={() => deleteTankMovement(m.id)}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </TableCell>

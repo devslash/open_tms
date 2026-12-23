@@ -1,4 +1,4 @@
-import { PrismaClient, Trailer, Vehicle, Driver, VehicleDocument, FuelRecord, OilChange } from '@prisma/client';
+import { PrismaClient, Trailer, Vehicle, Driver, VehicleDocument, FuelRecord, FuelExpense, TankMovement, OilChange } from '@prisma/client';
 
 export interface CreateTrailerDTO {
   orgId: string;
@@ -50,6 +50,25 @@ export interface CreateOilChangeDTO {
   note?: string | null;
 }
 
+export interface CreateFuelExpenseDTO {
+  orgId: string;
+  vehicleId: string;
+  date: Date;
+  amountCents: number;
+  currency?: string;
+  notes?: string | null;
+}
+
+export interface CreateTankMovementDTO {
+  orgId: string;
+  date: Date;
+  vehicleId?: string | null;
+  product: string;
+  direction: string;
+  litres: number;
+  notes?: string | null;
+}
+
 export interface IFleetRepository {
   vehicles(orgId: string): Promise<Vehicle[]>;
   drivers(orgId: string): Promise<Driver[]>;
@@ -70,6 +89,14 @@ export interface IFleetRepository {
   oilChangeById(id: string, orgId: string): Promise<OilChange | null>;
   createOilChange(data: CreateOilChangeDTO): Promise<OilChange>;
   deleteOilChange(id: string, orgId: string): Promise<boolean>;
+  fuelExpenses(orgId: string): Promise<FuelExpense[]>;
+  fuelExpenseById(id: string, orgId: string): Promise<FuelExpense | null>;
+  createFuelExpense(data: CreateFuelExpenseDTO): Promise<FuelExpense>;
+  deleteFuelExpense(id: string, orgId: string): Promise<boolean>;
+  tankMovements(orgId: string): Promise<TankMovement[]>;
+  tankMovementById(id: string, orgId: string): Promise<TankMovement | null>;
+  createTankMovement(data: CreateTankMovementDTO): Promise<TankMovement>;
+  deleteTankMovement(id: string, orgId: string): Promise<boolean>;
 }
 
 export class FleetRepository implements IFleetRepository {
@@ -210,6 +237,61 @@ export class FleetRepository implements IFleetRepository {
   async deleteOilChange(id: string, orgId: string): Promise<boolean> {
     if (!(await this.oilChangeById(id, orgId))) return false;
     await this.prisma.oilChange.delete({ where: { id, orgId } });
+    return true;
+  }
+
+  async fuelExpenses(orgId: string): Promise<FuelExpense[]> {
+    return this.prisma.fuelExpense.findMany({ where: { orgId }, orderBy: { date: 'desc' } });
+  }
+
+  async fuelExpenseById(id: string, orgId: string): Promise<FuelExpense | null> {
+    return this.prisma.fuelExpense.findFirst({ where: { id, orgId } });
+  }
+
+  async createFuelExpense(data: CreateFuelExpenseDTO): Promise<FuelExpense> {
+    return this.prisma.fuelExpense.create({
+      data: {
+        orgId: data.orgId,
+        vehicleId: data.vehicleId,
+        date: data.date,
+        amountCents: data.amountCents,
+        currency: data.currency,
+        notes: data.notes ?? null,
+      },
+    });
+  }
+
+  async deleteFuelExpense(id: string, orgId: string): Promise<boolean> {
+    if (!(await this.fuelExpenseById(id, orgId))) return false;
+    await this.prisma.fuelExpense.delete({ where: { id, orgId } });
+    return true;
+  }
+
+  async tankMovements(orgId: string): Promise<TankMovement[]> {
+    return this.prisma.tankMovement.findMany({ where: { orgId }, orderBy: { date: 'desc' } });
+  }
+
+  async tankMovementById(id: string, orgId: string): Promise<TankMovement | null> {
+    return this.prisma.tankMovement.findFirst({ where: { id, orgId } });
+  }
+
+  async createTankMovement(data: CreateTankMovementDTO): Promise<TankMovement> {
+    return this.prisma.tankMovement.create({
+      data: {
+        orgId: data.orgId,
+        vehicleId: data.vehicleId ?? null,
+        date: data.date,
+        product: data.product,
+        direction: data.direction,
+        litres: data.litres,
+        notes: data.notes ?? null,
+      },
+    });
+  }
+
+  async deleteTankMovement(id: string, orgId: string): Promise<boolean> {
+    if (!(await this.tankMovementById(id, orgId))) return false;
+    await this.prisma.tankMovement.delete({ where: { id, orgId } });
     return true;
   }
 }

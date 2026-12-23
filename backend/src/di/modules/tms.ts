@@ -29,6 +29,14 @@ import {
   CreateOilChangeCommandHandler,
   DeleteOilChangeCommandHandler,
 } from '../../commands/oilChanges/index.js';
+import {
+  CreateFuelExpenseCommandHandler,
+  DeleteFuelExpenseCommandHandler,
+} from '../../commands/fuelExpenses/index.js';
+import {
+  CreateTankMovementCommandHandler,
+  DeleteTankMovementCommandHandler,
+} from '../../commands/tankMovements/index.js';
 import { CarriersRepository } from '../../repositories/CarriersRepository.js';
 import { ShipmentsRepository } from '../../repositories/ShipmentsRepository.js';
 import { LanesRepository } from '../../repositories/LanesRepository.js';
@@ -695,6 +703,10 @@ export function registerTmsCommandHandlers(bus: CommandBus, deps: CommandHandler
   bus.register(new DeleteFuelRecordCommandHandler(prisma, eventBus));
   bus.register(new CreateOilChangeCommandHandler(prisma, eventBus));
   bus.register(new DeleteOilChangeCommandHandler(prisma, eventBus));
+  bus.register(new CreateFuelExpenseCommandHandler(prisma, eventBus));
+  bus.register(new DeleteFuelExpenseCommandHandler(prisma, eventBus));
+  bus.register(new CreateTankMovementCommandHandler(prisma, eventBus));
+  bus.register(new DeleteTankMovementCommandHandler(prisma, eventBus));
 
   // Lane commands
   bus.register(new CreateLaneCommandHandler(prisma, eventBus));

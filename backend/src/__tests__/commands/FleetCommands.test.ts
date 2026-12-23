@@ -7,6 +7,10 @@ import { CreateFuelRecordCommandHandler, CREATE_FUEL_RECORD } from '../../comman
 import { DeleteFuelRecordCommandHandler, DELETE_FUEL_RECORD } from '../../commands/fuelRecords/DeleteFuelRecordCommand';
 import { CreateOilChangeCommandHandler, CREATE_OIL_CHANGE } from '../../commands/oilChanges/CreateOilChangeCommand';
 import { DeleteOilChangeCommandHandler, DELETE_OIL_CHANGE } from '../../commands/oilChanges/DeleteOilChangeCommand';
+import { CreateFuelExpenseCommandHandler, CREATE_FUEL_EXPENSE } from '../../commands/fuelExpenses/CreateFuelExpenseCommand';
+import { DeleteFuelExpenseCommandHandler, DELETE_FUEL_EXPENSE } from '../../commands/fuelExpenses/DeleteFuelExpenseCommand';
+import { CreateTankMovementCommandHandler, CREATE_TANK_MOVEMENT } from '../../commands/tankMovements/CreateTankMovementCommand';
+import { DeleteTankMovementCommandHandler, DELETE_TANK_MOVEMENT } from '../../commands/tankMovements/DeleteTankMovementCommand';
 import { EVENT_TYPES } from '../../events/eventTypes';
 import { createTestCommand, mockEventBus } from '../helpers/testUtils';
 
@@ -66,6 +70,20 @@ const mockTx = {
       Promise.resolve(where.id === baseOilChange.id && where.orgId === baseOilChange.orgId ? baseOilChange : null),
     ),
     delete: jest.fn().mockResolvedValue(baseOilChange),
+  },
+  fuelExpense: {
+    create: jest.fn().mockResolvedValue({ id: 'exp-1', orgId: 'test-org', vehicleId: 'veh-1', amountCents: 50000 }),
+    findFirst: jest.fn().mockImplementation(({ where }: any) =>
+      Promise.resolve(where.id === 'exp-1' && where.orgId === 'test-org' ? { id: 'exp-1', orgId: 'test-org', vehicleId: 'veh-1' } : null),
+    ),
+    delete: jest.fn().mockResolvedValue({ id: 'exp-1' }),
+  },
+  tankMovement: {
+    create: jest.fn().mockResolvedValue({ id: 'tank-1', orgId: 'test-org', product: 'diesel', direction: 'in', litres: 100 }),
+    findFirst: jest.fn().mockImplementation(({ where }: any) =>
+      Promise.resolve(where.id === 'tank-1' && where.orgId === 'test-org' ? { id: 'tank-1', orgId: 'test-org', product: 'diesel' } : null),
+    ),
+    delete: jest.fn().mockResolvedValue({ id: 'tank-1' }),
   },
   trailer: {
     create: jest.fn().mockResolvedValue(baseTrailer),
@@ -249,6 +267,54 @@ describe('Fleet command handlers', () => {
       const result = await handler.execute(createTestCommand(DELETE_OIL_CHANGE, { id: 'oil-1' }));
       expect(result.success).toBe(true);
       expect(result.events[0].type).toBe(EVENT_TYPES.OIL_CHANGE_DELETED);
+    });
+  });
+
+  describe('Fuel expense and tank commands', () => {
+    it('creates a fuel expense and emits FUEL_EXPENSE_CREATED', async () => {
+      const { bus } = mockEventBus();
+      const handler = new CreateFuelExpenseCommandHandler(mockPrisma, bus);
+      const result = await handler.execute(createTestCommand(CREATE_FUEL_EXPENSE, {
+        vehicleId: 'veh-1', date: '2026-12-20T08:00:00.000Z', amountCents: 50000,
+      }));
+      expect(result.success).toBe(true);
+      expect(result.events[0].type).toBe(EVENT_TYPES.FUEL_EXPENSE_CREATED);
+    });
+
+    it('deletes a fuel expense and emits FUEL_EXPENSE_DELETED', async () => {
+      const { bus } = mockEventBus();
+      const handler = new DeleteFuelExpenseCommandHandler(mockPrisma, bus);
+      const result = await handler.execute(createTestCommand(DELETE_FUEL_EXPENSE, { id: 'exp-1' }));
+      expect(result.success).toBe(true);
+      expect(result.events[0].type).toBe(EVENT_TYPES.FUEL_EXPENSE_DELETED);
+    });
+
+    it('creates a tank movement and emits TANK_MOVEMENT_CREATED', async () => {
+      const { bus } = mockEventBus();
+      const handler = new CreateTankMovementCommandHandler(mockPrisma, bus);
+      const result = await handler.execute(createTestCommand(CREATE_TANK_MOVEMENT, {
+        date: '2026-12-20T08:00:00.000Z', product: 'diesel', direction: 'in', litres: 100,
+      }));
+      expect(result.success).toBe(true);
+      expect(result.events[0].type).toBe(EVENT_TYPES.TANK_MOVEMENT_CREATED);
+    });
+
+    it('rejects an invalid tank product', async () => {
+      const { bus } = mockEventBus();
+      const handler = new CreateTankMovementCommandHandler(mockPrisma, bus);
+      const result = await handler.execute(createTestCommand(CREATE_TANK_MOVEMENT, {
+        date: '2026-12-20T08:00:00.000Z', product: 'essence', direction: 'in', litres: 100,
+      }));
+      expect(result.success).toBe(false);
+      expect(mockTx.tankMovement.create).not.toHaveBeenCalled();
+    });
+
+    it('deletes a tank movement and emits TANK_MOVEMENT_DELETED', async () => {
+      const { bus } = mockEventBus();
+      const handler = new DeleteTankMovementCommandHandler(mockPrisma, bus);
+      const result = await handler.execute(createTestCommand(DELETE_TANK_MOVEMENT, { id: 'tank-1' }));
+      expect(result.success).toBe(true);
+      expect(result.events[0].type).toBe(EVENT_TYPES.TANK_MOVEMENT_DELETED);
     });
   });
 
