@@ -319,9 +319,7 @@ export default function VNextCreateLocation() {
                 <SelectItem value="MR">Mauritanie</SelectItem>
                 <SelectItem value="TN">Tunisie</SelectItem>
                 <SelectItem value="DZ">Algérie</SelectItem>
-                <SelectItem value="US">États-Unis</SelectItem>
-                <SelectItem value="CA">Canada</SelectItem>
-                <SelectItem value="MX">Mexique</SelectItem>
+
               </SelectContent>
             </Select>
           </div>

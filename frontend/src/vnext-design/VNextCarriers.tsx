@@ -66,7 +66,6 @@ export default function VNextCarriers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statFilter, setStatFilter] = useState<string | null>(null);
-  const [seedingLtl, setSeedingLtl] = useState(false);
 
   const loadCarriers = async () => {
     try {
@@ -88,20 +87,6 @@ export default function VNextCarriers() {
   useEffect(() => {
     loadCarriers();
   }, []);
-
-  const handleSeedNationalLtl = async () => {
-    if (!confirm('Ajouter les transporteurs LTL nationaux manquants (Old Dominion, Estes, ABF, Saia, XPO, FedEx Freight, R+L, Southeastern, Averitt, TForce) à votre liste ?')) return;
-    setSeedingLtl(true);
-    try {
-      const res = await fetch(`${API_URL}/api/v1/carriers/seed-standards/ltl`, { method: 'POST' });
-      const json = await res.json();
-      if (json.error) { alert(json.error); return; }
-      alert(`Chargement terminé. Créés : ${json.data.created}, ignorés (déjà présents) : ${json.data.skipped}.`);
-      await loadCarriers();
-    } finally {
-      setSeedingLtl(false);
-    }
-  };
 
   // Clickable stat boxes each carry a predicate; selecting one filters the list.
   const statDefs = [
@@ -169,11 +154,7 @@ export default function VNextCarriers() {
               <ListIcon className="h-4 w-4" />
             </Button>
           </div>
-          {hasPermission('carriers:write') && (
-            <Button variant="outline" onClick={handleSeedNationalLtl} disabled={seedingLtl}>
-              {seedingLtl ? 'Chargement…' : 'Charger les transporteurs LTL nationaux'}
-            </Button>
-          )}
+
           {hasPermission('carriers:write') && (
             <Button variant="gradient" onClick={() => navigate('/carriers/create')}>
               <Plus className="h-4 w-4" />

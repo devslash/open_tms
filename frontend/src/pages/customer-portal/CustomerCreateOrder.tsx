@@ -590,7 +590,7 @@ export default function CustomerCreateOrder() {
                   {showField('countryOfOrigin') && (
                     <div className="space-y-1">
                       <Label className="text-xs">Country of origin {isRequired('countryOfOrigin') && '*'}</Label>
-                      <Input value={item.countryOfOrigin} onChange={e => updateItem(i, { countryOfOrigin: e.target.value.toUpperCase().slice(0, 2) })} placeholder="US" maxLength={2} />
+                      <Input value={item.countryOfOrigin} onChange={e => updateItem(i, { countryOfOrigin: e.target.value.toUpperCase().slice(0, 2) })} placeholder="MA" maxLength={2} />
                     </div>
                   )}
 

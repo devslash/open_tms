@@ -125,13 +125,13 @@ export default function VNextReturnDetail() {
   const [showPickupForm, setShowPickupForm] = useState(false);
   const [labelForm, setLabelForm] = useState({
     carrierId: '', providerOverride: 'default', serviceLevel: '',
-    fromName: '', fromAddress1: '', fromCity: '', fromPostalCode: '', fromCountry: 'US',
-    toName: '', toAddress1: '', toCity: '', toPostalCode: '', toCountry: 'US',
+    fromName: '', fromAddress1: '', fromCity: '', fromPostalCode: '', fromCountry: 'MA',
+    toName: '', toAddress1: '', toCity: '', toPostalCode: '', toCountry: 'MA',
     weightKg: '1.0',
   });
   const [pickupForm, setPickupForm] = useState({
     pickupDate: '', pickupWindow: '',
-    pickupName: '', pickupAddress1: '', pickupCity: '', pickupPostalCode: '', pickupCountry: 'US',
+    pickupName: '', pickupAddress1: '', pickupCity: '', pickupPostalCode: '', pickupCountry: 'MA',
     notes: '',
   });
 

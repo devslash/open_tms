@@ -290,14 +290,6 @@ export default function VNextCreateCarrier() {
             <p className="text-xs text-muted-foreground">Name is the only required field. Everything else is optional.</p>
           </div>
           <div className="space-y-2">
-            <Label>MC number</Label>
-            <Input type="text" placeholder="MC-000000" value={mcNumber} onChange={e => setMcNumber(e.target.value)} />
-          </div>
-          <div className="space-y-2">
-            <Label>DOT number</Label>
-            <Input type="text" placeholder="0000000" value={dotNumber} onChange={e => setDotNumber(e.target.value)} />
-          </div>
-          <div className="space-y-2">
             <Label>SCAC code</Label>
             <Input
               type="text"
@@ -423,9 +415,7 @@ export default function VNextCreateCarrier() {
                 <SelectItem value="MR">Mauritanie</SelectItem>
                 <SelectItem value="TN">Tunisie</SelectItem>
                 <SelectItem value="DZ">Algérie</SelectItem>
-                <SelectItem value="US">États-Unis</SelectItem>
-                <SelectItem value="CA">Canada</SelectItem>
-                <SelectItem value="MX">Mexique</SelectItem>
+
               </SelectContent>
             </Select>
           </div>
