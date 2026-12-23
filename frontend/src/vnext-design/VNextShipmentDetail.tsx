@@ -210,7 +210,7 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
   if (!hasBol) {
     return (
       <Card>
-        <CardHeader><CardTitle>Financials</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Finances</CardTitle></CardHeader>
         <CardContent>
           <div className="flex flex-col items-center gap-2 py-8 text-muted-foreground">
             <Lock className="h-12 w-12 opacity-50" />
@@ -225,7 +225,7 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
   if (!data || (data.charges && data.charges.length === 0)) {
     return (
       <Card>
-        <CardHeader><CardTitle>Financials</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Finances</CardTitle></CardHeader>
         <CardContent>
           <div className="flex flex-col items-center gap-2 py-8 text-muted-foreground">
             <Wallet className="h-12 w-12 opacity-50" />
@@ -269,7 +269,7 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Charges ({data.charges?.length || 0})</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Frais ({data.charges?.length || 0})</CardTitle></CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
@@ -441,7 +441,7 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
 
       {trackerDevices.length > 0 && (
         <Card>
-          <CardHeader><CardTitle className="text-base">Tracking Devices</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Appareils de suivi</CardTitle></CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-3">
               {trackerDevices.map((dev: any) => {
@@ -507,7 +507,7 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle className="text-base">Temperature over time</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Température dans le temps</CardTitle></CardHeader>
           <CardContent>
             <TimeSeriesChart
               points={tempSeries}
@@ -528,7 +528,7 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
 
         {pressureSeries.length >= 2 && (
           <Card>
-            <CardHeader><CardTitle className="text-base">Atmospheric pressure over time</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base">Pression atmosphérique dans le temps</CardTitle></CardHeader>
             <CardContent>
               <TimeSeriesChart points={pressureSeries} unit=" hPa" lineClassName="stroke-warning" pointClassName="fill-warning" />
             </CardContent>
@@ -537,7 +537,7 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
 
         {batterySeries.length >= 2 && (
           <Card>
-            <CardHeader><CardTitle className="text-base">Battery over time</CardTitle></CardHeader>
+            <CardHeader><CardTitle className="text-base">Batterie dans le temps</CardTitle></CardHeader>
             <CardContent>
               <TimeSeriesChart points={batterySeries} unit="%" lineClassName="stroke-success" pointClassName="fill-success" />
             </CardContent>
@@ -546,7 +546,7 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
       </div>
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Recent Readings</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Dernières mesures</CardTitle></CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
@@ -1013,7 +1013,7 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
 
       {discrepancies.filter(d => d.status === 'resolved' || d.status === 'dismissed').length > 0 && (
         <Card>
-          <CardHeader><CardTitle className="text-base">Resolved Issues</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-base">Incidents résolus</CardTitle></CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
@@ -1490,7 +1490,7 @@ function NotesTab({ shipmentId }: { shipmentId: string }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Add a note</CardTitle>
+          <CardTitle className="text-base">Ajouter une note</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="space-y-2">
@@ -1515,7 +1515,7 @@ function NotesTab({ shipmentId }: { shipmentId: string }) {
           <div className="flex gap-2">
             <textarea
               className="flex w-full flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              placeholder="Add a note..."
+              placeholder="Ajouter une note..."
               value={newComment}
               onChange={e => setNewComment(e.target.value)}
               rows={2}
@@ -1589,7 +1589,7 @@ function CarrierTrackingTab({ shipmentId }: { shipmentId: string }) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <CardTitle className="text-base">Carrier Tracking Events</CardTitle>
+          <CardTitle className="text-base">Événements de suivi transporteur</CardTitle>
         <Button variant="outline" size="sm" onClick={handlePoll} disabled={polling}>
           <RefreshCw className={cn('h-4 w-4', polling && 'animate-spin')} />
           {polling ? 'Polling...' : 'Poll Now'}
@@ -1762,7 +1762,7 @@ function EventsTab({ shipmentId }: { shipmentId: string }) {
     <Card>
       <CardHeader className="space-y-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base">Event Timeline</CardTitle>
+          <CardTitle className="text-base">Chronologie des événements</CardTitle>
           <Button
             variant={autoRefresh ? 'default' : 'outline'}
             size="sm"
@@ -1776,7 +1776,7 @@ function EventsTab({ shipmentId }: { shipmentId: string }) {
         <div className="flex flex-wrap items-center gap-2">
           <Select value={eventType} onValueChange={setEventType}>
             <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="All event types" />
+              <SelectValue placeholder="Tous les types d’événement" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All event types</SelectItem>
@@ -2351,7 +2351,7 @@ export default function VNextShipmentDetail() {
           🔍
         </div>
         <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">Shipment not found</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Voyage introuvable</h2>
           <p className="max-w-md text-sm text-muted-foreground">
             We couldn't find this shipment. It may have been deleted, or the link is incorrect.
           </p>
@@ -2398,18 +2398,18 @@ export default function VNextShipmentDetail() {
     { value: 'details', label: 'Details', Icon: Info },
     { value: 'events', label: 'Events', Icon: Clock },
     { value: 'notes', label: 'Notes', Icon: MessageSquare },
-    { value: 'activity', label: 'Activity', Icon: Activity },
-    { value: 'orders', label: 'Orders', Icon: Box },
-    { value: 'documents', label: 'Docs', Icon: FileText },
-    { value: 'financials', label: 'Financials', Icon: CreditCard },
-    { value: 'cargo', label: 'Cargo', Icon: Package },
-    { value: 'telemetry', label: 'Telemetry', Icon: Thermometer },
+    { value: 'activity', label: 'Activité', Icon: Activity },
+    { value: 'orders', label: 'Commandes', Icon: Box },
+    { value: 'documents', label: 'Documents', Icon: FileText },
+    { value: 'financials', label: 'Finances', Icon: CreditCard },
+    { value: 'cargo', label: 'Marchandise', Icon: Package },
+    { value: 'telemetry', label: 'Télémétrie', Icon: Thermometer },
     { value: 'sla', label: 'SLA', Icon: Timer },
-    { value: 'carrier-tracking', label: 'Carriers', Icon: Target },
+    { value: 'carrier-tracking', label: 'Transporteurs', Icon: Target },
     // Sharing is a separate grant: an operator who can edit a shipment is not automatically
     // trusted to put it in front of someone outside the organisation.
     ...(hasPermission('shipments:share')
-      ? [{ value: 'shared-links', label: 'Shared links', Icon: Share2 }]
+      ? [{ value: 'shared-links', label: 'Liens partagés', Icon: Share2 }]
       : []),
   ];
 
@@ -2418,7 +2418,7 @@ export default function VNextShipmentDetail() {
       <div>
         <Button variant="ghost" size="sm" onClick={() => navigate('/shipments')} className="-ml-3">
           <ArrowLeft className="h-4 w-4" />
-          Shipments
+          Voyages
         </Button>
       </div>
 
@@ -2442,14 +2442,14 @@ export default function VNextShipmentDetail() {
                       size="sm"
                       className="h-7 gap-1.5 px-2"
                       disabled={transitioning || targets.length === 0}
-                      title="Change lifecycle status"
+                      title="Changer le statut du voyage"
                     >
                       <Badge variant={shipmentStatusVariant(status)}>{shipmentStatusLabel(status)}</Badge>
                       <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-72">
-                    <DropdownMenuLabel>Move shipment to</DropdownMenuLabel>
+                    <DropdownMenuLabel>Passer le voyage à</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {targets.map(to => {
                       // Forward moves into ready/in_progress/complete are gated.
@@ -2467,14 +2467,14 @@ export default function VNextShipmentDetail() {
                           <span className="font-medium">{shipmentStatusLabel(to)}</span>
                           {blocked && (
                             <span className="text-xs text-muted-foreground">
-                              Missing: {readiness.missing.map(f => SHIPMENT_FIELD_LABELS[f] ?? f).join(', ')}
+                              Manquants : {readiness.missing.map(f => SHIPMENT_FIELD_LABELS[f] ?? f).join(', ')}
                             </span>
                           )}
                         </DropdownMenuItem>
                       );
                     })}
                     {targets.length === 0 && (
-                      <DropdownMenuItem disabled>No transitions available</DropdownMenuItem>
+                      <DropdownMenuItem disabled>Aucune transition disponible</DropdownMenuItem>
                     )}
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -2492,7 +2492,7 @@ export default function VNextShipmentDetail() {
             {shipment.proNumber && <>PRO# {shipment.proNumber}</>}
             {shipment.customer?.name && <> &middot; {shipment.customer.name}</>}
             {shipment.consolidationShipment?.consolidation && (
-              <> &middot; Rides on{' '}
+              <> &middot; Regroupé avec{' '}
                 <Link to={`/consolidations/${shipment.consolidationShipment.consolidation.id}`} className="text-primary hover:underline">
                   {shipment.consolidationShipment.consolidation.reference}
                 </Link>
@@ -2503,29 +2503,29 @@ export default function VNextShipmentDetail() {
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => navigate(`/shipments/${id}/edit`)}>
             <Edit className="h-4 w-4" />
-            Edit
+            Modifier
           </Button>
           {hasPermission('shipments:share') && (
             <Button variant="outline" size="sm" onClick={() => setShareDialogOpen(true)}>
               <Share2 className="h-4 w-4" />
-              Share
+              Partager
             </Button>
           )}
           <Button variant="gradient" size="sm" onClick={() => setActiveTab('carrier-tracking')}>
             <Target className="h-4 w-4" />
-            Track
+            Suivre
           </Button>
           {hasPermission('shipments:write') && !shipment.archived && !shipment.deletedAt && (
             <Button variant="outline" size="sm" onClick={handleArchive} disabled={archiving}>
               {archiving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Archive className="h-4 w-4" />}
-              Archive
+              Archiver
             </Button>
           )}
           {hasPermission('shipments:delete') && !shipment.deletedAt && (
             <Button variant="outline" size="sm" onClick={() => setConfirmDelete(true)} disabled={deleting}
               className="text-destructive hover:text-destructive">
               <Trash2 className="h-4 w-4" />
-              Delete
+              Supprimer
             </Button>
           )}
         </div>
@@ -2536,13 +2536,13 @@ export default function VNextShipmentDetail() {
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-warning/30 bg-warning/10 p-4 text-sm">
           <Archive className="h-5 w-5 text-warning" />
           <div className="flex-1">
-            <span className="font-medium text-warning">This shipment is archived.</span>
-            <span className="ml-1 text-muted-foreground">It does not appear in active shipment lists.</span>
+            <span className="font-medium text-warning">Ce voyage est archivé.</span>
+            <span className="ml-1 text-muted-foreground">Il n’apparaît pas dans les listes de voyages actifs.</span>
           </div>
           {hasPermission('shipments:delete') && (
             <Button variant="outline" size="sm" onClick={handleUnarchive} disabled={unarchiving}>
               {unarchiving ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArchiveRestore className="h-4 w-4" />}
-              Unarchive
+              Désarchiver
             </Button>
           )}
         </div>
@@ -2552,17 +2552,17 @@ export default function VNextShipmentDetail() {
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete this shipment?</DialogTitle>
+            <DialogTitle>Supprimer ce voyage ?</DialogTitle>
             <DialogDescription>
-              {shipment.reference || id} will be removed from all views. The record is retained for audit
-              but cannot be restored from the UI. This is different from archiving.
+              {shipment.reference || id} sera retiré de toutes les vues. L’enregistrement est conservé
+              pour l’audit mais ne peut pas être restauré depuis l’interface. C’est différent de l’archivage.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmDelete(false)} disabled={deleting}>Cancel</Button>
+            <Button variant="outline" onClick={() => setConfirmDelete(false)} disabled={deleting}>Annuler</Button>
             <Button variant="destructive" onClick={handleSoftDelete} disabled={deleting}>
               {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-              Delete shipment
+              Supprimer le voyage
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2572,16 +2572,16 @@ export default function VNextShipmentDetail() {
       <Dialog open={addOrderOpen} onOpenChange={setAddOrderOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Add order to {shipment.reference || 'this shipment'}</DialogTitle>
+            <DialogTitle>Ajouter une commande à {shipment.reference || 'ce voyage'}</DialogTitle>
             <DialogDescription>
-              Only verified orders with the same origin and customer as this shipment are eligible.
+              Seules les commandes vérifiées ayant la même origine et le même client que ce voyage sont éligibles.
             </DialogDescription>
           </DialogHeader>
           {eligibleOrders.length > 0 && (
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search eligible orders..."
+                placeholder="Rechercher des commandes éligibles..."
                 value={eligibleSearch}
                 onChange={e => setEligibleSearch(e.target.value)}
                 className="pl-9"
@@ -2596,11 +2596,11 @@ export default function VNextShipmentDetail() {
               </div>
             ) : eligibleOrders.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No eligible orders. Orders must be validated, share this shipment's origin and customer, and not already be linked to a shipment.
+                Aucune commande éligible. Les commandes doivent être validées, partager l’origine et le client de ce voyage, et ne pas déjà être liées à un voyage.
               </p>
             ) : filteredEligibleOrders.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No eligible orders match "{eligibleSearch}".
+                Aucune commande éligible ne correspond à « {eligibleSearch} ».
               </p>
             ) : (
               <div className="space-y-1">
@@ -2618,7 +2618,7 @@ export default function VNextShipmentDetail() {
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">{o.orderNumber}</span>
                       <span className="block text-xs text-muted-foreground">
-                        {o.customer?.name} &middot; to {o.destination ? `${o.destination.city}, ${o.destination.state || ''}` : 'unknown destination'}
+                        {o.customer?.name} &middot; vers {o.destination ? `${o.destination.city}, ${o.destination.state || ''}` : 'destination inconnue'}
                       </span>
                     </span>
                   </label>
@@ -2627,10 +2627,10 @@ export default function VNextShipmentDetail() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setAddOrderOpen(false)} disabled={addingOrders}>Cancel</Button>
+            <Button variant="outline" onClick={() => setAddOrderOpen(false)} disabled={addingOrders}>Annuler</Button>
             <Button onClick={handleAddOrders} disabled={addingOrders || selectedOrderIds.size === 0}>
               {addingOrders ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-              Add {selectedOrderIds.size > 0 ? selectedOrderIds.size : ''} order{selectedOrderIds.size === 1 ? '' : 's'}
+              Ajouter {selectedOrderIds.size > 0 ? selectedOrderIds.size : ''} commande{selectedOrderIds.size === 1 ? '' : 's'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2952,7 +2952,7 @@ export default function VNextShipmentDetail() {
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle className="text-base">Orders ({orders.length})</CardTitle>
+                    <CardTitle className="text-base">Commandes ({orders.length})</CardTitle>
                     {shipment.serviceLevel && <Badge variant="muted">{shipment.serviceLevel}</Badge>}
                   </div>
                   {(shipment.status === 'draft' || shipment.status === 'ready') && hasPermission('orders:write') && (
