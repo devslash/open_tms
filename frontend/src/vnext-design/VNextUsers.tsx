@@ -64,7 +64,7 @@ export default function VNextUsers() {
       if (json.error) setError(json.error);
       else setUsers(json.data || []);
     } catch (err: any) {
-      setError(err.message || 'Failed to load users');
+      setError(err.message || 'Échec du chargement des utilisateurs');
     }
     setLoading(false);
   }
@@ -85,13 +85,13 @@ export default function VNextUsers() {
       if (json.error) {
         setResetError(json.error);
       } else {
-        setResetSuccess(`Password reset for ${resetTarget.email}. Share the new password securely.`);
+        setResetSuccess(`Mot de passe réinitialisé pour ${resetTarget.email}. Communiquez-le de façon sécurisée.`);
         setResetTarget(null);
         setNewPassword('');
         load();
       }
     } catch (err: any) {
-      setResetError(err.message || 'Failed to reset password');
+      setResetError(err.message || 'Échec de la réinitialisation du mot de passe');
     }
     setResetBusy(false);
   }
@@ -114,9 +114,9 @@ export default function VNextUsers() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Internal users</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Utilisateurs internes</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage TMS staff accounts. Reset a password when a user is locked out.
+            Gérez les comptes du personnel TMS. Réinitialisez un mot de passe en cas de blocage.
           </p>
         </div>
       </div>
@@ -134,11 +134,11 @@ export default function VNextUsers() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
+                  <TableHead>Nom</TableHead>
                   <TableHead>Email</TableHead>
-                  <TableHead>Roles</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Last login</TableHead>
+                  <TableHead>Rôles</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead>Dernière connexion</TableHead>
                   <TableHead className="w-56">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -149,7 +149,7 @@ export default function VNextUsers() {
                     <TableCell className="text-muted-foreground">{u.email}</TableCell>
                     <TableCell>
                       {u.roles.length === 0 ? (
-                        <span className="text-sm text-muted-foreground">No roles</span>
+                        <span className="text-sm text-muted-foreground">Aucun rôle</span>
                       ) : (
                         <div className="flex flex-wrap gap-1">
                           {u.roles.map(r => (
@@ -160,7 +160,7 @@ export default function VNextUsers() {
                     </TableCell>
                     <TableCell>
                       <Badge variant={u.active ? 'success' : 'secondary'}>
-                        {u.active ? 'Active' : 'Disabled'}
+                        {u.active ? 'Actif' : 'Désactivé'}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
@@ -170,11 +170,11 @@ export default function VNextUsers() {
                       <div className="flex gap-2">
                         <Button variant="outline" size="sm" onClick={() => setResetTarget(u)}>
                           <KeyRound className="h-3 w-3" />
-                          Reset password
+                          Réinitialiser le mot de passe
                         </Button>
                         <Button variant="outline" size="sm" onClick={() => toggleActive(u)}>
                           <Power className="h-3 w-3" />
-                          {u.active ? 'Deactivate' : 'Reactivate'}
+                          {u.active ? 'Désactiver' : 'Réactiver'}
                         </Button>
                       </div>
                     </TableCell>
@@ -182,7 +182,7 @@ export default function VNextUsers() {
                 ))}
                 {users.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-sm text-muted-foreground">No users.</TableCell>
+                    <TableCell colSpan={6} className="text-center text-sm text-muted-foreground">Aucun utilisateur.</TableCell>
                   </TableRow>
                 )}
               </TableBody>
@@ -194,26 +194,26 @@ export default function VNextUsers() {
       <Dialog open={!!resetTarget} onOpenChange={open => !open && setResetTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reset password for {resetTarget?.email}</DialogTitle>
+            <DialogTitle>Réinitialiser le mot de passe for {resetTarget?.email}</DialogTitle>
             <DialogDescription>
-              Choose a temporary password. Share it with the user via a secure channel; they can change it after signing in.
+              Choisissez un mot de passe temporaire. Transmettez-le à l'utilisateur par un canal sécurisé ; il pourra le changer après connexion.
             </DialogDescription>
           </DialogHeader>
           {resetError && <Banner variant="error" message={resetError} />}
           <div className="space-y-2">
-            <Label>New password</Label>
+            <Label>Nouveau mot de passe</Label>
             <Input
               type="text"
               value={newPassword}
               onChange={e => setNewPassword(e.target.value)}
-              placeholder="At least 8 chars, upper/lower/number"
+              placeholder="Au moins 8 caractères, majuscule/minuscule/chiffre"
               autoFocus
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setResetTarget(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setResetTarget(null)}>Annuler</Button>
             <Button variant="gradient" onClick={doReset} disabled={resetBusy || newPassword.length < 8}>
-              {resetBusy ? 'Resetting...' : 'Reset password'}
+              {resetBusy ? 'Resetting...' : 'Réinitialiser le mot de passe'}
             </Button>
           </DialogFooter>
         </DialogContent>
