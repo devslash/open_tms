@@ -1,0 +1,27 @@
+# Reverse proxy for the production stack (docker compose --profile tls).
+#
+# CADDY_SITE_ADDRESS is the public hostname served by Caddy:
+#   - a domain name (e.g. demo.example.com): automatic HTTPS through Let's Encrypt
+#   - an IP prefixed with http:// (e.g. http://203.0.113.10): plain HTTP, no certificate
+#     (a bare IP without http:// gets a self-signed certificate that browsers reject).
+{$CADDY_SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		-Server
+	}
+
+	@api path /api/* /health /metrics /docs /docs/*
+	handle @api {
+		reverse_proxy backend:3001
+	}
+
+	handle {
+		reverse_proxy frontend:80
+	}
+}

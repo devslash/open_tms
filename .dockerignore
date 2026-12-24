@@ -1,0 +1,21 @@
+# Root build context for backend/Dockerfile and frontend/Dockerfile.
+# Keep the local Windows/macOS artifacts, secrets and docs out of the image.
+node_modules
+**/node_modules
+.git
+.github
+.vscode
+.claude
+.tracking
+www
+docs
+edi-collector
+CAHIER_upgrad.md
+**/dist
+**/*.tsbuildinfo
+**/*.log
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example

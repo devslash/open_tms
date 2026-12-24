@@ -4,6 +4,11 @@ How to run Open TMS on a single server you control, with no managed services. If
 use a cloud platform, the Deploy table in the [README](../README.md) has one-click options for
 DigitalOcean, Azure, Google Cloud and AWS.
 
+> **Docker shortcut:** for a self-contained single-server install, see
+> [DEPLOY_VPS.md](DEPLOY_VPS.md) (in French). It covers `docker-compose.prod.yml`, an optional
+> Caddy TLS profile and a step-by-step demo setup. This guide remains the reference for a bare-metal
+> (systemd) installation and for the environment variables.
+
 This guide is provider-neutral. Substitute your own hostname wherever `tms.example.com` appears.
 
 ## What you need

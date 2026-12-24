@@ -1,0 +1,154 @@
+# Déploiement Fleetexia sur un VPS (démo)
+
+Guide pas à pas pour installer la stack complète (PostgreSQL, API, frontend) sur un VPS
+Linux avec Docker. Deux modes sont possibles :
+
+- **Mode direct (sans TLS)** : accès par IP, ports 8080 (interface) et 3001 (API). Le plus
+  rapide pour une démo. Le navigateur affiche « non sécurisé » et certains navigateurs
+  désactivent le presse-papiers ou la géolocalisation en HTTP ; suffisant pour une démo.
+- **Mode TLS (recommandé dès qu'un nom de domaine pointe sur le VPS)** : Caddy termine
+  TLS sur les ports 80/443, l'interface et l'API partagent la même origine, et les
+  certificats sont automatiques (Let's Encrypt).
+
+## Prérequis
+
+| | |
+|---|---|
+| VPS | Linux x64, 2 vCPU et 4 Go de RAM minimum (4 vCPU / 8 Go plus confortable pour le build sur la machine) |
+| Disque | 20 Go libres |
+| Réseau | Accès sortant HTTP/HTTPS vers Docker Hub (ou `public.ecr.aws`), et le registre npm |
+| Ports | 22 (SSH) ; 8080 et 3001 en mode direct ; 80 et 443 en mode TLS |
+| Code | Le dépôt de l'application (branche `cahier-upgrad` ou `main`) cloné sur le VPS |
+
+Installer Docker et le plugin Compose sur le VPS (Ubuntu/Debian) :
+
+```bash
+sudo apt update
+sudo apt install -y docker.io docker-compose-v2 git
+sudo usermod -aG docker "$USER"   # puis se reconnecter en SSH
+```
+
+## Étapes
+
+### 1. Récupérer le code
+
+```bash
+git clone https://github.com/devslash/open_tms.git fleetexia
+cd fleetexia
+git checkout cahier-upgrad
+```
+
+### 2. Créer le fichier d'environnement
+
+```bash
+cp deploy/.env.example deploy/.env
+chmod 600 deploy/.env
+```
+
+Éditer `deploy/.env` :
+
+- `POSTGRES_PASSWORD` : mot de passe solide, **sans caractères spéciaux** (il est injecté
+  dans `DATABASE_URL`, utiliser lettres et chiffres).
+- `JWT_SECRET` et `CREDENTIALS_ENCRYPTION_KEY` : générer chacun avec `openssl rand -hex 48`.
+  Le second chiffre les identifiants transporteurs stockés en base : le perdre rend ces
+  identifiants irrécupérables.
+- `PUBLIC_URL`, `CORS_ORIGINS`, `VITE_API_URL` :
+
+| Mode | PUBLIC_URL | CORS_ORIGINS | VITE_API_URL |
+|---|---|---|---|
+| Direct (`203.0.113.10` = IP du VPS) | `http://203.0.113.10:8080` | `http://203.0.113.10:8080` | `http://203.0.113.10:3001` |
+| TLS (`demo.example.com`) | `https://demo.example.com` | `https://demo.example.com` | `https://demo.example.com` |
+
+En mode TLS, ajouter aussi `CADDY_SITE_ADDRESS=demo.example.com` et `BACKEND_BIND=127.0.0.1`
+(l'API n'est alors joignable que via Caddy). En mode direct, ne pas définir
+`CADDY_SITE_ADDRESS`.
+
+Les options e-mail, IA, WhatsApp et S3/MinIO sont commentées : sans elles, les e-mails
+sont écrits dans les logs et les fichiers sont stockés dans PostgreSQL (suffisant pour une
+démo).
+
+### 3. Construire et démarrer
+
+Mode direct :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
+```
+
+Mode TLS (profil `tls`) :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file deploy/.env --profile tls up -d --build
+```
+
+Le premier build télécharge les images et installe les dépendances : compter 5 à 15
+minutes selon le VPS. Le conteneur `backend` applique automatiquement `prisma migrate
+deploy` à son démarrage (`backend/entrypoint.sh`).
+
+### 4. Initialiser les données de démonstration
+
+Il n'y a pas d'inscription publique. Sur une base neuve, deux possibilités :
+
+**Option A - générer un jeu de démonstration dans le conteneur** (efface les données
+existantes, à réserver à une base neuve) :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file deploy/.env exec backend \
+  npx tsx src/scripts/comprehensive-seed.ts
+```
+
+Le script affiche les identifiants de démo en terminant (compte admin :
+`admin@meridian-tms.demo` / `Password1!`). Changer ce mot de passe après la démo.
+
+**Option B - restaurer un dump de la base locale** (les données de démo déjà validées) :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T db \
+  pg_restore -U tms -d tms --clean --if-exists < dump.sql
+```
+
+### 5. Vérifier
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file deploy/.env ps
+curl -fsS http://<IP>:3001/health    # ou https://demo.example.com/health
+curl -I http://<IP>:8080             # ou https://demo.example.com
+```
+
+- `/health` répond `{"status":"ok"}`.
+- L'interface se connecte et affiche « Fleetexia ».
+- `/docs` reste masqué en production (404), c'est normal.
+
+### 6. Après la démo
+
+- Changer le mot de passe administrateur.
+- Sauvegarder `deploy/.env` (hors du VPS si possible) et la base :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T db \
+  pg_dump -U tms -d tms > sauvegarde-$(date +%F).sql
+```
+
+- Mettre à jour l'application :
+
+```bash
+git pull
+docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
+```
+
+## Dépannage
+
+| Symptôme | Piste |
+|---|---|
+| Le build échoue sur `npm install` | Vérifier l'accès sortant vers le registre npm ; relancer `docker compose ... build --no-cache` |
+| `backend` redémarre en boucle | `docker compose ... logs backend` : le plus souvent `DATABASE_URL` invalide (mot de passe avec un caractère réservé dans une URL) |
+| Page blanche ou erreurs CORS | `CORS_ORIGINS` et `VITE_API_URL` doivent correspondre exactement à l'origine affichée dans la barre d'adresse du navigateur (http/https, port compris) ; après modification de `VITE_API_URL`, relancer `up -d --build` |
+| Certificat TLS impossible | Le domaine doit déjà pointer (enregistrement DNS A) vers l'IP du VPS et les ports 80/443 doivent être ouverts |
+| Fichiers/uploads en erreur | En mode démo, laisser `S3_*` vide (stockage en base). Sinon renseigner un MinIO/S3 joignable |
+
+## Ce que le compose ne couvre pas
+
+- **EDI collector** : service séparé optionnel (`edi-collector/`), inutile pour la démo.
+- **Sauvegardes automatiques** : à planifier hors compose (cron + `pg_dump`).
+- **Supervision** : `/metrics` est exposé par le backend ; aucun Prometheus/Grafana n'est
+  inclus dans cette stack.

@@ -1,0 +1,125 @@
+# Production stack for a single VPS (first client demo).
+#
+# Quick start (from the repository root):
+#   cp deploy/.env.example deploy/.env
+#   # edit deploy/.env: POSTGRES_PASSWORD, JWT_SECRET, CREDENTIALS_ENCRYPTION_KEY,
+#   #                    PUBLIC_URL, CORS_ORIGINS, VITE_API_URL
+#   docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
+#
+# Services:
+#   db        PostgreSQL 16 (data in the db-data volume, not exposed on the host)
+#   backend   Fleetexia API on :3001 (runs `prisma migrate deploy` at start)
+#   frontend  nginx serving the built SPA
+#   caddy     optional HTTPS reverse proxy, enabled with the "tls" profile
+#
+# Default mode (no TLS profile):
+#   frontend on http://<vps>:8080  and  API on http://<vps>:3001
+#   -> set VITE_API_URL=http://<vps>:3001 and CORS_ORIGINS=http://<vps>:8080
+#
+# TLS mode (recommended, needs a domain pointing to the VPS):
+#   docker compose -f docker-compose.prod.yml --env-file deploy/.env --profile tls up -d --build
+#   Caddy publishes ports 80/443 and routes /api, /health, /metrics and /docs to the backend:
+#   -> set CADDY_SITE_ADDRESS=demo.example.com, VITE_API_URL=https://demo.example.com,
+#      PUBLIC_URL=https://demo.example.com, CORS_ORIGINS=https://demo.example.com
+#   -> optionally BACKEND_BIND=127.0.0.1 so the API is only reachable through Caddy
+#
+# See docs/DEPLOY_VPS.md for the full step-by-step guide.
+
+name: fleetexia
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deploy/.env (use URL-safe characters)}
+      POSTGRES_DB: ${POSTGRES_DB:-tms}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tms}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-tms}?schema=public&connection_limit=10
+      PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in deploy/.env (public URL of the web app)}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS in deploy/.env (public URL of the web app)}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deploy/.env (openssl rand -hex 48)}
+      CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:?Set CREDENTIALS_ENCRYPTION_KEY in deploy/.env (openssl rand -hex 48)}
+      # Optional features - empty means disabled
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS:-noreply@fleetexia.local}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Fleetexia}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      WHATSAPP_WEBHOOK_TOKEN: ${WHATSAPP_WEBHOOK_TOKEN:-}
+      # File storage: leave S3_* empty to store binaries in PostgreSQL
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_BIND:-0.0.0.0}:${BACKEND_PORT:-3001}:3001"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:3001/health > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    environment:
+      # Rewritten into the JS bundle when the container starts (see frontend/Dockerfile).
+      VITE_API_URL: ${VITE_API_URL:?Set VITE_API_URL in deploy/.env (public API origin)}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_BIND:-0.0.0.0}:${FRONTEND_PORT:-8080}:80"
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["tls"]
+    restart: unless-stopped
+    environment:
+      CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:-http://localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
