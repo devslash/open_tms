@@ -128,8 +128,8 @@ export default function GoogleMapsRouteEditor({
     if (!google?.maps) return;
 
     const map = new google.maps.Map(mapRef.current, {
-      zoom: 5,
-      center: origin || { lat: 39.8283, lng: -98.5795 },
+      zoom: 6,
+      center: origin || { lat: 31.7917, lng: -7.0926 },
       mapTypeControl: false,
       streetViewControl: false,
       fullscreenControl: true,

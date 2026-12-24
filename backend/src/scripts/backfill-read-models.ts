@@ -97,6 +97,16 @@ async function backfillOrders(prisma: PrismaClient): Promise<number> {
     });
     count++;
   }
+
+  // Archived orders stay in the read model with status 'archived'; the loop above only
+  // covers active rows, so reconcile direct database archives that bypassed OrderProjection.
+  const archivedOrders = await prisma.order.findMany({ where: { archived: true }, select: { id: true } });
+  if (archivedOrders.length > 0) {
+    await prisma.orderReadModel.updateMany({
+      where: { id: { in: archivedOrders.map((o) => o.id) }, status: { not: 'archived' } },
+      data: { status: 'archived' },
+    });
+  }
   return count;
 }
 
@@ -155,6 +165,30 @@ async function backfillShipments(prisma: PrismaClient): Promise<number> {
       },
     });
     count++;
+  }
+
+  // Archived shipments stay in the read model with status 'archived' and soft-deleted
+  // ones disappear (mirrors ShipmentProjection.onShipmentArchived / onShipmentDeleted).
+  // The loop above only upserts active rows; a mass archive done directly in the
+  // database bypasses the projection, so reconcile those here.
+  const archivedShipments = await prisma.shipment.findMany({
+    where: { archived: true, deletedAt: null },
+    select: { id: true },
+  });
+  if (archivedShipments.length > 0) {
+    await prisma.shipmentReadModel.updateMany({
+      where: { id: { in: archivedShipments.map((s) => s.id) }, status: { not: 'archived' } },
+      data: { status: 'archived' },
+    });
+  }
+  const deletedShipments = await prisma.shipment.findMany({
+    where: { deletedAt: { not: null } },
+    select: { id: true },
+  });
+  if (deletedShipments.length > 0) {
+    await prisma.shipmentReadModel.deleteMany({
+      where: { id: { in: deletedShipments.map((s) => s.id) } },
+    });
   }
   return count;
 }
@@ -361,6 +395,28 @@ async function backfillCarriers(prisma: PrismaClient): Promise<number> {
     });
     count++;
   }
+
+  // Mirror CarrierProjection: archived carriers stay with status 'archived' and
+  // soft-deleted ones are dropped from the read model.
+  const archivedCarriers = await prisma.carrier.findMany({
+    where: { archived: true, deletedAt: null },
+    select: { id: true },
+  });
+  if (archivedCarriers.length > 0) {
+    await prisma.carrierReadModel.updateMany({
+      where: { id: { in: archivedCarriers.map((c) => c.id) }, status: { not: 'archived' } },
+      data: { status: 'archived' },
+    });
+  }
+  const deletedCarriers = await prisma.carrier.findMany({
+    where: { deletedAt: { not: null } },
+    select: { id: true },
+  });
+  if (deletedCarriers.length > 0) {
+    await prisma.carrierReadModel.deleteMany({
+      where: { id: { in: deletedCarriers.map((c) => c.id) } },
+    });
+  }
   return count;
 }
 
@@ -399,6 +455,18 @@ async function backfillCustomers(prisma: PrismaClient): Promise<number> {
       },
     });
     count++;
+  }
+
+  // CustomerProjection deletes the read model on archive, so mirror that for
+  // archived customers the active-only loop above leaves behind.
+  const archivedCustomers = await prisma.customer.findMany({
+    where: { archived: true },
+    select: { id: true },
+  });
+  if (archivedCustomers.length > 0) {
+    await prisma.customerReadModel.deleteMany({
+      where: { id: { in: archivedCustomers.map((c) => c.id) } },
+    });
   }
   return count;
 }
@@ -457,6 +525,18 @@ async function backfillLanes(prisma: PrismaClient): Promise<number> {
       },
     });
     count++;
+  }
+
+  // Mirror LaneProjection.onLaneArchived for lanes archived directly in the database.
+  const archivedLanes = await prisma.lane.findMany({
+    where: { archived: true },
+    select: { id: true },
+  });
+  if (archivedLanes.length > 0) {
+    await prisma.laneReadModel.updateMany({
+      where: { id: { in: archivedLanes.map((l) => l.id) }, status: { not: 'archived' } },
+      data: { status: 'archived' },
+    });
   }
   return count;
 }

@@ -60,7 +60,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'array', items: { type: 'object' } },
+            data: { type: 'array', items: { type: 'object', additionalProperties: true } },
             error: { type: ['string', 'null'] },
           },
         },
@@ -160,7 +160,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'array', items: { type: 'object' } },
+            data: { type: 'array', items: { type: 'object', additionalProperties: true } },
             error: { type: ['string', 'null'] },
           },
         },
@@ -189,7 +189,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: ['string', 'null'] },
           },
         },
@@ -235,7 +235,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: ['string', 'null'] },
           },
         },
@@ -292,7 +292,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: ['string', 'null'] },
           },
         },
@@ -351,7 +351,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: ['string', 'null'] },
           },
         },
@@ -403,7 +403,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'array', items: { type: 'object' } },
+            data: { type: 'array', items: { type: 'object', additionalProperties: true } },
             error: { type: ['string', 'null'] },
           },
         },
@@ -475,7 +475,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         201: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: ['string', 'null'] },
           },
         },
@@ -529,7 +529,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'array', items: { type: 'object' } },
+            data: { type: 'array', items: { type: 'object', additionalProperties: true } },
             error: { type: ['string', 'null'] },
           },
         },
@@ -572,7 +572,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: ['string', 'null'] },
           },
         },
@@ -625,7 +625,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         201: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: ['string', 'null'] },
           },
         },
@@ -706,7 +706,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: ['string', 'null'] },
           },
         },
@@ -759,7 +759,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
         201: {
           type: 'object',
           properties: {
-            data: { type: 'object', description: 'Generated document info' },
+            data: { type: 'object', additionalProperties: true, description: 'Generated document info' },
             error: { type: ['string', 'null'] },
           },
         },

@@ -247,7 +247,7 @@ export async function carrierTrackingRoutes(server: FastifyInstance) {
         201: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: ['string', 'null'] },
           },
         },

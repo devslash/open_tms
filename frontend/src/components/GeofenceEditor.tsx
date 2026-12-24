@@ -25,7 +25,7 @@ import {
   radiusOutOfBoundsMessage,
   polygonAreaOutOfBoundsMessage,
 } from '@open-tms/shared';
-import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap } from '../lib/leafletMap';
+import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap, DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM } from '../lib/leafletMap';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,8 +33,8 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const GEOFENCE_COLOUR = '#3b82f6';
 const DEFAULT_RADIUS_METERS = 250;
-const DEFAULT_VIEW: [number, number] = [39.5, -98.5];
-const DEFAULT_ZOOM = 4;
+const DEFAULT_VIEW: [number, number] = DEFAULT_MAP_CENTER;
+const DEFAULT_ZOOM = DEFAULT_MAP_ZOOM;
 const LOCATION_ZOOM = 14;
 
 export interface RadialGeometry {

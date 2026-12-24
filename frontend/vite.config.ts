@@ -14,11 +14,19 @@ export default defineConfig(({ mode }) => {
       react(),
       {
         name: 'fleetexia-brand-html',
-        transformIndexHtml(html) {
-          return html
-            .replaceAll('__BRAND_NAME__', BRAND.name)
-            .replaceAll('__BRAND_SIGNATURE__', BRAND.signature)
-            .replaceAll('__BRAND_FAVICON__', BRAND.logo.favicon)
+        transformIndexHtml: {
+          // Must run before Vite's own dev HTML hook. Otherwise the bare
+          // `__BRAND_FAVICON__` placeholder is treated as a relative URL on
+          // non-root routes and prefixed with the base ("/" + placeholder), so
+          // replacing it with "/favicon.svg" produced "//favicon.svg" (a
+          // protocol-relative URL whose host is favicon.svg).
+          order: 'pre',
+          handler(html) {
+            return html
+              .replaceAll('__BRAND_NAME__', BRAND.name)
+              .replaceAll('__BRAND_SIGNATURE__', BRAND.signature)
+              .replaceAll('__BRAND_FAVICON__', BRAND.logo.favicon)
+          },
         },
       },
     ],

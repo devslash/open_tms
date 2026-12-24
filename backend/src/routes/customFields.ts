@@ -39,7 +39,7 @@ const fieldDefObject = {
     fieldType: { type: 'string', enum: VALID_FIELD_TYPES },
     required: { type: 'boolean' },
     defaultValue: { type: 'string', nullable: true },
-    config: { type: 'object', nullable: true },
+    config: { type: 'object', nullable: true, additionalProperties: true },
     displayOrder: { type: 'integer' },
   },
 } as const;
@@ -265,7 +265,7 @@ export async function customFieldRoutes(server: FastifyInstance) {
                   action: { type: 'string' },
                   versionId: { type: 'string', nullable: true },
                   previousVersionId: { type: 'string', nullable: true },
-                  changes: { type: 'object', nullable: true },
+                  changes: { type: 'object', nullable: true, additionalProperties: true },
                   performedBy: { type: 'string', nullable: true },
                   createdAt: { type: 'string', format: 'date-time' },
                 },

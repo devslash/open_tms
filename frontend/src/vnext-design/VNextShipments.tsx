@@ -58,7 +58,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap } from '../lib/leafletMap';
+import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap, DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM } from '../lib/leafletMap';
 
 interface Shipment {
   id: string;
@@ -289,7 +289,7 @@ export default function VNextShipments() {
       if (mapInstance.current) return;
       // Attribution stays on: the OpenStreetMap licence requires it, and this map previously
       // suppressed it while drawing third-party tiles.
-      const map = L.map(node, { zoomControl: true, ...worldBoundsMapOptions }).setView([39.5, -98.5], 4);
+      const map = L.map(node, { zoomControl: true, ...worldBoundsMapOptions }).setView(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
       addBaseTileLayer(map);
       capWorldZoomOut(map);
       // Lane lines are added first so shipment markers paint on top of them.

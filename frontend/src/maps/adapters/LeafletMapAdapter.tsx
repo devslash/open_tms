@@ -17,6 +17,8 @@ import {
   capWorldZoomOut,
   addBaseTileLayer,
   disposeMap,
+  DEFAULT_MAP_CENTER,
+  DEFAULT_MAP_ZOOM,
 } from '../../lib/leafletMap';
 import type { MapBounds, MapProps, MapMarker, MapPolyline } from '../types';
 
@@ -58,8 +60,8 @@ export default function LeafletMapAdapter({
       zoomControl: true,
       ...worldBoundsMapOptions,
     }).setView(
-      [initialViewport?.center.lat ?? 39.5, initialViewport?.center.lng ?? -98.5],
-      initialViewport?.zoom ?? 4
+      [initialViewport?.center.lat ?? DEFAULT_MAP_CENTER[0], initialViewport?.center.lng ?? DEFAULT_MAP_CENTER[1]],
+      initialViewport?.zoom ?? DEFAULT_MAP_ZOOM
     );
     addBaseTileLayer(map);
     capWorldZoomOut(map);

@@ -160,7 +160,7 @@ export const slaReportRoutes: FastifyPluginAsync = async (server) => {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: 'string', nullable: true },
           },
         },

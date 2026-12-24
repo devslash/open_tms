@@ -112,7 +112,7 @@ export async function notificationRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: 'string', nullable: true },
           },
         },

@@ -35,7 +35,7 @@ import {
 import { API_URL } from '../api';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap } from '../lib/leafletMap';
+import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap, DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM } from '../lib/leafletMap';
 import { getLocationTypeMeta } from './locationTypesMeta';
 
 // Fix for default markers in Leaflet with Vite
@@ -308,8 +308,8 @@ export default function VNextShipmentMap() {
     if (!mapRef.current || mapInstance.current) return;
 
     const map = L.map(mapRef.current, {
-      center: [39.8283, -98.5795],
-      zoom: 5,
+      center: DEFAULT_MAP_CENTER,
+      zoom: DEFAULT_MAP_ZOOM,
       zoomControl: true,
       ...worldBoundsMapOptions,
     });

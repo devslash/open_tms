@@ -4,6 +4,14 @@ import L, { type Map as LeafletMap, type MapOptions } from 'leaflet';
 const WORLD_BOUNDS = L.latLngBounds([-85.05112878, -180], [85.05112878, 180]);
 
 /**
+ * Default map view: Morocco. The application is operated for Morocco, Europe
+ * and Africa, so a map with no data-driven framing starts on the Casablanca
+ * area rather than in the middle of the United States.
+ */
+export const DEFAULT_MAP_CENTER: [number, number] = [31.7917, -7.0926];
+export const DEFAULT_MAP_ZOOM = 6;
+
+/**
  * Map constructor options that keep panning within the world instead of
  * dragging into the empty gray space past the poles/antimeridian. Spread
  * into the options passed to `L.map(...)`.

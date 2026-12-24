@@ -104,7 +104,7 @@ export async function themeRoutes(server: FastifyInstance) {
             data: {
               type: 'object',
               properties: {
-                themeConfig: { type: 'object', nullable: true, description: 'CSS custom property overrides (key: value pairs)' },
+                themeConfig: { type: 'object', nullable: true, additionalProperties: { type: 'string' }, description: 'CSS custom property overrides (key: value pairs)' },
                 themeUpdatedAt: { type: 'string', format: 'date-time', nullable: true, description: 'Cache invalidation timestamp' },
                 hasLogo: { type: 'boolean' },
                 systemName: { type: 'string' },

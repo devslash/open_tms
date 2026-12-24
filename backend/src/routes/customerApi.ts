@@ -204,7 +204,7 @@ export async function customerApiRoutes(server: FastifyInstance) {
           description: 'Order created successfully',
           type: 'object',
           properties: {
-            data: { type: 'object', description: 'The created order with all relations' },
+            data: { type: 'object', additionalProperties: true, description: 'The created order with all relations' },
             assignment: {
               type: 'object',
               nullable: true,
@@ -363,7 +363,7 @@ export async function customerApiRoutes(server: FastifyInstance) {
           description: 'List of orders',
           type: 'object',
           properties: {
-            data: { type: 'array', items: { type: 'object' } },
+            data: { type: 'array', items: { type: 'object', additionalProperties: true } },
             error: { type: 'null' }
           }
         },
@@ -409,7 +409,7 @@ export async function customerApiRoutes(server: FastifyInstance) {
           description: 'Order details with trackable units, line items, and location data',
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: { type: 'object', additionalProperties: true },
             error: { type: 'null' }
           }
         },

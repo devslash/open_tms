@@ -21,6 +21,8 @@ import {
   capWorldZoomOut,
   addBaseTileLayer,
   disposeMap,
+  DEFAULT_MAP_CENTER,
+  DEFAULT_MAP_ZOOM,
 } from '../lib/leafletMap';
 import { encodePolyline, decodePolyline, pathLengthMetres, type LatLng } from '../maps/polyline';
 import { Button } from '@/components/ui/button';
@@ -86,8 +88,8 @@ export default function OsmRouteEditor({
     if (!containerRef.current || mapRef.current) return;
 
     const map = L.map(containerRef.current, { zoomControl: true, ...worldBoundsMapOptions }).setView(
-      [39.5, -98.5],
-      4
+      DEFAULT_MAP_CENTER,
+      DEFAULT_MAP_ZOOM
     );
     addBaseTileLayer(map);
     capWorldZoomOut(map);

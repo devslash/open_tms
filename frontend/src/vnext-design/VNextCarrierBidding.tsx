@@ -18,7 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
-import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap } from '../lib/leafletMap';
+import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap, DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM } from '../lib/leafletMap';
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' | 'muted';
 
@@ -85,8 +85,8 @@ function mapTenderToLane(t: any) {
     targetRate: t.targetRate || 0,
     status: statusMap[t.status] || t.status || 'Unknown',
     bids,
-    originCoords: [39.5, -98.5] as [number, number],
-    destCoords: [39.5, -95.5] as [number, number],
+    originCoords: [DEFAULT_MAP_CENTER[0], DEFAULT_MAP_CENTER[1]] as [number, number],
+    destCoords: [DEFAULT_MAP_CENTER[0], DEFAULT_MAP_CENTER[1] + 3] as [number, number],
   };
 }
 
@@ -143,7 +143,7 @@ export default function VNextCarrierBidding() {
     }
 
     // Attribution stays on: the OpenStreetMap licence requires it.
-    const map = L.map(mapRef.current, { zoomControl: true, ...worldBoundsMapOptions }).setView([39.5, -98.5], 4);
+    const map = L.map(mapRef.current, { zoomControl: true, ...worldBoundsMapOptions }).setView(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
     addBaseTileLayer(map);
     capWorldZoomOut(map);
 
