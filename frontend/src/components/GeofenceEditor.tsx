@@ -25,7 +25,7 @@ import {
   radiusOutOfBoundsMessage,
   polygonAreaOutOfBoundsMessage,
 } from '@open-tms/shared';
-import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer } from '../lib/leafletMap';
+import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap } from '../lib/leafletMap';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -150,7 +150,7 @@ export default function GeofenceEditor({
 
     return () => {
       stopSizing();
-      map.remove();
+      disposeMap(map);
       mapRef.current = null;
       shapeLayerRef.current = null;
       markersRef.current = null;

@@ -20,6 +20,7 @@ import {
   worldBoundsMapOptions,
   capWorldZoomOut,
   addBaseTileLayer,
+  disposeMap,
 } from '../lib/leafletMap';
 import { encodePolyline, decodePolyline, pathLengthMetres, type LatLng } from '../maps/polyline';
 import { Button } from '@/components/ui/button';
@@ -96,7 +97,7 @@ export default function OsmRouteEditor({
 
     return () => {
       stopSizing();
-      map.remove();
+      disposeMap(map);
       mapRef.current = null;
       lineRef.current = null;
       markersRef.current = null;

@@ -24,10 +24,10 @@ export function readingsToSeries(readings: any[], field: string): TimeSeriesPoin
 function formatTick(t: number, spanMs: number): string {
   const d = new Date(t);
   if (spanMs <= 48 * 60 * 60 * 1000) {
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   }
-  return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) +
-    ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' }) +
+    ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 }
 
 export function TimeSeriesChart({
@@ -47,7 +47,7 @@ export function TimeSeriesChart({
     return (
       <div className="flex flex-col items-center gap-2 py-8 text-muted-foreground">
         <Thermometer className="h-8 w-8" />
-        <h3 className="text-sm font-medium">Not enough data in this period</h3>
+        <h3 className="text-sm font-medium">Pas assez de données sur cette période</h3>
       </div>
     );
   }
@@ -121,7 +121,7 @@ export function TimeSeriesChart({
           r={p.alert ? 5 : 2.5}
           className={p.alert ? 'fill-destructive' : pointClassName}
         >
-          <title>{`${new Date(p.t).toLocaleString()}: ${p.v}${unit}${p.alert ? ' (alert)' : ''}`}</title>
+          <title>{`${new Date(p.t).toLocaleString('fr-FR')} : ${p.v}${unit}${p.alert ? ' (alerte)' : ''}`}</title>
         </circle>
       ))}
     </svg>
@@ -135,11 +135,11 @@ export function TimeSeriesChart({
 export type TelemetryPeriodKey = '24h' | '3d' | '7d' | '30d' | 'all' | 'custom';
 
 export const TELEMETRY_PERIODS: { key: TelemetryPeriodKey; label: string; hours?: number }[] = [
-  { key: '24h', label: '24h', hours: 24 },
-  { key: '3d', label: '3 days', hours: 72 },
-  { key: '7d', label: '7 days', hours: 168 },
-  { key: '30d', label: '30 days', hours: 720 },
-  { key: 'all', label: 'All time' },
+  { key: '24h', label: '24 h', hours: 24 },
+  { key: '3d', label: '3 jours', hours: 72 },
+  { key: '7d', label: '7 jours', hours: 168 },
+  { key: '30d', label: '30 jours', hours: 720 },
+  { key: 'all', label: 'Tout l’historique' },
 ];
 
 export function computeTelemetryRange(
@@ -190,13 +190,13 @@ export function TelemetryPeriodFilter({
         variant={period === 'custom' ? 'default' : 'outline'}
         onClick={() => onPeriodChange('custom')}
       >
-        Custom range
+        Période personnalisée
       </Button>
 
       {period === 'custom' && (
         <div className="flex flex-wrap items-center gap-2 pl-1">
           <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            From
+            Du
             <input
               type="datetime-local"
               value={customFrom}
@@ -205,7 +205,7 @@ export function TelemetryPeriodFilter({
             />
           </label>
           <label className="flex items-center gap-1 text-xs text-muted-foreground">
-            To
+            Au
             <input
               type="datetime-local"
               value={customTo}

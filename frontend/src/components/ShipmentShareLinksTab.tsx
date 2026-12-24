@@ -50,11 +50,11 @@ interface ShareAccess {
 }
 
 const OUTCOME_LABELS: Record<string, string> = {
-  granted: 'Opened',
-  denied_bad_code: 'Wrong code',
-  denied_expired: 'Expired',
-  denied_revoked: 'Withdrawn',
-  denied_locked: 'Locked out',
+  granted: 'Ouvert',
+  denied_bad_code: 'Code incorrect',
+  denied_expired: 'Expiré',
+  denied_revoked: 'Retiré',
+  denied_locked: 'Bloqué',
 };
 
 interface ShipmentShareLinksTabProps {
@@ -82,12 +82,12 @@ export function ShipmentShareLinksTab({
       const res = await fetch(`${API_URL}/api/v1/shipments/${shipmentId}/share-links`);
       const json = await res.json();
       if (!res.ok || json.error) {
-        setError(json.error || 'Could not load share links');
+        setError(json.error || 'Impossible de charger les liens partagés');
         return;
       }
       setLinks(json.data ?? []);
     } catch {
-      setError('Could not load share links');
+      setError('Impossible de charger les liens partagés');
     } finally {
       setLoading(false);
     }
@@ -101,10 +101,10 @@ export function ShipmentShareLinksTab({
     const res = await fetch(`${API_URL}/api/v1/share-links/${link.id}`, { method: 'DELETE' });
     const json = await res.json();
     if (!res.ok || json.error) {
-      toast.error(json.error || 'Could not withdraw the link');
+      toast.error(json.error || 'Impossible de retirer le lien');
       return;
     }
-    toast.success('Link withdrawn');
+    toast.success('Lien retiré');
     load();
   };
 
@@ -112,7 +112,7 @@ export function ShipmentShareLinksTab({
     return (
       <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Loading share links
+        Chargement des liens partagés
       </div>
     );
   }
@@ -123,7 +123,7 @@ export function ShipmentShareLinksTab({
         <CardContent className="space-y-3 p-6">
           <p className="text-sm text-destructive">{error}</p>
           <Button variant="outline" size="sm" onClick={load}>
-            Try again
+            Réessayer
           </Button>
         </CardContent>
       </Card>
@@ -134,15 +134,15 @@ export function ShipmentShareLinksTab({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-semibold">Shared links</h3>
+          <h3 className="text-lg font-semibold">Liens partagés</h3>
           <p className="text-sm text-muted-foreground">
-            Public links to this shipment. Each one needs its access code and an email address to
-            open.
+            Liens publics vers ce voyage. Chacun nécessite son code d’accès et une adresse e-mail
+            pour être ouvert.
           </p>
         </div>
         <Button size="sm" onClick={onShareClick}>
           <Share2 className="h-4 w-4" />
-          New link
+          Nouveau lien
         </Button>
       </div>
 
@@ -151,14 +151,14 @@ export function ShipmentShareLinksTab({
           <CardContent className="flex flex-col items-center gap-3 p-10 text-center">
             <Link2 className="h-8 w-8 text-muted-foreground" />
             <div>
-              <p className="font-medium">No links yet</p>
+              <p className="font-medium">Aucun lien pour le moment</p>
               <p className="text-sm text-muted-foreground">
-                Share this shipment to give a customer or consignee a read-only view.
+                Partagez ce voyage pour donner à un client ou un destinataire une vue en lecture seule.
               </p>
             </div>
             <Button size="sm" onClick={onShareClick}>
               <Share2 className="h-4 w-4" />
-              Share shipment
+              Partager le voyage
             </Button>
           </CardContent>
         </Card>
@@ -170,10 +170,10 @@ export function ShipmentShareLinksTab({
                 <TableRow>
                   <TableHead className="w-8" />
                   <TableHead>Note</TableHead>
-                  <TableHead>Shows</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Opened</TableHead>
-                  <TableHead>Last opened</TableHead>
+                  <TableHead>Contenu partagé</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead className="text-right">Ouvertures</TableHead>
+                  <TableHead>Dernière ouverture</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -232,7 +232,7 @@ function ShareLinkRow({
             size="icon"
             className="h-7 w-7"
             onClick={onToggle}
-            aria-label={expanded ? 'Hide access log' : 'Show access log'}
+            aria-label={expanded ? 'Masquer le journal d’accès' : 'Afficher le journal d’accès'}
           >
             {expanded ? (
               <ChevronDown className="h-4 w-4" />
@@ -241,7 +241,7 @@ function ShareLinkRow({
             )}
           </Button>
         </TableCell>
-        <TableCell className="font-medium">{link.label || 'Untitled link'}</TableCell>
+        <TableCell className="font-medium">{link.label || 'Lien sans nom'}</TableCell>
         <TableCell>
           <div className="flex flex-wrap gap-1">
             {link.sections.map((section) => (
@@ -256,7 +256,7 @@ function ShareLinkRow({
         </TableCell>
         <TableCell className="text-right tabular-nums">{link.accessCount}</TableCell>
         <TableCell className="text-sm text-muted-foreground">
-          {link.lastAccessedAt ? new Date(link.lastAccessedAt).toLocaleString() : 'Never'}
+          {link.lastAccessedAt ? new Date(link.lastAccessedAt).toLocaleString('fr-FR') : 'Jamais'}
         </TableCell>
         <TableCell className="text-right">
           <div className="flex justify-end gap-1">
@@ -266,7 +266,7 @@ function ShareLinkRow({
               onClick={onEdit}
               disabled={Boolean(link.revokedAt)}
             >
-              Edit
+              Modifier
             </Button>
             <Button
               variant="ghost"
@@ -274,7 +274,7 @@ function ShareLinkRow({
               className="h-8 w-8 text-destructive hover:text-destructive"
               onClick={onRevoke}
               disabled={Boolean(link.revokedAt)}
-              aria-label="Withdraw link"
+              aria-label="Retirer le lien"
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -304,12 +304,12 @@ function AccessLog({ shareLinkId }: { shareLinkId: string }) {
         const json = await res.json();
         if (cancelled) return;
         if (!res.ok || json.error) {
-          setError(json.error || 'Could not load the access log');
+          setError(json.error || 'Impossible de charger le journal d’accès');
           return;
         }
         setRows(json.data ?? []);
       } catch {
-        if (!cancelled) setError('Could not load the access log');
+        if (!cancelled) setError('Impossible de charger le journal d’accès');
       }
     })();
     return () => {
@@ -323,13 +323,13 @@ function AccessLog({ shareLinkId }: { shareLinkId: string }) {
     return (
       <div className="flex items-center gap-2 p-3 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" />
-        Loading access log
+        Chargement du journal d’accès
       </div>
     );
   }
 
   if (rows.length === 0) {
-    return <p className="p-3 text-sm text-muted-foreground">Nobody has opened this link yet.</p>;
+    return <p className="p-3 text-sm text-muted-foreground">Personne n’a encore ouvert ce lien.</p>;
   }
 
   return (
@@ -337,7 +337,7 @@ function AccessLog({ shareLinkId }: { shareLinkId: string }) {
       {rows.map((row) => (
         <div key={row.id} className="flex items-center gap-3 text-sm">
           <span className="w-44 shrink-0 text-muted-foreground">
-            {new Date(row.createdAt).toLocaleString()}
+            {new Date(row.createdAt).toLocaleString('fr-FR')}
           </span>
           <span className="flex-1 truncate">{row.email}</span>
           <Badge variant={row.outcome === 'granted' ? 'success' : 'destructive'}>
@@ -371,13 +371,13 @@ function EditShareLinkDialog({
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Could not update the link');
+        toast.error(json.error || 'Impossible de mettre à jour le lien');
         return;
       }
-      toast.success('Link updated');
+      toast.success('Lien mis à jour');
       onSaved();
     } catch {
-      toast.error('Could not update the link');
+      toast.error('Impossible de mettre à jour le lien');
     } finally {
       setSaving(false);
     }
@@ -387,9 +387,9 @@ function EditShareLinkDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit shared link</DialogTitle>
+          <DialogTitle>Modifier le lien partagé</DialogTitle>
           <DialogDescription>
-            Changes apply straight away, including to anyone with the page already open.
+            Les modifications s’appliquent immédiatement, y compris pour les personnes qui ont déjà la page ouverte.
           </DialogDescription>
         </DialogHeader>
 
@@ -413,17 +413,17 @@ function EditShareLinkDialog({
             </div>
           ))}
           {sections.length === 0 && (
-            <p className="text-xs text-destructive">Pick at least one section to share.</p>
+            <p className="text-xs text-destructive">Sélectionnez au moins une section à partager.</p>
           )}
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            Annuler
           </Button>
           <Button onClick={save} disabled={saving || sections.length === 0}>
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-            Save
+            Enregistrer
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -432,7 +432,7 @@ function EditShareLinkDialog({
 }
 
 function linkStatus(link: ShareLink): { label: string; variant: 'muted' | 'success' | 'destructive' } {
-  if (link.revokedAt) return { label: 'Withdrawn', variant: 'destructive' };
-  if (new Date(link.expiresAt).getTime() <= Date.now()) return { label: 'Expired', variant: 'muted' };
-  return { label: `Expires ${new Date(link.expiresAt).toLocaleDateString()}`, variant: 'success' };
+  if (link.revokedAt) return { label: 'Retiré', variant: 'destructive' };
+  if (new Date(link.expiresAt).getTime() <= Date.now()) return { label: 'Expiré', variant: 'muted' };
+  return { label: `Expire le ${new Date(link.expiresAt).toLocaleDateString('fr-FR')}`, variant: 'success' };
 }

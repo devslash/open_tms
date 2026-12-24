@@ -28,6 +28,22 @@ export function capWorldZoomOut(map: LeafletMap): void {
 }
 
 /**
+ * Removes a Leaflet map without letting a pending zoom animation crash.
+ *
+ * Leaflet 1.9 schedules `_onZoomTransitionEnd` on a 250 ms timer that
+ * `map.remove()` does not cancel. If the map is torn down while a zoom
+ * animation is in flight (quick navigation, tab switch, a `fitBounds`
+ * followed by unmount), the timer fires on a removed map and throws
+ * `Cannot read properties of undefined (reading '_leaflet_pos')`.
+ * Clearing the private `_animatingZoom` flag first makes that callback return
+ * immediately, which is the same guard Leaflet itself checks.
+ */
+export function disposeMap(map: LeafletMap): void {
+  (map as unknown as { _animatingZoom?: boolean })._animatingZoom = false;
+  map.remove();
+}
+
+/**
  * Robustly keep a Leaflet map sized to its container.
  *
  * Fixes the recurring empty / half-rendered map: Leaflet computes tile layout

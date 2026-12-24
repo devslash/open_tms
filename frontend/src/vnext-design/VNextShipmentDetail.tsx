@@ -123,11 +123,106 @@ import {
 } from '@open-tms/shared';
 
 const EQUIPMENT_TYPE_LABELS: Record<string, string> = {
-  dryVan: 'Dry van',
-  reefer: 'Reefer',
-  flatbed: 'Flatbed',
-  tanker: 'Tanker',
+  dryVan: 'Fourgon',
+  reefer: 'Frigorifique',
+  flatbed: 'Plateau',
+  tanker: 'Citerne',
   intermodal: 'Intermodal',
+};
+
+const EMPTY_VALUE = '—';
+
+function formatDateFr(value?: string | null): string {
+  if (!value) return EMPTY_VALUE;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString('fr-FR');
+}
+
+function formatDateTimeFr(value?: string | null): string {
+  if (!value) return EMPTY_VALUE;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function formatMoneyFr(cents: number | null | undefined, currency?: string | null): string {
+  const amount = ((cents ?? 0) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return currency ? `${amount} ${currency}` : amount;
+}
+
+function formatAddressFr(loc: any): string {
+  if (!loc) return EMPTY_VALUE;
+  const cityLine = [loc.postalCode, loc.city, loc.state].filter(Boolean).join(' ');
+  return [loc.address1, loc.address2, cityLine, loc.country].filter(Boolean).join(', ') || EMPTY_VALUE;
+}
+
+function formatWindowFr(start?: string | null, end?: string | null): string {
+  if (!start && !end) return EMPTY_VALUE;
+  if (start && end) return `${formatDateTimeFr(start)} – ${formatDateTimeFr(end)}`;
+  return start ? `À partir du ${formatDateTimeFr(start)}` : `Jusqu’au ${formatDateTimeFr(end)}`;
+}
+
+// Translate the backend's BOL readiness reasons (free-form English sentences) for the UI.
+function bolReadinessLabel(message: string): string {
+  const fixed: Record<string, string> = {
+    'Shipment origin (shipper) is not set': 'L’origine du voyage (expéditeur) n’est pas renseignée',
+    'Shipment destination (consignee) is not set': 'La destination du voyage (destinataire) n’est pas renseignée',
+    'No orders are attached to the shipment': 'Aucune commande n’est rattachée au voyage',
+    'The attached orders have no line items (no goods to describe)': 'Les commandes rattachées n’ont pas de lignes (aucune marchandise à décrire)',
+  };
+  if (fixed[message]) return fixed[message];
+  const lineMatch = message.match(/^(\d+) line item\(s\) missing a goods description$/);
+  if (lineMatch) return `${lineMatch[1]} ligne(s) sans description de marchandise`;
+  const qtyMatch = message.match(/^(\d+) line item\(s\) missing a quantity$/);
+  if (qtyMatch) return `${qtyMatch[1]} ligne(s) sans quantité`;
+  const weightMatch = message.match(/^(\d+) line item\(s\) missing a weight$/);
+  if (weightMatch) return `${weightMatch[1]} ligne(s) sans poids`;
+  return message;
+}
+
+const DOCUMENT_TYPE_LABELS: Record<string, string> = {
+  bol: 'Connaissement (B/L)',
+  customs: 'Formulaire douanier',
+  label: 'Étiquette',
+  attachment: 'Pièce jointe',
+  rate_confirmation: 'Confirmation de tarif',
+};
+
+const CHARGE_CATEGORY_LABELS: Record<string, string> = {
+  revenue: 'Revenu',
+  cost: 'Coût',
+};
+
+const CHARGE_TYPE_LABELS: Record<string, string> = {
+  linehaul: 'Transport',
+  fuel: 'Carburant',
+  accessorial: 'Prestation annexe',
+  accessorials: 'Prestations annexes',
+  detention: 'Immobilisation',
+  lumper: 'Manutention',
+  mileage: 'Kilométrage',
+  flat: 'Forfait',
+  percentage: 'Pourcentage',
+  hourly: 'Horaire',
+  other: 'Autre',
+};
+
+const CHARGE_STATUS_LABELS: Record<string, string> = {
+  pending: 'En attente',
+  approved: 'Approuvé',
+  invoiced: 'Facturé',
+  paid: 'Payé',
+  written_off: 'Annulé',
+  rejected: 'Rejeté',
+};
+
+const TRACKING_STATUS_LABELS: Record<string, string> = {
+  delivered: 'Livré',
+  in_transit: 'En transit',
+  out_for_delivery: 'En cours de livraison',
+  exception: 'Exception',
+  info_received: 'Information reçue',
+  return_to_sender: 'Retour à l’expéditeur',
+  unknown: 'Inconnu',
 };
 
 // Maps a canonical lifecycle status to a Badge variant.
@@ -200,7 +295,7 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
   if (loading) return (
     <Card>
       <CardContent className="p-6">
-        <p>Loading financials...</p>
+        <p className="text-sm text-muted-foreground">Chargement des finances…</p>
       </CardContent>
     </Card>
   );
@@ -213,10 +308,10 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
       <Card>
           <CardHeader><CardTitle>Finances</CardTitle></CardHeader>
         <CardContent>
-          <div className="flex flex-col items-center gap-2 py-8 text-muted-foreground">
+          <div className="flex flex-col items-center gap-2 py-8 text-center text-muted-foreground">
             <Lock className="h-12 w-12 opacity-50" />
-            <p>Financial data becomes available once the load is sealed.</p>
-            <p className="text-sm">Generate a Bill of Lading from the Docs tab to unlock revenue, cost, and margin.</p>
+            <p>Les données financières seront disponibles une fois le chargement scellé.</p>
+            <p className="text-sm">Générez un connaissement (B/L) depuis l’onglet Documents pour débloquer le revenu, les coûts et la marge.</p>
           </div>
         </CardContent>
       </Card>
@@ -230,14 +325,14 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
         <CardContent>
           <div className="flex flex-col items-center gap-2 py-8 text-muted-foreground">
             <Wallet className="h-12 w-12 opacity-50" />
-            <p>No charges recorded on this shipment yet.</p>
+            <p>Aucun frais enregistré sur ce voyage pour le moment.</p>
           </div>
         </CardContent>
       </Card>
     );
   }
 
-  const fmtMoney = (c: number) => (c / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtMoney = (c: number) => formatMoneyFr(c, data.currency);
   const margin = data.expectedRevenueCents - data.expectedCostCents;
   const marginPct = data.expectedRevenueCents > 0 ? Math.round((margin / data.expectedRevenueCents) * 100) : 0;
 
@@ -249,14 +344,14 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
             <CreditCard className="h-5 w-5" />
           </div>
           <div className="mt-3 text-2xl font-bold tracking-tight">{fmtMoney(data.expectedRevenueCents)}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Expected Revenue</div>
+          <div className="mt-1 text-sm text-muted-foreground">Revenu prévu</div>
         </Card>
         <Card className="p-5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-warning/15 text-warning">
             <Truck className="h-5 w-5" />
           </div>
           <div className="mt-3 text-2xl font-bold tracking-tight">{fmtMoney(data.expectedCostCents)}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Expected Cost</div>
+          <div className="mt-1 text-sm text-muted-foreground">Coût prévu</div>
         </Card>
         <Card className="p-5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/15 text-success">
@@ -265,7 +360,7 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
           <div className={cn('mt-3 text-2xl font-bold tracking-tight', margin >= 0 ? 'text-success' : 'text-destructive')}>
             {fmtMoney(margin)} ({marginPct}%)
           </div>
-          <div className="mt-1 text-sm text-muted-foreground">Margin</div>
+          <div className="mt-1 text-sm text-muted-foreground">Marge</div>
         </Card>
       </div>
 
@@ -276,10 +371,10 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
             <TableHeader>
               <TableRow>
                 <TableHead>Description</TableHead>
-                <TableHead>Category</TableHead>
+                <TableHead>Catégorie</TableHead>
                 <TableHead>Type</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
+                <TableHead>Statut</TableHead>
+                <TableHead className="text-right">Montant</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -287,12 +382,16 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
                 <TableRow key={c.id}>
                   <TableCell>{c.description}</TableCell>
                   <TableCell>
-                    <Badge variant={c.chargeCategory === 'revenue' ? 'default' : 'warning'}>{c.chargeCategory}</Badge>
+                    <Badge variant={c.chargeCategory === 'revenue' ? 'default' : 'warning'}>
+                      {CHARGE_CATEGORY_LABELS[c.chargeCategory] || c.chargeCategory}
+                    </Badge>
                   </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{c.chargeType.replace(/_/g, ' ')}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">
+                    {CHARGE_TYPE_LABELS[c.chargeType] || (c.chargeType || '').replace(/_/g, ' ')}
+                  </TableCell>
                   <TableCell>
                     <Badge variant={c.status === 'approved' ? 'success' : c.status === 'invoiced' ? 'info' : 'muted'}>
-                      {c.status}
+                      {CHARGE_STATUS_LABELS[c.status] || c.status}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right font-medium">{fmtMoney(c.amountCents)}</TableCell>
@@ -308,10 +407,10 @@ function FinancialsTab({ shipmentId, hasBol }: { shipmentId: string; hasBol: boo
 
 // ─── Telemetry Tab ──────────────────────────────────────────────────────
 const DEVICE_PURPOSE_LABELS: Record<string, string> = {
-  cargo_condition: 'Cargo condition',
-  security: 'Security & tamper',
-  location: 'Location tracking',
-  general: 'General',
+  cargo_condition: 'Conditions de fret',
+  security: 'Sécurité et inviolabilité',
+  location: 'Localisation',
+  general: 'Général',
 };
 
 function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; deviceAssignments: any[] }) {
@@ -331,13 +430,13 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
       if (range.since) params.set('since', range.since);
       if (range.until) params.set('until', range.until);
       const res = await fetch(`${API_URL}/api/v1/shipments/${shipmentId}/telemetry?${params}`);
-      if (!res.ok) throw new Error(`Failed to load telemetry (${res.status})`);
+      if (!res.ok) throw new Error(`Échec du chargement de la télémétrie (${res.status})`);
       const json = await res.json();
       if (json.error) throw new Error(json.error);
       setTelemetry(json.data);
       setTError('');
     } catch (err: any) {
-      setTError(err.message || 'Failed to load telemetry');
+      setTError(err.message || 'Échec du chargement de la télémétrie');
     }
   }, [shipmentId, range.since, range.until]);
 
@@ -372,10 +471,10 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
         variant={autoRefresh ? 'default' : 'outline'}
         size="sm"
         onClick={() => setAutoRefresh(prev => !prev)}
-        title={autoRefresh ? 'Stop auto-refresh (30s)' : 'Start auto-refresh (30s)'}
+        title={autoRefresh ? 'Arrêter le rafraîchissement (30 s)' : 'Rafraîchir automatiquement (30 s)'}
       >
         {autoRefresh ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-        {autoRefresh ? 'Live' : 'Auto'}
+        {autoRefresh ? 'Direct' : 'Auto'}
       </Button>
     </div>
   );
@@ -398,7 +497,7 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
         {controlsRow}
         <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
           <Loader2 className="h-6 w-6 animate-spin" />
-          <h3 className="text-base font-medium">Loading telemetry...</h3>
+          <h3 className="text-base font-medium">Chargement de la télémétrie…</h3>
         </div>
       </div>
     );
@@ -460,11 +559,11 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
                     )}
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold">{dev.name || dev.displayId || 'Device'}</span>
+                        <span className="text-sm font-semibold">{dev.name || dev.displayId || 'Appareil'}</span>
                         {purpose && <Badge variant="muted">{DEVICE_PURPOSE_LABELS[purpose] || purpose}</Badge>}
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        {dev.model || 'Unknown model'}{dev.displayId ? ` - ${dev.displayId}` : ''}
+                        {dev.model || 'Modèle inconnu'}{dev.displayId ? ` - ${dev.displayId}` : ''}
                       </div>
                     </div>
                   </div>
@@ -481,28 +580,28 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
             <Package className="h-5 w-5" />
           </div>
           <div className="mt-3 text-2xl font-bold tracking-tight">{readings.length}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Reading Count</div>
+          <div className="mt-1 text-sm text-muted-foreground">Mesures reçues</div>
         </Card>
         <Card className="p-5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div className="mt-3 text-2xl font-bold tracking-tight">{alerts.length}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Alerts</div>
+          <div className="mt-1 text-sm text-muted-foreground">Alertes</div>
         </Card>
         <Card className="p-5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Thermometer className="h-5 w-5" />
           </div>
           <div className="mt-3 text-2xl font-bold tracking-tight">{avgTemp}{avgTemp !== '-' ? '°' : ''}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Avg Temp</div>
+          <div className="mt-1 text-sm text-muted-foreground">Température moyenne</div>
         </Card>
         <Card className="p-5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/15 text-success">
             <BatteryFull className="h-5 w-5" />
           </div>
           <div className="mt-3 text-2xl font-bold tracking-tight">{latestBattery}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Latest Battery</div>
+          <div className="mt-1 text-sm text-muted-foreground">Dernière batterie</div>
         </Card>
       </div>
 
@@ -519,9 +618,9 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
             />
             {tempBand && (tempBand.min != null || tempBand.max != null) && (
               <p className="mt-2 text-xs text-muted-foreground">
-                Shaded band shows the acceptable range
-                {tempBand.min != null ? ` (${tempBand.min}°` : ' (up to'}
-                {tempBand.max != null ? ` to ${tempBand.max}°)` : ')'}.
+                La zone ombrée indique la plage acceptable
+                {tempBand.min != null ? ` (${tempBand.min}°` : ' ('}
+                {tempBand.max != null ? ` à ${tempBand.max}°)` : ')'}.
               </p>
             )}
           </CardContent>
@@ -552,18 +651,18 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Time</TableHead>
-                <TableHead>Temp</TableHead>
-                <TableHead>Pressure</TableHead>
-                <TableHead>Battery</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Alert</TableHead>
+                <TableHead>Heure</TableHead>
+                <TableHead>Temp.</TableHead>
+                <TableHead>Pression</TableHead>
+                <TableHead>Batterie</TableHead>
+                <TableHead>Position</TableHead>
+                <TableHead>Alerte</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {readings.slice(0, 25).map((r: any, i: number) => (
                 <TableRow key={r.id || i}>
-                  <TableCell className="text-sm">{r.eventTime ? new Date(r.eventTime).toLocaleString() : '-'}</TableCell>
+                  <TableCell className="text-sm">{r.eventTime ? new Date(r.eventTime).toLocaleString('fr-FR') : '-'}</TableCell>
                   <TableCell>{r.temperature != null ? `${r.temperature}°` : '-'}</TableCell>
                   <TableCell>{r.atmosphericPressure != null ? `${r.atmosphericPressure} hPa` : '-'}</TableCell>
                   <TableCell>{r.batteryLevel != null ? `${r.batteryLevel}%` : '-'}</TableCell>
@@ -581,14 +680,14 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
                   </TableCell>
                   <TableCell>
                     {r.isAlert
-                      ? <Badge variant="destructive">Alert</Badge>
+                      ? <Badge variant="destructive">Alerte</Badge>
                       : <span className="text-xs text-muted-foreground">-</span>}
                   </TableCell>
                 </TableRow>
               ))}
               {readings.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-6 text-center text-muted-foreground">No readings available</TableCell>
+                  <TableCell colSpan={7} className="py-6 text-center text-muted-foreground">Aucune mesure disponible</TableCell>
                 </TableRow>
               )}
             </TableBody>
@@ -648,13 +747,46 @@ interface CargoDiscrepancy {
 }
 
 const discrepancyTypeLabels: Record<string, string> = {
-  misdrop_early: 'Dropped Too Early',
-  misdrop_late: 'Dropped Too Late',
-  missing_at_stop: 'Missing at Stop',
-  unexpected_at_stop: 'Unexpected at Stop',
-  left_on_vehicle: 'Left on Vehicle',
-  damaged: 'Damaged',
-  wrong_destination: 'Wrong Destination',
+  misdrop_early: 'Déposé trop tôt',
+  misdrop_late: 'Déposé trop tard',
+  missing_at_stop: 'Manquant à l’arrêt',
+  unexpected_at_stop: 'Inattendu à l’arrêt',
+  left_on_vehicle: 'Laissé dans le véhicule',
+  damaged: 'Endommagé',
+  wrong_destination: 'Mauvaise destination',
+};
+
+const CARGO_CONDITION_LABELS: Record<string, string> = {
+  good: 'Bon état',
+  damaged: 'Endommagé',
+  lost: 'Perdu',
+  unknown: 'Inconnu',
+};
+
+const CARGO_SEVERITY_LABELS: Record<string, string> = {
+  low: 'Faible',
+  medium: 'Moyenne',
+  high: 'Élevée',
+  critical: 'Critique',
+};
+
+const CARGO_UNIT_TYPE_LABELS: Record<string, string> = {
+  pallet: 'Palette',
+  box: 'Carton',
+  tote: 'Bac',
+  crate: 'Caisse',
+};
+
+const CARGO_STATUS_LABELS: Record<string, string> = {
+  pending: 'En attente',
+  arrived: 'Arrivé',
+  in_progress: 'En cours',
+  completed: 'Terminé',
+  delivered: 'Livré',
+  investigating: 'En investigation',
+  open: 'Ouvert',
+  resolved: 'Résolu',
+  dismissed: 'Rejeté',
 };
 
 function severityVariant(severity: string): 'destructive' | 'warning' | 'info' {
@@ -697,14 +829,14 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
         setDiscrepancies(discRes.data || []);
         setError('');
       })
-      .catch(err => setError(err.message || 'Failed to load cargo data'))
+      .catch(err => setError(err.message || 'Échec du chargement des données de marchandise'))
       .finally(() => setLoading(false));
   }, [shipmentId]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
   const handleResolve = async (discId: string) => {
-    const resolution = prompt('Resolution notes:');
+    const resolution = prompt('Notes de résolution :');
     if (!resolution) return;
     setResolving(discId);
     try {
@@ -717,7 +849,7 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
       if (json.error) throw new Error(json.error);
       loadData();
     } catch (err: any) {
-      alert(`Failed to resolve: ${err.message}`);
+      alert(`Échec de la résolution : ${err.message}`);
     } finally {
       setResolving(null);
     }
@@ -738,7 +870,7 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
     return (
       <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
         <Loader2 className="h-6 w-6 animate-spin" />
-        <h3 className="text-base font-medium">Loading cargo data...</h3>
+        <h3 className="text-base font-medium">Chargement des marchandises…</h3>
       </div>
     );
   }
@@ -757,9 +889,9 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
       <Card>
         <CardContent className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
           <Package className="h-12 w-12 opacity-30" />
-          <h3 className="text-base font-medium">No trackable cargo units</h3>
-          <p className="text-sm">
-            Add trackable units (pallets, totes, boxes) to orders assigned to this shipment to enable cargo tracking.
+          <h3 className="text-base font-medium">Aucune unité de marchandise suivie</h3>
+          <p className="max-w-md text-center text-sm">
+            Ajoutez des unités suivies (palettes, bacs, cartons) aux commandes de ce voyage pour activer le suivi des marchandises.
           </p>
         </CardContent>
       </Card>
@@ -776,14 +908,14 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
             <Package className="h-5 w-5" />
           </div>
           <div className="mt-3 text-2xl font-bold tracking-tight">{manifest.totalExpected}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Expected Units</div>
+          <div className="mt-1 text-sm text-muted-foreground">Unités attendues</div>
         </Card>
         <Card className="p-5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/15 text-success">
             <CheckCircle2 className="h-5 w-5" />
           </div>
           <div className="mt-3 text-2xl font-bold tracking-tight">{manifest.totalScanned}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Scanned / Confirmed</div>
+          <div className="mt-1 text-sm text-muted-foreground">Scannées / confirmées</div>
         </Card>
         <Card className="p-5">
           <div
@@ -795,14 +927,14 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div className="mt-3 text-2xl font-bold tracking-tight">{openDiscrepancies.length}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Open Issues</div>
+          <div className="mt-1 text-sm text-muted-foreground">Incidents ouverts</div>
         </Card>
         <Card className="p-5">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <MapPin className="h-5 w-5" />
           </div>
           <div className="mt-3 text-2xl font-bold tracking-tight">{manifest.stops.length}</div>
-          <div className="mt-1 text-sm text-muted-foreground">Delivery Stops</div>
+          <div className="mt-1 text-sm text-muted-foreground">Arrêts de livraison</div>
         </Card>
       </div>
 
@@ -811,7 +943,7 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base text-destructive">
               <AlertTriangle className="h-5 w-5" />
-              Cargo Issues ({openDiscrepancies.length})
+              Incidents marchandise ({openDiscrepancies.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
@@ -831,18 +963,20 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
                     <span className="text-sm font-semibold">
                       {discrepancyTypeLabels[disc.discrepancyType] || disc.discrepancyType}
                     </span>
-                    <Badge variant={severityVariant(disc.severity)}>{disc.severity}</Badge>
-                    {disc.status === 'investigating' && <Badge variant="warning">Investigating</Badge>}
+                    <Badge variant={severityVariant(disc.severity)}>
+                      {CARGO_SEVERITY_LABELS[disc.severity] || disc.severity}
+                    </Badge>
+                    {disc.status === 'investigating' && <Badge variant="warning">En investigation</Badge>}
                   </div>
                   <div className="mt-0.5 text-xs text-muted-foreground">{disc.description}</div>
                   <div className="text-xs text-muted-foreground">
-                    Detected {new Date(disc.detectedAt).toLocaleString()}
+                    Détecté le {new Date(disc.detectedAt).toLocaleString('fr-FR')}
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-1">
                   {disc.status === 'open' && (
                     <Button variant="outline" size="sm" onClick={() => handleInvestigate(disc.id)}>
-                      Investigate
+                      Investiguer
                     </Button>
                   )}
                   <Button
@@ -851,7 +985,7 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
                     onClick={() => handleResolve(disc.id)}
                     disabled={resolving === disc.id}
                   >
-                    {resolving === disc.id ? 'Resolving...' : 'Resolve'}
+                    {resolving === disc.id ? 'Résolution…' : 'Résoudre'}
                   </Button>
                 </div>
               </div>
@@ -869,23 +1003,23 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
             <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
               <div>
                 <CardTitle className="text-base">
-                  Stop {stop.sequenceNumber} - {stop.locationName}
+                  Arrêt {stop.sequenceNumber} — {stop.locationName}
                 </CardTitle>
                 <div className="mt-1 text-xs text-muted-foreground">
-                  {stopTypeLabel(stop)} - {stop.status}
-                  {stop.expectedUnits.length > 0 && ` - ${stop.expectedUnits.length} unit${stop.expectedUnits.length !== 1 ? 's' : ''} expected`}
+                  {stopTypeLabel(stop)} · {CARGO_STATUS_LABELS[stop.status] || stop.status}
+                  {stop.expectedUnits.length > 0 && ` · ${stop.expectedUnits.length} unité${stop.expectedUnits.length !== 1 ? 's' : ''} attendue${stop.expectedUnits.length !== 1 ? 's' : ''}`}
                 </div>
               </div>
               {allDelivered && !hasIssues && (
                 <Badge variant="success">
                   <CheckCircle2 className="mr-1 h-3 w-3" />
-                  All Delivered
+                  Tout livré
                 </Badge>
               )}
               {hasIssues && (
                 <Badge variant="destructive">
                   <AlertTriangle className="mr-1 h-3 w-3" />
-                  Issues Detected
+                  Incidents détectés
                 </Badge>
               )}
             </CardHeader>
@@ -895,12 +1029,12 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Unit</TableHead>
+                      <TableHead>Unité</TableHead>
                       <TableHead>Type</TableHead>
-                      <TableHead>Order</TableHead>
-                      <TableHead>Items</TableHead>
-                      <TableHead>Condition</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead>Commande</TableHead>
+                      <TableHead>Articles</TableHead>
+                      <TableHead>État</TableHead>
+                      <TableHead>Statut</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -910,20 +1044,20 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
                       const unitDisc = stop.discrepancies.find(
                         (d: any) => d.trackableUnitId === unit.id && d.status !== 'resolved' && d.status !== 'dismissed',
                       );
-                      let statusLabel = 'Pending';
+                      let statusLabel = 'En attente';
                       let statusVariantC: 'success' | 'destructive' | 'warning' | 'info' | 'muted' = 'muted';
                       if (isAtThisStop || isScanned) {
-                        statusLabel = 'Delivered';
+                        statusLabel = 'Livré';
                         statusVariantC = 'success';
                       } else if (stop.status === 'completed') {
-                        statusLabel = isScanned ? 'Delivered' : 'Not confirmed';
+                        statusLabel = isScanned ? 'Livré' : 'Non confirmé';
                         statusVariantC = isScanned ? 'success' : 'warning';
                       } else if (stop.status === 'arrived' || stop.status === 'in_progress') {
-                        statusLabel = 'In transit';
+                        statusLabel = 'En transit';
                         statusVariantC = 'info';
                       }
                       if (unitDisc) {
-                        statusLabel = discrepancyTypeLabels[(unitDisc as any).discrepancyType] || 'Issue';
+                        statusLabel = discrepancyTypeLabels[(unitDisc as any).discrepancyType] || 'Incident';
                         statusVariantC = 'destructive';
                       }
 
@@ -942,7 +1076,9 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="text-sm capitalize">{unit.unitType}</TableCell>
+                          <TableCell className="text-sm capitalize">
+                            {CARGO_UNIT_TYPE_LABELS[unit.unitType] || unit.unitType}
+                          </TableCell>
                           <TableCell>
                             <Link to={`/orders/${unit.orderId}`} className="text-sm text-primary hover:underline">
                               {unit.orderNumber}
@@ -950,7 +1086,9 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
                           </TableCell>
                           <TableCell className="text-sm">{unit.lineItemCount}</TableCell>
                           <TableCell>
-                            <Badge variant={conditionVariant(unit.condition)}>{unit.condition}</Badge>
+                            <Badge variant={conditionVariant(unit.condition)}>
+                              {CARGO_CONDITION_LABELS[unit.condition] || unit.condition}
+                            </Badge>
                           </TableCell>
                           <TableCell>
                             <Badge variant={statusVariantC}>{statusLabel}</Badge>
@@ -963,7 +1101,7 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
               </CardContent>
             ) : (
               <CardContent className="py-6 text-center text-sm text-muted-foreground">
-                No cargo units assigned to this stop
+                Aucune unité de marchandise affectée à cet arrêt
               </CardContent>
             )}
           </Card>
@@ -975,35 +1113,41 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <CircleHelp className="h-5 w-5 text-warning" />
-              Unassigned Cargo ({manifest.unassignedUnits.length})
+              Marchandises non affectées ({manifest.unassignedUnits.length})
             </CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            These trackable units are on this shipment but not assigned to a delivery stop.
+            Ces unités suivies font partie du voyage mais ne sont affectées à aucun arrêt de livraison.
           </CardContent>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Unit</TableHead>
+                  <TableHead>Unité</TableHead>
                   <TableHead>Type</TableHead>
-                  <TableHead>Order</TableHead>
-                  <TableHead>Items</TableHead>
-                  <TableHead>Condition</TableHead>
+                  <TableHead>Commande</TableHead>
+                  <TableHead>Articles</TableHead>
+                  <TableHead>État</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {manifest.unassignedUnits.map((unit) => (
                   <TableRow key={unit.id}>
                     <TableCell className="font-medium">{unit.identifier}</TableCell>
-                    <TableCell className="text-sm capitalize">{unit.unitType}</TableCell>
+                    <TableCell className="text-sm">
+                      {CARGO_UNIT_TYPE_LABELS[unit.unitType] || unit.unitType}
+                    </TableCell>
                     <TableCell>
                       <Link to={`/orders/${unit.orderId}`} className="text-sm text-primary hover:underline">
                         {unit.orderNumber}
                       </Link>
                     </TableCell>
                     <TableCell className="text-sm">{unit.lineItemCount}</TableCell>
-                    <TableCell><Badge variant={conditionVariant(unit.condition)}>{unit.condition}</Badge></TableCell>
+                    <TableCell>
+                      <Badge variant={conditionVariant(unit.condition)}>
+                        {CARGO_CONDITION_LABELS[unit.condition] || unit.condition}
+                      </Badge>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -1019,11 +1163,11 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Issue</TableHead>
-                  <TableHead>Unit</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Resolution</TableHead>
-                  <TableHead>Resolved</TableHead>
+                  <TableHead>Incident</TableHead>
+                  <TableHead>Unité</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead>Résolution</TableHead>
+                  <TableHead>Résolu le</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1033,9 +1177,9 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
                     <TableRow key={disc.id}>
                       <TableCell>{discrepancyTypeLabels[disc.discrepancyType] || disc.discrepancyType}</TableCell>
                       <TableCell>{disc.trackableUnit?.identifier || '-'}</TableCell>
-                      <TableCell><Badge variant="success">{disc.status}</Badge></TableCell>
+                      <TableCell><Badge variant="success">{CARGO_STATUS_LABELS[disc.status] || disc.status}</Badge></TableCell>
                       <TableCell className="text-sm text-muted-foreground">{disc.resolution || '-'}</TableCell>
-                      <TableCell className="text-sm">{disc.resolvedAt ? new Date(disc.resolvedAt).toLocaleString() : '-'}</TableCell>
+                      <TableCell className="text-sm">{disc.resolvedAt ? new Date(disc.resolvedAt).toLocaleString('fr-FR') : '-'}</TableCell>
                     </TableRow>
                   ))}
               </TableBody>
@@ -1058,7 +1202,7 @@ function SlaTab({ shipmentId }: { shipmentId: string }) {
       try {
         setSlaLoading(true);
         const res = await fetch(`${API_URL}/api/v1/shipments/${shipmentId}/sla`);
-        if (!res.ok) throw new Error(`Failed (${res.status})`);
+        if (!res.ok) throw new Error(`Échec (${res.status})`);
         const json = await res.json();
         if (!cancelled) setEvals(json.data || []);
       } catch (err) {
@@ -1082,8 +1226,10 @@ function SlaTab({ shipmentId }: { shipmentId: string }) {
     return (
       <div className="py-8 text-center text-muted-foreground">
         <Timer className="mx-auto h-12 w-12 opacity-40" />
-        <h3 className="mt-2 text-base font-medium">No SLA Evaluations</h3>
-        <p className="text-sm">No SLA policies are tracking this shipment. Configure policies in Admin &gt; Settings &gt; SLA Policies.</p>
+        <h3 className="mt-2 text-base font-medium">Aucune évaluation SLA</h3>
+        <p className="mx-auto mt-1 max-w-md text-sm">
+          Aucune politique SLA ne suit ce voyage. Configurez les politiques dans Administration &gt; Paramètres &gt; Politiques SLA.
+        </p>
       </div>
     );
   }
@@ -1099,15 +1245,23 @@ function SlaTab({ shipmentId }: { shipmentId: string }) {
     return map[status] || 'muted';
   };
 
+  const SLA_STATUS_LABELS: Record<string, string> = {
+    active: 'Actif',
+    warning: 'Avertissement',
+    breached: 'Dépassé',
+    met: 'Respecté',
+    cancelled: 'Annulé',
+  };
+
   const formatRemaining = (e: any) => {
-    if (e.status === 'met') return 'Met';
-    if (e.status === 'breached') return e.breachDurationMinutes ? `${e.breachDurationMinutes}m overdue` : 'Breached';
+    if (e.status === 'met') return 'Respecté';
+    if (e.status === 'breached') return e.breachDurationMinutes ? `${e.breachDurationMinutes} min de retard` : 'Dépassé';
     if (!e.slaDueAt) return '--';
     const mins = Math.round((new Date(e.slaDueAt).getTime() - Date.now()) / 60_000);
-    if (mins < 0) return `${Math.abs(mins)}m overdue`;
-    if (mins < 60) return `${mins}m`;
-    if (mins < 1440) return `${Math.floor(mins / 60)}h ${mins % 60}m`;
-    return `${Math.floor(mins / 1440)}d`;
+    if (mins < 0) return `${Math.abs(mins)} min de retard`;
+    if (mins < 60) return `${mins} min`;
+    if (mins < 1440) return `${Math.floor(mins / 60)} h ${mins % 60} min`;
+    return `${Math.floor(mins / 1440)} j`;
   };
 
   return (
@@ -1115,20 +1269,22 @@ function SlaTab({ shipmentId }: { shipmentId: string }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Rule</TableHead>
+            <TableHead>Règle</TableHead>
             <TableHead>Type</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Time Remaining</TableHead>
-            <TableHead>Started</TableHead>
-            <TableHead>Due</TableHead>
+            <TableHead>Statut</TableHead>
+            <TableHead>Temps restant</TableHead>
+            <TableHead>Début</TableHead>
+            <TableHead>Échéance</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {evals.map((e: any) => (
             <TableRow key={e.id}>
               <TableCell className="font-medium">{e.ruleName}</TableCell>
-              <TableCell className="text-xs text-muted-foreground">{e.ruleType.replace(/_/g, ' ')}</TableCell>
-              <TableCell><Badge variant={slaVariant(e.status)}>{e.status}</Badge></TableCell>
+              <TableCell className="text-xs text-muted-foreground">{(e.ruleType || '').replace(/_/g, ' ')}</TableCell>
+              <TableCell>
+                <Badge variant={slaVariant(e.status)}>{SLA_STATUS_LABELS[e.status] || e.status}</Badge>
+              </TableCell>
               <TableCell
                 className={cn(
                   'font-semibold',
@@ -1137,8 +1293,8 @@ function SlaTab({ shipmentId }: { shipmentId: string }) {
               >
                 {formatRemaining(e)}
               </TableCell>
-              <TableCell className="text-xs">{new Date(e.slaStartedAt).toLocaleString()}</TableCell>
-              <TableCell className="text-xs">{e.slaDueAt ? new Date(e.slaDueAt).toLocaleString() : '--'}</TableCell>
+              <TableCell className="text-xs">{e.slaStartedAt ? new Date(e.slaStartedAt).toLocaleString('fr-FR') : '--'}</TableCell>
+              <TableCell className="text-xs">{e.slaDueAt ? new Date(e.slaDueAt).toLocaleString('fr-FR') : '--'}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -1162,15 +1318,15 @@ const NOTE_GROUPS: {
   iconText: string;
 }[] = [
   {
-    key: 'issue', label: 'Issues', Icon: AlertTriangle, empty: 'No issues noted for this shipment.',
+    key: 'issue', label: 'Incidents', Icon: AlertTriangle, empty: 'Aucun incident signalé pour ce voyage.',
     border: 'border-l-4 border-l-destructive', iconBg: 'bg-destructive/10', iconText: 'text-destructive',
   },
   {
-    key: 'requirement', label: 'Additional requirements', Icon: Info, empty: 'No additional requirements noted.',
+    key: 'requirement', label: 'Exigences supplémentaires', Icon: Info, empty: 'Aucune exigence supplémentaire signalée.',
     border: 'border-l-4 border-l-info', iconBg: 'bg-info/10', iconText: 'text-info',
   },
   {
-    key: '', label: 'Standard notes', Icon: MessageSquare, empty: 'No standard notes yet.',
+    key: '', label: 'Notes standard', Icon: MessageSquare, empty: 'Aucune note standard pour le moment.',
     border: 'border-l-4 border-l-primary', iconBg: 'bg-primary/10', iconText: 'text-primary',
   },
 ];
@@ -1219,7 +1375,7 @@ function LaneStopsMismatch({ shipment, onChanged }: { shipment: any; onChanged: 
           }),
         });
         const json = await res.json().catch(() => ({}));
-        if (!res.ok || json.error) throw new Error(json.error || 'Failed to create the lane');
+        if (!res.ok || json.error) throw new Error(json.error || 'Impossible de créer la ligne');
         laneId = json.data?.id;
       }
       const res = await fetch(`${API_URL}/api/v1/shipments/${shipment.id}`, {
@@ -1228,8 +1384,8 @@ function LaneStopsMismatch({ shipment, onChanged }: { shipment: any; onChanged: 
         body: JSON.stringify({ laneId, ...route }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || json.error) throw new Error(json.error || 'Failed to update the shipment');
-      toast.success(kind === 'lane' ? 'Saved the stops as a new lane' : 'Moved to a custom route');
+      if (!res.ok || json.error) throw new Error(json.error || 'Impossible de mettre à jour le voyage');
+      toast.success(kind === 'lane' ? 'Arrêts enregistrés comme nouvelle ligne' : 'Passé en itinéraire personnalisé');
       onChanged();
     } catch (err: any) {
       toast.error(err.message);
@@ -1243,21 +1399,21 @@ function LaneStopsMismatch({ shipment, onChanged }: { shipment: any; onChanged: 
       <AlertTriangle className="h-5 w-5 shrink-0" />
       <div className="space-y-2">
         <div>
-          <strong>Stops don't match the lane</strong>
+          <strong>Les arrêts ne correspondent pas à la ligne</strong>
           <p className="mt-1">
-            This shipment is on the lane {lane.name}, but {offLane.length > 0
-              ? `${offLane.map((st: any) => st.location?.name || 'a stop').join(', ')} ${offLane.length === 1 ? "isn't" : "aren't"} on it`
-              : 'its stops are in a different order'}. Checkpoints and the map follow the lane's route.
+            Ce voyage suit la ligne {lane.name}, mais {offLane.length > 0
+              ? `${offLane.map((st: any) => st.location?.name || 'un arrêt').join(', ')} ${offLane.length === 1 ? 'n’en fait pas partie' : 'n’en font pas partie'}`
+              : 'ses arrêts ne sont pas dans le même ordre'}. Les points de contrôle et la carte suivent l’itinéraire de la ligne.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => save('custom')}>
             {busy === 'custom' && <Loader2 className="h-4 w-4 animate-spin" />}
-            Switch to custom route
+            Passer en itinéraire personnalisé
           </Button>
           <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => save('lane')}>
             {busy === 'lane' && <Loader2 className="h-4 w-4 animate-spin" />}
-            Save as new lane
+            Enregistrer comme nouvelle ligne
           </Button>
         </div>
       </div>
@@ -1348,14 +1504,14 @@ function NotesTab({ shipmentId }: { shipmentId: string }) {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to post comment');
+        toast.error(json.error || 'Échec de la publication du commentaire');
         return;
       }
       setNewComment('');
       setNoteTag(NOTE_TAGS[0].key);
       loadComments();
     } catch {
-      toast.error('Failed to post comment');
+      toast.error('Échec de la publication du commentaire');
     } finally {
       setSubmitting(false);
     }
@@ -1382,31 +1538,31 @@ function NotesTab({ shipmentId }: { shipmentId: string }) {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to update comment');
+        toast.error(json.error || 'Échec de la mise à jour du commentaire');
         return;
       }
       cancelEdit();
       loadComments();
     } catch {
-      toast.error('Failed to update comment');
+      toast.error('Échec de la mise à jour du commentaire');
     } finally {
       setBusyId(null);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this comment? It will be hidden but kept for audit.')) return;
+    if (!window.confirm('Supprimer ce commentaire ? Il sera masqué mais conservé pour l’audit.')) return;
     setBusyId(id);
     try {
       const res = await fetch(`${API_URL}/api/v1/comments/${id}`, { method: 'DELETE' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to delete comment');
+        toast.error(json.error || 'Échec de la suppression du commentaire');
         return;
       }
       loadComments();
     } catch {
-      toast.error('Failed to delete comment');
+      toast.error('Échec de la suppression du commentaire');
     } finally {
       setBusyId(null);
     }
@@ -1440,12 +1596,12 @@ function NotesTab({ shipmentId }: { shipmentId: string }) {
         </div>
         <div className="flex-1">
           <div className="mb-1 flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold">{c.authorName || 'Unknown user'}</span>
+            <span className="text-sm font-semibold">{c.authorName || 'Utilisateur inconnu'}</span>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">
-                {c.createdAt ? new Date(c.createdAt).toLocaleString() : ''}
+                {c.createdAt ? new Date(c.createdAt).toLocaleString('fr-FR') : ''}
                 {c.updatedAt && c.createdAt && c.updatedAt !== c.createdAt && (
-                  <span className="ml-1 italic">(edited)</span>
+                  <span className="ml-1 italic">(modifié)</span>
                 )}
               </span>
               {!isEditing && (canEdit || canDelete) && (
@@ -1456,7 +1612,7 @@ function NotesTab({ shipmentId }: { shipmentId: string }) {
                       onClick={() => beginEdit(c)}
                       disabled={busy}
                       className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-                      title="Edit comment"
+                      title="Modifier le commentaire"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -1467,7 +1623,7 @@ function NotesTab({ shipmentId }: { shipmentId: string }) {
                       onClick={() => handleDelete(c.id)}
                       disabled={busy}
                       className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      title={isAuthor ? 'Delete comment' : 'Delete (admin)'}
+                      title={isAuthor ? 'Supprimer le commentaire' : 'Supprimer (admin)'}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -1492,9 +1648,9 @@ function NotesTab({ shipmentId }: { shipmentId: string }) {
                   onClick={() => saveEdit(c.id)}
                   disabled={busy || !editingDraft.trim() || editingDraft === c.body}
                 >
-                  {busy ? '...' : 'Save'}
+                  {busy ? '...' : 'Enregistrer'}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={cancelEdit} disabled={busy} title="Cancel">
+                <Button size="sm" variant="ghost" onClick={cancelEdit} disabled={busy} title="Annuler">
                   <X className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -1543,7 +1699,7 @@ function NotesTab({ shipmentId }: { shipmentId: string }) {
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="space-y-2">
-            <Label>Tag</Label>
+            <Label>Catégorie</Label>
             <div className="flex flex-wrap gap-2">
               {NOTE_TAGS.map(t => (
                 <button
@@ -1658,14 +1814,14 @@ function CarrierTrackingTab({ shipmentId }: { shipmentId: string }) {
     try {
       const res = await fetch(`${API_URL}/api/v1/shipments/${shipmentId}/carrier-tracking/poll`, { method: 'POST' });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Poll failed');
-      setMessage(`Poll complete: ${json.data?.eventsCreated ?? 0} new events`);
+      if (!res.ok) throw new Error(json.error || 'Échec de l’interrogation');
+      setMessage(`Interrogation terminée : ${json.data?.eventsCreated ?? 0} nouvel événement${(json.data?.eventsCreated ?? 0) === 1 ? '' : 's'}`);
       const evRes = await fetch(`${API_URL}/api/v1/shipments/${shipmentId}/carrier-tracking`);
       const evJson = await evRes.json();
       setEvents(evJson.data?.events || []);
       setTracking(evJson.data?.tracking ?? null);
     } catch (err) {
-      setMessage(`Error: ${(err as Error).message}`);
+      setMessage(`Erreur : ${(err as Error).message}`);
     } finally {
       setPolling(false);
     }
@@ -1685,7 +1841,7 @@ function CarrierTrackingTab({ shipmentId }: { shipmentId: string }) {
           <CardTitle className="text-base">Événements de suivi transporteur</CardTitle>
         <Button variant="outline" size="sm" onClick={handlePoll} disabled={polling}>
           <RefreshCw className={cn('h-4 w-4', polling && 'animate-spin')} />
-          {polling ? 'Polling...' : 'Poll Now'}
+          {polling ? 'Interrogation…' : 'Interroger maintenant'}
         </Button>
       </CardHeader>
       <CardContent>
@@ -1693,7 +1849,7 @@ function CarrierTrackingTab({ shipmentId }: { shipmentId: string }) {
           <div
             className={cn(
               'mb-4 rounded-md p-3 text-sm',
-              message.startsWith('Error')
+              message.startsWith('Erreur')
                 ? 'border border-destructive/30 bg-destructive/10 text-destructive'
                 : 'border border-success/30 bg-success/10 text-success',
             )}
@@ -1706,32 +1862,32 @@ function CarrierTrackingTab({ shipmentId }: { shipmentId: string }) {
           <div className="py-8 text-center text-muted-foreground">
             <AlertTriangle className="mx-auto h-10 w-10 opacity-40" />
             <p className="mt-2 text-sm">
-              {tracking.hasCarrier ? 'This carrier has no tracking integration configured.' : 'No carrier assigned yet.'}
+              {tracking.hasCarrier ? 'Ce transporteur n’a pas d’intégration de suivi configurée.' : 'Aucun transporteur affecté pour le moment.'}
             </p>
             <p className="text-xs">
               {tracking.hasCarrier
-                ? 'Set up a tracking integration for this carrier to see live status updates here.'
-                : 'Assign a carrier to this shipment to enable tracking.'}
+                ? 'Configurez une intégration de suivi pour ce transporteur afin d’afficher les mises à jour en direct ici.'
+                : 'Affectez un transporteur à ce voyage pour activer le suivi.'}
             </p>
           </div>
         ) : tracking && tracking.integrationStatus !== 'active' ? (
           <div className="py-8 text-center text-muted-foreground">
             <AlertTriangle className="mx-auto h-10 w-10 opacity-40" />
             <p className="mt-2 text-sm">
-              Tracking integration is {(tracking.integrationStatus || 'not active').replace(/_/g, ' ')}.
+              L’intégration de suivi est {(tracking.integrationStatus || 'inactive').replace(/_/g, ' ')}.
             </p>
-            <p className="text-xs">Events will appear here once the integration is active.</p>
+            <p className="text-xs">Les événements apparaîtront ici une fois l’intégration active.</p>
           </div>
         ) : events.length === 0 ? (
           <div className="py-8 text-center text-muted-foreground">
             <SearchX className="mx-auto h-10 w-10 opacity-40" />
-            <p className="mt-2 text-sm">No carrier tracking events yet.</p>
-            <p className="text-xs">Events will appear here once the carrier's tracking API reports updates.</p>
+            <p className="mt-2 text-sm">Aucun événement de suivi transporteur pour le moment.</p>
+            <p className="text-xs">Les événements apparaîtront ici dès que l’API de suivi du transporteur publiera des mises à jour.</p>
           </div>
         ) : (
           <ol className="relative space-y-6 border-l border-border pl-6">
             {events.map((ev: any, i: number) => {
-              const statusLabel = (ev.status || 'unknown').replace(/_/g, ' ');
+              const statusLabel = TRACKING_STATUS_LABELS[ev.status] || (ev.status || 'unknown').replace(/_/g, ' ');
               const variant = TRACKING_STATUS_VARIANT[ev.status] || 'muted';
               const dotTone =
                 ev.status === 'delivered' ? 'border-success/30 bg-success/10 text-success' :
@@ -1749,7 +1905,7 @@ function CarrierTrackingTab({ shipmentId }: { shipmentId: string }) {
                     <Truck className="h-3 w-3" />
                   </span>
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                    {ev.occurredAt ? new Date(ev.occurredAt).toLocaleString() : ''}
+                    {ev.occurredAt ? new Date(ev.occurredAt).toLocaleString('fr-FR') : ''}
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-2 text-sm font-medium">
                     <Badge variant={variant}>{statusLabel}</Badge>
@@ -1768,13 +1924,13 @@ function CarrierTrackingTab({ shipmentId }: { shipmentId: string }) {
                   {ev.signedBy && (
                     <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                       <Pen className="h-3 w-3" />
-                      Signed by: {ev.signedBy}
+                      Signé par : {ev.signedBy}
                     </div>
                   )}
                   {ev.estimatedDelivery && (
                     <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                       <Clock className="h-3 w-3" />
-                      ETA: {new Date(ev.estimatedDelivery).toLocaleString()}
+                      ETA : {new Date(ev.estimatedDelivery).toLocaleString('fr-FR')}
                     </div>
                   )}
                 </li>
@@ -1788,6 +1944,61 @@ function CarrierTrackingTab({ shipmentId }: { shipmentId: string }) {
 }
 
 // ─── Events Tab (read-only, platform-generated timeline) ───────────────
+const EVENT_TYPE_LABELS_FR: Record<string, string> = {
+  created: 'Créé',
+  updated: 'Mis à jour',
+  status_changed: 'Statut modifié',
+  carrier_assigned: 'Transporteur affecté',
+  arrives_origin: 'Arrivée à l’origine',
+  leaves_origin: 'Départ de l’origine',
+  entered_waypoint: 'Point de passage atteint',
+  exited_waypoint: 'Point de passage terminé',
+  enters_destination: 'Arrivée à destination',
+  journey_checkpoint: 'Point de contrôle du trajet',
+  delivered: 'Livré',
+  exception: 'Exception',
+  archived: 'Archivé',
+  unarchived: 'Désarchivé',
+  deleted: 'Supprimé',
+  globalLocation: 'Mise à jour de position',
+  siteLocation: 'Mise à jour de site',
+  onSite: 'Arrivé sur site',
+  zoneChange: 'Changement de zone',
+  firmware: 'Événement micrologiciel',
+  securitySwitch: 'Interrupteur de sécurité',
+  charging: 'État de charge',
+  sterilisation: 'Stérilisation',
+  missing: 'Appareil manquant',
+  tamper: 'Inviolabilité détectée',
+  dataDownload: 'Téléchargement des données',
+  coldChain: 'Événement chaîne du froid',
+  temperature: 'Relevé de température',
+  temperatureNormal: 'Température normale',
+  light: 'Relevé de luminosité',
+  lightInTransit: 'Luminosité détectée en transit',
+  impact: 'Impact détecté',
+  drop: 'Chute détectée',
+  tip: 'Basculement détecté',
+  shocked: 'Choc détecté',
+  tilted: 'Inclinaison détectée',
+  battery: 'Relevé de batterie',
+  batteryLow: 'Batterie faible',
+  report: 'Rapport d’appareil',
+};
+
+const EVENT_DESCRIPTION_FR: Record<string, string> = {
+  'Shipment created': 'Voyage créé',
+  'Shipment updated': 'Voyage mis à jour',
+  'Carrier assigned': 'Transporteur affecté',
+  'Shipment restored': 'Voyage restauré',
+  'Shipment archived': 'Voyage archivé',
+  'Shipment deleted': 'Voyage supprimé',
+};
+
+function shipmentEventLabelFr(type: string): string {
+  return EVENT_TYPE_LABELS_FR[type] || shipmentEventLabel(type);
+}
+
 function eventTone(eventType: string): string {
   switch (eventType) {
     case 'delivered':
@@ -1860,10 +2071,10 @@ function EventsTab({ shipmentId }: { shipmentId: string }) {
             variant={autoRefresh ? 'default' : 'outline'}
             size="sm"
             onClick={() => setAutoRefresh(prev => !prev)}
-            title={autoRefresh ? 'Stop auto-refresh (30s)' : 'Start auto-refresh (30s)'}
+            title={autoRefresh ? 'Arrêter le rafraîchissement (30 s)' : 'Rafraîchir automatiquement (30 s)'}
           >
             {autoRefresh ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            {autoRefresh ? 'Live' : 'Auto'}
+            {autoRefresh ? 'Direct' : 'Auto'}
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -1872,19 +2083,19 @@ function EventsTab({ shipmentId }: { shipmentId: string }) {
               <SelectValue placeholder="Tous les types d’événement" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All event types</SelectItem>
+              <SelectItem value="all">Tous les types d’événement</SelectItem>
               {SHIPMENT_EVENT_TYPES.map(t => (
-                <SelectItem key={t.type} value={t.type}>{t.label}</SelectItem>
+                <SelectItem key={t.type} value={t.type}>{shipmentEventLabelFr(t.type)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <DatePicker type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} aria-label="From date" className="w-[160px]" />
-          <span className="text-xs text-muted-foreground">to</span>
-          <DatePicker type="date" value={toDate} onChange={e => setToDate(e.target.value)} aria-label="To date" className="w-[160px]" />
+          <DatePicker type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} aria-label="Date de début" className="w-[160px]" />
+          <span className="text-xs text-muted-foreground">au</span>
+          <DatePicker type="date" value={toDate} onChange={e => setToDate(e.target.value)} aria-label="Date de fin" className="w-[160px]" />
           {hasFilters && (
             <Button variant="ghost" size="sm" onClick={clearFilters}>
               <X className="h-4 w-4" />
-              Clear
+              Effacer
             </Button>
           )}
         </div>
@@ -1892,12 +2103,12 @@ function EventsTab({ shipmentId }: { shipmentId: string }) {
       <CardContent>
         {loading ? (
           <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading events...
+            <Loader2 className="h-4 w-4 animate-spin" /> Chargement des événements…
           </div>
         ) : events.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-10 text-muted-foreground">
             <Clock className="h-8 w-8 opacity-50" />
-            <p className="text-sm">{hasFilters ? 'No events match these filters.' : 'No events recorded yet.'}</p>
+            <p className="text-sm">{hasFilters ? 'Aucun événement ne correspond à ces filtres.' : 'Aucun événement enregistré pour le moment.'}</p>
           </div>
         ) : (
           <ol className="relative space-y-6 border-l border-border pl-6">
@@ -1907,10 +2118,14 @@ function EventsTab({ shipmentId }: { shipmentId: string }) {
                   <Clock className="h-3 w-3" />
                 </span>
                 <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                  {ev.eventTime ? new Date(ev.eventTime).toLocaleString() : ''}
+                  {ev.eventTime ? new Date(ev.eventTime).toLocaleString('fr-FR') : ''}
                 </div>
-                <div className="mt-1 text-sm font-medium">{shipmentEventLabel(ev.eventType)}</div>
-                {ev.description && <div className="mt-0.5 text-xs text-muted-foreground">{ev.description}</div>}
+                <div className="mt-1 text-sm font-medium">{shipmentEventLabelFr(ev.eventType)}</div>
+                {ev.description && (
+                  <div className="mt-0.5 text-xs text-muted-foreground">
+                    {EVENT_DESCRIPTION_FR[ev.description] || ev.description}
+                  </div>
+                )}
                 {(ev.address || ev.locationSummary) && (
                   <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                     <MapPin className="h-3 w-3" />
@@ -1986,7 +2201,7 @@ export default function VNextShipmentDetail() {
         // A soft-deleted (or genuinely missing) shipment 404s — render the
         // styled not-found screen rather than a generic error.
         if (res.status === 404) { setNotFound(true); return null; }
-        if (!res.ok) throw new Error('Failed to load shipment');
+        if (!res.ok) throw new Error('Échec du chargement du voyage');
         return res.json();
       })
       .then(json => {
@@ -2038,7 +2253,7 @@ export default function VNextShipmentDetail() {
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to add orders', { duration: 8000 });
+        toast.error(json.error || 'Échec de l’ajout des commandes', { duration: 8000 });
         return;
       }
       const errors: string[] = json.data?.errors || [];
@@ -2050,7 +2265,7 @@ export default function VNextShipmentDetail() {
       setAddOrderOpen(false);
       loadShipment(false);
     } catch {
-      toast.error('Failed to add orders');
+      toast.error('Échec de l’ajout des commandes');
     } finally {
       setAddingOrders(false);
     }
@@ -2060,38 +2275,38 @@ export default function VNextShipmentDetail() {
 
   const handleRemoveOrder = useCallback(async (orderId: string, orderNumber: string) => {
     if (!id) return;
-    if (!window.confirm(`Remove ${orderNumber} from this shipment? It'll become available to add to another shipment.`)) return;
+    if (!window.confirm(`Retirer la commande ${orderNumber} de ce voyage ? Elle pourra être ajoutée à un autre voyage.`)) return;
     setOrderActionBusyId(orderId);
     try {
       const res = await fetch(`${API_URL}/api/v1/shipments/${id}/orders/${orderId}`, { method: 'DELETE' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to remove order', { duration: 8000 });
+        toast.error(json.error || 'Échec du retrait de la commande', { duration: 8000 });
         return;
       }
-      toast.success(`${orderNumber} removed from shipment`);
+      toast.success(`${orderNumber} retirée du voyage`);
       loadShipment(false);
     } catch {
-      toast.error('Failed to remove order');
+      toast.error('Échec du retrait de la commande');
     } finally {
       setOrderActionBusyId(null);
     }
   }, [id, loadShipment]);
 
   const handleArchiveOrder = useCallback(async (orderId: string, orderNumber: string) => {
-    if (!window.confirm(`Archive order ${orderNumber}? You can restore it later from Settings > Archives.`)) return;
+    if (!window.confirm(`Archiver la commande ${orderNumber} ? Vous pourrez la restaurer depuis Paramètres > Archives.`)) return;
     setOrderActionBusyId(orderId);
     try {
       const res = await fetch(`${API_URL}/api/v1/orders/${orderId}`, { method: 'DELETE' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to archive order', { duration: 8000 });
+        toast.error(json.error || 'Échec de l’archivage de la commande', { duration: 8000 });
         return;
       }
-      toast.success(`${orderNumber} archived`);
+      toast.success(`${orderNumber} archivée`);
       loadShipment(false);
     } catch {
-      toast.error('Failed to archive order');
+      toast.error('Échec de l’archivage de la commande');
     } finally {
       setOrderActionBusyId(null);
     }
@@ -2108,13 +2323,13 @@ export default function VNextShipmentDetail() {
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to change status', { duration: 8000 });
+        toast.error(json.error || 'Échec du changement de statut', { duration: 8000 });
         return;
       }
-      toast.success(`Moved to ${shipmentStatusLabel(toStatus)}`);
+      toast.success(`Statut : ${shipmentStatusLabel(toStatus)}`);
       loadShipment(false);
     } catch {
-      toast.error('Failed to change status');
+      toast.error('Échec du changement de statut');
     } finally {
       setTransitioning(false);
     }
@@ -2127,13 +2342,13 @@ export default function VNextShipmentDetail() {
       const res = await fetch(`${API_URL}/api/v1/shipments/${id}`, { method: 'DELETE' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to archive shipment', { duration: 8000 });
+        toast.error(json.error || 'Échec de l’archivage du voyage', { duration: 8000 });
         return;
       }
-      toast.success('Shipment archived');
+      toast.success('Voyage archivé');
       navigate('/shipments');
     } catch {
-      toast.error('Failed to archive shipment');
+      toast.error('Échec de l’archivage du voyage');
     } finally {
       setArchiving(false);
     }
@@ -2146,13 +2361,13 @@ export default function VNextShipmentDetail() {
       const res = await fetch(`${API_URL}/api/v1/shipments/${id}/unarchive`, { method: 'POST' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to unarchive shipment', { duration: 8000 });
+        toast.error(json.error || 'Échec du désarchivage du voyage', { duration: 8000 });
         return;
       }
-      toast.success('Shipment restored');
+      toast.success('Voyage restauré');
       loadShipment(false);
     } catch {
-      toast.error('Failed to unarchive shipment');
+      toast.error('Échec du désarchivage du voyage');
     } finally {
       setUnarchiving(false);
     }
@@ -2165,13 +2380,13 @@ export default function VNextShipmentDetail() {
       const res = await fetch(`${API_URL}/api/v1/shipments/${id}/soft-delete`, { method: 'POST' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to delete shipment', { duration: 8000 });
+        toast.error(json.error || 'Échec de la suppression du voyage', { duration: 8000 });
         return;
       }
-      toast.success('Shipment deleted');
+      toast.success('Voyage supprimé');
       navigate('/shipments');
     } catch {
-      toast.error('Failed to delete shipment');
+      toast.error('Échec de la suppression du voyage');
     } finally {
       setDeleting(false);
       setConfirmDelete(false);
@@ -2257,7 +2472,7 @@ export default function VNextShipmentDetail() {
 
   const handleGenerateDoc = async (type: 'bol' | 'customs' | 'rate_confirmation') => {
     if (!id) return;
-    const names: Record<string, string> = { bol: 'Bill of Lading', customs: 'Customs Form', rate_confirmation: 'Rate Confirmation' };
+    const names: Record<string, string> = { bol: 'Connaissement (B/L)', customs: 'Formulaire douanier', rate_confirmation: 'Confirmation de tarif' };
     setGenerating(type);
     try {
       const endpoint = type === 'rate_confirmation'
@@ -2270,18 +2485,18 @@ export default function VNextShipmentDetail() {
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || `Failed to generate ${names[type] || type}`, {
+        toast.error(json.error || `Échec de la génération : ${names[type] || type}`, {
           duration: 8000,
         });
         return;
       }
-      toast.success(`${names[type] || type} generated`);
+      toast.success(`${names[type] || type} généré`);
       loadDocuments();
       if (type === 'bol') {
         navigate(`/documents/${json.data.id}/view`);
       }
     } catch {
-      toast.error(`Failed to generate ${names[type] || type}`);
+      toast.error(`Échec de la génération : ${names[type] || type}`);
     } finally {
       setGenerating(null);
     }
@@ -2298,7 +2513,7 @@ export default function VNextShipmentDetail() {
     try {
       const res = await fetch(`${API_URL}/api/v1/documents/${docId}/download`);
       if (!res.ok) {
-        let message = `Download failed (${res.status})`;
+        let message = `Échec du téléchargement (${res.status})`;
         try {
           const json = await res.json();
           if (json?.error) message = json.error;
@@ -2321,7 +2536,7 @@ export default function VNextShipmentDetail() {
       a.remove();
       URL.revokeObjectURL(objectUrl);
     } catch (err) {
-      toast.error((err as Error).message || 'Download failed');
+      toast.error((err as Error).message || 'Échec du téléchargement');
     } finally {
       setDownloadingDocId(null);
     }
@@ -2350,7 +2565,7 @@ export default function VNextShipmentDetail() {
         position: { lat: shipment.origin.lat, lng: shipment.origin.lng },
         html: pin(COLOR_INFO, 20, true),
         size: { width: 20, height: 20 },
-        popupHtml: `<strong>Origin</strong><br/>${shipment.origin.city || ''}, ${shipment.origin.state || ''}`,
+        popupHtml: `<strong>Origine</strong><br/>${shipment.origin.city || ''}${shipment.origin.state ? `, ${shipment.origin.state}` : ''}`,
       });
     }
     if (hasDestCoords) {
@@ -2359,7 +2574,7 @@ export default function VNextShipmentDetail() {
         position: { lat: shipment.destination.lat, lng: shipment.destination.lng },
         html: pin(COLOR_SUCCESS, 20, true),
         size: { width: 20, height: 20 },
-        popupHtml: `<strong>Destination</strong><br/>${shipment.destination.city || ''}, ${shipment.destination.state || ''}`,
+        popupHtml: `<strong>Destination</strong><br/>${shipment.destination.city || ''}${shipment.destination.state ? `, ${shipment.destination.state}` : ''}`,
       });
     }
     // The pickup and final drop sit on the origin/destination pins already.
@@ -2372,7 +2587,7 @@ export default function VNextShipmentDetail() {
         position: { lat: st.location.lat, lng: st.location.lng },
         html: pin(COLOR_WARNING, 16, false),
         size: { width: 16, height: 16 },
-        popupHtml: `<strong>Stop</strong><br/>${st.location.city || ''}, ${st.location.state || ''}`,
+        popupHtml: `<strong>Arrêt</strong><br/>${st.location.city || ''}${st.location.state ? `, ${st.location.state}` : ''}`,
       });
     });
 
@@ -2390,7 +2605,7 @@ export default function VNextShipmentDetail() {
       position: { lat: shipment.currentLat, lng: shipment.currentLng },
       html: pin(COLOR_PRIMARY, 22, true),
       size: { width: 22, height: 22 },
-      popupHtml: `<strong>Current position</strong>${shipment.lastLocationAt ? `<br/>${new Date(shipment.lastLocationAt).toLocaleString()}` : ''}`,
+      popupHtml: `<strong>Position actuelle</strong>${shipment.lastLocationAt ? `<br/>${new Date(shipment.lastLocationAt).toLocaleString('fr-FR')}` : ''}`,
     }];
   }, [shipment, hasCurrentCoords]);
 
@@ -2446,12 +2661,12 @@ export default function VNextShipmentDetail() {
         <div className="space-y-1">
           <h2 className="text-2xl font-semibold tracking-tight">Voyage introuvable</h2>
           <p className="max-w-md text-sm text-muted-foreground">
-            We couldn't find this shipment. It may have been deleted, or the link is incorrect.
+            Impossible de trouver ce voyage. Il a peut-être été supprimé ou le lien est incorrect.
           </p>
         </div>
         <Button onClick={() => navigate('/shipments')}>
           <ArrowLeft className="h-4 w-4" />
-          Back to shipments
+          Retour aux voyages
         </Button>
       </div>
     );
@@ -2468,7 +2683,7 @@ export default function VNextShipmentDetail() {
     return (
       <div className="m-6 flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
         <XCircle className="h-5 w-5" />
-        Shipment not found
+        Voyage introuvable
       </div>
     );
   }
@@ -2476,6 +2691,12 @@ export default function VNextShipmentDetail() {
   const origin = shipment.origin || {};
   const destination = shipment.destination || {};
   const orders = shipment.orderShipments || [];
+  const loads = shipment.loads || [];
+  const shipmentCurrency = shipment.currency || shipment.customer?.currency || null;
+  const sortedStops = [...(shipment.stops || [])].sort(
+    (a: any, b: any) => a.sequenceNumber - b.sequenceNumber,
+  );
+  const waypoints = sortedStops.length > 2 ? sortedStops.slice(1, -1) : [];
 
   const filteredEligibleOrders = eligibleSearch.trim()
     ? eligibleOrders.filter(o => {
@@ -2488,8 +2709,8 @@ export default function VNextShipmentDetail() {
     : eligibleOrders;
 
   const tabs = [
-    { value: 'details', label: 'Details', Icon: Info },
-    { value: 'events', label: 'Events', Icon: Clock },
+    { value: 'details', label: 'Détails', Icon: Info },
+    { value: 'events', label: 'Événements', Icon: Clock },
     { value: 'notes', label: 'Notes', Icon: MessageSquare },
     { value: 'activity', label: 'Activité', Icon: Activity },
     { value: 'orders', label: 'Commandes', Icon: Box },
@@ -2737,15 +2958,18 @@ export default function VNextShipmentDetail() {
             )}
             {shipmentType && <Badge variant="muted">{shipmentType.name}</Badge>}
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {shipment.proNumber && <>PRO# {shipment.proNumber}</>}
-            {shipment.customer?.name && <> &middot; {shipment.customer.name}</>}
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
+            {shipment.proNumber && <span>PRO# {shipment.proNumber}</span>}
+            {shipment.cmrNumber && <span>CMR {shipment.cmrNumber}</span>}
+            {shipment.customer?.name && <span>{shipment.customer.name}</span>}
+            {shipment.carrier?.name && <span>· {shipment.carrier.name}</span>}
             {shipment.consolidationShipment?.consolidation && (
-              <> &middot; Regroupé avec{' '}
+              <span>
+                · Regroupé avec{' '}
                 <Link to={`/consolidations/${shipment.consolidationShipment.consolidation.id}`} className="text-primary hover:underline">
                   {shipment.consolidationShipment.consolidation.reference}
                 </Link>
-              </>
+              </span>
             )}
           </p>
         </div>
@@ -2900,15 +3124,15 @@ export default function VNextShipmentDetail() {
         >
           <AlertTriangle className="h-5 w-5 shrink-0" />
           <div>
-            <strong>Route Deviation Detected</strong>
+            <strong>Écart d’itinéraire détecté</strong>
             <p className="mt-1">
-              This shipment is <strong>{(routeDeviation.deviationMeters / 1000).toFixed(1)} km</strong> off
-              the planned route (corridor: {(routeDeviation.corridorMeters / 1000).toFixed(1)} km).
-              {routeDeviation.severity === 'critical' && ' This is a critical deviation.'}
+              Ce voyage est à <strong>{(routeDeviation.deviationMeters / 1000).toFixed(1)} km</strong> de
+              l’itinéraire prévu (couloir : {(routeDeviation.corridorMeters / 1000).toFixed(1)} km).
+              {routeDeviation.severity === 'critical' && ' Écart critique.'}
             </p>
             {shipment.laneId && (
               <Link to={`/lanes/${shipment.laneId}`} className="mt-1 inline-block text-xs underline">
-                View planned route
+                Voir l’itinéraire prévu
               </Link>
             )}
           </div>
@@ -2920,18 +3144,26 @@ export default function VNextShipmentDetail() {
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 pb-3">
           <div className="flex items-center gap-2 text-sm font-medium">
             <span className="inline-block h-2 w-2 rounded-full bg-info" />
-            {origin.city}, {origin.state}
+            {origin.city || origin.name || 'Origine'}{origin.state ? `, ${origin.state}` : ''}
             <ArrowLeft className="h-3.5 w-3.5 rotate-180 text-muted-foreground" />
-            {destination.city}, {destination.state}
+            {destination.city || destination.name || 'Destination'}{destination.state ? `, ${destination.state}` : ''}
             <span className="inline-block h-2 w-2 rounded-full bg-success" />
           </div>
           <span className="text-xs text-muted-foreground">
-            {shipment.pickupDate && `Picked up ${new Date(shipment.pickupDate).toLocaleDateString()}`}
+            {shipment.pickupDate && `Chargement le ${formatDateFr(shipment.pickupDate)}`}
             {shipment.pickupDate && shipment.deliveryDate && ' · '}
-            {shipment.deliveryDate && `ETA ${new Date(shipment.deliveryDate).toLocaleDateString()}`}
+            {shipment.deliveryDate && `Livraison le ${formatDateFr(shipment.deliveryDate)}`}
+            {!shipment.pickupDate && !shipment.deliveryDate && 'Dates non planifiées'}
           </span>
         </div>
-        <div className="h-1 bg-muted">
+        <div
+          className="h-1 bg-muted"
+          role="progressbar"
+          aria-label="Progression du voyage"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(routeProgressPct(shipment.pickupDate, shipment.deliveryDate, shipment.status))}
+        >
           <div
             className="h-full bg-success transition-[width]"
             style={{ width: `${routeProgressPct(shipment.pickupDate, shipment.deliveryDate, shipment.status)}%` }}
@@ -2949,7 +3181,7 @@ export default function VNextShipmentDetail() {
                   className="h-4 w-4 rounded border border-input bg-background accent-primary"
                 />
                 <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: COLOR_INFO }} />
-                Lane
+                Ligne
               </label>
               {laneRoute?.waypoints?.length > 0 && (
                 <label className="flex cursor-pointer select-none items-center gap-1.5">
@@ -2960,18 +3192,18 @@ export default function VNextShipmentDetail() {
                     className="h-4 w-4 rounded border border-input bg-background accent-primary"
                   />
                   <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: COLOR_ROUTE }} />
-                  Planned route
+                  Itinéraire prévu
                 </label>
               )}
               {hasCurrentCoords && (
                 <span className="flex items-center gap-1.5 text-muted-foreground">
                   <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLOR_PRIMARY }} />
-                  Current position
+                  Position actuelle
                 </span>
               )}
               {shipment.laneId && laneRoute === null && (
                 <Link to={`/lanes/${shipment.laneId}/edit`} className="ml-auto text-muted-foreground underline">
-                  Plan a route for this lane
+                  Planifier un itinéraire pour cette ligne
                 </Link>
               )}
             </div>
@@ -2981,16 +3213,16 @@ export default function VNextShipmentDetail() {
                 polylines={mapPolylines}
                 fitTo={mapFitTo}
                 height={300}
-                ariaLabel={`Route map for shipment ${shipment.reference || ''}`}
+                ariaLabel={`Carte de l’itinéraire du voyage ${shipment.reference || ''}`}
               />
             </div>
           </div>
         ) : (
           <div className="flex h-[220px] flex-col items-center justify-center gap-2 border-t border-dashed border-border bg-muted/30 px-6 text-center">
-            <div className="text-3xl" role="img" aria-label="Map">🗺️</div>
-            <div className="text-sm font-medium">No location data yet</div>
+            <div className="text-3xl" role="img" aria-label="Carte">🗺️</div>
+            <div className="text-sm font-medium">Aucune position disponible</div>
             <div className="max-w-sm text-xs text-muted-foreground">
-              Live position appears here once a carrier-tracking integration or an assigned IoT device reports a location.
+              La position en direct apparaîtra ici dès qu’une intégration de suivi transporteur ou un appareil IoT affecté transmettra un emplacement.
             </div>
           </div>
         )}
@@ -3006,34 +3238,28 @@ export default function VNextShipmentDetail() {
         </TabsList>
 
         <TabsContent value="details" className="mt-4">
-          <Card>
-            <CardContent className="divide-y divide-border p-0">
-              <section className="space-y-2 p-4 text-sm">
-                <Detail label="Transporteur" value={shipment.carrier?.name || '-'} />
-                <Detail label="N° PRO" value={shipment.proNumber || '-'} />
-                <Detail label="N° CMR" value={shipment.cmrNumber || '-'} />
-                <Detail label="Devise" value={shipment.currency || '-'} />
-                <Detail label="Mode" value={shipment.serviceLevel || '-'} />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Informations générales</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-4 p-4 pt-0 text-sm sm:grid-cols-2">
+                <Detail label="Référence" value={shipment.reference || EMPTY_VALUE} />
                 <Detail
-                  label="Camion"
-                  value={shipment.loads?.[0]?.vehicle
-                    ? `${shipment.loads[0].vehicle.plate} (${shipment.loads[0].vehicle.type})`
-                    : '-'}
+                  label="Statut"
+                  value={
+                    <Badge variant={shipmentStatusVariant(shipment.status || 'draft')}>
+                      {shipmentStatusLabel(shipment.status || 'draft')}
+                    </Badge>
+                  }
                 />
-                <Detail label="Remorque" value={shipment.loads?.[0]?.trailer?.plate || '-'} />
-                <Detail label="Chauffeur" value={shipment.loads?.[0]?.driver?.name || '-'} />
-                <Detail
-                  label="Frais de déplacement"
-                  value={((shipment.travelExpensesCents || 0) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2 })}
-                />
-                <Detail
-                  label="Facture"
-                  value={shipment.invoice ? (
-                    <Link to={`/finance/invoices/${shipment.invoice.id}`} className="text-primary hover:underline">
-                      {shipment.invoice.invoiceNumber}
-                    </Link>
-                  ) : '-'}
-                />
+                <Detail label="Client" value={shipment.customer?.name || EMPTY_VALUE} />
+                <Detail label="Transporteur" value={shipment.carrier?.name || EMPTY_VALUE} />
+                <Detail label="Type de voyage" value={shipmentType?.name || EMPTY_VALUE} />
+                <Detail label="Mode de transport" value={shipment.serviceLevel || EMPTY_VALUE} />
+                <Detail label="N° PRO" value={shipment.proNumber || EMPTY_VALUE} />
+                <Detail label="N° CMR" value={shipment.cmrNumber || EMPTY_VALUE} />
+                <Detail label="Devise" value={shipment.currency || EMPTY_VALUE} />
                 <Detail
                   label="Ligne"
                   value={
@@ -3041,26 +3267,195 @@ export default function VNextShipmentDetail() {
                       <Link to={`/lanes/${shipment.laneId}`} className="text-primary hover:underline">
                         {shipment.lane?.name || 'Voir la ligne'}
                       </Link>
-                    ) : '-'
+                    ) : EMPTY_VALUE
                   }
                 />
-                {routeDeviation && (
-                  <Detail
-                    label="État du trajet"
-                    value={
-                      <Badge variant={routeDeviation.severity === 'critical' ? 'destructive' : 'warning'}>
-                        {(routeDeviation.deviationMeters / 1000).toFixed(1)} km hors trajet
-                      </Badge>
-                    }
-                  />
-                )}
-              </section>
+                <Detail
+                  label="Facture"
+                  value={
+                    shipment.invoice ? (
+                      <Link to={`/finance/invoices/${shipment.invoice.id}`} className="text-primary hover:underline">
+                        {shipment.invoice.invoiceNumber}
+                      </Link>
+                    ) : EMPTY_VALUE
+                  }
+                />
+                <Detail
+                  label="Frais de déplacement"
+                  value={formatMoneyFr(shipment.travelExpensesCents, shipmentCurrency)}
+                />
+              </CardContent>
+            </Card>
 
-              {(shipment.deviceAssignments || []).length > 0 && (
-                <section className="space-y-2 p-4 text-sm">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Appareils assignés
-                  </span>
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Dates et chargement</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-4 p-4 pt-0 text-sm sm:grid-cols-2">
+                <Detail label="Date de chargement" value={formatDateFr(shipment.pickupDate)} />
+                <Detail label="Date de déchargement" value={formatDateFr(shipment.deliveryDate)} />
+                <Detail
+                  label="Fenêtre de chargement"
+                  value={formatWindowFr(shipment.pickupWindowStart, shipment.pickupWindowEnd)}
+                />
+                <Detail
+                  label="Fenêtre de déchargement"
+                  value={formatWindowFr(shipment.deliveryWindowStart, shipment.deliveryWindowEnd)}
+                />
+                <Detail label="Créé le" value={formatDateTimeFr(shipment.createdAt)} />
+                <Detail label="Mis à jour le" value={formatDateTimeFr(shipment.updatedAt)} />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Affectation</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4 p-4 pt-0 text-sm">
+                {loads.length === 0 ? (
+                  <div className="flex items-start gap-3 rounded-md border border-dashed border-border bg-muted/20 p-4 text-muted-foreground">
+                    <Truck className="mt-0.5 h-5 w-5 shrink-0" />
+                    <div>
+                      <div className="font-medium text-foreground">Aucune affectation</div>
+                      <p className="mt-0.5 text-xs">
+                        Aucun camion, remorque ou chauffeur n’est encore affecté à ce voyage. Utilisez « Modifier » pour compléter l’affectation.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  loads.map((load: any, index: number) => (
+                    <div
+                      key={load.id || index}
+                      className={cn('grid gap-4 sm:grid-cols-3', index > 0 && 'border-t border-border pt-4')}
+                    >
+                      <Detail
+                        label="Camion"
+                        value={
+                          load.vehicle
+                            ? `${load.vehicle.plate}${load.vehicle.type ? ` · ${EQUIPMENT_TYPE_LABELS[load.vehicle.type] || load.vehicle.type}` : ''}`
+                            : EMPTY_VALUE
+                        }
+                      />
+                      <Detail label="Remorque" value={load.trailer?.plate || EMPTY_VALUE} />
+                      <Detail label="Chauffeur" value={load.driver?.name || EMPTY_VALUE} />
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Restrictions et équipement</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-4 p-4 pt-0 text-sm sm:grid-cols-2">
+                <Detail
+                  label="Équipement requis"
+                  value={
+                    shipment.requiredEquipmentType
+                      ? EQUIPMENT_TYPE_LABELS[shipment.requiredEquipmentType] || shipment.requiredEquipmentType
+                      : 'Aucun'
+                  }
+                />
+                <Detail
+                  label="Contrôle de température"
+                  value={
+                    shipment.tempControlled
+                      ? `De ${shipment.tempMinC ?? '?'} °C à ${shipment.tempMaxC ?? '?'} °C`
+                      : 'Non requis'
+                  }
+                />
+                <Detail
+                  label="Contrôle d’humidité"
+                  value={
+                    shipment.humidityControlled
+                      ? `De ${shipment.humidityMinPct ?? '?'} % à ${shipment.humidityMaxPct ?? '?'} %`
+                      : 'Non requis'
+                  }
+                />
+                <Detail
+                  label="Matières dangereuses"
+                  value={
+                    shipment.hazmat
+                      ? [shipment.unNumber, shipment.hazmatClass, shipment.packingGroup].filter(Boolean).join(' / ') || 'Oui'
+                      : 'Non'
+                  }
+                />
+                {shipment.hazmat && shipment.properShippingName && (
+                  <Detail label="Désignation officielle" value={shipment.properShippingName} />
+                )}
+              </CardContent>
+            </Card>
+
+            <Card className="lg:col-span-2">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Itinéraire</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-4 p-4 pt-0 text-sm md:grid-cols-2">
+                <div className="space-y-3 rounded-md border border-border p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <span className="inline-block h-2 w-2 rounded-full bg-info" />
+                    Origine
+                  </div>
+                  <Detail label="Site" value={origin.name || EMPTY_VALUE} />
+                  <Detail label="Adresse" value={formatAddressFr(origin)} />
+                  <Detail
+                    label="Contact"
+                    value={[origin.contactName, origin.contactPhone, origin.contactEmail].filter(Boolean).join(' · ') || EMPTY_VALUE}
+                  />
+                  <Detail
+                    label="Fenêtre de chargement"
+                    value={formatWindowFr(shipment.pickupWindowStart, shipment.pickupWindowEnd)}
+                  />
+                </div>
+
+                <div className="space-y-3 rounded-md border border-border p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <span className="inline-block h-2 w-2 rounded-full bg-success" />
+                    Destination
+                  </div>
+                  <Detail label="Site" value={destination.name || EMPTY_VALUE} />
+                  <Detail label="Adresse" value={formatAddressFr(destination)} />
+                  <Detail
+                    label="Contact"
+                    value={[destination.contactName, destination.contactPhone, destination.contactEmail].filter(Boolean).join(' · ') || EMPTY_VALUE}
+                  />
+                  <Detail
+                    label="Fenêtre de déchargement"
+                    value={formatWindowFr(shipment.deliveryWindowStart, shipment.deliveryWindowEnd)}
+                  />
+                </div>
+
+                {waypoints.length > 0 && (
+                  <div className="space-y-3 rounded-md border border-border p-4 md:col-span-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      <span className="inline-block h-2 w-2 rounded-full bg-warning" />
+                      Points de passage ({waypoints.length})
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {waypoints.map((stop: any, i: number) => (
+                        <Detail
+                          key={stop.id}
+                          label={`Arrêt ${i + 1}`}
+                          value={
+                            stop.location
+                              ? [stop.location.name, stop.location.city, stop.location.state].filter(Boolean).join(', ')
+                              : EMPTY_VALUE
+                          }
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {(shipment.deviceAssignments || []).length > 0 && (
+              <Card className="lg:col-span-2">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Appareils assignés</CardTitle>
+                </CardHeader>
+                <CardContent className="p-4 pt-0 text-sm">
                   <div className="flex flex-wrap gap-3">
                     {shipment.deviceAssignments.map((a: any) => (
                       <div
@@ -3071,141 +3466,23 @@ export default function VNextShipmentDetail() {
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-semibold">
-                              {a.device?.name || a.device?.externalId || 'Device'}
+                              {a.device?.name || a.device?.externalId || 'Appareil'}
                             </span>
                             {a.purpose && (
                               <Badge variant="muted">{DEVICE_PURPOSE_LABELS[a.purpose] || a.purpose}</Badge>
                             )}
                           </div>
                           <div className="text-xs text-muted-foreground">
-                            Assigné le {a.assignedAt ? new Date(a.assignedAt).toLocaleDateString('fr-FR') : '-'}
+                            Assigné le {a.assignedAt ? new Date(a.assignedAt).toLocaleDateString('fr-FR') : EMPTY_VALUE}
                           </div>
                         </div>
                       </div>
                     ))}
                   </div>
-                </section>
-              )}
-
-              {(shipment.tempControlled || shipment.hazmat || shipment.humidityControlled || shipment.requiredEquipmentType) && (
-                <section className="space-y-2 p-4 text-sm">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    Restrictions
-                  </span>
-                  {shipment.tempControlled && (
-                    <Detail
-                      label="Température"
-                      value={`${shipment.tempMinC ?? '?'}°C to ${shipment.tempMaxC ?? '?'}°C`}
-                    />
-                  )}
-                  {shipment.humidityControlled && (
-                    <Detail
-                      label="Humidity"
-                      value={`${shipment.humidityMinPct ?? '?'}% to ${shipment.humidityMaxPct ?? '?'}%`}
-                    />
-                  )}
-                  {shipment.hazmat && (
-                    <>
-                      <Detail label="Hazmat" value={<Badge variant="warning">Hazmat</Badge>} />
-                      {shipment.unNumber && <Detail label="UN Number" value={shipment.unNumber} />}
-                      {shipment.hazmatClass && <Detail label="Hazmat Class" value={shipment.hazmatClass} />}
-                      {shipment.packingGroup && <Detail label="Packing Group" value={shipment.packingGroup} />}
-                      {shipment.properShippingName && (
-                        <Detail label="Proper Shipping Name" value={shipment.properShippingName} />
-                      )}
-                    </>
-                  )}
-                  {shipment.requiredEquipmentType && (
-                    <Detail
-                      label="Equipment"
-                      value={EQUIPMENT_TYPE_LABELS[shipment.requiredEquipmentType] || shipment.requiredEquipmentType}
-                    />
-                  )}
-                </section>
-              )}
-
-              <section className="space-y-4 p-4 text-sm">
-                <div>
-                  <div className="mb-1.5 flex items-center gap-2">
-                    <span className="inline-block h-2 w-2 rounded-full bg-info" />
-                    <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Origin</span>
-                  </div>
-                  <div className="space-y-2 pl-4">
-                    <Detail label="Facility" value={origin.name || '-'} />
-                    <Detail label="Address" value={[origin.address1, origin.city, origin.state].filter(Boolean).join(', ') || '-'} />
-                    {(shipment.pickupWindowStart || shipment.pickupWindowEnd) && (
-                      <Detail
-                        label="Pickup Window"
-                        value={
-                          <>
-                            {shipment.pickupWindowStart ? new Date(shipment.pickupWindowStart).toLocaleString() : '-'}
-                            {' - '}
-                            {shipment.pickupWindowEnd ? new Date(shipment.pickupWindowEnd).toLocaleString() : '-'}
-                          </>
-                        }
-                      />
-                    )}
-                  </div>
-                </div>
-
-                {(() => {
-                  const sortedStops = [...(shipment.stops || [])].sort(
-                    (a: any, b: any) => a.sequenceNumber - b.sequenceNumber,
-                  );
-                  // Origin and destination are themselves included as the first and last
-                  // stop in the route, so only the ones between them are true waypoints.
-                  const waypoints = sortedStops.length > 2 ? sortedStops.slice(1, -1) : [];
-                  if (waypoints.length === 0) return null;
-                  return (
-                    <div>
-                      <div className="mb-1.5 flex items-center gap-2">
-                        <span className="inline-block h-2 w-2 rounded-full bg-warning" />
-                        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                          Waypoints ({waypoints.length})
-                        </span>
-                      </div>
-                      <div className="space-y-3 pl-4">
-                        {waypoints.map((stop: any, i: number) => (
-                          <Detail
-                            key={stop.id}
-                            label={`Stop ${i + 1}`}
-                            value={
-                              stop.location
-                                ? [stop.location.name, stop.location.city, stop.location.state].filter(Boolean).join(', ')
-                                : '-'
-                            }
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                <div>
-                  <div className="mb-1.5 flex items-center gap-2">
-                    <span className="inline-block h-2 w-2 rounded-full bg-success" />
-                    <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Destination</span>
-                  </div>
-                  <div className="space-y-2 pl-4">
-                    <Detail label="Facility" value={destination.name || '-'} />
-                    <Detail label="Address" value={[destination.address1, destination.city, destination.state].filter(Boolean).join(', ') || '-'} />
-                    {(shipment.deliveryWindowStart || shipment.deliveryWindowEnd) && (
-                      <Detail
-                        label="Delivery Window"
-                        value={
-                          <>
-                            {shipment.deliveryWindowStart ? new Date(shipment.deliveryWindowStart).toLocaleString() : '-'}
-                            {' - '}
-                            {shipment.deliveryWindowEnd ? new Date(shipment.deliveryWindowEnd).toLocaleString() : '-'}
-                          </>
-                        }
-                      />
-                    )}
-                  </div>
-                </div>
-              </section>
-            </CardContent>
-          </Card>
+                </CardContent>
+              </Card>
+            )}
+          </div>
         </TabsContent>
 
         <TabsContent value="events" className="mt-4">
@@ -3230,13 +3507,13 @@ export default function VNextShipmentDetail() {
                   {(shipment.status === 'draft' || shipment.status === 'ready') && hasPermission('orders:write') && (
                     <Button variant="outline" size="sm" onClick={openAddOrderModal}>
                       <Plus className="h-4 w-4" />
-                      Add order
+                      Ajouter une commande
                     </Button>
                   )}
                 </CardHeader>
                 <CardContent className="space-y-1 text-sm">
                   {orders.length === 0 ? (
-                    <p className="text-muted-foreground">No orders linked to this shipment yet.</p>
+                    <p className="text-muted-foreground">Aucune commande liée à ce voyage pour le moment.</p>
                   ) : (
                     orders.map((os: any) => {
                       const order = os.order || {};
@@ -3262,25 +3539,25 @@ export default function VNextShipmentDetail() {
                               </span>
                               {(order.requestedPickupDate || order.requestedDeliveryDate) && (
                                 <span>
-                                  {order.requestedPickupDate ? new Date(order.requestedPickupDate).toLocaleDateString() : '-'}
+                                  {order.requestedPickupDate ? new Date(order.requestedPickupDate).toLocaleDateString('fr-FR') : '-'}
                                   {' - '}
-                                  {order.requestedDeliveryDate ? new Date(order.requestedDeliveryDate).toLocaleDateString() : '-'}
+                                  {order.requestedDeliveryDate ? new Date(order.requestedDeliveryDate).toLocaleDateString('fr-FR') : '-'}
                                 </span>
                               )}
                               {order.pickupStop && order.pickupStop.sequenceNumber > 1 && (
                                 <span>
-                                  Picks up at stop {order.pickupStop.sequenceNumber}
+                                  Enlèvement à l’arrêt {order.pickupStop.sequenceNumber}
                                   {order.pickupStop.location?.name ? ` · ${order.pickupStop.location.name}` : ''}
                                 </span>
                               )}
                               {order.deliveryStop && (
                                 <span>
-                                  Drops at stop {order.deliveryStop.sequenceNumber}
+                                  Livraison à l’arrêt {order.deliveryStop.sequenceNumber}
                                   {order.deliveryStop.location?.name ? ` · ${order.deliveryStop.location.name}` : ''}
                                 </span>
                               )}
                               {order.deliveryStatus === 'delivered' && order.deliveredAt && (
-                                <span>Delivered {new Date(order.deliveredAt).toLocaleString()}</span>
+                                <span>Livré le {new Date(order.deliveredAt).toLocaleString('fr-FR')}</span>
                               )}
                             </div>
                           </Link>
@@ -3290,7 +3567,7 @@ export default function VNextShipmentDetail() {
                                 type="button"
                                 disabled={busy}
                                 className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
-                                title="Order actions"
+                                title="Actions de la commande"
                               >
                                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreVertical className="h-4 w-4" />}
                               </button>
@@ -3298,12 +3575,12 @@ export default function VNextShipmentDetail() {
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem onSelect={() => navigate(`/orders/${order.id}`)}>
                                 <Eye className="h-4 w-4" />
-                                View details
+                                Voir le détail
                               </DropdownMenuItem>
                               {canModify && (
                                 <DropdownMenuItem onSelect={() => handleRemoveOrder(order.id, order.orderNumber)}>
                                   <X className="h-4 w-4" />
-                                  Remove from shipment
+                                  Retirer du voyage
                                 </DropdownMenuItem>
                               )}
                               {hasPermission('orders:write') && (
@@ -3312,7 +3589,7 @@ export default function VNextShipmentDetail() {
                                   className="text-destructive focus:text-destructive"
                                 >
                                   <Archive className="h-4 w-4" />
-                                  Archive order
+                                  Archiver la commande
                                 </DropdownMenuItem>
                               )}
                             </DropdownMenuContent>
@@ -3338,12 +3615,12 @@ export default function VNextShipmentDetail() {
                       onClick={() => handleGenerateDoc('bol')}
                       title={
                         bolReadiness && !bolReadiness.ready
-                          ? `Bill of Lading unavailable: ${bolReadiness.missing.join('; ')}.`
+                          ? `Connaissement indisponible : ${bolReadiness.missing.map(bolReadinessLabel).join(' ; ')}.`
                           : undefined
                       }
                     >
                       <FileText className="h-4 w-4" />
-                      {generating === 'bol' ? 'Generating...' : 'Generate BOL'}
+                      {generating === 'bol' ? 'Génération…' : 'Générer le B/L'}
                     </Button>
                     <Button
                       variant="outline"
@@ -3352,12 +3629,12 @@ export default function VNextShipmentDetail() {
                       onClick={() => handleGenerateDoc('customs')}
                       title={
                         bolReadiness && !bolReadiness.ready
-                          ? `Customs form unavailable: ${bolReadiness.missing.join('; ')}.`
+                          ? `Formulaire douanier indisponible : ${bolReadiness.missing.map(bolReadinessLabel).join(' ; ')}.`
                           : undefined
                       }
                     >
                       <Globe className="h-4 w-4" />
-                      {generating === 'customs' ? 'Generating...' : 'Customs Form'}
+                      {generating === 'customs' ? 'Génération…' : 'Formulaire douanier'}
                     </Button>
                     {shipment?.carrierId && (
                       <Button
@@ -3367,7 +3644,7 @@ export default function VNextShipmentDetail() {
                         onClick={() => handleGenerateDoc('rate_confirmation')}
                       >
                         <Handshake className="h-4 w-4" />
-                        {generating === 'rate_confirmation' ? 'Generating...' : 'Rate Confirmation'}
+                        {generating === 'rate_confirmation' ? 'Génération…' : 'Confirmation de tarif'}
                       </Button>
                     )}
                   </div>
@@ -3376,12 +3653,12 @@ export default function VNextShipmentDetail() {
                     <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
                       <Info className="mt-0.5 h-4 w-4 shrink-0" />
                       <div>
-                        <span className="font-medium">Bill of Lading and Customs Form not available yet.</span> Both
-                        need the shipper, consignee, and a complete description of the goods before they can be
-                        generated:
+                        <span className="font-medium">Le connaissement et le formulaire douanier ne sont pas encore disponibles.</span> Ils
+                        nécessitent l’expéditeur, le destinataire et une description complète des marchandises avant d’être
+                        générés :
                         <ul className="mt-1 list-inside list-disc">
                           {bolReadiness.missing.map((m, i) => (
-                            <li key={i}>{m}</li>
+                            <li key={i}>{bolReadinessLabel(m)}</li>
                           ))}
                         </ul>
                       </div>
@@ -3392,7 +3669,7 @@ export default function VNextShipmentDetail() {
                   {documents.length === 0 ? (
                     <div className="py-8 text-center text-muted-foreground">
                       <Inbox className="mx-auto h-10 w-10 opacity-40" />
-                      <p className="mt-2 text-sm">No documents yet. Generate a Bill of Lading to get started.</p>
+                      <p className="mt-2 text-sm">Aucun document pour le moment. Générez un connaissement (B/L) pour commencer.</p>
                     </div>
                   ) : (
                     <Table>
@@ -3400,23 +3677,18 @@ export default function VNextShipmentDetail() {
                         <TableRow>
                           <TableHead>Document</TableHead>
                           <TableHead>Type</TableHead>
-                          <TableHead>Created</TableHead>
+                          <TableHead>Créé le</TableHead>
                           <TableHead>Actions</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {documents.map((doc: any) => {
-                          const typeLabel: Record<string, string> = {
-                            bol: 'Bill of Lading',
-                            customs: 'Customs Form',
-                            label: 'Label',
-                            attachment: 'Attachment',
-                          };
                           const typeVariant: Record<string, 'info' | 'warning' | 'muted'> = {
                             bol: 'info',
                             customs: 'warning',
                             label: 'muted',
                             attachment: 'muted',
+                            rate_confirmation: 'info',
                           };
                           return (
                             <TableRow key={doc.id}>
@@ -3431,14 +3703,14 @@ export default function VNextShipmentDetail() {
                               </TableCell>
                               <TableCell>
                                 <Badge variant={typeVariant[doc.documentType] || 'muted'}>
-                                  {typeLabel[doc.documentType] || doc.documentType}
+                                  {DOCUMENT_TYPE_LABELS[doc.documentType] || doc.documentType}
                                 </Badge>
                               </TableCell>
-                              <TableCell className="text-sm">{new Date(doc.createdAt).toLocaleDateString()}</TableCell>
+                              <TableCell className="text-sm">{formatDateFr(doc.createdAt)}</TableCell>
                               <TableCell>
                                 <div className="flex gap-1">
                                   {doc.documentType === 'bol' && (
-                                    <Button asChild variant="ghost" size="icon" className="h-8 w-8" title="View BOL">
+                                    <Button asChild variant="ghost" size="icon" className="h-8 w-8" title="Voir le B/L">
                                       <Link to={`/documents/${doc.id}/view`}>
                                         <Eye className="h-4 w-4" />
                                       </Link>
@@ -3448,7 +3720,7 @@ export default function VNextShipmentDetail() {
                                     variant="ghost"
                                     size="icon"
                                     className="h-8 w-8"
-                                    title="Download PDF"
+                                    title="Télécharger le PDF"
                                     disabled={downloadingDocId === doc.id}
                                     onClick={() => handleDownloadDoc(doc.id, doc.fileName)}
                                   >

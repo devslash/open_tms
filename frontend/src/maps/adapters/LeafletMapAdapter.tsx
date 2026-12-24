@@ -16,6 +16,7 @@ import {
   worldBoundsMapOptions,
   capWorldZoomOut,
   addBaseTileLayer,
+  disposeMap,
 } from '../../lib/leafletMap';
 import type { MapBounds, MapProps, MapMarker, MapPolyline } from '../types';
 
@@ -79,7 +80,7 @@ export default function LeafletMapAdapter({
       stopSizing();
       map.off('moveend', onMoveEnd);
       map.off('zoomend', onZoomEnd);
-      map.remove();
+      disposeMap(map);
       mapRef.current = null;
       markerLayerRef.current.clear();
       lineLayerRef.current.clear();

@@ -35,7 +35,7 @@ function requestAlreadyHasAuth(init: RequestInit | undefined, input: RequestInfo
     const h = new Headers(init.headers as HeadersInit);
     if (h.has('Authorization')) return true;
   }
-  if (input instanceof Request && input.headers.has('Authorization')) return true;
+  if (typeof Request !== 'undefined' && input instanceof Request && input.headers.has('Authorization')) return true;
   return false;
 }
 
@@ -48,19 +48,35 @@ function isPortalRoute(url: string): boolean {
   );
 }
 
-function isAuthPublicRoute(url: string): boolean {
-  // Login / forgot-password / theme / share links — no main TMS token needed.
+function isAuthPublicRoute(url: string, method: string = 'GET'): boolean {
+  // Login / forgot-password / share links — no main TMS token needed.
   // Share routes carry their own viewer session token when they have one, and a 401 there
   // means the access code was wrong, not that the operator's session expired.
   //
   // Note: maps/api-key is NOT public - MapProvider only calls it when a main TMS token
   // exists, and the backend needs the token to resolve the caller's organization.
-  return (
+  if (
     url.includes('/api/v1/auth/login') ||
     url.includes('/api/v1/auth/forgot-password') ||
-    url.includes('/api/v1/theme') ||
     url.includes('/api/v1/share/')
-  );
+  ) {
+    return true;
+  }
+  // Only the two branding reads are unauthenticated (see backend/src/routes/theme.ts).
+  // Every theme write (PUT/DELETE /api/v1/theme, POST/DELETE /api/v1/theme/logo) and the
+  // email-branding endpoints live in themeAdminRoutes behind the JWT scope, so they must
+  // keep the Authorization header or the API answers "Authorization header required".
+  if (url.includes('/api/v1/theme')) {
+    const verb = method.toUpperCase();
+    if (verb !== 'GET' && verb !== 'HEAD') return false;
+    try {
+      const path = new URL(url, window.location.origin).pathname;
+      return path === '/api/v1/theme' || path === '/api/v1/theme/logo';
+    } catch {
+      return false;
+    }
+  }
+  return false;
 }
 
 function currentPathForReturnTo(): string {
@@ -100,11 +116,14 @@ export function installAuthFetchInterceptor() {
 
     // Attach Authorization for main TMS routes if we have a token and one isn't already set.
     const token = localStorage.getItem(MAIN_TMS_TOKEN_KEY);
+    const method = (
+      init?.method ?? (typeof Request !== 'undefined' && input instanceof Request ? input.method : 'GET')
+    ).toUpperCase();
     let finalInit = init;
     if (
       token &&
       !isPortalRoute(url) &&
-      !isAuthPublicRoute(url) &&
+      !isAuthPublicRoute(url, method) &&
       !requestAlreadyHasAuth(init, input)
     ) {
       const headers = new Headers(init?.headers as HeadersInit | undefined);
@@ -115,7 +134,7 @@ export function installAuthFetchInterceptor() {
     const res = await originalFetch(input, finalInit);
 
     // On 401 from main TMS routes, bounce to /login.
-    if (res.status === 401 && !isPortalRoute(url) && !isAuthPublicRoute(url)) {
+    if (res.status === 401 && !isPortalRoute(url) && !isAuthPublicRoute(url, method)) {
       localStorage.removeItem(MAIN_TMS_TOKEN_KEY);
       localStorage.removeItem(MAIN_TMS_USER_KEY);
       redirectToLogin();
@@ -123,9 +142,9 @@ export function installAuthFetchInterceptor() {
 
     // On 403 from a mutating main TMS request, surface a permission error.
     // (Reads are never permission-gated, so a 403 here is a blocked action.)
-    if (res.status === 403 && !isPortalRoute(url) && !isAuthPublicRoute(url)) {
+    if (res.status === 403 && !isPortalRoute(url) && !isAuthPublicRoute(url, method)) {
       const method = (
-        finalInit?.method ?? (input instanceof Request ? input.method : 'GET')
+        finalInit?.method ?? (typeof Request !== 'undefined' && input instanceof Request ? input.method : 'GET')
       ).toUpperCase();
       if (method !== 'GET' && method !== 'HEAD') {
         toast.error("You don't have permission to perform that action.");

@@ -93,7 +93,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     loadTheme();
   }, [loadTheme]);
 
-  const logoUrl = hasLogo ? `${API_URL}/api/v1/theme/logo` : null;
+  const logoUrl = hasLogo
+    ? `${API_URL}/api/v1/theme/logo${themeUpdatedAt ? `?v=${encodeURIComponent(themeUpdatedAt)}` : ''}`
+    : null;
 
   return (
     <ThemeContext.Provider value={{ hasLogo, logoUrl, themeUpdatedAt, systemName, reloadTheme }}>

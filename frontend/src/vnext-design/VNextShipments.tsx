@@ -58,7 +58,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer } from '../lib/leafletMap';
+import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap } from '../lib/leafletMap';
 
 interface Shipment {
   id: string;
@@ -299,7 +299,7 @@ export default function VNextShipments() {
       const stopSizing = keepMapSized(map, node);
       mapCleanupRef.current = () => {
         stopSizing();
-        map.remove();
+        disposeMap(map);
         mapInstance.current = null;
         markersRef.current = null;
         laneLinesRef.current = null;

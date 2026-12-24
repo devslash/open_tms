@@ -10,19 +10,19 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 const THEME_KEYS = [
-  { key: 'primary', label: 'Primary' },
-  { key: 'on-primary', label: 'On Primary' },
-  { key: 'secondary', label: 'Secondary' },
-  { key: 'on-secondary', label: 'On Secondary' },
+  { key: 'primary', label: 'Couleur principale' },
+  { key: 'on-primary', label: 'Texte sur couleur principale' },
+  { key: 'secondary', label: 'Couleur secondaire' },
+  { key: 'on-secondary', label: 'Texte sur couleur secondaire' },
   { key: 'surface', label: 'Surface' },
-  { key: 'on-surface', label: 'On Surface' },
-  { key: 'surface-container', label: 'Surface Container' },
-  { key: 'surface-container-low', label: 'Surface Container Low' },
-  { key: 'surface-container-lowest', label: 'Surface Container Lowest' },
-  { key: 'outline', label: 'Outline' },
-  { key: 'outline-variant', label: 'Outline Variant' },
-  { key: 'error', label: 'Error' },
-  { key: 'primary-container', label: 'Primary Container' },
+  { key: 'on-surface', label: 'Texte sur surface' },
+  { key: 'surface-container', label: 'Conteneur de surface' },
+  { key: 'surface-container-low', label: 'Conteneur de surface (bas)' },
+  { key: 'surface-container-lowest', label: 'Conteneur de surface (très bas)' },
+  { key: 'outline', label: 'Contour' },
+  { key: 'outline-variant', label: 'Contour secondaire' },
+  { key: 'error', label: 'Erreur' },
+  { key: 'primary-container', label: 'Conteneur principal' },
 ];
 
 interface ThemeData {
@@ -50,7 +50,7 @@ function Banner({
       <span>{message}</span>
       {onClose && (
         <button onClick={onClose} className="text-xs underline opacity-70 hover:opacity-100">
-          Dismiss
+          Fermer
         </button>
       )}
     </div>
@@ -63,6 +63,7 @@ export default function VNextThemeSettings() {
   const [orgName, setOrgName] = useState('');
   const [themeColors, setThemeColors] = useState<Record<string, string>>({});
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [themeUpdatedAt, setThemeUpdatedAt] = useState<string | null>(null);
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [savingName, setSavingName] = useState(false);
   const [savingColors, setSavingColors] = useState(false);
@@ -76,14 +77,15 @@ export default function VNextThemeSettings() {
     setLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/v1/theme`);
-      if (!res.ok) throw new Error('Failed to load theme configuration');
+      if (!res.ok) throw new Error('Échec du chargement de la configuration du thème');
       const json = await res.json();
       const data: ThemeData = json.data;
       setOrgName(data.systemName || BRAND.name);
       setThemeColors(data.themeConfig || {});
       setLogoUrl(data.hasLogo ? `${API_URL}/api/v1/theme/logo` : null);
+      setThemeUpdatedAt(data.themeUpdatedAt || null);
     } catch (e: any) {
-      setAlert({ type: 'error', message: e.message || 'Failed to load theme' });
+      setAlert({ type: 'error', message: e.message || 'Échec du chargement du thème' });
     } finally {
       setLoading(false);
     }
@@ -100,12 +102,12 @@ export default function VNextThemeSettings() {
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        throw new Error(json.error || 'Failed to save system name');
+        throw new Error(json.error || 'Échec de l’enregistrement du nom');
       }
-      setAlert({ type: 'success', message: 'System name saved successfully.' });
+      setAlert({ type: 'success', message: 'Nom du système enregistré.' });
       reloadTheme();
     } catch (e: any) {
-      setAlert({ type: 'error', message: e.message || 'Failed to save system name' });
+      setAlert({ type: 'error', message: e.message || 'Échec de l’enregistrement du nom' });
     } finally {
       setSavingName(false);
     }
@@ -122,12 +124,12 @@ export default function VNextThemeSettings() {
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        throw new Error(json.error || 'Failed to save theme colors');
+        throw new Error(json.error || 'Échec de l’enregistrement des couleurs');
       }
-      setAlert({ type: 'success', message: 'Theme colors saved successfully.' });
+      setAlert({ type: 'success', message: 'Couleurs du thème enregistrées.' });
       reloadTheme();
     } catch (e: any) {
-      setAlert({ type: 'error', message: e.message || 'Failed to save theme colors' });
+      setAlert({ type: 'error', message: e.message || 'Échec de l’enregistrement des couleurs' });
     } finally {
       setSavingColors(false);
     }
@@ -145,13 +147,13 @@ export default function VNextThemeSettings() {
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        throw new Error(json.error || 'Failed to upload logo');
+        throw new Error(json.error || 'Échec du téléversement du logo');
       }
-      setAlert({ type: 'success', message: 'Logo uploaded successfully.' });
+      setAlert({ type: 'success', message: 'Logo téléversé avec succès.' });
       await loadTheme();
       reloadTheme();
     } catch (e: any) {
-      setAlert({ type: 'error', message: e.message || 'Failed to upload logo' });
+      setAlert({ type: 'error', message: e.message || 'Échec du téléversement du logo' });
     } finally {
       setUploadingLogo(false);
     }
@@ -173,8 +175,8 @@ export default function VNextThemeSettings() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Theme and branding</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Personnalisez l'apparence et la convivialité de votre système</p>
+          <h1 className="text-3xl font-bold tracking-tight">Thème et marque</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Personnalisez l’apparence et les noms affichés dans votre système</p>
         </div>
       </div>
 
@@ -211,19 +213,19 @@ export default function VNextThemeSettings() {
         <CardContent className="space-y-4">
           {logoUrl && (
             <div className="flex items-center gap-4">
-              <span className="text-sm text-muted-foreground">Logo actuel:</span>
+              <span className="text-sm text-muted-foreground">Logo actuel :</span>
               <img
-                src={`${API_URL}/api/v1/theme/logo`}
+                src={`${API_URL}/api/v1/theme/logo${themeUpdatedAt ? `?v=${encodeURIComponent(themeUpdatedAt)}` : ''}`}
                 alt="Logo actuel"
                 className="max-h-16 max-w-48 rounded-md border bg-background object-contain p-2"
               />
             </div>
           )}
           <div className="space-y-2">
-            <Label>Télécharger un nouveau logo</Label>
+            <Label>Téléverser un nouveau logo</Label>
             <label className="relative flex cursor-pointer flex-col items-center gap-2 rounded-md border-2 border-dashed border-input bg-background p-6 text-center text-sm text-muted-foreground hover:border-primary/40">
               <Upload className="h-8 w-8" />
-              <span className="font-medium">{uploadingLogo ? 'Téléchargement...' : 'Cliquez pour sélectionner un fichier logo'}</span>
+              <span className="font-medium">{uploadingLogo ? 'Téléversement…' : 'Cliquez pour sélectionner un fichier logo'}</span>
               <span className="text-xs">SVG, PNG ou JPG (max 2 Mo)</span>
               <input
                 type="file"

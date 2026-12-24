@@ -22,23 +22,23 @@ export const SHIPMENT_SHARE_SECTIONS = [
 export type ShipmentShareSection = (typeof SHIPMENT_SHARE_SECTIONS)[number];
 
 export const SHIPMENT_SHARE_SECTION_LABELS: Record<ShipmentShareSection, string> = {
-  overview: 'Overview',
-  events: 'Tracking events',
-  orders: 'Orders',
-  cargo: 'Cargo',
-  documents: 'Documents and BOL',
-  telemetry: 'Telemetry',
-  carrier: 'Carrier',
+  overview: 'Aperçu',
+  events: 'Événements de suivi',
+  orders: 'Commandes',
+  cargo: 'Marchandise',
+  documents: 'Documents et connaissement',
+  telemetry: 'Télémétrie',
+  carrier: 'Transporteur',
 };
 
 export const SHIPMENT_SHARE_SECTION_DESCRIPTIONS: Record<ShipmentShareSection, string> = {
-  overview: 'Reference, status, origin and destination, pickup and delivery dates',
-  events: 'Timeline of tracking events and the last known location',
-  orders: 'Order references and line items on the shipment',
-  cargo: 'Handling units, weights and dimensions',
-  documents: 'Bill of lading and any documents marked shareable',
-  telemetry: 'Temperature and sensor readings',
-  carrier: 'Carrier name and service level',
+  overview: 'Référence, statut, origine et destination, dates de chargement et de livraison',
+  events: 'Chronologie des événements de suivi et dernière position connue',
+  orders: 'Références des commandes et lignes d’articles du voyage',
+  cargo: 'Unités de manutention, poids et dimensions',
+  documents: 'Connaissement et documents marqués comme partageables',
+  telemetry: 'Relevés de température et des capteurs',
+  carrier: 'Nom du transporteur et mode de transport',
 };
 
 /** Sections that exist on the shipment page but can never be put on a share link. */

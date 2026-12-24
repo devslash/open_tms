@@ -32,10 +32,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 
 const DURATION_OPTIONS = [
-  { value: '7', label: '7 days' },
-  { value: '14', label: '14 days' },
-  { value: '30', label: '30 days' },
-  { value: '90', label: '90 days' },
+  { value: '7', label: '7 jours' },
+  { value: '14', label: '14 jours' },
+  { value: '30', label: '30 jours' },
+  { value: '90', label: '90 jours' },
 ];
 
 const DEFAULT_SECTIONS: ShipmentShareSection[] = ['overview', 'events'];
@@ -94,13 +94,13 @@ export function ShareShipmentDialog({
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Could not create the share link');
+        toast.error(json.error || 'Impossible de créer le lien de partage');
         return;
       }
       setIssued({ url: json.data.url, accessCode: json.data.accessCode });
       onIssued?.();
     } catch {
-      toast.error('Could not create the share link');
+      toast.error('Impossible de créer le lien de partage');
     } finally {
       setSubmitting(false);
     }
@@ -114,16 +114,17 @@ export function ShareShipmentDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Share this shipment</DialogTitle>
+              <DialogTitle>Partager ce voyage</DialogTitle>
               <DialogDescription>
-                Anyone with the link and the access code can see the sections you pick. Financials,
-                customs paperwork and internal activity are never shared.
+                Toute personne disposant du lien et du code d’accès peut voir les sections
+                sélectionnées. Les finances, les documents douaniers et l’activité interne ne sont
+                jamais partagés.
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-6">
               <div className="space-y-3">
-                <Label>What they can see</Label>
+                <Label>Ce que le destinataire peut voir</Label>
                 <div className="space-y-3">
                   {SHIPMENT_SHARE_SECTIONS.map((section) => (
                     <div key={section} className="flex items-start gap-3">
@@ -148,13 +149,13 @@ export function ShareShipmentDialog({
                   ))}
                 </div>
                 {sections.length === 0 && (
-                  <p className="text-xs text-destructive">Pick at least one section to share.</p>
+                  <p className="text-xs text-destructive">Sélectionnez au moins une section à partager.</p>
                 )}
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="share-duration">Link expires after</Label>
+                  <Label htmlFor="share-duration">Le lien expire après</Label>
                   <Select value={days} onValueChange={setDays}>
                     <SelectTrigger id="share-duration">
                       <SelectValue />
@@ -169,12 +170,12 @@ export function ShareShipmentDialog({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="share-label">Note (optional)</Label>
+                  <Label htmlFor="share-label">Note (facultatif)</Label>
                   <Input
                     id="share-label"
                     value={label}
                     maxLength={120}
-                    placeholder="Who it's for"
+                    placeholder="Pour qui"
                     onChange={(e) => setLabel(e.target.value)}
                   />
                 </div>
@@ -183,7 +184,7 @@ export function ShareShipmentDialog({
 
             <DialogFooter>
               <Button variant="outline" onClick={() => handleOpenChange(false)}>
-                Cancel
+                Annuler
               </Button>
               <Button onClick={handleSubmit} disabled={submitting || sections.length === 0}>
                 {submitting ? (
@@ -191,7 +192,7 @@ export function ShareShipmentDialog({
                 ) : (
                   <Link2 className="h-4 w-4" />
                 )}
-                Create link
+                Créer le lien
               </Button>
             </DialogFooter>
           </>
@@ -205,26 +206,26 @@ function IssuedLinkPanel({ issued, onDone }: { issued: IssuedLink; onDone: () =>
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Link ready</DialogTitle>
+        <DialogTitle>Lien prêt</DialogTitle>
         <DialogDescription>
-          Send the link and the access code separately. The code is shown here once and cannot be
-          looked up again.
+          Envoyez le lien et le code d’accès séparément. Le code n’est affiché qu’une seule fois et
+          ne peut pas être consulté à nouveau.
         </DialogDescription>
       </DialogHeader>
 
       <div className="space-y-4">
-        <CopyableField label="Link" value={issued.url} />
+        <CopyableField label="Lien" value={issued.url} />
         <Separator />
-        <CopyableField label="Access code" value={issued.accessCode} mono />
+        <CopyableField label="Code d’accès" value={issued.accessCode} mono />
         <p className="flex items-start gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          The recipient enters their email address with the code, and every attempt is recorded on
-          the shipment.
+          Le destinataire saisit son adresse e-mail avec le code, et chaque tentative est enregistrée
+          sur le voyage.
         </p>
       </div>
 
       <DialogFooter>
-        <Button onClick={onDone}>Done</Button>
+        <Button onClick={onDone}>Terminé</Button>
       </DialogFooter>
     </>
   );
@@ -239,7 +240,7 @@ function CopyableField({ label, value, mono }: { label: string; value: string; m
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error('Could not copy to the clipboard');
+      toast.error('Impossible de copier dans le presse-papiers');
     }
   };
 
@@ -248,7 +249,7 @@ function CopyableField({ label, value, mono }: { label: string; value: string; m
       <Label>{label}</Label>
       <div className="flex gap-2">
         <Input readOnly value={value} className={mono ? 'font-mono tracking-widest' : undefined} />
-        <Button variant="outline" size="icon" onClick={copy} aria-label={`Copy ${label}`}>
+        <Button variant="outline" size="icon" onClick={copy} aria-label={`Copier ${label}`}>
           {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
         </Button>
       </div>

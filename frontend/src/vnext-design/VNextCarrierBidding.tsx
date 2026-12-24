@@ -18,7 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
-import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer } from '../lib/leafletMap';
+import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap } from '../lib/leafletMap';
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' | 'muted';
 
@@ -138,7 +138,7 @@ export default function VNextCarrierBidding() {
   useEffect(() => {
     if (!mapRef.current || !selectedLane) return;
     if (mapInstance.current) {
-      mapInstance.current.remove();
+      disposeMap(mapInstance.current);
       mapInstance.current = null;
     }
 
@@ -174,7 +174,7 @@ export default function VNextCarrierBidding() {
     mapInstance.current = map;
     const stopSizing = mapRef.current ? keepMapSized(map, mapRef.current) : () => {};
 
-    return () => { stopSizing(); map.remove(); mapInstance.current = null; };
+    return () => { stopSizing(); disposeMap(map); mapInstance.current = null; };
   }, [selectedLane?.id]);
 
   if (loading) {

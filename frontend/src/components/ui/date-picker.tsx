@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { format, parse, isValid } from 'date-fns';
+import { fr } from 'date-fns/locale';
 import { CalendarIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -101,8 +102,8 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
     };
 
     const displayText = selectedDate
-      ? format(selectedDate, FORMATS[type].display)
-      : (placeholder ?? (type === 'datetime-local' ? 'Pick a date & time' : 'Pick a date'));
+      ? format(selectedDate, FORMATS[type].display, { locale: fr })
+      : (placeholder ?? (type === 'datetime-local' ? 'Choisir une date et une heure' : 'Choisir une date'));
 
     const disabledMatcher = React.useMemo(() => {
       const matchers: Array<(d: Date) => boolean> = [];
@@ -142,6 +143,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
         <PopoverContent className="w-auto p-0" align="start">
           <Calendar
             mode="single"
+            locale={fr}
             selected={selectedDate}
             onSelect={handleSelect}
             defaultMonth={selectedDate}
@@ -151,7 +153,7 @@ const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
           {type === 'datetime-local' && (
             <div className="flex items-center gap-2 border-t border-border p-3">
               <label className="text-xs font-medium text-muted-foreground" htmlFor={`${id ?? 'dp'}-time`}>
-                Time
+                Heure
               </label>
               <input
                 id={`${id ?? 'dp'}-time`}

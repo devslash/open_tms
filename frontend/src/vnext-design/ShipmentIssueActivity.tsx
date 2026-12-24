@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, AlertTriangle, Lock } from 'lucide-react';
 import { API_URL } from '../api';
+import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 // ─── Types ───────────────────────────────────────────────────────────────
@@ -33,19 +34,38 @@ const PRIORITY_FILL: Record<string, string> = {
   critical: 'fill-destructive',
 };
 const PRIORITY_ORDER = ['low', 'medium', 'high', 'critical'];
-const PRIORITY_CHIP: Record<string, string> = {
-  low: 'vn-chip-secondary',
-  medium: 'vn-chip-info',
-  high: 'vn-chip-warning',
-  critical: 'vn-chip-error',
+const PRIORITY_LABELS: Record<string, string> = {
+  low: 'Faible',
+  medium: 'Moyenne',
+  high: 'Élevée',
+  critical: 'Critique',
+};
+// Priority → theme background class (for inline timeline bars).
+const PRIORITY_BAR: Record<string, string> = {
+  low: 'bg-muted-foreground',
+  medium: 'bg-info',
+  high: 'bg-warning',
+  critical: 'bg-destructive',
+};
+const PRIORITY_BADGE: Record<string, 'muted' | 'info' | 'warning' | 'destructive'> = {
+  low: 'muted',
+  medium: 'info',
+  high: 'warning',
+  critical: 'destructive',
+};
+const ISSUE_STATUS_LABELS: Record<string, string> = {
+  open: 'Ouvert',
+  in_progress: 'En cours',
+  resolved: 'Résolu',
+  closed: 'Clôturé',
 };
 
 function bucketLabel(t: number, spanMs: number): string {
   const d = new Date(t);
   if (spanMs <= 48 * 60 * 60 * 1000) {
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   }
-  return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' });
 }
 
 // ─── Signals-over-time bar chart ───────────────────────────────────────────
@@ -75,7 +95,7 @@ function SignalsBarChart({ signals }: { signals: Signal[] }) {
   }, [signals]);
 
   if (!chart) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">No exception signals recorded yet.</p>;
+    return <p className="py-6 text-center text-sm text-muted-foreground">Aucun signal d’exception enregistré pour le moment.</p>;
   }
 
   const w = 640, h = 200, padL = 28, padR = 12, padT = 12, padB = 28;
@@ -109,7 +129,7 @@ function SignalsBarChart({ signals }: { signals: Signal[] }) {
               yCursor -= segH;
               return (
                 <rect key={p} x={xFor(i) - bw / 2} y={yCursor} width={bw} height={segH} className={PRIORITY_FILL[p]}>
-                  <title>{`${bucketLabel(b.t, span)}: ${c} ${p}`}</title>
+                  <title>{`${bucketLabel(b.t, span)} : ${c} ${PRIORITY_LABELS[p] || p}`}</title>
                 </rect>
               );
             })}
@@ -139,7 +159,7 @@ function IssuesTimeline({ issues }: { issues: IssueRow[] }) {
   }, [issues]);
 
   if (!span) {
-    return <p className="py-6 text-center text-sm text-muted-foreground">No issues raised for this shipment.</p>;
+    return <p className="py-6 text-center text-sm text-muted-foreground">Aucun incident ouvert pour ce voyage.</p>;
   }
 
   const total = span.max - span.min || 1;
@@ -159,33 +179,24 @@ function IssuesTimeline({ issues }: { issues: IssueRow[] }) {
             </div>
             <div className="relative h-4 flex-1 rounded bg-muted/30">
               <div
-                className="absolute top-0 h-4 rounded"
+                className={`absolute top-0 h-4 rounded ${PRIORITY_BAR[issue.priority] || 'bg-info'}`}
                 style={{
                   left: `${left}%`,
                   width: `${Math.min(width, 100 - left)}%`,
-                  background: `var(--${priorityVar(issue.priority)})`,
                   opacity: openEnded ? 0.9 : 0.55,
                 }}
-                title={`${issue.priority} · ${issue.status}${openEnded ? ' (open)' : ''}`}
+                title={`${PRIORITY_LABELS[issue.priority] || issue.priority} · ${ISSUE_STATUS_LABELS[issue.status] || issue.status}${openEnded ? ' (en cours)' : ''}`}
               />
             </div>
-            <span className={`vn-chip ${PRIORITY_CHIP[issue.priority] || 'vn-chip-secondary'} shrink-0`}>{issue.status}</span>
-            {issue.latched && <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label="Latched" />}
+            <Badge variant={PRIORITY_BADGE[issue.priority] || 'muted'} className="shrink-0">
+              {ISSUE_STATUS_LABELS[issue.status] || issue.status}
+            </Badge>
+            {issue.latched && <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label="Verrouillé" />}
           </div>
         );
       })}
     </div>
   );
-}
-
-// Priority → CSS custom property (for inline timeline bars).
-function priorityVar(p: string): string {
-  switch (p) {
-    case 'critical': return 'color-error';
-    case 'high': return 'color-warning';
-    case 'low': return 'muted-foreground';
-    default: return 'color-info';
-  }
 }
 
 // ─── Container ─────────────────────────────────────────────────────────────
@@ -206,12 +217,12 @@ export default function ShipmentIssueActivity({ shipmentId }: { shipmentId: stri
         setSignals(json.data?.signals || []);
         setIssues(json.data?.issues || []);
       })
-      .catch(() => alive && setError('Failed to load issue activity'))
+      .catch(() => alive && setError('Échec du chargement de l’activité'))
       .finally(() => alive && setLoading(false));
     return () => { alive = false; };
   }, [shipmentId]);
 
-  if (loading) return <p className="py-8 text-center text-sm text-muted-foreground">Loading activity…</p>;
+  if (loading) return <p className="py-8 text-center text-sm text-muted-foreground">Chargement de l’activité…</p>;
   if (error) {
     return (
       <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
@@ -225,9 +236,9 @@ export default function ShipmentIssueActivity({ shipmentId }: { shipmentId: stri
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Activity className="h-4 w-4 text-primary" /> Exception signals over time
+            <Activity className="h-4 w-4 text-primary" /> Signaux d’exception dans le temps
           </CardTitle>
-          <span className="text-xs text-muted-foreground">{signals.length} signal{signals.length === 1 ? '' : 's'}</span>
+          <span className="text-xs text-muted-foreground">{signals.length} {signals.length === 1 ? 'signal' : 'signaux'}</span>
         </CardHeader>
         <CardContent>
           <SignalsBarChart signals={signals} />
@@ -235,7 +246,7 @@ export default function ShipmentIssueActivity({ shipmentId }: { shipmentId: stri
             {PRIORITY_ORDER.map(p => (
               <span key={p} className="flex items-center gap-1">
                 <svg width="10" height="10"><rect width="10" height="10" className={PRIORITY_FILL[p]} /></svg>
-                {p}
+                {PRIORITY_LABELS[p] || p}
               </span>
             ))}
           </div>
@@ -245,9 +256,9 @@ export default function ShipmentIssueActivity({ shipmentId }: { shipmentId: stri
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <CardTitle className="flex items-center gap-2 text-base">
-            <AlertTriangle className="h-4 w-4 text-primary" /> Issues over time
+            <AlertTriangle className="h-4 w-4 text-primary" /> Incidents dans le temps
           </CardTitle>
-          <span className="text-xs text-muted-foreground">{issues.length} issue{issues.length === 1 ? '' : 's'}</span>
+          <span className="text-xs text-muted-foreground">{issues.length} incident{issues.length === 1 ? '' : 's'}</span>
         </CardHeader>
         <CardContent>
           <IssuesTimeline issues={issues} />
