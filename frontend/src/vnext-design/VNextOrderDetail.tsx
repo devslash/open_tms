@@ -837,9 +837,9 @@ export default function VNextOrderDetail() {
             <span className="inline-block h-2 w-2 rounded-full bg-destructive" />
           </div>
           <span className="text-xs text-muted-foreground">
-            {order.requestedPickupDate && `Requested pickup ${formatDate(order.requestedPickupDate)}`}
+            {order.requestedPickupDate && `Ramassage demandé ${formatDate(order.requestedPickupDate)}`}
             {order.requestedPickupDate && order.requestedDeliveryDate && ' · '}
-            {order.requestedDeliveryDate && `Requested delivery ${formatDate(order.requestedDeliveryDate)}`}
+            {order.requestedDeliveryDate && `Livraison demandée ${formatDate(order.requestedDeliveryDate)}`}
           </span>
         </div>
       </Card>
@@ -857,23 +857,23 @@ export default function VNextOrderDetail() {
           <div className="grid gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>Order information</CardTitle>
+                <CardTitle>Informations sur la commande</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <InfoItem label="Customer">{order.customer?.name || '-'}</InfoItem>
-                  <InfoItem label="PO number">{order.poNumber || '-'}</InfoItem>
-                  <InfoItem label="Service level">{order.serviceLevel || '-'}</InfoItem>
-                  <InfoItem label="Import source">{order.importSource || '-'}</InfoItem>
-                  <InfoItem label="Requirements">
+                  <InfoItem label="Client">{order.customer?.name || '-'}</InfoItem>
+                  <InfoItem label="Numéro de PO">{order.poNumber || '-'}</InfoItem>
+                  <InfoItem label="Niveau de service">{order.serviceLevel || '-'}</InfoItem>
+                  <InfoItem label="Source d'importation">{order.importSource || '-'}</InfoItem>
+                  <InfoItem label="Exigences">
                     <div className="flex flex-wrap gap-1">
                       {order.temperatureControl && <Badge variant="muted">Temp control</Badge>}
                       {order.requiresHazmat && <Badge variant="warning">Hazmat</Badge>}
                       {!order.temperatureControl && !order.requiresHazmat && '-'}
                     </div>
                   </InfoItem>
-                  <InfoItem label="Created">{formatDateTime(order.createdAt)}</InfoItem>
-                  <InfoItem label="Updated">{formatDateTime(order.updatedAt)}</InfoItem>
+                  <InfoItem label="Créé">{formatDateTime(order.createdAt)}</InfoItem>
+                  <InfoItem label="Mis à jour">{formatDateTime(order.updatedAt)}</InfoItem>
                 </div>
               </CardContent>
             </Card>
@@ -905,8 +905,8 @@ export default function VNextOrderDetail() {
                   </div>
                   <Separator />
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <InfoItem label="Requested pickup">{formatDate(order.requestedPickupDate)}</InfoItem>
-                    <InfoItem label="Requested delivery">{formatDate(order.requestedDeliveryDate)}</InfoItem>
+                    <InfoItem label="Ramassage demandé">{formatDate(order.requestedPickupDate)}</InfoItem>
+                    <InfoItem label="Livraison demandée">{formatDate(order.requestedDeliveryDate)}</InfoItem>
                   </div>
                 </div>
               </CardContent>
@@ -918,18 +918,18 @@ export default function VNextOrderDetail() {
           {(order.specialInstructions || order.notes) && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Order notes</CardTitle>
+                <CardTitle className="text-base">Remarques de la commande</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {order.specialInstructions && (
                   <div>
-                    <div className="text-xs font-semibold text-muted-foreground">Special instructions</div>
+                    <div className="text-xs font-semibold text-muted-foreground">Instructions spéciales</div>
                     <p className="mt-1 text-sm">{order.specialInstructions}</p>
                   </div>
                 )}
                 {order.notes && (
                   <div>
-                    <div className="text-xs font-semibold text-muted-foreground">Notes</div>
+                    <div className="text-xs font-semibold text-muted-foreground">Remarques</div>
                     <p className="mt-1 text-sm">{order.notes}</p>
                   </div>
                 )}
@@ -942,7 +942,7 @@ export default function VNextOrderDetail() {
         <TabsContent value="line-items" className="mt-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Line items</CardTitle>
+              <CardTitle>Articles</CardTitle>
               <span className="text-sm text-muted-foreground">{order.lineItems?.length || 0} items</span>
             </CardHeader>
             <CardContent className="p-0">
@@ -954,9 +954,9 @@ export default function VNextOrderDetail() {
                       <TableRow>
                         <TableHead>SKU</TableHead>
                         <TableHead>Description</TableHead>
-                        <TableHead>Qty</TableHead>
+                        <TableHead>Qté</TableHead>
                         <TableHead>UoM</TableHead>
-                        <TableHead>Weight</TableHead>
+                        <TableHead>Poids</TableHead>
                         <TableHead>Dims</TableHead>
                         <TableHead>Class</TableHead>
                         <TableHead>NMFC</TableHead>
@@ -992,7 +992,7 @@ export default function VNextOrderDetail() {
                             <TableHead>UN</TableHead>
                             <TableHead>Class</TableHead>
                             <TableHead>PG</TableHead>
-                            <TableHead>Proper shipping name</TableHead>
+                            <TableHead>Nom d'expédition correct</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1012,13 +1012,13 @@ export default function VNextOrderDetail() {
 
                   {order.lineItems.some((li) => li.hsCode || li.countryOfOrigin) && (
                     <div className="m-4 rounded-md border border-border p-3">
-                      <div className="mb-2 text-xs font-semibold uppercase tracking-wide">Customs</div>
+                      <div className="mb-2 text-xs font-semibold uppercase tracking-wide">Douanes</div>
                       <Table>
                         <TableHeader>
                           <TableRow>
                             <TableHead>SKU</TableHead>
-                            <TableHead>HS code</TableHead>
-                            <TableHead>Country of origin</TableHead>
+                            <TableHead>Code SH</TableHead>
+                            <TableHead>Pays d'origine</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1060,7 +1060,7 @@ export default function VNextOrderDetail() {
                 </>
               ) : (
                 <div className="px-6 py-12 text-center text-sm text-muted-foreground">
-                  No line items
+                  Aucun article
                 </div>
               )}
             </CardContent>
@@ -1070,12 +1070,12 @@ export default function VNextOrderDetail() {
         <TabsContent value="handling-units" className="mt-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Handling units</CardTitle>
+              <CardTitle>Unités de manutention</CardTitle>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground">{order.trackableUnits?.length ?? 0} units</span>
                 <Button variant="outline" size="sm" onClick={() => setEditingUnits(s => !s)}>
                   <Boxes className="h-4 w-4" />
-                  {editingUnits ? 'Done editing' : 'Edit handling units'}
+                  {editingUnits ? 'Terminer la modification' : 'Modifier les unités de manutention'}
                 </Button>
               </div>
             </CardHeader>
@@ -1111,10 +1111,10 @@ export default function VNextOrderDetail() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Identifier</TableHead>
+                      <TableHead>Identifiant</TableHead>
                       <TableHead>Type</TableHead>
-                      <TableHead>Packaging</TableHead>
-                      <TableHead>Line items</TableHead>
+                      <TableHead>Emballage</TableHead>
+                      <TableHead>Articles</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -1130,7 +1130,7 @@ export default function VNextOrderDetail() {
                 </Table>
               ) : (
                 <div className="p-6 text-sm text-muted-foreground">
-                  No handling units yet. Click "Edit handling units" to build them.
+                  Aucune unité de manutention pour le moment. Cliquez sur "Modifier les unités de manutention" pour les créer.
                 </div>
               )}
             </CardContent>
@@ -1140,8 +1140,8 @@ export default function VNextOrderDetail() {
         <TabsContent value="shipments" className="mt-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Shipments</CardTitle>
-              <span className="text-sm text-muted-foreground">{order.orderShipments?.length || 0} shipments</span>
+              <CardTitle>Expéditions</CardTitle>
+              <span className="text-sm text-muted-foreground">{order.orderShipments?.length || 0} expéditions</span>
             </CardHeader>
             <CardContent className="p-0">
               <Separator />
@@ -1149,8 +1149,8 @@ export default function VNextOrderDetail() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Reference</TableHead>
-                      <TableHead>Status</TableHead>
+                      <TableHead>éférence</TableHead>
+                      <TableHead>Statut</TableHead>
                       <TableHead className="w-[120px]"></TableHead>
                     </TableRow>
                   </TableHeader>
@@ -1165,7 +1165,7 @@ export default function VNextOrderDetail() {
                           <Button asChild variant="ghost" size="sm">
                             <Link to={`/shipments/${os.shipment.id}`}>
                               <ExternalLink className="h-4 w-4" />
-                              View
+                              Voir
                             </Link>
                           </Button>
                         </TableCell>
@@ -1175,7 +1175,7 @@ export default function VNextOrderDetail() {
                 </Table>
               ) : (
                 <div className="px-6 py-12 text-center text-sm text-muted-foreground">
-                  No shipments linked
+                  Aucune expédition liée
                 </div>
               )}
             </CardContent>
@@ -1206,7 +1206,7 @@ export default function VNextOrderDetail() {
             <Card>
               <CardContent className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
                 <CircleAlert className="h-10 w-10 opacity-40" />
-                <p className="text-sm">No issues on this order.</p>
+                <p className="text-sm">Aucun problème sur cette commande.</p>
               </CardContent>
             </Card>
           )}
@@ -1238,7 +1238,7 @@ export default function VNextOrderDetail() {
                   ))}
                 </ol>
               ) : (
-                <p className="py-8 text-center text-sm text-muted-foreground">No activity recorded yet</p>
+                <p className="py-8 text-center text-sm text-muted-foreground">Aucune activité enregistrée pour le moment</p>
               )}
             </CardContent>
           </Card>

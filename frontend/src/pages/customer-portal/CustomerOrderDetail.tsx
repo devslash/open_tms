@@ -130,20 +130,20 @@ export default function CustomerOrderDetail() {
         {order.archived && (
           <Badge variant="muted" className="gap-1">
             <Archive className="h-3 w-3" />
-            Archived
+            Archivé
           </Badge>
         )}
         {canArchive && (
           <Button variant="outline" size="sm" className="ml-auto" onClick={handleArchive} disabled={archiving}>
             {archiving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Archive className="h-4 w-4" />}
-            {archiving ? 'Archiving...' : 'Archive'}
+            {archiving ? 'Archivage...' : 'Archiver'}
           </Button>
         )}
       </div>
 
       {order.archived && (
         <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-          This order is archived{order.archivedAt ? ` (${new Date(order.archivedAt).toLocaleDateString()})` : ''} and no longer appears in your active orders list. It remains accessible by its order number.
+          Cette commande est archivée{order.archivedAt ? ` (${new Date(order.archivedAt).toLocaleDateString()})` : ''} et n'apparaît plus dans votre liste de commandes actives. Elle reste accessible par son numéro de commande.
         </div>
       )}
 
@@ -188,40 +188,40 @@ export default function CustomerOrderDetail() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Details</CardTitle>
+          <CardTitle>Détails</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <div className="text-xs text-muted-foreground">PO number</div>
+              <div className="text-xs text-muted-foreground">Numéro de commande</div>
               <div className="font-semibold">{order.poNumber || '-'}</div>
             </div>
             <div>
-              <div className="text-xs text-muted-foreground">Service level</div>
+              <div className="text-xs text-muted-foreground">Niveau de service</div>
               <div className="font-semibold">{order.serviceLevel || '-'}</div>
             </div>
             <div>
-              <div className="text-xs text-muted-foreground">Temperature</div>
+              <div className="text-xs text-muted-foreground">Température</div>
               <div className="font-semibold">{order.temperatureControl || '-'}</div>
             </div>
             <div>
-              <div className="text-xs text-muted-foreground">Hazmat</div>
-              <div className="font-semibold">{order.requiresHazmat ? 'Yes' : 'No'}</div>
+              <div className="text-xs text-muted-foreground">Matières dangereuses</div>
+              <div className="font-semibold">{order.requiresHazmat ? 'Oui' : 'Non'}</div>
             </div>
             <div>
-              <div className="text-xs text-muted-foreground">Order date</div>
+              <div className="text-xs text-muted-foreground">Date de commande</div>
               <div className="font-semibold">{formatDate(order.orderDate)}</div>
             </div>
             <div>
-              <div className="text-xs text-muted-foreground">Requested pickup</div>
+              <div className="text-xs text-muted-foreground">Ramassage demandé</div>
               <div className="font-semibold">{formatDate(order.requestedPickupDate)}</div>
             </div>
             <div>
-              <div className="text-xs text-muted-foreground">Requested delivery</div>
+              <div className="text-xs text-muted-foreground">Livraison demandée</div>
               <div className="font-semibold">{formatDate(order.requestedDeliveryDate)}</div>
             </div>
             <div>
-              <div className="text-xs text-muted-foreground">Delivered at</div>
+              <div className="text-xs text-muted-foreground">Livré à</div>
               <div className="font-semibold">{order.deliveredAt ? new Date(order.deliveredAt).toLocaleString() : '-'}</div>
             </div>
           </div>
@@ -229,13 +229,13 @@ export default function CustomerOrderDetail() {
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {order.specialInstructions && (
                 <div>
-                  <div className="text-xs text-muted-foreground">Special instructions</div>
+                  <div className="text-xs text-muted-foreground">Instructions spéciales</div>
                   <div className="text-sm">{order.specialInstructions}</div>
                 </div>
               )}
               {order.notes && (
                 <div>
-                  <div className="text-xs text-muted-foreground">Notes</div>
+                  <div className="text-xs text-muted-foreground">Remarques</div>
                   <div className="text-sm">{order.notes}</div>
                 </div>
               )}
@@ -247,7 +247,7 @@ export default function CustomerOrderDetail() {
       {order.lineItems && order.lineItems.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Line items</CardTitle>
+            <CardTitle>Articles</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <Table>
@@ -255,12 +255,12 @@ export default function CustomerOrderDetail() {
                 <TableRow>
                   <TableHead>SKU</TableHead>
                   <TableHead>Description</TableHead>
-                  <TableHead className="text-right">Qty</TableHead>
+                  <TableHead className="text-right">Qté</TableHead>
                   <TableHead>UoM</TableHead>
-                  <TableHead className="text-right">Weight</TableHead>
+                  <TableHead className="text-right">Poids</TableHead>
                   <TableHead>Dims</TableHead>
-                  <TableHead>Class</TableHead>
-                  <TableHead className="text-right">Unit price</TableHead>
+                  <TableHead>Classe</TableHead>
+                  <TableHead className="text-right">Prix unitaire</TableHead>
                   <TableHead className="text-right">Total</TableHead>
                 </TableRow>
               </TableHeader>
@@ -289,15 +289,15 @@ export default function CustomerOrderDetail() {
 
             {order.lineItems.some((li: any) => li.hazmat) && (
               <div className="rounded-md border border-warning/40 bg-warning/10 p-3">
-                <div className="mb-2 text-sm font-semibold">Hazardous materials</div>
+                <div className="mb-2 text-sm font-semibold">Matières dangereuses</div>
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>SKU</TableHead>
-                      <TableHead>UN number</TableHead>
-                      <TableHead>Class</TableHead>
-                      <TableHead>Packing group</TableHead>
-                      <TableHead>Proper shipping name</TableHead>
+                      <TableHead>Numéro UN</TableHead>
+                      <TableHead>Classe</TableHead>
+                      <TableHead>Groupe d'emballage</TableHead>
+                      <TableHead>Nom d'expédition approprié</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -317,13 +317,13 @@ export default function CustomerOrderDetail() {
 
             {order.lineItems.some((li: any) => li.hsCode || li.countryOfOrigin) && (
               <div className="rounded-md border border-border p-3">
-                <div className="mb-2 text-sm font-semibold">Customs</div>
+                <div className="mb-2 text-sm font-semibold">Douanes</div>
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead>SKU</TableHead>
-                      <TableHead>HS code</TableHead>
-                      <TableHead>Country of origin</TableHead>
+                      <TableHead>Code SH</TableHead>
+                      <TableHead>Pays d'origine</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -341,7 +341,7 @@ export default function CustomerOrderDetail() {
 
             {order.lineItems.some((li: any) => li.tempMinC != null || li.tempMaxC != null) && (
               <div className="rounded-md border border-info/40 bg-info/10 p-3">
-                <div className="mb-2 text-sm font-semibold">Temperature requirements</div>
+                <div className="mb-2 text-sm font-semibold">Exigences de température</div>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -368,11 +368,11 @@ export default function CustomerOrderDetail() {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Handling units</CardTitle>
+          <CardTitle>Unités de manutention</CardTitle>
           {!order.archived && (
             <Button variant="outline" size="sm" onClick={() => setEditingUnits(e => !e)}>
               <Boxes className="h-4 w-4" />
-              {editingUnits ? 'Done editing' : 'Edit handling units'}
+              {editingUnits ? 'Terminer la modification' : 'Modifier les unités de manutention'}
             </Button>
           )}
         </CardHeader>
@@ -406,11 +406,11 @@ export default function CustomerOrderDetail() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Identifier</TableHead>
+                  <TableHead>Identifiant</TableHead>
                   <TableHead>Type</TableHead>
-                  <TableHead>Packaging</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Weight</TableHead>
+                  <TableHead>Emballage</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead className="text-right">Poids</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -430,7 +430,7 @@ export default function CustomerOrderDetail() {
               </TableBody>
             </Table>
           ) : (
-            <div className="text-sm text-muted-foreground">No handling units yet. Click "Edit handling units" to build them.</div>
+            <div className="text-sm text-muted-foreground">Pas encore d'unités de manutention. Cliquez sur "Modifier les unités de manutention" pour les créer.</div>
           )}
         </CardContent>
       </Card>
