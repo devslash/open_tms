@@ -55,6 +55,13 @@ export function MapProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     async function init() {
+      // The maps settings endpoint is tenant-scoped and requires the main TMS JWT.
+      // Unauthenticated surfaces (login, portals, shared links) use OSM directly.
+      if (!localStorage.getItem('auth_token')) {
+        setProvider('osm');
+        setIsLoaded(true);
+        return;
+      }
       try {
         const res = await fetch(`${API_URL}/api/v1/maps/api-key`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);

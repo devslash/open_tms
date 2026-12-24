@@ -12,6 +12,9 @@ import { CommandBus } from '../../commands/CommandBus.js';
 import type { CommandHandlerDeps } from '../moduleRegistration.js';
 import { ShipmentTypesRepository } from '../../repositories/ShipmentTypesRepository.js';
 import { FleetRepository } from '../../repositories/FleetRepository.js';
+import { ChatRepository } from '../../repositories/ChatRepository.js';
+import { StartConversationCommandHandler } from '../../commands/chat/StartConversationCommand.js';
+import { SendChatMessageCommandHandler } from '../../commands/chat/SendChatMessageCommand.js';
 import {
   CreateTrailerCommandHandler,
   UpdateTrailerCommandHandler,
@@ -279,6 +282,10 @@ export function registerTmsDependencies(prisma: PrismaClient): void {
 
   container.singleton(TOKENS.IFleetRepository).toFactory(() => {
     return new FleetRepository(container.resolve(TOKENS.PrismaClient));
+  });
+
+  container.singleton(TOKENS.IChatRepository).toFactory(() => {
+    return new ChatRepository(container.resolve(TOKENS.PrismaClient));
   });
 
   container.singleton(TOKENS.ILanesRepository).toFactory(() => {
@@ -641,6 +648,11 @@ export function registerTmsDependencies(prisma: PrismaClient): void {
 
 export function registerTmsCommandHandlers(bus: CommandBus, deps: CommandHandlerDeps): void {
   const { prisma, eventBus, queue } = deps;
+
+  // Chat / WhatsApp commands
+  bus.register(new StartConversationCommandHandler(prisma, eventBus));
+  bus.register(new SendChatMessageCommandHandler(prisma, eventBus, queue));
+
   // Order commands
   bus.register(new CreateOrderCommandHandler(prisma, eventBus));
   bus.register(new UpdateOrderCommandHandler(prisma, eventBus));

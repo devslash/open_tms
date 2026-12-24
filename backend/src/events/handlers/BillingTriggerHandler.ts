@@ -8,6 +8,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
+import { clampPaymentTermsDays, computeInvoiceDueDate } from '../../services/customerPaymentTerms.js';
 import { DomainEvent } from '../DomainEvent.js';
 import { IEventHandler } from '../IEventHandler.js';
 import { EVENT_TYPES } from '../eventTypes.js';
@@ -113,8 +114,8 @@ export class BillingTriggerHandler implements IEventHandler {
         const seq = latest ? parseInt(latest.invoiceNumber.slice(prefix.length), 10) + 1 : 1;
         const invoiceNumber = `${prefix}${String(seq).padStart(4, '0')}`;
 
-        const dueDate = new Date();
-        dueDate.setDate(dueDate.getDate() + shipment.customer.paymentTermsDays);
+        const paymentTermsDays = clampPaymentTermsDays(shipment.customer.paymentTermsDays);
+        const dueDate = computeInvoiceDueDate(new Date(), paymentTermsDays);
 
         await this.prisma.invoice.create({
           data: {
@@ -128,7 +129,7 @@ export class BillingTriggerHandler implements IEventHandler {
             paidCents: 0,
             balanceCents: subtotalCents,
             currency,
-            paymentTermsDays: shipment.customer.paymentTermsDays,
+            paymentTermsDays,
             issueDate: today,
             dueDate,
             createdBy: 'system',

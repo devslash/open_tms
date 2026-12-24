@@ -19,6 +19,27 @@ function MapConsumer() {
 describe('MapProvider', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    // The maps API key endpoint is tenant-scoped and requires the main TMS JWT.
+    localStorage.setItem('auth_token', 'test-token');
+  });
+
+  it('uses OSM without calling the tenant API when no session exists', async () => {
+    localStorage.removeItem('auth_token');
+    (global.fetch as jest.Mock).mockClear();
+
+    await act(async () => {
+      render(
+        <MapProvider>
+          <MapConsumer />
+        </MapProvider>
+      );
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('provider')).toHaveTextContent('osm');
+      expect(screen.getByTestId('is-loaded')).toHaveTextContent('true');
+    });
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 
   it('renders children', async () => {

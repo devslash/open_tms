@@ -82,6 +82,7 @@ export const PATH_RULES: readonly PathRule[] = [
   { pattern: /(?:^|\/)rma[\/.]|Rma[A-Z.]/, module: 'tms', note: 'an RMA is a customer returns authorisation raised over EDI 180 or the portal' },
   { pattern: /^(services|routes)\/returnLabel/i, module: 'tms' },
   { pattern: /^routes\/carrierTrackingWebhook\.ts$/, module: 'tms', note: 'carrier tracking callbacks; the generic webhook surface is core' },
+  { pattern: /^routes\/chatWebhook\.ts$/, module: 'tms', note: 'inbound WhatsApp gateway callbacks; the generic webhook surface is core' },
 
   // --- core domain: tenancy, identity, and the cross-cutting surfaces every module needs ---
   { pattern: /^(routes|commands|services|repositories|events\/handlers)\/.*(organization|internalUser|role|permission|apiKey|theme|customField|globalSearch|metrics|queueMonitoring|notification|email|comment|attachment|seed)/i, module: 'core' },

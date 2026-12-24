@@ -3,6 +3,7 @@ import { PgBossEventBus } from '../../events/PgBossEventBus.js';
 import { EVENT_TYPES } from '../../events/eventTypes.js';
 import { BaseCommandHandler, TransactionClient, EmitFn } from '../BaseCommandHandler.js';
 import { Command } from '../types.js';
+import { clampPaymentTermsDays } from '../../services/customerPaymentTerms.js';
 
 export const UPDATE_CUSTOMER = 'customer.update';
 
@@ -40,11 +41,14 @@ export class UpdateCustomerCommandHandler extends BaseCommandHandler<UpdateCusto
     emit: EmitFn
   ): Promise<{ id: string }> {
     const { id, data } = command.payload;
-    const { taxCertificateValidUntil, ...rest } = data;
+    const { taxCertificateValidUntil, paymentTermsDays, ...rest } = data;
     const updated = await tx.customer.update({
       where: { id, orgId: command.orgId },
       data: {
         ...rest,
+        ...(paymentTermsDays !== undefined && {
+          paymentTermsDays: clampPaymentTermsDays(paymentTermsDays),
+        }),
         ...(taxCertificateValidUntil !== undefined && {
           taxCertificateValidUntil: taxCertificateValidUntil ? new Date(taxCertificateValidUntil) : null,
         }),

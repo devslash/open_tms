@@ -33,7 +33,7 @@ export async function notificationRoutes(server: FastifyInstance) {
             data: {
               type: 'object',
               properties: {
-                notifications: { type: 'array', items: { type: 'object' } },
+                notifications: { type: 'array', items: { type: 'object', additionalProperties: true } },
                 total: { type: 'integer' },
                 unreadCount: { type: 'integer' },
               },

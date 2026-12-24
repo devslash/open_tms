@@ -20,7 +20,14 @@ const MAIN_TMS_TOKEN_KEY = 'auth_token';
 const MAIN_TMS_USER_KEY = 'auth_user';
 
 function isApiRequest(url: string): boolean {
-  return url.startsWith(API_URL);
+  if (API_URL) return url.startsWith(API_URL);
+  if (url.startsWith('/api/')) return true;
+  try {
+    const parsed = new URL(url, window.location.origin);
+    return parsed.origin === window.location.origin && parsed.pathname.startsWith('/api/');
+  } catch {
+    return false;
+  }
 }
 
 function requestAlreadyHasAuth(init: RequestInit | undefined, input: RequestInfo | URL): boolean {
@@ -46,16 +53,13 @@ function isAuthPublicRoute(url: string): boolean {
   // Share routes carry their own viewer session token when they have one, and a 401 there
   // means the access code was wrong, not that the operator's session expired.
   //
-  // maps/api-key is fetched unconditionally by MapProvider, which wraps every surface, the
-  // main app and every portal, regardless of which (if any) session is logged in. MapProvider already falls back to OSM gracefully
-  // on any failure, so a 401 here (no main-app session yet) must not force a redirect to
-  // the admin /login screen out from under an unrelated, unauthenticated surface.
+  // Note: maps/api-key is NOT public - MapProvider only calls it when a main TMS token
+  // exists, and the backend needs the token to resolve the caller's organization.
   return (
     url.includes('/api/v1/auth/login') ||
     url.includes('/api/v1/auth/forgot-password') ||
     url.includes('/api/v1/theme') ||
-    url.includes('/api/v1/share/') ||
-    url.includes('/api/v1/maps/api-key')
+    url.includes('/api/v1/share/')
   );
 }
 

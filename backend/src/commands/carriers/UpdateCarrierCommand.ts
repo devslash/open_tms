@@ -3,6 +3,7 @@ import { PgBossEventBus } from '../../events/PgBossEventBus.js';
 import { EVENT_TYPES } from '../../events/eventTypes.js';
 import { BaseCommandHandler, TransactionClient, EmitFn } from '../BaseCommandHandler.js';
 import { Command } from '../types.js';
+import { clampPaymentTermsDays } from '../../services/customerPaymentTerms.js';
 
 export interface UpdateCarrierPayload {
   id: string;
@@ -24,7 +25,10 @@ export class UpdateCarrierCommandHandler extends BaseCommandHandler<UpdateCarrie
     emit: EmitFn
   ): Promise<{ id: string }> {
     const { id, data } = command.payload;
-    const updated = await tx.carrier.update({ where: { id, orgId: command.orgId }, data: data as any });
+    const normalizedData: Record<string, unknown> = data.paymentTermsDays !== undefined
+      ? { ...data, paymentTermsDays: clampPaymentTermsDays(data.paymentTermsDays as number) }
+      : data;
+    const updated = await tx.carrier.update({ where: { id, orgId: command.orgId }, data: normalizedData as any });
 
     emit(this.createEvent(command, {
       type: EVENT_TYPES.CARRIER_UPDATED,

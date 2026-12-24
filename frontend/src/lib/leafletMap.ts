@@ -76,7 +76,11 @@ export function keepMapSized(map: LeafletMap, container: HTMLElement): () => voi
  *
  * Attribution is required by the OSM licence. Do not remove it.
  */
-const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+// In dev (including VS Code / ngrok tunnels) route tiles through Vite's same-origin
+// proxy so tunnelled domains are not rejected by OpenStreetMap's tile policy.
+const OSM_TILE_URL = import.meta.env.DEV
+  ? '/map-tiles/{z}/{x}/{y}.png'
+  : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 export function createBaseTileLayer(): L.TileLayer {

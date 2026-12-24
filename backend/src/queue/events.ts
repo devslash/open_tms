@@ -3,6 +3,7 @@ export const QUEUES = {
   OUTBOUND_TRACKING: 'outbound.tracking',
   INBOUND_WEBHOOK: 'inbound.webhook',
   DOCUMENT_GENERATION: 'document.generation',
+  CHAT_OUTBOUND: 'chat.outbound',
 } as const;
 
 export type DocumentGenerationKind = 'bol' | 'labels' | 'customs' | 'rate_confirmation';

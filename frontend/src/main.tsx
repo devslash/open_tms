@@ -46,6 +46,7 @@ import VNextCreateOrder from './vnext-design/VNextCreateOrder';
 import VNextCreateLocation from './vnext-design/VNextCreateLocation';
 import VNextCreateCarrier from './vnext-design/VNextCreateCarrier';
 import VNextCreateCustomer from './vnext-design/VNextCreateCustomer';
+import VNextMessages from './vnext-design/VNextMessages';
 import VNextCreateLane from './vnext-design/VNextCreateLane';
 
 // VNext Integration Pages
@@ -299,6 +300,9 @@ root.render(
           <Route path="carriers" element={<VNextCarriers />} />
           <Route path="carriers/create" element={<VNextCreateCarrier />} />
           <Route path="carriers/:id/edit" element={<VNextCreateCarrier />} />
+
+          {/* Chat chauffeurs (WhatsApp) */}
+          <Route path="messages" element={<VNextMessages />} />
 
           {/* Customers */}
           <Route path="customers" element={<VNextCustomers />} />

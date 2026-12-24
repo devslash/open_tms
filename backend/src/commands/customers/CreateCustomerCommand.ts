@@ -3,6 +3,7 @@ import { PgBossEventBus } from '../../events/PgBossEventBus.js';
 import { EVENT_TYPES } from '../../events/eventTypes.js';
 import { BaseCommandHandler, TransactionClient, EmitFn } from '../BaseCommandHandler.js';
 import { Command } from '../types.js';
+import { clampPaymentTermsDays } from '../../services/customerPaymentTerms.js';
 
 export const CREATE_CUSTOMER = 'customer.create';
 
@@ -55,7 +56,9 @@ export class CreateCustomerCommandHandler extends BaseCommandHandler<CreateCusto
         orgId: resolvedOrgId,
         billingEmail: extra.billingEmail,
         currency: extra.currency,
-        paymentTermsDays: extra.paymentTermsDays,
+        paymentTermsDays: extra.paymentTermsDays !== undefined
+          ? clampPaymentTermsDays(extra.paymentTermsDays)
+          : undefined,
         creditLimitCents: extra.creditLimitCents ?? undefined,
         invoiceConsolidation: extra.invoiceConsolidation,
         autoInvoice: extra.autoInvoice,

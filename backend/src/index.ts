@@ -26,10 +26,13 @@ import { registerEventHandlers } from './events/registerHandlers.js';
 import { ICommandBus } from './commands/CommandBus.js';
 import type { IEventBus } from './events/IEventBus.js';
 import { createWebhookRetryWorker, registerWebhookRetrySchedule, WEBHOOK_RETRY_QUEUE } from './workers/webhookRetryWorker.js';
+import { createWhatsAppOutboundWorker } from './workers/whatsappWorker.js';
+import { createWhatsAppProvider } from './integrations/whatsapp/createWhatsAppProvider.js';
 import { CustomerWebhookDeliveryService } from './services/webhooks/CustomerWebhookDeliveryService.js';
 import {
   createQuoteExpirationWorker, registerQuoteExpirationSchedule, QUOTE_EXPIRATION_QUEUE,
   createInvoiceOverdueWorker, registerInvoiceOverdueSchedule, INVOICE_OVERDUE_QUEUE,
+  createInvoiceDueSoonWorker, registerInvoiceDueSoonSchedule, INVOICE_DUE_SOON_QUEUE,
   createInvoiceConsolidationWorker, registerInvoiceConsolidationSchedule, INVOICE_CONSOLIDATION_QUEUE,
   createCarrierPaymentBatchWorker, registerCarrierPaymentBatchSchedule, CARRIER_PAYMENT_BATCH_QUEUE,
 } from './workers/financialCronWorkers.js';
@@ -170,6 +173,15 @@ async function start() {
       // Legacy outbound carrier/tracking workers removed — replaced by Edi856AutoSendHandler + Edi810AutoSendHandler
       await queue.subscribe(QUEUES.INBOUND_WEBHOOK, createInboundWebhookWorker(server.prisma, deliveryService, arrivalCriteriaService));
 
+      // WhatsApp outbound worker (free self-hosted Evolution API gateway, console fallback)
+      try {
+        const whatsappProvider = createWhatsAppProvider();
+        await queue.subscribe(QUEUES.CHAT_OUTBOUND, createWhatsAppOutboundWorker(server.prisma, whatsappProvider));
+        server.log.info(`WhatsApp outbound worker registered (provider: ${whatsappProvider.name})`);
+      } catch (err) {
+        server.log.warn('WhatsApp outbound worker failed to register: ' + (err as Error).message);
+      }
+
       // Async document generation worker. Pulls PDF rendering off the
       // request path; clients poll /api/v1/documents/jobs/:correlationId
       // for completion.
@@ -275,11 +287,13 @@ async function start() {
           await queue.subscribe(QUOTE_EXPIRATION_QUEUE, createQuoteExpirationWorker(server.prisma));
           await registerInvoiceOverdueSchedule(finBoss);
           await queue.subscribe(INVOICE_OVERDUE_QUEUE, createInvoiceOverdueWorker(server.prisma));
+          await registerInvoiceDueSoonSchedule(finBoss);
+          await queue.subscribe(INVOICE_DUE_SOON_QUEUE, createInvoiceDueSoonWorker(server.prisma));
           await registerInvoiceConsolidationSchedule(finBoss);
           await queue.subscribe(INVOICE_CONSOLIDATION_QUEUE, createInvoiceConsolidationWorker(server.prisma));
           await registerCarrierPaymentBatchSchedule(finBoss);
           await queue.subscribe(CARRIER_PAYMENT_BATCH_QUEUE, createCarrierPaymentBatchWorker(server.prisma));
-          server.log.info('Financial cron workers registered (quote expiration, invoice overdue, invoice consolidation, carrier payment batch)');
+          server.log.info('Financial cron workers registered (quote expiration, invoice overdue, invoice due-soon, invoice consolidation, carrier payment batch)');
         }
       } catch (err) {
         server.log.warn('Financial cron workers failed to register: ' + (err as Error).message);

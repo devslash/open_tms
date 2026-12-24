@@ -3,6 +3,7 @@ import { PgBossEventBus } from '../../events/PgBossEventBus.js';
 import { EVENT_TYPES } from '../../events/eventTypes.js';
 import { BaseCommandHandler, TransactionClient, EmitFn } from '../BaseCommandHandler.js';
 import { Command } from '../types.js';
+import { computeInvoiceDueDate } from '../../services/customerPaymentTerms.js';
 
 export interface CarrierInvoiceLineItemInput {
   shipmentId?: string;
@@ -43,8 +44,8 @@ export class ReceiveCarrierInvoiceCommandHandler extends BaseCommandHandler<Rece
     if (!carrier) throw new Error('Carrier not found');
 
     const receivedDate = new Date();
-    const dueDate = new Date(receivedDate);
-    dueDate.setDate(dueDate.getDate() + carrier.paymentTermsDays);
+    // Law 2026: payment terms are capped at 60 days from the invoice date.
+    const dueDate = computeInvoiceDueDate(receivedDate, carrier.paymentTermsDays);
 
     // Perform three-way match against expected costs
     let totalExpectedCents = 0;

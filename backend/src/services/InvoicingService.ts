@@ -1,6 +1,7 @@
 import { PrismaClient, Invoice } from '@prisma/client';
 import { IInvoiceRepository, InvoiceWithLineItems, CreateInvoiceLineItemDTO } from '../repositories/InvoiceRepository.js';
 import { IChargeRepository } from '../repositories/ChargeRepository.js';
+import { clampPaymentTermsDays, computeInvoiceDueDate } from './customerPaymentTerms.js';
 
 // ─── DTOs ───────────────────────────────────────────────────────────────────
 
@@ -83,10 +84,10 @@ export class InvoicingService implements IInvoicingService {
     // Generate invoice number
     const invoiceNumber = await this.invoiceRepo.getNextInvoiceNumber(input.orgId);
 
-    // Calculate due date
+    // Calculate due date (capped at 60 days by law 2026)
     const issueDate = new Date();
-    const dueDate = new Date(issueDate);
-    dueDate.setDate(dueDate.getDate() + customer.paymentTermsDays);
+    const paymentTermsDays = clampPaymentTermsDays(customer.paymentTermsDays);
+    const dueDate = computeInvoiceDueDate(issueDate, paymentTermsDays);
 
     // Create the invoice
     const invoice = await this.invoiceRepo.create({
@@ -98,7 +99,7 @@ export class InvoicingService implements IInvoicingService {
       totalCents,
       balanceCents: totalCents,
       currency,
-      paymentTermsDays: customer.paymentTermsDays,
+      paymentTermsDays,
       issueDate,
       dueDate,
       notes: input.notes,

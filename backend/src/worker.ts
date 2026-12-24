@@ -24,6 +24,8 @@ import { PgBossEventBus } from './events/PgBossEventBus.js';
 import { registerEventHandlers } from './events/registerHandlers.js';
 import { QUEUES } from './queue/events.js';
 import { createInboundWebhookWorker } from './workers/inboundWebhookWorker.js';
+import { createWhatsAppOutboundWorker } from './workers/whatsappWorker.js';
+import { createWhatsAppProvider } from './integrations/whatsapp/createWhatsAppProvider.js';
 import { IEmailService } from './services/IEmailService.js';
 import { SmtpEmailService } from './services/SmtpEmailService.js';
 import { ConsoleEmailService } from './services/ConsoleEmailService.js';
@@ -200,6 +202,9 @@ async function startWorker() {
       QUEUES.INBOUND_WEBHOOK,
       createInboundWebhookWorker(prisma, deliveryService, arrivalCriteriaService, eventBus),
     );
+    const whatsappProvider = createWhatsAppProvider();
+    await queue.subscribe(QUEUES.CHAT_OUTBOUND, createWhatsAppOutboundWorker(prisma, whatsappProvider));
+    console.log(`[Worker] WhatsApp outbound worker registered (provider: ${whatsappProvider.name})`);
     console.log('[Worker] Integration workers registered');
   }
 

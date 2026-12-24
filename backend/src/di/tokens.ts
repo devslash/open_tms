@@ -143,6 +143,9 @@ export const TOKENS = {
   IModeRulesService: Symbol.for('IModeRulesService'),
   IOrderCartonizationService: Symbol.for('IOrderCartonizationService'),
 
+  // Chat / WhatsApp tokens
+  IChatRepository: Symbol.for('IChatRepository'),
+
   // Infrastructure tokens
   PrismaClient: Symbol.for('PrismaClient'),
   IFileStorageProvider: Symbol.for('IFileStorageProvider'),

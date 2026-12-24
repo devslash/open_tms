@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -10,6 +11,9 @@ import {
 } from 'lucide-react';
 
 import { API_URL } from '../api';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { PrintButton, PrintFooter, PrintHeader } from '@/components/print/PrintDocument';
+import { getErrorMessage } from '@/lib/apiFeedback';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -112,6 +116,21 @@ function statusVariant(s: string): BadgeVariant {
   return m[s] || 'secondary';
 }
 
+const STATUS_LABELS: Record<string, string> = {
+  draft: 'Brouillon',
+  approved: 'Approuvée',
+  sent: 'Envoyée',
+  partial_paid: 'Partiellement payée',
+  paid: 'Payée',
+  overdue: 'En retard',
+  void: 'Annulée',
+  disputed: 'Contestée',
+};
+
+function statusLabel(status: string): string {
+  return STATUS_LABELS[status] || status.replace(/_/g, ' ');
+}
+
 export default function VNextFinanceInvoiceDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -125,6 +144,7 @@ export default function VNextFinanceInvoiceDetail() {
   const [showPayment, setShowPayment] = useState(false);
   const [showSettlement, setShowSettlement] = useState(false);
   const [settlementAmount, setSettlementAmount] = useState('');
+  const [voidOpen, setVoidOpen] = useState(false);
 
   const load = async () => {
     try {
@@ -139,7 +159,7 @@ export default function VNextFinanceInvoiceDetail() {
 
   useEffect(() => { load(); }, [id]);
 
-  const doAction = async (action: string, body?: any) => {
+  const doAction = async (action: string, body?: any): Promise<boolean> => {
     setActionLoading(action);
     try {
       const res = await fetch(`${API_URL}/api/v1/invoices/${id}/${action}`, {
@@ -149,14 +169,18 @@ export default function VNextFinanceInvoiceDetail() {
       const json = await res.json();
       if (json.error) throw new Error(json.error);
       await load();
-    } catch (e: any) { alert(e.message); }
-    finally { setActionLoading(''); }
+      return true;
+    } catch (e: any) {
+      toast.error(getErrorMessage(e, 'Action impossible sur la facture'));
+      return false;
+    } finally { setActionLoading(''); }
   };
 
   const recordPayment = async () => {
     const cents = Math.round(parseFloat(paymentAmount) * 100);
-    if (!cents || cents <= 0) { alert('Enter a valid amount'); return; }
-    await doAction('payments', { amountCents: cents, paymentMethod, referenceNumber: paymentRef || undefined });
+    if (!cents || cents <= 0) { toast.error('Saisissez un montant valide.'); return; }
+    const ok = await doAction('payments', { amountCents: cents, paymentMethod, referenceNumber: paymentRef || undefined });
+    if (!ok) return;
     setShowPayment(false);
     setPaymentAmount('');
     setPaymentRef('');
@@ -164,8 +188,9 @@ export default function VNextFinanceInvoiceDetail() {
 
   const confirmSettlement = async () => {
     const cents = Math.round(parseFloat(settlementAmount) * 100);
-    if (!cents || cents < 0) { alert('Saisissez le montant reçu'); return; }
-    await doAction('confirm-settlement', { amountCents: cents, paymentMethod: 'wire' });
+    if (!cents || cents < 0) { toast.error('Saisissez le montant reçu.'); return; }
+    const ok = await doAction('confirm-settlement', { amountCents: cents, paymentMethod: 'wire' });
+    if (!ok) return;
     setShowSettlement(false);
     setSettlementAmount('');
   };
@@ -174,7 +199,7 @@ export default function VNextFinanceInvoiceDetail() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement...</h3>
       </div>
     );
   }
@@ -182,7 +207,7 @@ export default function VNextFinanceInvoiceDetail() {
     return (
       <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
         <CircleAlert className="h-5 w-5" />
-        {error || 'Invoice not found'}
+        {error || 'Facture introuvable.'}
       </div>
     );
   }
@@ -191,32 +216,47 @@ export default function VNextFinanceInvoiceDetail() {
   const isPastDue = new Date(i.dueDate) < new Date() && !['paid', 'void'].includes(i.status);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2 text-sm">
+    <div className="space-y-6 print:space-y-0">
+      <div className="flex items-center gap-2 text-sm print:hidden">
         <Button variant="ghost" size="sm" onClick={() => navigate('/finance/invoices')}>
-          <ArrowLeft className="h-4 w-4" /> Invoices
+          <ArrowLeft className="h-4 w-4" /> Factures
         </Button>
         <span className="text-muted-foreground">/ {i.invoiceNumber}</span>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <PrintHeader
+        title="Facture"
+        reference={i.invoiceNumber}
+        subtitle="Facture client"
+        meta={[
+          { label: 'Client', value: i.customer.name },
+          { label: 'Date d’émission', value: formatDate(i.issueDate) },
+          { label: 'Échéance', value: formatDate(i.dueDate) },
+          { label: 'Statut', value: statusLabel(i.status) },
+          { label: 'Devise', value: i.currency },
+          { label: 'Conditions', value: `Net ${i.paymentTermsDays}` },
+        ]}
+      />
+
+      <div className="flex flex-wrap items-end justify-between gap-4 print:hidden">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{i.invoiceNumber}</h1>
           <div className="mt-2 flex items-center gap-2">
-            <Badge variant={statusVariant(i.status)}>{i.status.replace(/_/g, ' ')}</Badge>
-            {isPastDue && <Badge variant="destructive">OVERDUE</Badge>}
+            <Badge variant={statusVariant(i.status)}>{statusLabel(i.status)}</Badge>
+            {isPastDue && <Badge variant="destructive">En retard</Badge>}
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
+          <PrintButton label="Imprimer" />
           {i.status === 'draft' && (
             <Button size="sm" onClick={() => doAction('approve')} disabled={!!actionLoading}>
-              {actionLoading === 'approve' ? 'Approving...' : 'Approve'}
+              {actionLoading === 'approve' ? 'Approbation…' : 'Approuver'}
             </Button>
           )}
           {['draft', 'approved'].includes(i.status) && (
             <Button size="sm" onClick={() => doAction('send')} disabled={!!actionLoading}>
               <Send className="h-4 w-4" />
-              {actionLoading === 'send' ? 'Sending...' : 'Send'}
+              {actionLoading === 'send' ? 'Envoi…' : 'Envoyer'}
             </Button>
           )}
           {['sent', 'partial_paid', 'overdue'].includes(i.status) && (
@@ -233,19 +273,19 @@ export default function VNextFinanceInvoiceDetail() {
             <Button
               size="sm"
               variant="outline"
-              onClick={() => { if (confirm('Void this invoice?')) doAction('void', { reason: 'Voided by user' }); }}
+              onClick={() => setVoidOpen(true)}
               disabled={!!actionLoading}
             >
-              Void
+              Annuler la facture
             </Button>
           )}
         </div>
       </div>
 
       {showPayment && (
-        <Card>
+        <Card className="print:hidden">
           <CardContent className="p-5">
-            <h3 className="mb-4 text-base font-semibold">Record Payment</h3>
+            <h3 className="mb-4 text-base font-semibold">Enregistrer un paiement</h3>
             <div className="flex flex-wrap items-end gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="payment-amount">Montant ({i.currency})</Label>
@@ -293,7 +333,7 @@ export default function VNextFinanceInvoiceDetail() {
       )}
 
       {showSettlement && (
-        <Card>
+        <Card className="print:hidden">
           <CardContent className="p-5">
             <h3 className="mb-2 text-base font-semibold">Confirmer le règlement client</h3>
             <p className="mb-4 text-sm text-muted-foreground">
@@ -323,11 +363,11 @@ export default function VNextFinanceInvoiceDetail() {
         </Card>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-6">
-          <Card>
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px] print:block print:space-y-4">
+        <div className="space-y-6 print:space-y-4">
+          <Card className="print-avoid-break">
             <div className="flex items-center justify-between p-5">
-              <h2 className="text-lg font-semibold">Line Items</h2>
+              <h2 className="text-lg font-semibold">Lignes de facturation</h2>
             </div>
             <Separator />
             <Table>
@@ -335,8 +375,8 @@ export default function VNextFinanceInvoiceDetail() {
                 <TableRow>
                   <TableHead>Description</TableHead>
                   <TableHead>Type</TableHead>
-                  <TableHead className="text-right">Qty</TableHead>
-                  <TableHead className="text-right">Unit Price</TableHead>
+                  <TableHead className="text-right">Qté</TableHead>
+                  <TableHead className="text-right">Prix unitaire</TableHead>
                   <TableHead className="text-right">Total</TableHead>
                 </TableRow>
               </TableHeader>
@@ -424,7 +464,7 @@ export default function VNextFinanceInvoiceDetail() {
           </Card>
 
           {i.payments.length > 0 && (
-            <Card>
+            <Card className="print-avoid-break">
               <div className="p-5">
                 <h2 className="text-lg font-semibold">Historique des paiements</h2>
               </div>
@@ -433,9 +473,9 @@ export default function VNextFinanceInvoiceDetail() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Date</TableHead>
-                    <TableHead>Method</TableHead>
-                    <TableHead>Reference</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead>Mode</TableHead>
+                    <TableHead>Référence</TableHead>
+                    <TableHead className="text-right">Montant</TableHead>
                     <TableHead>Notes</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -455,36 +495,36 @@ export default function VNextFinanceInvoiceDetail() {
           )}
         </div>
 
-        <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">
-          <Card>
+        <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start print:static">
+          <Card className="print-avoid-break">
             <CardContent className="p-5">
-              <h3 className="mb-4 text-base font-semibold">Invoice Details</h3>
+              <h3 className="mb-4 text-base font-semibold">Détails de la facture</h3>
               <dl className="space-y-3 text-sm">
                 <div>
-                  <dt className="text-xs text-muted-foreground">Customer</dt>
+                  <dt className="text-xs text-muted-foreground">Client</dt>
                   <dd>{i.customer.name}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Issue Date</dt>
+                  <dt className="text-xs text-muted-foreground">Date d’émission</dt>
                   <dd>{formatDate(i.issueDate)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Due Date</dt>
+                  <dt className="text-xs text-muted-foreground">Date d’échéance</dt>
                   <dd className={cn(isPastDue && 'text-destructive')}>{formatDate(i.dueDate)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Payment Terms</dt>
+                  <dt className="text-xs text-muted-foreground">Conditions de paiement</dt>
                   <dd>Net {i.paymentTermsDays}</dd>
                 </div>
                 {i.sentAt && (
                   <div>
-                    <dt className="text-xs text-muted-foreground">Sent</dt>
+                    <dt className="text-xs text-muted-foreground">Envoyée le</dt>
                     <dd>{formatDate(i.sentAt)}</dd>
                   </div>
                 )}
                 {i.paidAt && (
                   <div>
-                    <dt className="text-xs text-muted-foreground">Paid</dt>
+                    <dt className="text-xs text-muted-foreground">Payée le</dt>
                     <dd>{formatDate(i.paidAt)}</dd>
                   </div>
                 )}
@@ -495,8 +535,8 @@ export default function VNextFinanceInvoiceDetail() {
                   </div>
                 )}
                 {i.internalNotes && (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Internal Notes</dt>
+                  <div className="print:hidden">
+                    <dt className="text-xs text-muted-foreground">Notes internes</dt>
                     <dd className="italic">{i.internalNotes}</dd>
                   </div>
                 )}
@@ -505,6 +545,22 @@ export default function VNextFinanceInvoiceDetail() {
           </Card>
         </aside>
       </div>
+      <PrintFooter note={`Facture ${i.invoiceNumber}`} />
+
+      <ConfirmDialog
+        open={voidOpen}
+        onOpenChange={setVoidOpen}
+        title="Annuler cette facture ?"
+        description={`La facture ${i.invoiceNumber} sera marquée annulée. Cette action est définitive.`}
+        confirmLabel="Annuler la facture"
+        cancelLabel="Retour"
+        tone="destructive"
+        loading={actionLoading === 'void'}
+        onConfirm={async () => {
+          const ok = await doAction('void', { reason: 'Annulée par l’utilisateur' });
+          if (ok) setVoidOpen(false);
+        }}
+      />
     </div>
   );
 }

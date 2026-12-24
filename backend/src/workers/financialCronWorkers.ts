@@ -7,6 +7,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
+import { clampPaymentTermsDays, computeInvoiceDueDate } from '../services/customerPaymentTerms.js';
 
 // ─── Quote Expiration ───────────────────────────────────────────────────────
 
@@ -195,6 +196,138 @@ export async function registerInvoiceOverdueSchedule(
 
 export const INVOICE_OVERDUE_QUEUE = 'invoice-overdue';
 
+// --- Invoice Due Soon (law 2026: notify 5 days before the 60-day deadline) ---
+
+export const INVOICE_DUE_SOON_WINDOW_DAYS = 5;
+export const INVOICE_DUE_SOON_EVENT_TYPE = 'invoice.due_soon';
+export const INVOICE_DUE_SOON_QUEUE = 'invoice-due-soon';
+
+export function createInvoiceDueSoonWorker(prisma: PrismaClient) {
+  return async () => {
+    console.log('[InvoiceDueSoonWorker] Scanning invoices due within 5 days');
+
+    try {
+      const now = new Date();
+      const startOfToday = new Date(now);
+      startOfToday.setUTCHours(0, 0, 0, 0);
+      // Calendar-day window: today through today + 5 days (inclusive), so a due date
+      // stored at midnight still triggers on its day and the reminder shows 5 days left.
+      const windowEnd = new Date(
+        startOfToday.getTime() + (INVOICE_DUE_SOON_WINDOW_DAYS + 1) * 24 * 60 * 60 * 1000 - 1,
+      );
+
+      // tenancy-exempt: the due-soon cron sweeps every org, and each notification is written with the invoice's orgId.
+      const dueSoon = await prisma.invoice.findMany({
+        where: {
+          status: { in: ['sent', 'partial_paid'] },
+          dueDate: { gte: startOfToday, lte: windowEnd },
+        },
+        select: {
+          id: true,
+          orgId: true,
+          invoiceNumber: true,
+          balanceCents: true,
+          currency: true,
+          dueDate: true,
+          customer: { select: { name: true } },
+        },
+      });
+
+      if (dueSoon.length === 0) {
+        console.log('[InvoiceDueSoonWorker] No invoices due within 5 days');
+        return;
+      }
+
+      let invoicesNotified = 0;
+      let notificationsCreated = 0;
+
+      for (const invoice of dueSoon) {
+        // Idempotency: one due-soon notification set per invoice, even if the cron re-runs.
+        const existing = await prisma.notification.findFirst({
+          where: {
+            orgId: invoice.orgId,
+            entityType: 'invoice',
+            entityId: invoice.id,
+            eventType: INVOICE_DUE_SOON_EVENT_TYPE,
+          },
+          select: { id: true },
+        });
+        if (existing) continue;
+
+        const users = await prisma.user.findMany({
+          where: { organizationId: invoice.orgId, active: true },
+          select: { id: true },
+        });
+        if (users.length === 0) continue;
+
+        const dueDayStart = new Date(invoice.dueDate);
+        dueDayStart.setUTCHours(0, 0, 0, 0);
+        const daysLeft = Math.max(
+          0,
+          Math.round((dueDayStart.getTime() - startOfToday.getTime()) / (24 * 60 * 60 * 1000)),
+        );
+        const amount = (invoice.balanceCents / 100).toFixed(2);
+        const dueLabel = new Date(invoice.dueDate).toLocaleDateString('fr-FR');
+        const title = daysLeft === 0
+          ? `Facture ${invoice.invoiceNumber} arrivée à échéance aujourd'hui`
+          : daysLeft === 1
+            ? `Facture ${invoice.invoiceNumber} à échéance demain`
+            : `Facture ${invoice.invoiceNumber} à échéance dans ${daysLeft} jours`;
+        const body =
+          `Le solde de ${amount} ${invoice.currency} dû par ${invoice.customer.name} doit être payé ` +
+          `au plus tard le ${dueLabel} (plafond légal de 60 jours à compter de la création).`;
+
+        await prisma.notification.createMany({
+          data: users.map((user) => ({
+            userId: user.id,
+            orgId: invoice.orgId,
+            title,
+            body,
+            category: 'invoice',
+            severity: daysLeft <= 1 ? 'error' : 'warning',
+            entityType: 'invoice',
+            entityId: invoice.id,
+            actionUrl: `/finance/invoices/${invoice.id}`,
+            eventType: INVOICE_DUE_SOON_EVENT_TYPE,
+          })),
+        });
+        invoicesNotified++;
+        notificationsCreated += users.length;
+      }
+
+      console.log(
+        `[InvoiceDueSoonWorker] Complete - ${dueSoon.length} due soon, ${invoicesNotified} invoices notified, ${notificationsCreated} notifications created`,
+      );
+    } catch (err) {
+      console.error('[InvoiceDueSoonWorker] Error:', (err as Error).message);
+      throw err;
+    }
+  };
+}
+
+export async function registerInvoiceDueSoonSchedule(
+  boss: any,
+  cronExpression?: string,
+): Promise<void> {
+  const cron = cronExpression || process.env.INVOICE_DUE_SOON_CRON || '0 8 * * *'; // Every day at 08:00 UTC
+  const queueName = INVOICE_DUE_SOON_QUEUE;
+
+  try {
+    await boss.createQueue(queueName, {
+      retryLimit: 1,
+      retryDelay: 60,
+      expireInSeconds: 600,
+      deleteAfterSeconds: 86400,
+    }).catch(() => {});
+
+    await boss.schedule(queueName, cron, {}, { tz: 'UTC' });
+
+    console.log(`[InvoiceDueSoon] Cron schedule registered: "${cron}" on queue "${queueName}"`);
+  } catch (err) {
+    console.error('[InvoiceDueSoon] Failed to register cron schedule:', (err as Error).message);
+  }
+}
+
 // ─── Invoice Consolidation (Weekly / Monthly Batching) ──────────────────────
 
 /**
@@ -303,8 +436,8 @@ export function createInvoiceConsolidationWorker(prisma: PrismaClient) {
         const seq = latest ? parseInt(latest.invoiceNumber.slice(prefix.length), 10) + 1 : 1;
         const invoiceNumber = `${prefix}${String(seq).padStart(4, '0')}`;
 
-        const dueDate = new Date();
-        dueDate.setDate(dueDate.getDate() + customer.paymentTermsDays);
+        const paymentTermsDays = clampPaymentTermsDays(customer.paymentTermsDays);
+        const dueDate = computeInvoiceDueDate(new Date(), paymentTermsDays);
 
         const periodLabel = customer.invoiceConsolidation === 'weekly' ? 'weekly' : 'monthly';
         const shipmentRefs = customerShipments.map(s => s.reference).join(', ');
@@ -322,7 +455,7 @@ export function createInvoiceConsolidationWorker(prisma: PrismaClient) {
             paidCents: 0,
             balanceCents: subtotalCents,
             currency,
-            paymentTermsDays: customer.paymentTermsDays,
+            paymentTermsDays,
             issueDate: today,
             dueDate,
             createdBy: 'system',

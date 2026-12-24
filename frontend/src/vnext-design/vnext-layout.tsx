@@ -6,7 +6,6 @@ import {
   Archive,
   BadgeCheck,
   BarChart3,
-  Bell,
   Bot,
   Boxes,
   Radio,
@@ -73,6 +72,8 @@ import { useCurrentUser } from '../hooks/useCurrentUser';
 import { logout } from '../authFetch';
 import { API_URL } from '../api';
 import { Logo } from '@/components/brand/Logo';
+import { MessageCircle } from 'lucide-react';
+import { NotificationBell } from '@/components/NotificationBell';
 import { Input } from '@/components/ui/input';
 import {
   Dialog,
@@ -151,6 +152,7 @@ const APPS: AppDef[] = [
         { to: '/sla', icon: Timer, label: 'Tableau SLA', hidden: true },
         { to: '/shipments', icon: Truck, label: 'Voyages' },
         { to: '/orders', icon: FileText, label: 'Commandes' },
+        { to: '/messages', icon: MessageCircle, label: 'Messages' },
         { to: '/consolidations', icon: Container, label: 'Consolidations', hidden: true },
         { to: '/cold-chain/capa', icon: AlertTriangle, label: 'Rapports CAPA', hidden: true },
         { to: '/agent-decisions', icon: Bot, label: 'Décisions agent', hidden: true },
@@ -391,7 +393,7 @@ function GlobalSearch() {
         <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-[70vh] overflow-y-auto rounded-md border border-border bg-popover shadow-md">
           {!loading && count === 0 && (
             <div className="px-4 py-6 text-center text-sm text-muted-foreground">
-              Aucun r�sultat pour "{query.trim()}"
+              Aucun résultat pour "{query.trim()}"
             </div>
           )}
 
@@ -431,7 +433,7 @@ function GlobalSearch() {
                   onClick={() => go(`/carriers/${c.id}/edit`)}
                   primary={c.name}
                   secondary={c.mcNumber ? `MC ${c.mcNumber}` : undefined}
-                  meta={c.archived ? 'archiv�' : undefined}
+                  meta={c.archived ? 'archivé' : undefined}
                 />
               ))}
             </SearchGroup>
@@ -445,7 +447,7 @@ function GlobalSearch() {
                   onClick={() => go(`/customers/${c.id}/edit`)}
                   primary={c.name}
                   secondary={c.contactEmail || undefined}
-                  meta={c.archived ? 'archiv�' : undefined}
+                  meta={c.archived ? 'archivé' : undefined}
                 />
               ))}
             </SearchGroup>
@@ -618,14 +620,7 @@ export default function VNextLayout() {
           <GlobalSearch />
 
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-              aria-label="Notifications"
-            >
-              <Bell className="h-4 w-4" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-destructive ring-2 ring-background" />
-            </button>
+            <NotificationBell />
 
             <button
               type="button"
@@ -671,11 +666,11 @@ export default function VNextLayout() {
                 )}
                 <DropdownMenuItem onClick={() => navigate('/settings/users')}>
                   <Users className="h-4 w-4" />
-                  G�rer les utilisateurs
+                  Gérer les utilisateurs
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={logout}>
                   <LogOut className="h-4 w-4" />
-                  Se d�connecter
+                  Se déconnecter
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

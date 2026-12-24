@@ -3,6 +3,7 @@ import { PgBossEventBus } from '../../events/PgBossEventBus.js';
 import { EVENT_TYPES } from '../../events/eventTypes.js';
 import { BaseCommandHandler, TransactionClient, EmitFn } from '../BaseCommandHandler.js';
 import { Command } from '../types.js';
+import { clampPaymentTermsDays } from '../../services/customerPaymentTerms.js';
 
 export interface CreateCarrierPayload {
   name: string;
@@ -61,7 +62,13 @@ export class CreateCarrierCommandHandler extends BaseCommandHandler<CreateCarrie
       throw new Error('orgId is required to create a Carrier (multi-tenancy)');
     }
     const carrier = await tx.carrier.create({
-      data: { ...rest, orgId: resolvedOrgId },
+      data: {
+        ...rest,
+        orgId: resolvedOrgId,
+        ...(rest.paymentTermsDays !== undefined
+          ? { paymentTermsDays: clampPaymentTermsDays(rest.paymentTermsDays) }
+          : {}),
+      },
     });
 
     emit(this.createEvent(command, {

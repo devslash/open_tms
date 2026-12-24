@@ -221,7 +221,7 @@ export async function carrierInvoiceRoutes(server: FastifyInstance) {
         required: ['discountPercent', 'daysToPayment'],
         properties: {
           discountPercent: { type: 'number', minimum: 0, maximum: 100 },
-          daysToPayment: { type: 'integer', minimum: 1 },
+          daysToPayment: { type: 'integer', minimum: 1, maximum: 60 },
         },
       },
     },
@@ -229,7 +229,7 @@ export async function carrierInvoiceRoutes(server: FastifyInstance) {
     const { id } = req.params as { id: string };
     const body = z.object({
       discountPercent: z.number().min(0).max(100),
-      daysToPayment: z.number().int().min(1),
+      daysToPayment: z.number().int().min(1).max(60),
     }).parse((req as any).body);
 
     const invoice = await carrierInvoiceRepo.findById(id, req.orgId!);
@@ -237,7 +237,7 @@ export async function carrierInvoiceRoutes(server: FastifyInstance) {
 
     const discountCents = Math.round(invoice.totalCents * body.discountPercent / 100);
     const quickPayDueDate = new Date();
-    quickPayDueDate.setDate(quickPayDueDate.getDate() + body.daysToPayment);
+    quickPayDueDate.setDate(quickPayDueDate.getDate() + Math.min(60, body.daysToPayment));
 
     const updated = await carrierInvoiceRepo.update(id, req.orgId!, {
       quickPayRequested: true,

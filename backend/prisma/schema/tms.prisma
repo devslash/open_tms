@@ -526,11 +526,57 @@ model Driver {
   email     String?
   loads     Load[]
   fuelRecords FuelRecord[]
+  conversations Conversation[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([carrierId])
   @@index([orgId])
+}
+
+// WhatsApp / in-app chat between the operations team and a driver. One
+// conversation per driver (or per phone number when no driver is linked yet).
+model Conversation {
+  id            String        @id @default(uuid())
+  orgId         String
+  driverId      String?
+  driver        Driver?       @relation(fields: [driverId], references: [id], onDelete: SetNull)
+  title         String
+  phone         String?
+  channel       String        @default("whatsapp")
+  status        String        @default("open")
+  lastMessageAt DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  messages      ChatMessage[]
+
+  @@index([orgId, lastMessageAt])
+  @@index([orgId, driverId])
+}
+
+model ChatMessage {
+  id             String       @id @default(uuid())
+  orgId          String
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  // outbound: staff -> driver ; inbound: driver -> staff
+  direction      String
+  // staff | driver | system
+  senderType     String
+  senderId       String?
+  senderName     String?
+  body           String
+  // Optional shared document/trip reference: invoice | shipment | document
+  attachmentType String?
+  attachmentId   String?
+  attachmentUrl  String?
+  // pending | sent | delivered | failed | received
+  status         String       @default("sent")
+  externalId     String?
+  createdAt      DateTime     @default(now())
+
+  @@index([orgId, conversationId, createdAt])
+  @@index([externalId])
 }
 
 model Load {

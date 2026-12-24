@@ -88,6 +88,8 @@ export const UNSCOPED_ROUTE_FILES: Readonly<Record<string, string>> = {
     'Share links resolve a single shipment from the access code and viewer token, never from an org.',
   'routes/carrierTrackingWebhook.ts':
     'Carrier callbacks. Each event is attributed to the org of the integration whose signing secret verified it.',
+  'routes/chatWebhook.ts':
+    'WhatsApp webhook authenticated by shared token. The tenant comes from the sender phone or configured default org, never from req.orgId.',
   'routes/theme.ts':
     'Two unauthenticated branding reads. resolvePublicOrg refuses to guess once a second org exists.',
 };

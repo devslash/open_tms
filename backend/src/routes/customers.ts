@@ -14,7 +14,7 @@ const customerOptionalFields = {
   contactEmail: z.string().email().optional(),
   billingEmail: z.string().email().optional(),
   currency: z.string().min(3).max(3).optional(),
-  paymentTermsDays: z.number().int().nonnegative().optional(),
+  paymentTermsDays: z.number().int().min(0).max(60).optional(),
   creditLimitCents: z.number().int().nonnegative().nullable().optional(),
   invoiceConsolidation: z.enum(['per_shipment', 'weekly', 'monthly']).optional(),
   autoInvoice: z.boolean().optional(),

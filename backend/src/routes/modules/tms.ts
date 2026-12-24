@@ -52,6 +52,8 @@ import { rmaRoutes } from '../rma.js';
 import { cutoffMonitorRoutes } from '../cutoffMonitor.js';
 import { packagingTypesRoutes } from '../packagingTypes.js';
 import { fleetRoutes } from '../fleet.js';
+import { chatRoutes } from '../chat.js';
+import { chatWebhookRoutes } from '../chatWebhook.js';
 import { edi940Routes } from '../edi940.js';
 import { customerRmaApiRoutes } from '../customerRmaApi.js';
 import { edi180Routes } from '../edi180.js';
@@ -88,6 +90,8 @@ export async function registerTmsPublicRoutes(server: FastifyInstance): Promise<
   await server.register(ediImportRoutes);
   // Carrier callbacks authenticate by signature; the admin routes are in the JWT scope below.
   await server.register(carrierTrackingWebhookRoutes);
+  // Inbound WhatsApp gateway callbacks (shared-secret token check inside).
+  await server.register(chatWebhookRoutes);
 }
 
 /** Registered inside the JWT scope: an internal user token is required. */
@@ -123,6 +127,7 @@ export async function registerTmsAuthenticatedRoutes(app: FastifyInstance): Prom
   await app.register(cutoffMonitorRoutes);
   await app.register(packagingTypesRoutes);
   await app.register(fleetRoutes);
+  await app.register(chatRoutes);
   await app.register(edi940Routes);
   await app.register(customerRmaApiRoutes);
   await app.register(edi180Routes);

@@ -24,10 +24,34 @@ export default defineConfig(({ mode }) => {
         '.ngrok.io',
         '.ngrok.app',
         '.devtunnels.ms',
-      ]
+      ],
+      // Same-origin API calls go through Vite so a port-forwarded frontend
+      // (VS Code dev tunnel, ngrok, etc.) also reaches the backend on 3001.
+      proxy: {
+        '/api': {
+          target: env.VITE_API_PROXY_TARGET || 'http://localhost:3001',
+          changeOrigin: true,
+          ws: true,
+        },
+        '/health': {
+          target: env.VITE_API_PROXY_TARGET || 'http://localhost:3001',
+          changeOrigin: true,
+        },
+        // Proxy OSM tiles in dev so tunnelled origins (devtunnel, ngrok) are not
+        // blocked by the tile server's referrer / usage policy.
+        '/map-tiles': {
+          target: 'https://tile.openstreetmap.org',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/map-tiles/, ''),
+          headers: {
+            Referer: 'http://localhost:5173/',
+            'User-Agent': 'OpenTMS/1.0',
+          },
+        },
+      },
     },
     define: {
-      'import.meta.env.VITE_API_URL': JSON.stringify(env.VITE_API_URL || 'http://localhost:3001')
+      'import.meta.env.VITE_API_URL': JSON.stringify(env.VITE_API_URL || '')
     }
   }
 })

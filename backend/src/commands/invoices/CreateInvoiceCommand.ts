@@ -4,6 +4,7 @@ import { EVENT_TYPES } from '../../events/eventTypes.js';
 import { BaseCommandHandler, TransactionClient, EmitFn } from '../BaseCommandHandler.js';
 import { Command } from '../types.js';
 import { computeRas } from '@open-tms/shared';
+import { clampPaymentTermsDays, computeInvoiceDueDate } from '../../services/customerPaymentTerms.js';
 
 export interface CreateInvoicePayload {
   customerId: string;
@@ -102,8 +103,8 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
     const invoiceNumber = `${prefix}${String(seq).padStart(4, '0')}`;
 
     const issueDate = new Date();
-    const dueDate = new Date(issueDate);
-    dueDate.setDate(dueDate.getDate() + customer.paymentTermsDays);
+    const paymentTermsDays = clampPaymentTermsDays(customer.paymentTermsDays);
+    const dueDate = computeInvoiceDueDate(issueDate, paymentTermsDays);
 
     // Create invoice
     const invoice = await tx.invoice.create({
@@ -130,7 +131,7 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
         paidCents: 0,
         balanceCents: totalCents,
         currency,
-        paymentTermsDays: customer.paymentTermsDays,
+        paymentTermsDays,
         issueDate,
         dueDate,
         notes: payload.notes,

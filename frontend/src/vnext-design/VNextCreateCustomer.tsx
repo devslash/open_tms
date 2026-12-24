@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
+  Archive,
   ArrowLeft,
   Building2,
   ChevronRight,
@@ -15,9 +16,11 @@ import {
 } from 'lucide-react';
 
 import { API_URL } from '../api';
+import { getApiErrorMessage, getErrorMessage } from '@/lib/apiFeedback';
 import CustomerUserManagement from '../components/CustomerUserManagement';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -38,7 +41,7 @@ export default function VNextCreateCustomer() {
   const [contactName, setContactName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [paymentTerms, setPaymentTerms] = useState('Net 30');
+  const [paymentTerms, setPaymentTerms] = useState('30');
   const [billingEmail, setBillingEmail] = useState('');
   const [currency, setCurrency] = useState('MAD');
   const [creditLimit, setCreditLimit] = useState('');
@@ -54,12 +57,18 @@ export default function VNextCreateCustomer() {
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const [archiving, setArchiving] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     setLoading(true);
     fetch(`${API_URL}/api/v1/customers/${id}`)
-      .then(r => { if (!r.ok) throw new Error('Failed to load'); return r.json(); })
+      .then(async r => {
+        const json = await r.json().catch(() => ({}));
+        if (!r.ok || json.error) throw new Error(getApiErrorMessage(json, 'Impossible de charger le client.'));
+        return json;
+      })
       .then(json => {
         const c = json.data;
         if (!c) return;
@@ -75,17 +84,39 @@ export default function VNextCreateCustomer() {
         setWithholdsVat(Boolean(c.withholdsVat));
         setAnnualRevenue(c.annualRevenueMad ? String(c.annualRevenueMad) : '');
         setTaxCertificateValidUntil(c.taxCertificateValidUntil ? c.taxCertificateValidUntil.slice(0, 10) : '');
-        setPaymentTerms(c.paymentTermsDays ? `Net ${c.paymentTermsDays}` : 'Net 30');
+        setPaymentTerms(String(typeof c.paymentTermsDays === 'number' ? c.paymentTermsDays : 30));
       })
-      .catch(err => setSubmitError(err.message))
+      .catch(err => setSubmitError(getErrorMessage(err, 'Impossible de charger le client.')))
       .finally(() => setLoading(false));
   }, [id]);
+
+  const archiveCustomer = async () => {
+    if (!id) return;
+    setArchiving(true);
+    try {
+      const res = await fetch(`${API_URL}/api/v1/customers/${id}`, { method: 'DELETE' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.error) {
+        throw new Error(getApiErrorMessage(json, 'L’archivage du client a échoué.'));
+      }
+      toast.success('Client archivé.');
+      navigate('/customers');
+    } catch (err: any) {
+      const message = getErrorMessage(err, 'L’archivage du client a échoué.');
+      setSubmitError(message);
+      toast.error(message);
+    } finally {
+      setArchiving(false);
+      setConfirmArchive(false);
+    }
+  };
 
   const handleSubmit = async () => {
     setSubmitError('');
     setSubmitting(true);
     try {
-      const paymentTermsDays = parseInt(paymentTerms.replace(/\D/g, '')) || 30;
+      const parsedTerms = parseInt(paymentTerms, 10);
+      const paymentTermsDays = Number.isFinite(parsedTerms) ? Math.min(60, Math.max(0, parsedTerms)) : 30;
       const body: any = {
         name: companyName,
         contactEmail: email,
@@ -107,21 +138,26 @@ export default function VNextCreateCustomer() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      if (!res.ok) throw new Error('Failed to save customer');
-      const json = await res.json();
-      if (json.error) throw new Error(json.error);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.error) {
+        throw new Error(getApiErrorMessage(json, isEdit
+          ? 'La mise à jour du client a échoué.'
+          : 'La création du client a échoué.'));
+      }
       const newId = json.data?.id ?? id;
-      const label = json.data?.name || name || newId?.slice(0, 8);
+      const label = json.data?.name || companyName || newId?.slice(0, 8);
       if (isEdit) {
-        toast.success(`Customer ${label} updated`);
+        toast.success(`Client ${label} mis à jour.`);
       } else {
-        toast.success(`Customer ${label} created`, {
-          action: newId ? { label: 'View', onClick: () => navigate(`/customers/${newId}/edit`) } : undefined,
+        toast.success(`Client ${label} créé avec succès.`, {
+          action: newId ? { label: 'Voir', onClick: () => navigate(`/customers/${newId}/edit`) } : undefined,
         });
       }
       navigate('/customers');
     } catch (err: any) {
-      setSubmitError(err.message);
+      const message = getErrorMessage(err, 'L’enregistrement du client a échoué.');
+      setSubmitError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -209,18 +245,22 @@ export default function VNextCreateCustomer() {
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Payment terms</Label>
+            <Label>Délai de paiement</Label>
             <Select value={paymentTerms} onValueChange={setPaymentTerms}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Net 30">Net 30</SelectItem>
-                <SelectItem value="Net 60">Net 60</SelectItem>
-                <SelectItem value="Net 90">Net 90</SelectItem>
-                <SelectItem value="Prepaid">Prepaid</SelectItem>
+                <SelectItem value="0">Comptant (0 jour)</SelectItem>
+                <SelectItem value="15">Net 15</SelectItem>
+                <SelectItem value="30">Net 30</SelectItem>
+                <SelectItem value="45">Net 45</SelectItem>
+                <SelectItem value="60">Net 60 (plafond légal)</SelectItem>
               </SelectContent>
             </Select>
+            <p className="text-xs text-muted-foreground">
+              Loi 2026 : une facture est payable au plus tard 60 jours après sa création.
+            </p>
           </div>
           <div className="space-y-2">
             <Label>Billing email</Label>
@@ -367,14 +407,35 @@ export default function VNextCreateCustomer() {
       )}
 
       <div className="flex flex-wrap items-center justify-end gap-2">
+        {isEdit && (
+          <Button
+            variant="outline"
+            className="mr-auto text-destructive hover:text-destructive"
+            onClick={() => setConfirmArchive(true)}
+            disabled={submitting || archiving}
+          >
+            <Archive className="h-4 w-4" /> Archiver le client
+          </Button>
+        )}
         <Button variant="outline" asChild>
-          <Link to="/customers">Cancel</Link>
+          <Link to="/customers">Annuler</Link>
         </Button>
         <Button variant="gradient" onClick={handleSubmit} disabled={submitting}>
           <Save className="h-4 w-4" />
-          {submitting ? 'Saving...' : isEdit ? 'Update customer' : 'Create customer'}
+          {submitting ? 'Enregistrement…' : isEdit ? 'Mettre à jour le client' : 'Créer le client'}
         </Button>
       </div>
+
+      <ConfirmDialog
+        open={confirmArchive}
+        onOpenChange={setConfirmArchive}
+        title="Archiver ce client ?"
+        description="Règle de gestion : le client sera retiré des listes actives et ne sera plus proposé pour les nouvelles opérations. Ses commandes et factures existantes sont conservées."
+        confirmLabel="Archiver le client"
+        tone="destructive"
+        loading={archiving}
+        onConfirm={archiveCustomer}
+      />
 
       {isEdit && id && (
         <Card>

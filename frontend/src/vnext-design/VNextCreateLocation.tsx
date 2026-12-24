@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
+  Archive,
   ArrowLeft,
   ArrowRightLeft,
   Building,
@@ -24,10 +25,12 @@ import {
 } from 'lucide-react';
 
 import { API_URL } from '../api';
+import { getApiErrorMessage, getErrorMessage, readApiError } from '@/lib/apiFeedback';
 import { LOCATION_TYPE_META } from './locationTypesMeta';
 import GeofenceEditor, { type GeofenceValue } from '../components/GeofenceEditor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -103,6 +106,8 @@ export default function VNextCreateLocation() {
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const [archiving, setArchiving] = useState(false);
 
   useEffect(() => {
     // Reset on every id change (including switching to the create route) — otherwise a
@@ -115,7 +120,11 @@ export default function VNextCreateLocation() {
     if (!id) return;
     setLoading(true);
     fetch(`${API_URL}/api/v1/locations/${id}`)
-      .then(r => { if (!r.ok) throw new Error('Failed to load'); return r.json(); })
+      .then(async r => {
+        const json = await r.json().catch(() => ({}));
+        if (!r.ok || json.error) throw new Error(getApiErrorMessage(json, 'Impossible de charger le lieu.'));
+        return json;
+      })
       .then(json => {
         const l = json.data;
         if (!l) return;
@@ -146,16 +155,39 @@ export default function VNextCreateLocation() {
           setGeofenceValue({ name: geofence.name, shapeType: geofence.shapeType, geometry: geofence.geometry });
         }
       })
-      .catch(err => setSubmitError(err.message))
+      .catch(err => setSubmitError(getErrorMessage(err, 'Impossible de charger le lieu.')))
       .finally(() => setLoading(false));
   }, [id]);
+
+  const archiveLocation = async () => {
+    if (!id) return;
+    setArchiving(true);
+    try {
+      const res = await fetch(`${API_URL}/api/v1/locations/${id}`, { method: 'DELETE' });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.error) {
+        throw new Error(getApiErrorMessage(json, 'L’archivage du lieu a échoué.'));
+      }
+      toast.success('Lieu archivé.');
+      navigate('/locations');
+    } catch (err: any) {
+      const message = getErrorMessage(err, 'L’archivage du lieu a échoué.');
+      setSubmitError(message);
+      toast.error(message);
+    } finally {
+      setArchiving(false);
+      setConfirmArchive(false);
+    }
+  };
 
   const handleSubmit = async () => {
     setSubmitError('');
     // An out-of-bounds shape reaches us as a null geofence, which would otherwise save the location
     // with no geofence (or delete the existing one on edit).
     if (geofenceError) {
-      setSubmitError(`Fix the geofence before saving: ${geofenceError}`);
+      const message = `Corrigez le géofence avant d’enregistrer : ${geofenceError}`;
+      setSubmitError(message);
+      toast.error(message);
       return;
     }
     setSubmitting(true);
@@ -184,9 +216,12 @@ export default function VNextCreateLocation() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      if (!res.ok) throw new Error('Failed to save location');
-      const json = await res.json();
-      if (json.error) throw new Error(json.error);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.error) {
+        throw new Error(getApiErrorMessage(json, isEdit
+          ? 'La mise à jour du lieu a échoué.'
+          : 'La création du lieu a échoué.'));
+      }
       const newId = json.data?.id ?? id;
       const label = json.data?.name || name || newId?.slice(0, 8);
 
@@ -215,28 +250,30 @@ export default function VNextCreateLocation() {
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify(geofenceBody),
                 });
-            if (!geofenceRes.ok) throw new Error('Failed to save geofence');
+            if (!geofenceRes.ok) throw new Error(await readApiError(geofenceRes, 'L’enregistrement du géofence a échoué.'));
           } else if (existingGeofenceId) {
             const geofenceRes = await fetch(`${API_URL}/api/v1/geofences/${existingGeofenceId}`, {
               method: 'DELETE',
             });
-            if (!geofenceRes.ok) throw new Error('Failed to remove geofence');
+            if (!geofenceRes.ok) throw new Error(await readApiError(geofenceRes, 'La suppression du géofence a échoué.'));
           }
         } catch (geofenceErr: any) {
-          toast.warning(`Location saved, but the geofence failed to save: ${geofenceErr.message}`);
+          toast.warning(`Lieu enregistré, mais le géofence n’a pas pu être enregistré : ${getErrorMessage(geofenceErr, 'erreur inconnue')}`);
         }
       }
 
       if (isEdit) {
-        toast.success(`Location ${label} updated`);
+        toast.success(`Lieu ${label} mis à jour.`);
       } else {
-        toast.success(`Location ${label} created`, {
-          action: newId ? { label: 'View', onClick: () => navigate(`/locations/${newId}/edit`) } : undefined,
+        toast.success(`Lieu ${label} créé avec succès.`, {
+          action: newId ? { label: 'Voir', onClick: () => navigate(`/locations/${newId}/edit`) } : undefined,
         });
       }
       navigate('/locations');
     } catch (err: any) {
-      setSubmitError(err.message);
+      const message = getErrorMessage(err, 'L’enregistrement du lieu a échoué.');
+      setSubmitError(message);
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -497,14 +534,35 @@ export default function VNextCreateLocation() {
       )}
 
       <div className="flex flex-wrap items-center justify-end gap-2">
+        {isEdit && (
+          <Button
+            variant="outline"
+            className="mr-auto text-destructive hover:text-destructive"
+            onClick={() => setConfirmArchive(true)}
+            disabled={submitting || archiving}
+          >
+            <Archive className="h-4 w-4" /> Archiver le lieu
+          </Button>
+        )}
         <Button variant="outline" asChild>
-          <Link to="/locations">Cancel</Link>
+          <Link to="/locations">Annuler</Link>
         </Button>
         <Button variant="gradient" onClick={handleSubmit} disabled={submitting}>
           <Save className="h-4 w-4" />
-          {submitting ? 'Saving...' : isEdit ? 'Update location' : 'Save location'}
+          {submitting ? 'Enregistrement…' : isEdit ? 'Mettre à jour le lieu' : 'Enregistrer le lieu'}
         </Button>
       </div>
+
+      <ConfirmDialog
+        open={confirmArchive}
+        onOpenChange={setConfirmArchive}
+        title="Archiver ce lieu ?"
+        description="Règle de gestion : le lieu sera retiré des listes actives et ne sera plus proposé pour les nouveaux trajets. Les trajets existants restent inchangés."
+        confirmLabel="Archiver le lieu"
+        tone="destructive"
+        loading={archiving}
+        onConfirm={archiveLocation}
+      />
     </div>
   );
 }
