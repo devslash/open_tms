@@ -101,15 +101,37 @@ export async function attachmentRoutes(server: FastifyInstance) {
       },
     },
   }, async (req, reply) => {
-    const data = await req.file();
-    if (!data) {
+    // Consume every part in order: @fastify/multipart fills the field map as the stream is
+    // parsed, so reading fields after req.file() can miss fields sent after the file part.
+    let filePart: { filename?: string; mimetype?: string } | null = null;
+    let fileBuffer: Buffer | null = null;
+    const fields: Record<string, string> = {};
+    try {
+      for await (const part of req.parts()) {
+        if (part.type === 'file') {
+          if (!filePart) {
+            filePart = part;
+            fileBuffer = await part.toBuffer();
+          } else {
+            part.file.resume();
+          }
+        } else {
+          fields[part.fieldname] = String(part.value ?? '').trim();
+        }
+      }
+    } catch (err: any) {
+      reply.code(400);
+      return { data: null, error: err?.message || 'Could not read the uploaded file' };
+    }
+
+    if (!filePart || !fileBuffer) {
       reply.code(400);
       return { data: null, error: 'No file uploaded. Send multipart form with field "file".' };
     }
 
-    const entityType = (data.fields.entityType as any)?.value as string | undefined;
-    const entityId = (data.fields.entityId as any)?.value as string | undefined;
-    const description = (data.fields.description as any)?.value as string | undefined;
+    const entityType = fields.entityType || undefined;
+    const entityId = fields.entityId || undefined;
+    const description = fields.description || undefined;
 
     if (!entityType || !entityId) {
       reply.code(400);
@@ -126,15 +148,13 @@ export async function attachmentRoutes(server: FastifyInstance) {
       return { data: null, error: 'Entity not found' };
     }
 
-    // Read file buffer
-    const fileBuffer = await data.toBuffer();
     if (fileBuffer.length > MAX_FILE_SIZE) {
       reply.code(400);
       return { data: null, error: `File too large. Maximum size is ${MAX_FILE_SIZE / 1024 / 1024} MB.` };
     }
 
-    const fileName = data.filename;
-    const mimeType = data.mimetype || 'application/octet-stream';
+    const fileName = filePart.filename || 'document';
+    const mimeType = filePart.mimetype || 'application/octet-stream';
     // Opaque storage key — no entity info, filenames, or customer data in the path.
     // The original filename is stored in the DB and served via Content-Disposition only.
     const storageKey = `files/${randomUUID()}`;

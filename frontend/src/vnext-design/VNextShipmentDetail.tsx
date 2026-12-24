@@ -47,6 +47,7 @@ import {
   Timer,
   Trash2,
   Truck,
+  Upload,
   Wallet,
   X,
   XCircle,
@@ -99,6 +100,7 @@ import MapView from '../maps/Map';
 import type { MapMarker, MapPolyline } from '../maps/types';
 import { ShareShipmentDialog } from '../components/ShareShipmentDialog';
 import { ShipmentShareLinksTab } from '../components/ShipmentShareLinksTab';
+import { UploadDocumentDialog } from '../components/UploadDocumentDialog';
 import { useCurrentUser } from '../hooks/useCurrentUser';
 import { getDeviceImageUrl } from './deviceImages';
 import {
@@ -2191,6 +2193,7 @@ export default function VNextShipmentDetail() {
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   // Bumped after a link is issued so the Shared links tab reloads without a full refetch.
   const [shareLinksVersion, setShareLinksVersion] = useState(0);
+  const [uploadDocOpen, setUploadDocOpen] = useState(false);
 
   const loadShipment = useCallback((showSpinner = true) => {
     if (!id) return;
@@ -3647,6 +3650,12 @@ export default function VNextShipmentDetail() {
                         {generating === 'rate_confirmation' ? 'Génération…' : 'Confirmation de tarif'}
                       </Button>
                     )}
+                    {hasPermission('documents:generate') && (
+                      <Button variant="outline" size="sm" onClick={() => setUploadDocOpen(true)}>
+                        <Upload className="h-4 w-4" />
+                        Téléverser
+                      </Button>
+                    )}
                   </div>
                   </div>
                   {bolReadiness && !bolReadiness.ready && (
@@ -3779,6 +3788,20 @@ export default function VNextShipmentDetail() {
           open={shareDialogOpen}
           onOpenChange={setShareDialogOpen}
           onIssued={() => setShareLinksVersion(v => v + 1)}
+        />
+      )}
+      {id && (
+        <UploadDocumentDialog
+          open={uploadDocOpen}
+          onOpenChange={setUploadDocOpen}
+          onUploaded={loadDocuments}
+          entityOptions={{
+            shipment: [{ id, label: shipment.reference || id }],
+            order: [],
+            carrier: [],
+            customer: [],
+          }}
+          initialEntity={{ kind: 'shipment', id, label: shipment.reference || id }}
         />
       )}
       </div>

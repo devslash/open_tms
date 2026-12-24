@@ -920,24 +920,45 @@ export async function qualityCentreRoutes(server: FastifyInstance) {
       return { data: null, error: 'Audit not found' };
     }
 
-    const data = await req.file();
-    if (!data) {
+    // Consume every part in order: @fastify/multipart fills the field map as the stream is
+    // parsed, so reading fields after req.file() can miss fields sent after the file part.
+    let filePart: { filename?: string; mimetype?: string } | null = null;
+    let fileBuffer: Buffer | null = null;
+    const fields: Record<string, string> = {};
+    try {
+      for await (const part of req.parts()) {
+        if (part.type === 'file') {
+          if (!filePart) {
+            filePart = part;
+            fileBuffer = await part.toBuffer();
+          } else {
+            part.file.resume();
+          }
+        } else {
+          fields[part.fieldname] = String(part.value ?? '').trim();
+        }
+      }
+    } catch (err: any) {
+      reply.code(400);
+      return { data: null, error: err?.message || 'Could not read the uploaded file' };
+    }
+
+    if (!filePart || !fileBuffer) {
       reply.code(400);
       return { data: null, error: 'No file uploaded. Send multipart form with field "file".' };
     }
 
-    const checklistItemId = (data.fields.checklistItemId as any)?.value as string | undefined;
-    const description = (data.fields.description as any)?.value as string | undefined;
+    const checklistItemId = fields.checklistItemId || undefined;
+    const description = fields.description || undefined;
 
-    const fileBuffer = await data.toBuffer();
     const maxSize = 50 * 1024 * 1024;
     if (fileBuffer.length > maxSize) {
       reply.code(400);
       return { data: null, error: 'File too large. Maximum size is 50 MB.' };
     }
 
-    const fileName = data.filename;
-    const mimeType = data.mimetype || 'application/octet-stream';
+    const fileName = filePart.filename || 'document';
+    const mimeType = filePart.mimetype || 'application/octet-stream';
     const storageKey = `files/${randomUUID()}`;
 
     const retentionExpiresAt = new Date();

@@ -47,6 +47,39 @@ const generateCustomsSchema = z.object({
   templateId: z.string().uuid().optional(),
 });
 
+// Optional entity associations of an uploaded document.
+const uploadAssociationsSchema = z.object({
+  shipmentId: z.string().uuid().optional(),
+  orderId: z.string().uuid().optional(),
+  carrierId: z.string().uuid().optional(),
+  customerId: z.string().uuid().optional(),
+});
+
+const MAX_UPLOAD_SIZE = 50 * 1024 * 1024; // 50 MB, matches the global multipart limit
+
+/**
+ * Checks the optional entity associations of an upload against the caller's organisation.
+ * Returns the label of the first association that does not exist (or belongs to another
+ * organisation), or null when every provided id resolves.
+ */
+async function findMissingAssociation(
+  prisma: PrismaClient,
+  orgId: string,
+  ids: { shipmentId?: string; orderId?: string; carrierId?: string; customerId?: string },
+): Promise<string | null> {
+  const checks: Array<[string, string | undefined, () => Promise<unknown>]> = [
+    ['Shipment', ids.shipmentId, () => prisma.shipment.findFirst({ where: { id: ids.shipmentId, orgId }, select: { id: true } })],
+    ['Order', ids.orderId, () => prisma.order.findFirst({ where: { id: ids.orderId, orgId }, select: { id: true } })],
+    ['Carrier', ids.carrierId, () => prisma.carrier.findFirst({ where: { id: ids.carrierId, orgId }, select: { id: true } })],
+    ['Customer', ids.customerId, () => prisma.customer.findFirst({ where: { id: ids.customerId, orgId }, select: { id: true } })],
+  ];
+  for (const [label, id, find] of checks) {
+    if (!id) continue;
+    if (!(await find())) return label;
+  }
+  return null;
+}
+
 // ── Swagger schema fragments ───────────────────────────────────────────────
 
 const templateObject = {
@@ -691,7 +724,7 @@ export async function documentRoutes(server: FastifyInstance) {
         properties: {
           shipmentId: { type: 'string', format: 'uuid', description: 'Filter by shipment' },
           orderId: { type: 'string', format: 'uuid', description: 'Filter by order' },
-          documentType: { type: 'string', enum: ['bol', 'label', 'customs', 'daily_report'], description: 'Filter by document type' },
+          documentType: { type: 'string', enum: ['bol', 'label', 'customs', 'daily_report', 'attachment'], description: 'Filter by document type' },
         },
       },
       response: {
@@ -707,6 +740,118 @@ export async function documentRoutes(server: FastifyInstance) {
 
     const docs = await docRepo.findAll(req.orgId!, { shipmentId, orderId, documentType });
     return { data: docs, error: null };
+  });
+
+  // Upload a file into the documents registry. Stored as documentType "attachment"; optional
+  // entity ids link it to a shipment, order, carrier or customer of the caller's organisation.
+  server.post('/api/v1/documents/upload', {
+    preHandler: requirePermission('documents:generate'),
+    schema: {
+      description: 'Upload a document file (PDF, image, spreadsheet, ...) into the documents registry. Send as multipart/form-data with field "file"; optional fields "shipmentId", "orderId", "carrierId", "customerId" and "notes". Maximum size: 50 MB.',
+      tags: ['Generated Documents'],
+      consumes: ['multipart/form-data'],
+      response: {
+        201: { type: 'object', properties: { data: documentMetaObject, error: { type: 'object', nullable: true } } },
+        400: errorResponse,
+        404: errorResponse,
+      },
+    },
+  }, async (req, reply) => {
+    // Consume every part in order: @fastify/multipart fills the field map as the stream is
+    // parsed, so reading fields after req.file() can miss fields sent after the file part.
+    let filePart: { filename?: string; mimetype?: string } | null = null;
+    let fileBuffer: Buffer | null = null;
+    const fields: Record<string, string> = {};
+    try {
+      for await (const part of req.parts()) {
+        if (part.type === 'file') {
+          if (!filePart) {
+            filePart = part;
+            fileBuffer = await part.toBuffer();
+          } else {
+            part.file.resume();
+          }
+        } else {
+          fields[part.fieldname] = String(part.value ?? '').trim();
+        }
+      }
+    } catch (err: any) {
+      reply.code(400);
+      return { data: null, error: err?.message || 'Could not read the uploaded file' };
+    }
+
+    if (!filePart || !fileBuffer) {
+      reply.code(400);
+      return { data: null, error: 'No file uploaded. Send multipart form with field "file".' };
+    }
+    if (fileBuffer.length > MAX_UPLOAD_SIZE) {
+      reply.code(400);
+      return { data: null, error: `File too large. Maximum size is ${MAX_UPLOAD_SIZE / 1024 / 1024} MB.` };
+    }
+
+    const fieldValue = (name: string): string | undefined => {
+      const value = fields[name]?.trim();
+      return value ? value : undefined;
+    };
+
+    const associations = uploadAssociationsSchema.safeParse({
+      shipmentId: fieldValue('shipmentId'),
+      orderId: fieldValue('orderId'),
+      carrierId: fieldValue('carrierId'),
+      customerId: fieldValue('customerId'),
+    });
+    if (!associations.success) {
+      reply.code(400);
+      return { data: null, error: associations.error.issues.map(i => `${i.path.join('.')}: ${i.message}`).join('. ') };
+    }
+
+    const orgId = req.orgId!;
+    const { shipmentId, orderId, carrierId, customerId } = associations.data;
+    const missing = await findMissingAssociation(prisma, orgId, { shipmentId, orderId, carrierId, customerId });
+    if (missing) {
+      reply.code(404);
+      return { data: null, error: `${missing} not found` };
+    }
+
+    // Strip path segments and characters that would break the Content-Disposition header the
+    // download route builds from this name.
+    const fileName = (filePart.filename || 'document')
+      .split(/[\\/]/)
+      .pop()!
+      .replace(/[\r\n"]/g, '_')
+      .trim()
+      .slice(0, 200) || 'document';
+    const mimeType = filePart.mimetype || 'application/octet-stream';
+    const storageKey = `files/${crypto.randomUUID()}`;
+    await storageProvider.store(storageKey, fileBuffer, {
+      'content-type': mimeType,
+      'original-filename': fileName,
+    });
+
+    const retentionExpiresAt = new Date();
+    retentionExpiresAt.setFullYear(retentionExpiresAt.getFullYear() + 10);
+    const notes = fieldValue('notes');
+
+    const created = await docRepo.create({
+      orgId,
+      documentType: 'attachment',
+      fileName,
+      mimeType,
+      fileSize: fileBuffer.length,
+      storageKey,
+      storageBackend: process.env.S3_ENDPOINT && process.env.S3_BUCKET ? 's3' : 'database',
+      ...(shipmentId ? { shipmentId } : {}),
+      ...(orderId ? { orderId } : {}),
+      ...(carrierId ? { carrierId } : {}),
+      ...(customerId ? { customerId } : {}),
+      generatedBy: req.user?.sub ?? undefined,
+      notes: notes ?? undefined,
+      retentionExpiresAt,
+    });
+
+    const { fileContent: _fileContent, ...metadata } = created;
+    reply.code(201);
+    return { data: metadata, error: null };
   });
 
   server.get('/api/v1/documents/:id', {
