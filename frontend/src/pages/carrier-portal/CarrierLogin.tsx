@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import { BRAND } from '@open-tms/shared';
 
 import { API_URL } from '../../api';
 import { saveCarrierSession } from './carrierSession';
@@ -48,7 +49,8 @@ export default function CarrierLogin() {
       <Card className="relative w-full max-w-md border-border/50 bg-card/80 backdrop-blur-xl shadow-2xl">
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex flex-col items-center gap-4">
-            <Logo size="lg" showWordmark={false} />
+            <Logo size="lg" />
+            <p className="text-sm font-medium text-muted-foreground">{BRAND.signature}</p>
             <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
               Espace transporteurs
             </span>

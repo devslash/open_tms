@@ -525,7 +525,7 @@ export default function VNextAutomationRules() {
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowCreate(false)}>Annuler</Button>
             <Button variant="gradient" onClick={createRule} disabled={saving || !formName}>
               {saving ? 'Creating...' : 'Create rule'}
             </Button>

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { BRAND } from '@open-tms/shared';
 import { cn } from '@/lib/utils';
 
 interface LogoProps {
@@ -11,17 +12,17 @@ interface LogoProps {
 }
 
 const SIZES = {
-  sm: { mark: 'h-7 w-7', icon: 'h-4 w-4', text: 'text-base' },
-  md: { mark: 'h-9 w-9', icon: 'h-5 w-5', text: 'text-xl' },
-  lg: { mark: 'h-12 w-12', icon: 'h-7 w-7', text: 'text-3xl' },
+  sm: { mark: 'h-7 w-7', icon: 'h-5 w-5', text: 'text-base', lockup: 'h-7' },
+  md: { mark: 'h-9 w-9', icon: 'h-5 w-5', text: 'text-xl', lockup: 'h-9' },
+  lg: { mark: 'h-12 w-12', icon: 'h-7 w-7', text: 'text-3xl', lockup: 'h-12' },
 };
 
 /**
- * Canonical Open TMS logo lockup, per marketing/brand-guidelines.html.
+ * Canonical Fleetexia logo lockup.
  *
- * Replaces the legacy Material Icons `hub` glyph used in vnext-layout.tsx
- * and the old sidebar chrome. The mark is the swap-arrows SVG; the wordmark
- * is "Open TMS" with "TMS" in the primary colour.
+ * The default lockup uses the light/dark SVG assets from the shared brand
+ * configuration. Mono variants and custom wordmarks keep the inline mark so
+ * they can inherit the surrounding text colour.
  */
 export function Logo({
   variant = 'default',
@@ -31,6 +32,23 @@ export function Logo({
   className,
 }: LogoProps) {
   const dims = SIZES[size];
+
+  if (variant === 'default' && showWordmark && !wordmark) {
+    return (
+      <span className={cn('inline-flex items-center', className)}>
+        <img
+          src={BRAND.logo.light}
+          alt={BRAND.name}
+          className={cn('brand-logo-light w-auto', dims.lockup)}
+        />
+        <img
+          src={BRAND.logo.dark}
+          alt={BRAND.name}
+          className={cn('brand-logo-dark w-auto', dims.lockup)}
+        />
+      </span>
+    );
+  }
 
   const markClasses = cn(
     'inline-flex items-center justify-center rounded-[10px]',
@@ -47,12 +65,19 @@ export function Logo({
         ? 'text-white'
         : 'text-foreground';
 
-  const tmsColor =
+  const accentColor =
     variant === 'default'
       ? 'text-primary'
       : variant === 'mono-dark'
         ? 'text-white'
         : 'text-foreground';
+
+  const defaultWordmark = (
+    <>
+      {BRAND.name.slice(0, -4)}
+      <span className={accentColor}>{BRAND.name.slice(-4)}</span>
+    </>
+  );
 
   return (
     <span className={cn('inline-flex items-center gap-3 font-bold tracking-tight', className)}>
@@ -60,24 +85,20 @@ export function Logo({
         <svg
           className={dims.icon}
           fill="none"
-          viewBox="0 0 24 24"
+          viewBox="0 0 32 32"
           stroke="currentColor"
-          strokeWidth={2}
+          strokeWidth={2.6}
         >
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
-            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+            d="M8 25V7h12M8 16h7M21 19l4 5-4 5"
           />
         </svg>
       </span>
       {showWordmark && (
         <span className={cn(dims.text, wordmarkColor, 'leading-none')}>
-          {wordmark ?? (
-            <>
-              Open <span className={tmsColor}>TMS</span>
-            </>
-          )}
+          {wordmark ?? defaultWordmark}
         </span>
       )}
     </span>

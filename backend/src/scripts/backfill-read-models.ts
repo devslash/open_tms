@@ -20,6 +20,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
+import { pathToFileURL } from 'url';
 import { selectSteps, type BackfillStep } from './backfillSteps.js';
 import { refreshConsolidationReadModel } from '../events/projections/ConsolidationProjection.js';
 
@@ -152,6 +153,168 @@ async function backfillShipments(prisma: PrismaClient): Promise<number> {
         stopCount: shipment.stops.length,
         updatedAt: shipment.updatedAt,
       },
+    });
+    count++;
+  }
+  return count;
+}
+
+const ACTUAL_CHARGE_STATUSES = new Set(['approved', 'invoiced']);
+
+async function backfillShipmentFinancialSummaries(prisma: PrismaClient): Promise<number> {
+  const [shipments, invoiceLinks] = await Promise.all([
+    prisma.shipment.findMany({
+      where: { archived: false },
+      select: {
+        id: true,
+        orgId: true,
+        status: true,
+        currency: true,
+        invoice: { select: { status: true } },
+        shipmentFinancialSummary: { select: { id: true } },
+        charges: {
+          where: { status: { not: 'written_off' } },
+          select: {
+            chargeCategory: true,
+            amountCents: true,
+            status: true,
+            currency: true,
+          },
+        },
+      },
+    }),
+    prisma.invoiceLineItem.findMany({
+      where: { shipmentId: { not: null }, invoice: { status: { not: 'void' } } },
+      select: { shipmentId: true, invoice: { select: { status: true } } },
+    }),
+  ]);
+
+  const invoiceStatusesByShipment = new Map<string, string[]>();
+  for (const link of invoiceLinks) {
+    if (!link.shipmentId) continue;
+    const statuses = invoiceStatusesByShipment.get(link.shipmentId) ?? [];
+    statuses.push(link.invoice.status);
+    invoiceStatusesByShipment.set(link.shipmentId, statuses);
+  }
+
+  let count = 0;
+  for (const shipment of shipments) {
+    // A shipment without charges and without a summary has nothing to report yet.
+    if (shipment.charges.length === 0 && !shipment.shipmentFinancialSummary) continue;
+
+    const revenueCharges = shipment.charges.filter((c) => c.chargeCategory === 'revenue');
+    const costCharges = shipment.charges.filter((c) => c.chargeCategory === 'cost');
+    const expectedRevenueCents = revenueCharges.reduce((sum, c) => sum + c.amountCents, 0);
+    const expectedCostCents = costCharges.reduce((sum, c) => sum + c.amountCents, 0);
+    const actualRevenueCents = revenueCharges
+      .filter((c) => ACTUAL_CHARGE_STATUSES.has(c.status))
+      .reduce((sum, c) => sum + c.amountCents, 0);
+    const actualCostCents = costCharges
+      .filter((c) => ACTUAL_CHARGE_STATUSES.has(c.status))
+      .reduce((sum, c) => sum + c.amountCents, 0);
+    const currency = shipment.charges[0]?.currency ?? shipment.currency ?? 'USD';
+
+    const linkedStatuses = [...(invoiceStatusesByShipment.get(shipment.id) ?? [])];
+    if (shipment.invoice && shipment.invoice.status !== 'void') {
+      linkedStatuses.push(shipment.invoice.status);
+    }
+
+    let billingStatus = 'not_ready';
+    if (linkedStatuses.length > 0) {
+      billingStatus = linkedStatuses.every((status) => status === 'paid') ? 'paid' : 'invoiced';
+    } else if (shipment.status === 'complete' && revenueCharges.length > 0) {
+      billingStatus = 'ready_to_invoice';
+    }
+
+    const amounts = {
+      expectedRevenueCents,
+      expectedCostCents,
+      expectedMarginCents: expectedRevenueCents - expectedCostCents,
+      actualRevenueCents,
+      actualCostCents,
+      actualMarginCents: actualRevenueCents - actualCostCents,
+      currency,
+      billingStatus,
+      podReceived: shipment.status === 'complete' || linkedStatuses.length > 0,
+    };
+
+    await prisma.shipmentFinancialSummary.upsert({
+      where: { shipmentId: shipment.id, orgId: shipment.orgId },
+      create: {
+        shipmentId: shipment.id,
+        orgId: shipment.orgId,
+        ...amounts,
+      },
+      update: amounts,
+    });
+    count++;
+  }
+  return count;
+}
+
+async function backfillInvoiceReadModels(prisma: PrismaClient): Promise<number> {
+  const invoices = await prisma.invoice.findMany({
+    select: {
+      id: true,
+      orgId: true,
+      invoiceNumber: true,
+      customerId: true,
+      customer: { select: { name: true } },
+      status: true,
+      totalCents: true,
+      paidCents: true,
+      balanceCents: true,
+      currency: true,
+      issueDate: true,
+      dueDate: true,
+      createdAt: true,
+      updatedAt: true,
+      lineItems: { select: { shipmentId: true } },
+      shipments: { select: { id: true } },
+    },
+  });
+
+  const now = new Date();
+  let count = 0;
+  for (const invoice of invoices) {
+    const shipmentIds = new Set<string>();
+    for (const lineItem of invoice.lineItems) {
+      if (lineItem.shipmentId) shipmentIds.add(lineItem.shipmentId);
+    }
+    for (const shipment of invoice.shipments) {
+      shipmentIds.add(shipment.id);
+    }
+
+    const daysPastDue = invoice.dueDate < now && !['paid', 'void'].includes(invoice.status)
+      ? Math.floor((now.getTime() - invoice.dueDate.getTime()) / (1000 * 60 * 60 * 24))
+      : 0;
+
+    const fields = {
+      invoiceNumber: invoice.invoiceNumber,
+      customerId: invoice.customerId,
+      customerName: invoice.customer.name,
+      status: invoice.status,
+      totalCents: invoice.totalCents,
+      paidCents: invoice.paidCents,
+      balanceCents: invoice.balanceCents,
+      currency: invoice.currency,
+      issueDate: invoice.issueDate,
+      dueDate: invoice.dueDate,
+      daysPastDue,
+      shipmentCount: shipmentIds.size,
+      lineItemCount: invoice.lineItems.length,
+      updatedAt: invoice.updatedAt,
+    };
+
+    await prisma.invoiceReadModel.upsert({
+      where: { id: invoice.id },
+      create: {
+        id: invoice.id,
+        orgId: invoice.orgId,
+        ...fields,
+        createdAt: invoice.createdAt,
+      },
+      update: fields,
     });
     count++;
   }
@@ -438,6 +601,8 @@ export function buildBackfillSteps(prisma: PrismaClient): readonly BackfillStep[
     { name: 'customers', label: 'customers', run: () => backfillCustomers(prisma) },
     { name: 'lanes', label: 'lanes', run: () => backfillLanes(prisma) },
     { name: 'consolidations', label: 'consolidations', run: () => backfillConsolidations(prisma) },
+    { name: 'financialSummaries', label: 'shipment financial summaries', run: () => backfillShipmentFinancialSummaries(prisma) },
+    { name: 'invoices', label: 'invoice read models', run: () => backfillInvoiceReadModels(prisma) },
     { name: 'issues', label: 'issues', run: () => backfillIssues(prisma) },
     { name: 'agentDecisions', label: 'agent decisions', run: () => backfillAgentDecisions(prisma) },
   ];
@@ -476,7 +641,7 @@ async function main() {
 
 // Only run the CLI when invoked directly (`tsx backfill-read-models.ts`), not when imported by
 // another module (e.g. the seed route) for its exported helpers.
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((err) => {
     console.error('[Backfill] Error:', err);
     process.exit(1);

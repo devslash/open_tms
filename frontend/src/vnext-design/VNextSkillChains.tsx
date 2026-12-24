@@ -359,9 +359,9 @@ export default function VNextSkillChains() {
             </Button>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowCreate(false)}>Annuler</Button>
             <Button variant="gradient" onClick={saveChain} disabled={saving || !formName || formSteps.length === 0}>
-              {saving ? 'Saving...' : 'Create chain'}
+              {saving ? 'Enregistrement...' : 'Create chain'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -512,7 +512,7 @@ export default function VNextSkillChains() {
           )}
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAddStep(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowAddStep(false)}>Annuler</Button>
             <Button variant="gradient" onClick={confirmAddStep}>Add</Button>
           </DialogFooter>
         </DialogContent>

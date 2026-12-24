@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { BRAND } from '@open-tms/shared';
 import ExcelJS from 'exceljs';
 
 export interface IDailyReportService {
@@ -66,7 +67,7 @@ export class DailyReportService implements IDailyReportService {
     const workbook = new ExcelJS.Workbook();
     // Use org name for workbook creator metadata
     const org = await this.prisma.organization.findUnique({ where: { id: orgId }, select: { name: true } });
-    workbook.creator = org?.name && org.name !== 'Default Organization' ? org.name : 'Open TMS';
+    workbook.creator = org?.name && org.name !== 'Default Organization' ? org.name : BRAND.name;
     workbook.created = new Date();
 
     // --- Sheet 1: Summary ---

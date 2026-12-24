@@ -11,6 +11,7 @@
 
 import { PrismaClient } from '@prisma/client';
 import { computeRas } from '@open-tms/shared';
+import { runBackfillSteps } from './backfill-read-models.js';
 
 const prisma = new PrismaClient();
 
@@ -695,6 +696,8 @@ async function main() {
       },
     });
   }
+
+  await runBackfillSteps(prisma, ['financialSummaries', 'invoices']);
 
   const counts = {
     clients: await prisma.customer.count({ where: { orgId } }),

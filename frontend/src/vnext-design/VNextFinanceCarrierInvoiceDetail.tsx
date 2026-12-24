@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   ArrowLeft,
   CircleAlert,
@@ -8,10 +9,12 @@ import {
 } from 'lucide-react';
 
 import { API_URL } from '../api';
+import { PrintButton, PrintFooter, PrintHeader } from '@/components/print/PrintDocument';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { getErrorMessage } from '@/lib/apiFeedback';
 import {
   Table,
   TableBody,
@@ -122,9 +125,9 @@ export default function VNextFinanceCarrierInvoiceDetail() {
         body: body ? JSON.stringify(body) : '{}',
       });
       const json = await res.json();
-      if (json.error) throw new Error(json.error);
+      if (!res.ok || json.error) throw new Error(json.error || getErrorMessage(null, 'Action impossible'));
       await load();
-    } catch (e: any) { alert(e.message); }
+    } catch (e: any) { toast.error(getErrorMessage(e, 'Action impossible')); }
     finally { setActionLoading(''); }
   };
 
@@ -148,15 +151,29 @@ export default function VNextFinanceCarrierInvoiceDetail() {
   const ci = invoice;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2 text-sm">
+    <div className="space-y-6 print:space-y-0">
+      <div className="flex items-center gap-2 text-sm print:hidden">
         <Button variant="ghost" size="sm" onClick={() => navigate('/finance/carrier-invoices')}>
           <ArrowLeft className="h-4 w-4" /> Carrier Invoices
         </Button>
         <span className="text-muted-foreground">/ {ci.invoiceNumber}</span>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <PrintHeader
+        title="Facture transporteur"
+        subtitle="Audit du fret ligne par ligne"
+        reference={ci.invoiceNumber}
+        meta={[
+          { label: 'Transporteur', value: ci.carrier.name },
+          { label: 'Statut', value: ci.status.replace(/_/g, ' ') },
+          { label: 'Rapprochement', value: ci.matchStatus.replace(/_/g, ' ') },
+          { label: 'Réception', value: formatDate(ci.receivedDate) },
+          { label: 'Échéance', value: formatDate(ci.dueDate) },
+          { label: 'Devise', value: ci.currency || 'USD' },
+        ]}
+      />
+
+      <div className="flex flex-wrap items-end justify-between gap-4 print:hidden">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{ci.invoiceNumber}</h1>
           <div className="mt-2 flex items-center gap-2">
@@ -166,6 +183,7 @@ export default function VNextFinanceCarrierInvoiceDetail() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
+          <PrintButton />
           {['received', 'matched', 'discrepancy'].includes(ci.status) && (
             <Button size="sm" onClick={() => doAction('approve')} disabled={!!actionLoading}>
               {actionLoading === 'approve' ? 'Approving...' : 'Approve for Payment'}
@@ -297,6 +315,7 @@ export default function VNextFinanceCarrierInvoiceDetail() {
           </Card>
         </aside>
       </div>
+      <PrintFooter note={`Facture transporteur ${ci.invoiceNumber}`} />
     </div>
   );
 }

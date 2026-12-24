@@ -6,6 +6,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
+import { BRAND } from '@open-tms/shared';
 import { container } from '../container.js';
 import { TOKENS } from '../tokens.js';
 import { CommandBus } from '../../commands/CommandBus.js';
@@ -148,7 +149,7 @@ export function registerCoreDependencies(prisma: PrismaClient): void {
         user: process.env.SMTP_USER || '',
         password: process.env.SMTP_PASSWORD || '',
         fromEmail: process.env.EMAIL_FROM_ADDRESS || 'noreply@opentms.local',
-        fromName: process.env.EMAIL_FROM_NAME || 'Open TMS',
+        fromName: process.env.EMAIL_FROM_NAME || BRAND.name,
       });
     });
   } else {

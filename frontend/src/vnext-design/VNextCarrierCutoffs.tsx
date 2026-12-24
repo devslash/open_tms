@@ -169,7 +169,7 @@ export default function VNextCarrierCutoffs() {
             </div>
             <div className="flex gap-2">
               <Button variant="gradient" onClick={handleCreate}>Create</Button>
-              <Button variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setShowCreate(false)}>Annuler</Button>
             </div>
           </CardContent>
         </Card>

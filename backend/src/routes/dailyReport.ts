@@ -34,8 +34,15 @@ export async function dailyReportRoutes(server: FastifyInstance) {
               type: 'object',
               properties: {
                 date: { type: 'string' },
-                shipmentsByStatus: { type: 'object' },
-                ordersByDeliveryStatus: { type: 'object' },
+                generatedAt: { type: 'string' },
+                shipmentsByStatus: {
+                  type: 'object',
+                  additionalProperties: { type: 'integer' },
+                },
+                ordersByDeliveryStatus: {
+                  type: 'object',
+                  additionalProperties: { type: 'integer' },
+                },
                 exceptionCount: { type: 'integer' },
                 totalShipments: { type: 'integer' },
                 totalOrders: { type: 'integer' },

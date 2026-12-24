@@ -238,7 +238,7 @@ export default function VNextLlmSettings() {
           <div className="flex justify-end">
             <Button variant="gradient" onClick={handleSave} disabled={saving}>
               <Save className="h-4 w-4" />
-              {saving ? 'Saving...' : 'Save settings'}
+              {saving ? 'Enregistrement...' : 'Enregistrer les paramètres'}
             </Button>
           </div>
         </CardContent>

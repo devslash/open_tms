@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { BRAND } from '@open-tms/shared';
 import { z } from 'zod';
 import { container, TOKENS } from '../di/index.js';
 import { EDI210ParseService } from '../services/EDI210ParseService.js';
@@ -249,7 +250,7 @@ export async function edi210Routes(server: FastifyInstance) {
       paymentTermsDays: invoice.paymentTermsDays,
       currency: invoice.currency,
       seller: {
-        name: 'Open TMS', // Could be pulled from Organization
+        name: BRAND.name,
         id: body.senderId,
       },
       buyer: {

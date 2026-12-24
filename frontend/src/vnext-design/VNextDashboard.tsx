@@ -17,6 +17,7 @@ import {
   Truck,
 } from 'lucide-react';
 
+import { BRAND } from '@open-tms/shared';
 import { API_URL } from '../api';
 import { GradientText } from '@/components/brand/GradientText';
 import { Button } from '@/components/ui/button';
@@ -305,7 +306,7 @@ export default function VNextDashboard() {
               </div>
               <h2 className="text-xl font-semibold">En attente de données cette semaine</h2>
               <p className="text-sm text-muted-foreground">
-                Aucun mouvement dans Open TMS depuis le {fmtDay(weekStart)}. Dès que des voyages,
+                Aucun mouvement dans {BRAND.name} depuis le {fmtDay(weekStart)}. Dès que des voyages,
                 commandes et exceptions sont créés cette semaine, vos indicateurs apparaissent
                 ici automatiquement.
               </p>

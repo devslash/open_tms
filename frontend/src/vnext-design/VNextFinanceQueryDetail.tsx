@@ -228,7 +228,7 @@ export default function VNextFinanceQueryDetail() {
                 <Button onClick={resolve} disabled={actionLoading}>
                   {actionLoading ? 'Resolving...' : 'Resolve Query'}
                 </Button>
-                <Button variant="ghost" onClick={() => setShowResolve(false)}>Cancel</Button>
+                <Button variant="ghost" onClick={() => setShowResolve(false)}>Annuler</Button>
               </div>
             </div>
           </CardContent>

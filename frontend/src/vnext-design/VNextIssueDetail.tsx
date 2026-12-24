@@ -544,7 +544,7 @@ export default function VNextIssueDetail() {
           }}>
             Assign
           </Button>
-          <Button variant="outline" onClick={() => setShowAssign(false)}>Cancel</Button>
+          <Button variant="outline" onClick={() => setShowAssign(false)}>Annuler</Button>
         </Card>
       )}
 
@@ -560,7 +560,7 @@ export default function VNextIssueDetail() {
           }}>
             Snooze
           </Button>
-          <Button variant="outline" onClick={() => setShowSnooze(false)}>Cancel</Button>
+          <Button variant="outline" onClick={() => setShowSnooze(false)}>Annuler</Button>
         </Card>
       )}
 
@@ -682,7 +682,7 @@ export default function VNextIssueDetail() {
                       />
                       <div className="flex flex-col gap-2">
                         <Button variant="gradient" onClick={() => { doUpdate({ description: descDraft }); setEditingDesc(false); }}>Save</Button>
-                        <Button variant="outline" onClick={() => setEditingDesc(false)}>Cancel</Button>
+                        <Button variant="outline" onClick={() => setEditingDesc(false)}>Annuler</Button>
                       </div>
                     </div>
                   ) : (

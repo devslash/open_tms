@@ -156,11 +156,15 @@ export default function Hero() {
           </div>
 
           {/* Headline */}
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6">
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-4">
             Enterprise logistics.
             <br />
             <span className="gradient-text">Zero cost.</span>
           </h1>
+
+          <p className="text-lg sm:text-xl font-semibold text-primary-300 mb-5">
+            Pilotez votre flotte, du voyage à la facture
+          </p>
 
           <p className="text-xl sm:text-2xl text-surface-300 leading-relaxed max-w-3xl mb-10">
             The open-source Transportation Management System built for modern supply chains.

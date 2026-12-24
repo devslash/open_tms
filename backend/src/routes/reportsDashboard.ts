@@ -142,9 +142,9 @@ export async function reportsDashboardRoutes(server: FastifyInstance) {
       shipmentTotal += row._count;
     }
 
-    const inTransit = shipmentStatusMap['in_transit'] || 0;
-    const atLocations = (shipmentStatusMap['at_pickup'] || 0) + (shipmentStatusMap['at_delivery'] || 0);
-    const complete = shipmentStatusMap['delivered'] || 0;
+    const inTransit = shipmentStatusMap['in_progress'] || 0;
+    const atLocations = shipmentStatusMap['ready'] || 0;
+    const complete = shipmentStatusMap['complete'] || 0;
 
     // ── Assemble order stats ────────────────────────────────────────────
     const orderStatusMap: Record<string, number> = {};

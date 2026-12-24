@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Truck, Plus, Trash2, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
+import { BRAND } from '@open-tms/shared';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -57,7 +58,7 @@ export default function VNextStyleGuide() {
           <GradientText>Style guide</GradientText>
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Reference page for shadcn/ui primitives in the Open TMS frontend.
+          Reference page for shadcn/ui primitives in the {BRAND.name} frontend.
         </p>
       </div>
 
@@ -292,7 +293,7 @@ export default function VNextStyleGuide() {
             </DialogHeader>
             <p className="text-sm text-muted-foreground">Body content goes here.</p>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setModalOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setModalOpen(false)}>Annuler</Button>
               <Button variant="gradient" onClick={() => setModalOpen(false)}>Confirm</Button>
             </DialogFooter>
           </DialogContent>

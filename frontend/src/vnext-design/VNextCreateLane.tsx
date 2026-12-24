@@ -521,11 +521,11 @@ export default function VNextCreateLane() {
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button variant="outline" asChild>
-          <Link to="/lanes">Cancel</Link>
+          <Link to="/lanes">Annuler</Link>
         </Button>
         <Button variant="gradient" onClick={handleSubmit} disabled={submitting || savingRoute}>
           <Save className="h-4 w-4" />
-          {submitting || savingRoute ? 'Saving...' : isEdit ? 'Update lane' : 'Create lane'}
+          {submitting || savingRoute ? 'Enregistrement...' : isEdit ? 'Update lane' : 'Create lane'}
         </Button>
       </div>
     </div>

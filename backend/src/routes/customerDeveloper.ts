@@ -11,6 +11,7 @@
  */
 
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { BRAND } from '@open-tms/shared';
 import { z } from 'zod';
 import crypto from 'crypto';
 import { createHash, randomBytes } from 'crypto';
@@ -421,7 +422,7 @@ export async function customerDeveloperRoutes(server: FastifyInstance) {
       webhook: hook,
       eventType: body.eventType || 'webhook.test',
       payload: {
-        message: 'This is a test delivery from Open TMS.',
+        message: `This is a test delivery from ${BRAND.name}.`,
         sentAt: new Date().toISOString(),
       },
     });

@@ -564,7 +564,7 @@ export default function VNextTradingPartners() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowForm(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowForm(false)}>Annuler</Button>
             <Button variant="gradient" onClick={savePartner}>{editingId ? 'Save changes' : 'Create partner'}</Button>
           </DialogFooter>
         </DialogContent>

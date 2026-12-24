@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { BRAND } from '@open-tms/shared';
 import { API_URL } from '../api';
 
 function Switch({
@@ -193,40 +194,40 @@ function GeneralTab() {
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Company name</Label>
+            <Label>Nom de l'entreprise</Label>
             <Input value={orgName} onChange={e => setOrgName(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Industry</Label>
+            <Label>Secteur</Label>
             <Select defaultValue="logistics">
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="logistics">Logistics</SelectItem>
-                <SelectItem value="manufacturing">Manufacturing</SelectItem>
-                <SelectItem value="retail">Retail</SelectItem>
+                <SelectItem value="logistics">Logistique</SelectItem>
+                <SelectItem value="manufacturing">Fabrication</SelectItem>
+                <SelectItem value="retail">Vente au détail</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Timezone</Label>
+            <Label>Fuseau horaire</Label>
             <Select defaultValue="America/New_York">
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="America/New_York">America / New York (ET)</SelectItem>
-                <SelectItem value="America/Chicago">America / Chicago (CT)</SelectItem>
-                <SelectItem value="America/Denver">America / Denver (MT)</SelectItem>
-                <SelectItem value="America/Los_Angeles">America / Los Angeles (PT)</SelectItem>
-                <SelectItem value="Europe/London">Europe / London (GMT)</SelectItem>
+                <SelectItem value="America/New_York">Amérique / New York (ET)</SelectItem>
+                <SelectItem value="America/Chicago">Amérique / Chicago (CT)</SelectItem>
+                <SelectItem value="America/Denver">Amérique / Denver (MT)</SelectItem>
+                <SelectItem value="America/Los_Angeles">Amérique / Los Angeles (PT)</SelectItem>
+                <SelectItem value="Europe/London">Europe / Londres (GMT)</SelectItem>
                 <SelectItem value="Europe/Berlin">Europe / Berlin (CET)</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Default currency</Label>
+            <Label>Devise par défaut</Label>
             <Select defaultValue="USD">
               <SelectTrigger>
                 <SelectValue />
@@ -246,12 +247,12 @@ function GeneralTab() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Ruler className="h-4 w-4 text-primary" />
-            Units of measure
+            Unités de mesure
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <RadioGroup
-            label="Weight"
+            label="Poids"
             name="weight"
             value={weight}
             onChange={setWeight}
@@ -271,7 +272,7 @@ function GeneralTab() {
             ]}
           />
           <RadioGroup
-            label="Temperature"
+            label="Température"
             name="temperature"
             value={temperature}
             onChange={setTemperature}
@@ -297,17 +298,17 @@ function GeneralTab() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Gavel className="h-4 w-4 text-primary" />
-            Carrier tendering
+            Attribution des transporteurs
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <Switch
-            label="Auto-tender for laneless shipments"
+            label="Attribution automatique pour les expéditions sans voie"
             checked={autoTenderEnabled}
             onChange={setAutoTenderEnabled}
           />
           <p className="ml-6 text-xs text-muted-foreground">
-            When enabled, a broadcast tender is automatically created for all carriers when a shipment is created without a lane or carrier assignment.
+            Lorsqu'elle est activée, une offre de diffusion est automatiquement créée pour tous les transporteurs lorsqu'une expédition est créée sans voie ni affectation de transporteur.
           </p>
         </CardContent>
       </Card>
@@ -316,12 +317,12 @@ function GeneralTab() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-primary" />
-            Location and geofencing
+            Localisation et géorepérage
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Default geofence radius (meters)</Label>
+            <Label>Rayon de géorepérage par défaut (mètres)</Label>
             <Input
               type="number"
               value={String(defaultGeofenceRadius)}
@@ -329,7 +330,7 @@ function GeneralTab() {
             />
           </div>
           <p className="self-end text-xs text-muted-foreground">
-            Default radius for geofence arrival criteria when new locations are auto-created.
+            Rayon par défaut pour les critères d'arrivée dans le géorepérage lorsque de nouveaux emplacements sont créés automatiquement.
           </p>
         </CardContent>
       </Card>
@@ -338,26 +339,26 @@ function GeneralTab() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Thermometer className="h-4 w-4 text-primary" />
-            Cold chain and compliance
+            Chaîne du froid et conformité
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           <Switch
-            label="Auto-deliver shipment documents to customers on completion"
+            label="Livrer automatiquement les documents d'expédition aux clients à la fin"
             checked={autoDeliverDocs}
             onChange={setAutoDeliverDocs}
           />
           <p className="ml-6 text-xs text-muted-foreground">
-            When enabled, cold chain compliance reports and other shipment documents will be automatically sent to the customer when a shipment is delivered.
+            Lorsqu'elle est activée, les rapports de conformité de la chaîne du froid et autres documents d'expédition seront automatiquement envoyés au client lorsque l'expédition est livrée.
           </p>
         </CardContent>
       </Card>
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button variant="outline">Cancel</Button>
+        <Button variant="outline">Annuler</Button>
         <Button variant="gradient" onClick={handleSave} disabled={saving}>
           <Save className="h-4 w-4" />
-          {saving ? 'Saving...' : 'Save'}
+          {saving ? 'Enregistrement...' : 'Enregistrer'}
         </Button>
       </div>
     </div>
@@ -385,25 +386,25 @@ function NotificationsTab() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Email notifications</CardTitle>
+          <CardTitle>Notifications par e-mail</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Switch label="Shipment status changes" checked={emailPrefs.shipmentStatus} onChange={() => toggleEmail('shipmentStatus')} />
-          <Switch label="Delivery confirmations" checked={emailPrefs.deliveryConfirmations} onChange={() => toggleEmail('deliveryConfirmations')} />
-          <Switch label="Exception alerts" checked={emailPrefs.exceptionAlerts} onChange={() => toggleEmail('exceptionAlerts')} />
-          <Switch label="Daily report" checked={emailPrefs.dailyReport} onChange={() => toggleEmail('dailyReport')} />
+          <Switch label="Changements de statut des envois" checked={emailPrefs.shipmentStatus} onChange={() => toggleEmail('shipmentStatus')} />
+          <Switch label="Confirmations de livraison" checked={emailPrefs.deliveryConfirmations} onChange={() => toggleEmail('deliveryConfirmations')} />
+          <Switch label="Alertes d'exception" checked={emailPrefs.exceptionAlerts} onChange={() => toggleEmail('exceptionAlerts')} />
+          <Switch label="Rapport quotidien" checked={emailPrefs.dailyReport} onChange={() => toggleEmail('dailyReport')} />
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>In-app notifications</CardTitle>
+          <CardTitle>Notifications dans l'application</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Switch label="Shipment status changes" checked={appPrefs.shipmentStatus} onChange={() => toggleApp('shipmentStatus')} />
-          <Switch label="Delivery confirmations" checked={appPrefs.deliveryConfirmations} onChange={() => toggleApp('deliveryConfirmations')} />
-          <Switch label="Exception alerts" checked={appPrefs.exceptionAlerts} onChange={() => toggleApp('exceptionAlerts')} />
-          <Switch label="Daily report" checked={appPrefs.dailyReport} onChange={() => toggleApp('dailyReport')} />
+          <Switch label="Changements de statut des envois" checked={appPrefs.shipmentStatus} onChange={() => toggleApp('shipmentStatus')} />
+          <Switch label="Confirmations de livraison" checked={appPrefs.deliveryConfirmations} onChange={() => toggleApp('deliveryConfirmations')} />
+          <Switch label="Alertes d'exception" checked={appPrefs.exceptionAlerts} onChange={() => toggleApp('exceptionAlerts')} />
+          <Switch label="Rapport quotidien" checked={appPrefs.dailyReport} onChange={() => toggleApp('dailyReport')} />
         </CardContent>
       </Card>
     </div>
@@ -417,9 +418,9 @@ function IntegrationsTab() {
         <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Plug className="h-6 w-6" />
         </div>
-        <p className="text-base font-semibold">Integrations are managed from the Integrations app</p>
+        <p className="text-base font-semibold">Les intégrations sont gérées depuis l'application Intégrations</p>
         <a href="/integrations" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-          Go to Integrations <ExternalLink className="h-3 w-3" />
+          Aller aux intégrations <ExternalLink className="h-3 w-3" />
         </a>
       </CardContent>
     </Card>
@@ -440,11 +441,11 @@ function ThemeTab() {
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>System name</Label>
-            <Input defaultValue="Open TMS" />
+            <Label>Nom du système</Label>
+            <Input defaultValue={BRAND.name} />
           </div>
           <div className="space-y-2">
-            <Label>Primary color</Label>
+            <Label>Couleur principale</Label>
             <div className="flex items-center gap-2">
               <input
                 type="color"
@@ -458,18 +459,18 @@ function ThemeTab() {
           <div className="space-y-2 md:col-span-2">
             <Label>Logo</Label>
             <div className="flex flex-col items-center gap-2 rounded-md border-2 border-dashed border-input bg-background py-8 text-center text-sm text-muted-foreground">
-              <span className="font-medium">Click to upload or drag and drop</span>
-              <span className="text-xs">SVG, PNG, or JPG (max 2MB)</span>
+              <span className="font-medium">Cliquez pour télécharger ou glissez-déposez</span>
+              <span className="text-xs">SVG, PNG ou JPG (max 2 Mo)</span>
             </div>
           </div>
         </CardContent>
       </Card>
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button variant="outline">Cancel</Button>
+        <Button variant="outline">Annuler</Button>
         <Button variant="gradient">
           <Save className="h-4 w-4" />
-          Save theme
+          Enregistrer le thème
         </Button>
       </div>
     </div>
@@ -547,11 +548,11 @@ function BrokerageTab() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Organization type</CardTitle>
+          <CardTitle>Type d'organisation</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="space-y-2 md:max-w-sm">
-            <Label>Organization type</Label>
+            <Label>Type d'organisation</Label>
             <Select value={orgType} onValueChange={setOrgType}>
               <SelectTrigger>
                 <SelectValue />
@@ -565,7 +566,7 @@ function BrokerageTab() {
             </Select>
           </div>
           <p className="text-xs text-muted-foreground">
-            This determines the default UI experience and available features. Brokers and 3PLs get margin tracking and broker-specific workflows.
+            Cela détermine l'expérience utilisateur par défaut et les fonctionnalités disponibles. Les courtiers et les 3PL bénéficient du suivi des marges et des flux de travail spécifiques aux courtiers.
           </p>
         </CardContent>
       </Card>
@@ -574,32 +575,32 @@ function BrokerageTab() {
         <>
           <Card>
             <CardHeader>
-              <CardTitle>Authority and compliance</CardTitle>
+              <CardTitle>Autorité et conformité</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>MC number</Label>
-                <Input value={mcNumber} onChange={e => setMcNumber(e.target.value)} placeholder="e.g. 123456" />
+                <Label>Numéro MC</Label>
+                <Input value={mcNumber} onChange={e => setMcNumber(e.target.value)} placeholder="ex. 123456" />
               </div>
               <div className="space-y-2">
-                <Label>Operating authority status</Label>
+                <Label>Statut de l'autorité opérationnelle</Label>
                 <Select value={authorityStatus} onValueChange={setAuthorityStatus}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="revoked">Revoked</SelectItem>
+                    <SelectItem value="pending">En attente</SelectItem>
+                    <SelectItem value="revoked">Révoqué</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Bond amount ($)</Label>
+                <Label>Montant de la caution ($)</Label>
                 <Input type="number" step="0.01" value={bondAmount} onChange={e => setBondAmount(e.target.value)} placeholder="0.00" />
               </div>
               <div className="space-y-2">
-                <Label>Bond expiration</Label>
+                <Label>Expiration de la caution</Label>
                 <DatePicker type="date" value={bondExpiration} onChange={e => setBondExpiration(e.target.value)} />
               </div>
             </CardContent>
@@ -607,16 +608,16 @@ function BrokerageTab() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Margin alerts</CardTitle>
+              <CardTitle>Alertes de marge</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Switch label="Enable margin alerts" checked={marginAlertEnabled} onChange={setMarginAlertEnabled} />
+              <Switch label="Activer les alertes de marge" checked={marginAlertEnabled} onChange={setMarginAlertEnabled} />
               <p className="text-xs text-muted-foreground">
-                When enabled, an issue is automatically created when a shipment's margin drops below the threshold.
+                Lorsqu'elles sont activées, un problème est automatiquement créé lorsqu'une marge d'envoi tombe en dessous du seuil.
               </p>
               {marginAlertEnabled && (
                 <div className="space-y-2 md:max-w-xs">
-                  <Label>Minimum margin (%)</Label>
+                  <Label>Marge minimale (%)</Label>
                   <Input
                     type="number"
                     step="0.1"
@@ -640,7 +641,7 @@ function BrokerageTab() {
       <div className="flex justify-end">
         <Button variant="gradient" onClick={handleSave} disabled={saving}>
           <Save className="h-4 w-4" />
-          {saving ? 'Saving...' : 'Save brokerage settings'}
+          {saving ? 'Enregistrement...' : 'Enregistrer les paramètres du courtage'}
         </Button>
       </div>
     </div>
@@ -652,20 +653,20 @@ export default function VNextSettings() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Paramètres</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage your organization preferences and integrations
+            Gérez les préférences et les intégrations de votre organisation
           </p>
         </div>
       </div>
 
       <Tabs defaultValue="general">
         <TabsList>
-          <TabsTrigger value="general"><Building2 className="mr-1 h-4 w-4" />General</TabsTrigger>
-          <TabsTrigger value="brokerage"><Briefcase className="mr-1 h-4 w-4" />Brokerage</TabsTrigger>
+          <TabsTrigger value="general"><Building2 className="mr-1 h-4 w-4" />Général</TabsTrigger>
+          <TabsTrigger value="brokerage"><Briefcase className="mr-1 h-4 w-4" />Courtage</TabsTrigger>
           <TabsTrigger value="notifications"><Bell className="mr-1 h-4 w-4" />Notifications</TabsTrigger>
-          <TabsTrigger value="integrations"><Plug className="mr-1 h-4 w-4" />Integrations</TabsTrigger>
-          <TabsTrigger value="theme"><Palette className="mr-1 h-4 w-4" />Theme</TabsTrigger>
+          <TabsTrigger value="integrations"><Plug className="mr-1 h-4 w-4" />Intégrations</TabsTrigger>
+          <TabsTrigger value="theme"><Palette className="mr-1 h-4 w-4" />Thème</TabsTrigger>
         </TabsList>
         <TabsContent value="general" className="mt-6"><GeneralTab /></TabsContent>
         <TabsContent value="brokerage" className="mt-6"><BrokerageTab /></TabsContent>

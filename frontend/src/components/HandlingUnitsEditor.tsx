@@ -519,7 +519,7 @@ export default function HandlingUnitsEditor({
             </div>
             <div className="mt-3 flex gap-2">
               <Button size="sm" onClick={createUnit}>Create unit</Button>
-              <Button size="sm" variant="outline" onClick={() => { setShowNewUnit(false); setNewDraft(emptyDraft()); }}>Cancel</Button>
+              <Button size="sm" variant="outline" onClick={() => { setShowNewUnit(false); setNewDraft(emptyDraft()); }}>Annuler</Button>
             </div>
           </CardContent>
         </Card>
@@ -638,7 +638,7 @@ export default function HandlingUnitsEditor({
                       {isEditing && (
                         <div className="sm:col-span-3 flex gap-2">
                           <Button size="sm" onClick={() => saveUnit(u.id)}>Save unit</Button>
-                          <Button size="sm" variant="outline" onClick={() => cancelUnitEdit(u.id)}>Cancel</Button>
+                          <Button size="sm" variant="outline" onClick={() => cancelUnitEdit(u.id)}>Annuler</Button>
                         </div>
                       )}
                     </div>
@@ -691,7 +691,7 @@ export default function HandlingUnitsEditor({
               )}
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setSplitDialog(null)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setSplitDialog(null)}>Annuler</Button>
               <Button onClick={doSplit}>Split</Button>
             </div>
           </div>

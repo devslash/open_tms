@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { BRAND } from '@open-tms/shared'
 import path from 'node:path'
 
 export default defineConfig(({ mode }) => {
@@ -9,7 +10,18 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
   return {
-    plugins: [react()],
+    plugins: [
+      react(),
+      {
+        name: 'fleetexia-brand-html',
+        transformIndexHtml(html) {
+          return html
+            .replaceAll('__BRAND_NAME__', BRAND.name)
+            .replaceAll('__BRAND_SIGNATURE__', BRAND.signature)
+            .replaceAll('__BRAND_FAVICON__', BRAND.logo.favicon)
+        },
+      },
+    ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

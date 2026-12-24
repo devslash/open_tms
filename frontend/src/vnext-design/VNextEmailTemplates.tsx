@@ -359,10 +359,10 @@ export default function VNextEmailTemplates() {
               <Eye className="h-4 w-4" />
               {previewing ? 'Loading...' : 'Preview'}
             </Button>
-            <Button variant="outline" onClick={closeModal}>Cancel</Button>
+            <Button variant="outline" onClick={closeModal}>Annuler</Button>
             <Button variant="gradient" onClick={handleSave} disabled={saving}>
               <Save className="h-4 w-4" />
-              {saving ? 'Saving...' : editingId ? 'Update' : 'Create'}
+              {saving ? 'Enregistrement...' : editingId ? 'Update' : 'Create'}
             </Button>
           </DialogFooter>
         </DialogContent>

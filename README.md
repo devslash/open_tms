@@ -1,4 +1,6 @@
-# 🚛 Open TMS
+# 🚛 Fleetexia
+
+**Pilotez votre flotte, du voyage à la facture.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -14,7 +16,7 @@ This is in active development without a release version yet! When stable I'll ta
 
 ## Contributing
 
-Open TMS is under active development. We welcome contributions — feature requests, bug reports, code, and documentation improvements are all appreciated.
+Fleetexia is under active development. We welcome contributions — feature requests, bug reports, code, and documentation improvements are all appreciated.
 
 See the [Contributing Guide](./CONTRIBUTING.md) for details, and the [Roadmap](./roadmap.md) for what's planned.
 
@@ -373,7 +375,7 @@ The backend includes a pluggable email service. By default it uses a console pro
 | `SMTP_USER` | — | SMTP authentication username |
 | `SMTP_PASSWORD` | — | SMTP authentication password |
 | `EMAIL_FROM_ADDRESS` | `noreply@opentms.local` | Default sender address |
-| `EMAIL_FROM_NAME` | `Open TMS` | Default sender display name |
+| `EMAIL_FROM_NAME` | `Fleetexia` | Default sender display name |
 
 Email settings can also be managed per-organization via the Admin UI or the `PUT /api/v1/email/settings` endpoint.
 
@@ -689,7 +691,7 @@ container.singleton(TOKENS.ICustomersRepository)
 - **Address validation** and formatting
 
 ### Returns, cutoffs and packaging
-- **Returns / RMA** - Returns lifecycle with 7 dispositions (restock, refurb, scrap, recycle, donate, rtv, customer_keeps), receipt and inspection against the RMA, partial returns, auto-calculated refunds with a finance review queue. Initiation channels: admin UI, customer portal (self-service request flow with list/new/detail pages and JWT-scoped label download), public REST API (customer-keyed) and EDI 180 Return Merchandise Authorization (inbound request + outbound authorization response). Return label generation and carrier pickup scheduling via provider-agnostic `IReturnLabelProvider` (Manual provider active; FedEx/UPS/DHL stubs for live carrier integration). Open TMS records the disposition; putting a returned item back into stock is a job for your warehouse system
+- **Returns / RMA** - Returns lifecycle with 7 dispositions (restock, refurb, scrap, recycle, donate, rtv, customer_keeps), receipt and inspection against the RMA, partial returns, auto-calculated refunds with a finance review queue. Initiation channels: admin UI, customer portal (self-service request flow with list/new/detail pages and JWT-scoped label download), public REST API (customer-keyed) and EDI 180 Return Merchandise Authorization (inbound request + outbound authorization response). Return label generation and carrier pickup scheduling via provider-agnostic `IReturnLabelProvider` (Manual provider active; FedEx/UPS/DHL stubs for live carrier integration). Fleetexia records the disposition; putting a returned item back into stock is a job for your warehouse system
 - **Cutoff-at-Risk Monitor** - Per-carrier, per-day-of-week cutoff times with IANA timezone support. A pg-boss cron scans open, carrier-assigned shipments every 5 minutes, allows a fixed handling time before each can be handed over (30 minutes by default), and fires `shipment.cutoff_at_risk` with severity (minor/warning/critical). Warning and critical auto-raise triage issues linked to the shipment; dedup prevents spam while still escalating. The Cutoff At Risk page lists flagged shipments, and Carrier Cutoffs configures the times per carrier
 - **Packaging Types & Palletization** - Packaging catalogue (pallets, cartons, crates, drums, totes and more) with a one-click seed of standard types (EUR1 / EUR2 / EUR3 / EUR6 half / US GMA 48×40 / US 42×42 / CHEP 1210 + 48×40 / AU 1165 / plastic + one-way + quarter display) plus full CRUD. Planner service computes cartons-per-layer (best of two orientations), layers (min of height- and weight-bound), stacked height and weight utilization. Recommender ranks all active pallet types for a given carton spec
 
@@ -843,7 +845,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Marketing Site
 
-The `www/` directory contains the Open TMS marketing and landing page — a standalone React + Vite + Tailwind CSS site deployable to Firebase Hosting (or any static host).
+The `www/` directory contains the Fleetexia marketing and landing page — a standalone React + Vite + Tailwind CSS site deployable to Firebase Hosting (or any static host).
 
 ```bash
 cd www

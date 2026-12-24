@@ -1072,7 +1072,7 @@ export async function seedRoutes(server: FastifyInstance) {
       // rule) would otherwise stay empty until someone thought to run the
       // backfill script by hand — comprehensive-seed.ts already does this at
       // the end of its own run; this route hadn't (#253).
-      await runBackfillSteps(server.prisma, ['customers', 'carriers', 'lanes', 'shipments', 'orders']);
+      await runBackfillSteps(server.prisma, ['customers', 'carriers', 'lanes', 'shipments', 'orders', 'financialSummaries', 'invoices']);
 
       reply.code(201);
       return {

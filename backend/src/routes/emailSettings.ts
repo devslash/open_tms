@@ -7,6 +7,7 @@
  */
 
 import { FastifyInstance } from 'fastify';
+import { BRAND } from '@open-tms/shared';
 import { z } from 'zod';
 import { container } from '../di/container.js';
 import { TOKENS } from '../di/tokens.js';
@@ -30,7 +31,21 @@ export async function emailSettingsRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: {
+              type: 'object',
+              nullable: true,
+              properties: {
+                emailProvider: { type: 'string', nullable: true },
+                smtpHost: { type: 'string', nullable: true },
+                smtpPort: { type: 'integer', nullable: true },
+                smtpSecure: { type: 'boolean', nullable: true },
+                smtpUser: { type: 'string', nullable: true },
+                smtpPassword: { type: 'string', nullable: true },
+                emailFromAddress: { type: 'string', nullable: true },
+                emailFromName: { type: 'string', nullable: true },
+                emailEnabled: { type: 'boolean', nullable: true },
+              },
+            },
             error: { type: 'string', nullable: true },
           },
         },
@@ -153,7 +168,7 @@ export async function emailSettingsRoutes(server: FastifyInstance) {
           <h2>Email Configuration Test</h2>
           <p>This is a test email from <strong>${org.name}</strong>.</p>
           <p>If you received this, your email configuration is working correctly.</p>
-          <p style="color:#757575;font-size:12px;">Sent via ${org.name || 'Open TMS'}</p>
+          <p style="color:#757575;font-size:12px;">Sent via ${org.name || BRAND.name}</p>
         `,
         text: `Email Configuration Test\n\nThis is a test email from ${org.name}.\nIf you received this, your email configuration is working correctly.`,
         from: org.emailFromName

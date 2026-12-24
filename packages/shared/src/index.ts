@@ -3,6 +3,7 @@ export * from './shipmentEventTypes.js';
 export * from './shipmentShareSections.js';
 export * from './geofenceValidation.js';
 export * from './stopPurposes.js';
+export * from './brand.js';
 
 export type ID = string;
 

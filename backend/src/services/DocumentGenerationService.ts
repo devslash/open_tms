@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { BRAND } from '@open-tms/shared';
 import { randomUUID } from 'crypto';
 import Handlebars from 'handlebars';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
@@ -72,7 +73,7 @@ export class DocumentGenerationService implements IDocumentGenerationService {
     });
     const themeConfig = org?.themeConfig as Record<string, string> | null;
     return {
-      orgName: org?.name || 'Open TMS',
+      orgName: org?.name || BRAND.name,
       primaryColor: themeConfig?.['primary'] || '#1976d2',
       logoUrl: org?.logoStorageKey ? '/api/v1/theme/logo' : null,
     };
@@ -457,7 +458,7 @@ export class DocumentGenerationService implements IDocumentGenerationService {
   async htmlToPdf(html: string, title: string, orgName?: string): Promise<Uint8Array> {
     const pdfDoc = await PDFDocument.create();
     pdfDoc.setTitle(title);
-    pdfDoc.setCreator(orgName && orgName !== 'Default Organization' ? orgName : 'Open TMS');
+    pdfDoc.setCreator(orgName && orgName !== 'Default Organization' ? orgName : BRAND.name);
 
     const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);

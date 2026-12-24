@@ -10,6 +10,7 @@
  */
 
 import { FastifyInstance } from 'fastify';
+import { BRAND } from '@open-tms/shared';
 import { z } from 'zod';
 import { EmailTemplateRenderer } from '../services/EmailTemplateRenderer.js';
 import { EVENT_TYPES } from '../events/eventTypes.js';
@@ -42,7 +43,32 @@ export async function emailTemplateRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'array', items: { type: 'object' } },
+            data: {
+              type: 'object',
+              properties: {
+                templates: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      id: { type: 'string' },
+                      organizationId: { type: 'string' },
+                      name: { type: 'string' },
+                      eventType: { type: 'string' },
+                      description: { type: 'string', nullable: true },
+                      subject: { type: 'string' },
+                      htmlBody: { type: 'string' },
+                      textBody: { type: 'string', nullable: true },
+                      active: { type: 'boolean' },
+                      isDefault: { type: 'boolean' },
+                      createdAt: { type: 'string', format: 'date-time' },
+                      updatedAt: { type: 'string', format: 'date-time' },
+                    },
+                  },
+                },
+                supportedEventTypes: { type: 'array', items: { type: 'string' } },
+              },
+            },
             error: { type: 'string', nullable: true },
           },
         },
@@ -199,7 +225,7 @@ export async function emailTemplateRoutes(server: FastifyInstance) {
 
     const themeConfig = org?.themeConfig as Record<string, string> | null;
     const branding = {
-      orgName: org?.name || 'Open TMS',
+      orgName: org?.name || BRAND.name,
       primaryColor: themeConfig?.['primary'] || '#1976d2',
       emailHeaderHtml: org?.emailHeaderHtml || undefined,
       emailFooterHtml: org?.emailFooterHtml || undefined,

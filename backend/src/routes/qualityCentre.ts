@@ -37,7 +37,57 @@ export async function qualityCentreRoutes(server: FastifyInstance) {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: {
+              type: 'object',
+              properties: {
+                issues: {
+                  type: 'object',
+                  properties: {
+                    total: { type: 'integer' },
+                    open: { type: 'integer' },
+                    critical: { type: 'integer' },
+                    needsCapa: { type: 'integer' },
+                    byCategory: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          category: { type: 'string' },
+                          count: { type: 'integer' },
+                        },
+                      },
+                    },
+                    byPriority: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          priority: { type: 'string' },
+                          count: { type: 'integer' },
+                        },
+                      },
+                    },
+                  },
+                },
+                capa: {
+                  type: 'object',
+                  properties: {
+                    total: { type: 'integer' },
+                    open: { type: 'integer' },
+                    overdueFollowUps: { type: 'integer' },
+                  },
+                },
+                sop: {
+                  type: 'object',
+                  properties: {
+                    activeChecklists: { type: 'integer' },
+                    overdueChecklists: { type: 'integer' },
+                    recentAudits: { type: 'integer' },
+                    failedAudits: { type: 'integer' },
+                  },
+                },
+              },
+            },
             error: { type: ['string', 'null'] },
           },
         },

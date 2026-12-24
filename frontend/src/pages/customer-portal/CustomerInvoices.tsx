@@ -208,7 +208,7 @@ export default function CustomerInvoices() {
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDisputeId(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDisputeId(null)}>Annuler</Button>
             <Button variant="gradient" onClick={handleDispute} disabled={disputing || !disputeReason.trim()}>
               {disputing ? 'Submitting...' : 'Submit dispute'}
             </Button>

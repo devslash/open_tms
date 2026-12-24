@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
+import { BRAND } from '@open-tms/shared';
 
 import { API_URL } from '../../../api';
 import { customerFetch } from '../CustomerDashboard';
@@ -83,7 +84,7 @@ export default function CustomerApiKeys() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">API keys</h1>
-          <p className="text-sm text-muted-foreground">Authenticate programmatic access to Open TMS.</p>
+          <p className="text-sm text-muted-foreground">Authenticate programmatic access to {BRAND.name}.</p>
         </div>
         <Button variant="gradient" onClick={() => setShowCreate(v => !v)}>
           <Plus className="h-4 w-4" />
@@ -133,7 +134,7 @@ export default function CustomerApiKeys() {
               <Button variant="gradient" onClick={handleCreate} disabled={creating}>
                 {creating ? 'Creating...' : 'Create'}
               </Button>
-              <Button variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setShowCreate(false)}>Annuler</Button>
             </div>
           </CardContent>
         </Card>

@@ -449,9 +449,9 @@ function ChecklistFormModal({ open, onClose, onSaved, editChecklist }: Checklist
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={onClose}>Annuler</Button>
           <Button variant="gradient" onClick={handleSubmit} disabled={saving || !title.trim()}>
-            {saving ? 'Saving...' : editChecklist ? 'Save changes' : 'Create checklist'}
+            {saving ? 'Enregistrement...' : editChecklist ? 'Save changes' : 'Create checklist'}
           </Button>
         </DialogFooter>
       </DialogContent>

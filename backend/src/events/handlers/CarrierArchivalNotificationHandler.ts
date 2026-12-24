@@ -9,6 +9,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
+import { BRAND } from '@open-tms/shared';
 import { DomainEvent } from '../DomainEvent.js';
 import { IEventHandler } from '../IEventHandler.js';
 import { EVENT_TYPES } from '../eventTypes.js';
@@ -81,7 +82,7 @@ export class CarrierArchivalNotificationHandler implements IEventHandler {
     // TODO(email): send via the configured email provider.
     console.info(
       `[CarrierArchivalNotification] (stub) would email ${name} <${to}>: ` +
-      `carrier "${carrierName}" is being ${reason} on Open TMS.`
+      `carrier "${carrierName}" is being ${reason} on ${BRAND.name}.`
     );
   }
 }

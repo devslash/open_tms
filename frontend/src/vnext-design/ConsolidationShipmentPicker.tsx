@@ -116,7 +116,7 @@ export default function ConsolidationShipmentPicker({ open, title, confirmLabel,
         {error && <p className="text-sm text-destructive">{error}</p>}
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
           <Button onClick={confirm} disabled={selected.length === 0 || saving}>
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {confirmLabel}{selected.length > 0 ? ` (${selected.length})` : ''}

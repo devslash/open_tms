@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   CheckCircle2,
   CircleAlert,
@@ -25,13 +26,15 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { getErrorMessage } from '@/lib/apiFeedback';
 import { cn } from '@/lib/utils';
 
 interface QueueStats {
   name: string;
   queued: number;
   active: number;
-  deadLetter: number;
+  failed: number;
+  deadLetter?: number;
 }
 
 export default function VNextIntegrationsDashboard() {
@@ -41,6 +44,7 @@ export default function VNextIntegrationsDashboard() {
   const [queues, setQueues] = useState<QueueStats[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [retrying, setRetrying] = useState<string | null>(null);
 
   useEffect(() => {
     loadData();
@@ -82,9 +86,28 @@ export default function VNextIntegrationsDashboard() {
     }
   }
 
+  const failedJobs = (q: QueueStats) => q.failed ?? q.deadLetter ?? 0;
+
+  const retryQueue = async (name: string) => {
+    setRetrying(name);
+    try {
+      const res = await fetch(`${API_URL}/api/v1/queues/${encodeURIComponent(name)}/retry-failed`, {
+        method: 'POST',
+      });
+      const json = await res.json();
+      if (!res.ok || json.error) throw new Error(json.error || 'Échec de la relance des tâches');
+      toast.success(`${json.data?.retried ?? 0} tâche(s) relancée(s)`);
+      await loadData();
+    } catch (e) {
+      toast.error(getErrorMessage(e, 'Échec de la relance des tâches'));
+    } finally {
+      setRetrying(null);
+    }
+  };
+
   const activeIntegrations = integrations.filter((i: any) => i.active !== false).length;
   const totalQueueDepth = queues.reduce((sum, q) => sum + (q.queued || 0), 0);
-  const totalDeadLetter = queues.reduce((sum, q) => sum + (q.deadLetter || 0), 0);
+  const totalDeadLetter = queues.reduce((sum, q) => sum + failedJobs(q), 0);
 
   if (loading) {
     return (
@@ -163,12 +186,21 @@ export default function VNextIntegrationsDashboard() {
                     <TableCell className="font-mono text-sm font-medium">{q.name}</TableCell>
                     <TableCell className="text-right">{q.queued}</TableCell>
                     <TableCell className="text-right">{q.active}</TableCell>
-                    <TableCell className={cn('text-right', q.deadLetter > 0 && 'font-semibold text-destructive')}>
-                      {q.deadLetter}
+                    <TableCell className={cn('text-right', failedJobs(q) > 0 && 'font-semibold text-destructive')}>
+                      {failedJobs(q)}
                     </TableCell>
                     <TableCell>
-                      <Button variant="outline" size="sm">
-                        <RefreshCw className="h-3 w-3" />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => retryQueue(q.name)}
+                        disabled={retrying === q.name || failedJobs(q) === 0}
+                      >
+                        {retrying === q.name ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <RefreshCw className="h-3 w-3" />
+                        )}
                         Retry
                       </Button>
                     </TableCell>

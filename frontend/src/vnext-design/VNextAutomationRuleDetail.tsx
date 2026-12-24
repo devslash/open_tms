@@ -400,9 +400,9 @@ export default function VNextAutomationRuleDetail() {
 
           {editing && (
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setEditing(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setEditing(false)}>Annuler</Button>
               <Button variant="gradient" onClick={saveEdit} disabled={saving}>
-                {saving ? 'Saving...' : 'Save changes'}
+                {saving ? 'Enregistrement...' : 'Save changes'}
               </Button>
             </div>
           )}

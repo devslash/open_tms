@@ -1,3 +1,4 @@
+import { BRAND } from '@open-tms/shared';
 import { ISkill, SkillDefinition, SkillExecutionParams, SkillExecutionResult } from './ISkill.js';
 import { IEmailService } from '../IEmailService.js';
 
@@ -31,7 +32,7 @@ export class SendEmailSkill implements ISkill {
 
       const result = await this.emailService.send({
         to: recipients,
-        subject: String(params.fields.subject || 'Open TMS Notification'),
+        subject: String(params.fields.subject || `${BRAND.name} Notification`),
         html: String(params.fields.body || ''),
       });
 

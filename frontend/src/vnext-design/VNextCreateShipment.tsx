@@ -1838,7 +1838,7 @@ export default function VNextCreateShipment() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmReassign(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setConfirmReassign(false)}>Annuler</Button>
             <Button
               variant="default"
               onClick={() => { setSetAsLaneDefault(true); setConfirmReassign(false); }}
@@ -1859,7 +1859,7 @@ export default function VNextCreateShipment() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmStealDevice(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setConfirmStealDevice(null)}>Annuler</Button>
             <Button
               variant="default"
               onClick={() => {

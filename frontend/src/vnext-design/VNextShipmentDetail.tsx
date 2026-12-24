@@ -55,6 +55,7 @@ import {
 import { toast } from 'sonner';
 
 import { API_URL } from '../api';
+import { PrintButton, PrintFooter, PrintHeader } from '@/components/print/PrintDocument';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -2505,8 +2506,164 @@ export default function VNextShipmentDetail() {
       : []),
   ];
 
+  const printDate = (value: any) => (
+    value ? new Date(value).toLocaleDateString('fr-FR') : '-'
+  );
+
   return (
-    <div className="space-y-6">
+    <>
+      <div className="hidden print:block">
+        <PrintHeader
+          title="Fiche voyage"
+          subtitle="Détail opérationnel du voyage"
+          reference={shipment.reference || id}
+          meta={[
+            { label: 'Statut', value: shipmentStatusLabel(shipment.status || 'draft') },
+            { label: 'Client', value: shipment.customer?.name || '-' },
+            { label: 'Transporteur', value: shipment.carrier?.name || '-' },
+            { label: 'Mode', value: shipment.serviceLevel || '-' },
+            { label: 'Départ prévu', value: printDate(shipment.pickupDate) },
+            { label: 'Livraison prévue', value: printDate(shipment.deliveryDate) },
+          ]}
+        />
+
+        <div className="space-y-5 text-sm">
+          <section className="print-avoid-break">
+            <h2 className="mb-3 text-base font-semibold uppercase tracking-wide">Itinéraire</h2>
+            <div className="grid grid-cols-2 gap-5">
+              <div className="space-y-2 rounded-md border border-border p-4">
+                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Origine</div>
+                <div className="font-semibold">{origin.name || '-'}</div>
+                <div>{[origin.address1, origin.city, origin.state, origin.country].filter(Boolean).join(', ') || '-'}</div>
+                {shipment.pickupWindowStart && (
+                  <div className="text-xs text-muted-foreground">
+                    Fenêtre d’enlèvement : {new Date(shipment.pickupWindowStart).toLocaleString('fr-FR')}
+                    {shipment.pickupWindowEnd ? ` – ${new Date(shipment.pickupWindowEnd).toLocaleString('fr-FR')}` : ''}
+                  </div>
+                )}
+              </div>
+              <div className="space-y-2 rounded-md border border-border p-4">
+                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Destination</div>
+                <div className="font-semibold">{destination.name || '-'}</div>
+                <div>{[destination.address1, destination.city, destination.state, destination.country].filter(Boolean).join(', ') || '-'}</div>
+                {shipment.deliveryWindowStart && (
+                  <div className="text-xs text-muted-foreground">
+                    Fenêtre de livraison : {new Date(shipment.deliveryWindowStart).toLocaleString('fr-FR')}
+                    {shipment.deliveryWindowEnd ? ` – ${new Date(shipment.deliveryWindowEnd).toLocaleString('fr-FR')}` : ''}
+                  </div>
+                )}
+              </div>
+            </div>
+            {(() => {
+              const sortedStops = [...(shipment.stops || [])].sort(
+                (a: any, b: any) => a.sequenceNumber - b.sequenceNumber,
+              );
+              const waypoints = sortedStops.length > 2 ? sortedStops.slice(1, -1) : [];
+              if (waypoints.length === 0) return null;
+              return (
+                <div className="mt-3">
+                  <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Points de passage ({waypoints.length})
+                  </div>
+                  <ul className="list-inside list-disc space-y-1">
+                    {waypoints.map((stop: any, i: number) => (
+                      <li key={stop.id}>
+                        {stop.location
+                          ? [stop.location.name, stop.location.city, stop.location.state].filter(Boolean).join(', ')
+                          : `Arrêt ${i + 1}`}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })()}
+          </section>
+
+          <section className="print-avoid-break">
+            <h2 className="mb-3 text-base font-semibold uppercase tracking-wide">Détails du transport</h2>
+            <div className="grid grid-cols-3 gap-4">
+              <Detail label="N° PRO" value={shipment.proNumber || '-'} />
+              <Detail label="N° CMR" value={shipment.cmrNumber || '-'} />
+              <Detail label="Devise" value={shipment.currency || '-'} />
+              <Detail
+                label="Camion"
+                value={shipment.loads?.[0]?.vehicle
+                  ? `${shipment.loads[0].vehicle.plate} (${shipment.loads[0].vehicle.type})`
+                  : '-'}
+              />
+              <Detail label="Remorque" value={shipment.loads?.[0]?.trailer?.plate || '-'} />
+              <Detail label="Chauffeur" value={shipment.loads?.[0]?.driver?.name || '-'} />
+              <Detail
+                label="Équipement requis"
+                value={shipment.requiredEquipmentType
+                  ? EQUIPMENT_TYPE_LABELS[shipment.requiredEquipmentType] || shipment.requiredEquipmentType
+                  : '-'}
+              />
+              <Detail
+                label="Facture"
+                value={shipment.invoice?.invoiceNumber || '-'}
+              />
+              <Detail
+                label="Frais de déplacement"
+                value={((shipment.travelExpensesCents || 0) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2 })}
+              />
+            </div>
+            {(shipment.tempControlled || shipment.hazmat || shipment.humidityControlled) && (
+              <div className="mt-4 grid grid-cols-3 gap-4">
+                {shipment.tempControlled && (
+                  <Detail label="Température" value={`${shipment.tempMinC ?? '?'}°C à ${shipment.tempMaxC ?? '?'}°C`} />
+                )}
+                {shipment.humidityControlled && (
+                  <Detail label="Humidité" value={`${shipment.humidityMinPct ?? '?'}% à ${shipment.humidityMaxPct ?? '?'}%`} />
+                )}
+                {shipment.hazmat && (
+                  <Detail
+                    label="Matières dangereuses"
+                    value={[shipment.unNumber, shipment.hazmatClass, shipment.packingGroup].filter(Boolean).join(' / ') || 'Oui'}
+                  />
+                )}
+              </div>
+            )}
+          </section>
+
+          {orders.length > 0 && (
+            <section className="print-avoid-break">
+              <h2 className="mb-3 text-base font-semibold uppercase tracking-wide">Commandes ({orders.length})</h2>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Commande</TableHead>
+                    <TableHead>Client</TableHead>
+                    <TableHead>Trajet</TableHead>
+                    <TableHead>Statut</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {orders.map((os: any) => {
+                    const order = os.order || {};
+                    return (
+                      <TableRow key={os.id}>
+                        <TableCell className="font-medium">{order.orderNumber || '-'}</TableCell>
+                        <TableCell>{order.customer?.name || '-'}</TableCell>
+                        <TableCell>
+                          {order.origin ? [order.origin.city, order.origin.state].filter(Boolean).join(', ') : '-'}
+                          {' → '}
+                          {order.destination ? [order.destination.city, order.destination.state].filter(Boolean).join(', ') : '-'}
+                        </TableCell>
+                        <TableCell>{deliveryStatusLabel(order.deliveryStatus)}</TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </section>
+          )}
+        </div>
+
+        <PrintFooter note={`Voyage ${shipment.reference || id}`} />
+      </div>
+
+      <div className="space-y-6 print:hidden">
       <div>
         <Button variant="ghost" size="sm" onClick={() => navigate('/shipments')} className="-ml-3">
           <ArrowLeft className="h-4 w-4" />
@@ -2593,6 +2750,7 @@ export default function VNextShipmentDetail() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <PrintButton />
           <Button variant="outline" size="sm" onClick={() => navigate(`/shipments/${id}/edit`)}>
             <Edit className="h-4 w-4" />
             Modifier
@@ -3351,7 +3509,8 @@ export default function VNextShipmentDetail() {
           onIssued={() => setShareLinksVersion(v => v + 1)}
         />
       )}
-    </div>
+      </div>
+    </>
   );
 }
 

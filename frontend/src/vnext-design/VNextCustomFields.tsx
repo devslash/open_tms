@@ -214,7 +214,7 @@ export default function VNextCustomFields() {
         </div>
         <Button variant="gradient" onClick={saveVersion} disabled={saving}>
           <Save className="h-4 w-4" />
-          {saving ? 'Saving...' : 'Save version'}
+          {saving ? 'Enregistrement...' : 'Save version'}
         </Button>
       </div>
 
@@ -360,7 +360,7 @@ export default function VNextCustomFields() {
                   </div>
                 </div>
                 <div className="flex justify-end gap-2">
-                  <Button variant="outline" onClick={() => setShowAddField(false)}>Cancel</Button>
+                  <Button variant="outline" onClick={() => setShowAddField(false)}>Annuler</Button>
                   <Button variant="gradient" onClick={addField}>
                     <Plus className="h-4 w-4" />
                     Add field

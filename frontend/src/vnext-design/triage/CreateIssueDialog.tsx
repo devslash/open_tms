@@ -353,7 +353,7 @@ export function CreateIssueDialog({ open, onClose, onCreated }: {
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={submitting}>Cancel</Button>
+          <Button variant="outline" onClick={onClose} disabled={submitting}>Annuler</Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting ? 'Creating...' : 'Create issue'}
           </Button>

@@ -182,7 +182,7 @@ export default function VNextApiKeys() {
               <Button variant="gradient" onClick={createKey} disabled={creating || !newKeyName.trim()}>
                 {creating ? 'Creating...' : 'Create'}
               </Button>
-              <Button variant="outline" onClick={() => { setShowCreate(false); setNewKeyName(''); }}>Cancel</Button>
+              <Button variant="outline" onClick={() => { setShowCreate(false); setNewKeyName(''); }}>Annuler</Button>
             </div>
           </CardContent>
         </Card>

@@ -597,7 +597,7 @@ export default function VNextQualitySopAudits() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowStart(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowStart(false)}>Annuler</Button>
             <Button variant="gradient" onClick={startAudit} disabled={!startChecklistId}>Start audit</Button>
           </DialogFooter>
         </DialogContent>

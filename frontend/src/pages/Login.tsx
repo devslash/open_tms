@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import { BRAND } from '@open-tms/shared';
 
 import { API_URL } from '../api';
 import { useTheme } from '../ThemeProvider';
 import { Logo } from '@/components/brand/Logo';
-import { GradientText } from '@/components/brand/GradientText';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -55,20 +55,22 @@ export default function Login() {
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex flex-col items-center gap-4">
             {hasLogo && logoUrl ? (
-              <img src={logoUrl} alt={systemName} className="h-12 w-auto" />
+              <>
+                <img src={logoUrl} alt={systemName} className="h-12 w-auto" />
+                <h1 className="text-2xl font-bold tracking-tight">{systemName || BRAND.name}</h1>
+              </>
             ) : (
-              <Logo size="lg" showWordmark={false} />
+              <>
+                <Logo size="lg" />
+                <h1 className="sr-only">{BRAND.name}</h1>
+                {systemName && systemName !== BRAND.name && (
+                  <span className="inline-flex items-center rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground">
+                    {systemName}
+                  </span>
+                )}
+              </>
             )}
-            <h1 className="text-2xl font-bold tracking-tight">
-              {systemName ? (
-                systemName
-              ) : (
-                <>
-                  Open <GradientText>TMS</GradientText>
-                </>
-              )}
-            </h1>
-            <p className="text-sm text-muted-foreground">Connectez-vous pour continuer</p>
+            <p className="text-sm text-muted-foreground">{BRAND.signature}</p>
           </div>
         </CardHeader>
         <CardContent>

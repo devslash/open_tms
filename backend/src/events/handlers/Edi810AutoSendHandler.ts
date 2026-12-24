@@ -7,6 +7,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
+import { BRAND } from '@open-tms/shared';
 import { DomainEvent } from '../DomainEvent.js';
 import { IEventHandler } from '../IEventHandler.js';
 import { EVENT_TYPES } from '../eventTypes.js';
@@ -88,7 +89,7 @@ export class Edi810AutoSendHandler implements IEventHandler {
         dueDate: invoice.dueDate,
         paymentTermsDays: invoice.paymentTermsDays,
         currency: invoice.currency,
-        seller: { name: 'Open TMS' },
+        seller: { name: BRAND.name },
         buyer: { name: invoice.customer.name, id: invoice.customer.id },
         lineItems: invoice.lineItems.map((li, idx) => ({
           lineNumber: idx + 1,

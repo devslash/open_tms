@@ -209,6 +209,11 @@
   to   { opacity: 1; }
 }
 
+.brand-logo-light { display: none; }
+.brand-logo-dark { display: block; }
+[data-theme='light'] .brand-logo-light { display: block; }
+[data-theme='light'] .brand-logo-dark { display: none; }
+
 .tms-fade-up { animation: tms-fade-up 0.35s ease-out both; }
 .tms-fade-in { animation: tms-fade-in 0.25s ease-out both; }
 

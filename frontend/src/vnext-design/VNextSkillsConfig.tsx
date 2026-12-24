@@ -283,9 +283,9 @@ export default function VNextSkillsConfig() {
             ))}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowConfigForm(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowConfigForm(false)}>Annuler</Button>
             <Button variant="gradient" onClick={saveConfig} disabled={saving}>
-              {saving ? 'Saving...' : 'Save configuration'}
+              {saving ? 'Enregistrement...' : 'Save configuration'}
             </Button>
           </DialogFooter>
         </DialogContent>

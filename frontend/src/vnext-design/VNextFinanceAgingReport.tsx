@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,10 +11,12 @@ import {
 } from 'lucide-react';
 
 import { API_URL } from '../api';
+import { PrintButton, PrintFooter, PrintHeader } from '@/components/print/PrintDocument';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { DatePicker } from '@/components/ui/date-picker';
-import { Input } from '@/components/ui/input';
+import { getErrorMessage } from '@/lib/apiFeedback';
+import { downloadApiFile } from '@/lib/fileDownload';
 import {
   Table,
   TableBody,
@@ -64,20 +67,37 @@ export default function VNextFinanceAgingReport() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [asOfDate, setAsOfDate] = useState(new Date().toISOString().slice(0, 10));
+  const [downloading, setDownloading] = useState(false);
 
-  const load = () => {
+  const load = async () => {
     setLoading(true);
-    fetch(`${API_URL}/api/v1/reports/ar-aging?asOfDate=${asOfDate}`)
-      .then(r => r.json())
-      .then(j => { setData(j.data); setError(''); })
-      .catch(e => setError(e.message))
-      .finally(() => setLoading(false));
+    try {
+      const res = await fetch(`${API_URL}/api/v1/reports/ar-aging?asOfDate=${asOfDate}`);
+      const json = await res.json();
+      if (!res.ok || json.error) throw new Error(json.error || 'Chargement du rapport impossible');
+      setData(json.data);
+      setError('');
+    } catch (e: any) {
+      setError(e.message || 'Chargement du rapport impossible');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, [asOfDate]);
 
-  const downloadCsv = () => {
-    window.open(`${API_URL}/api/v1/reports/ar-aging/csv?asOfDate=${asOfDate}`, '_blank');
+  const downloadCsv = async () => {
+    setDownloading(true);
+    try {
+      await downloadApiFile(
+        `/api/v1/reports/ar-aging/csv?asOfDate=${asOfDate}`,
+        `ar-aging-${asOfDate}.csv`
+      );
+    } catch (e) {
+      toast.error(getErrorMessage(e, 'Téléchargement impossible'));
+    } finally {
+      setDownloading(false);
+    }
   };
 
   if (loading) {
@@ -102,8 +122,22 @@ export default function VNextFinanceAgingReport() {
   const pastDueTotal = t.days1to30 + t.days31to60 + t.days61to90 + t.days90plus;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-6 print:space-y-0">
+      <PrintHeader
+        title="Rapport de balance âgée"
+        subtitle="Créances clients par ancienneté"
+        reference={data.asOfDate}
+        meta={[
+          { label: 'Date d’arrêté', value: data.asOfDate },
+          { label: 'Total encours', value: formatMoney(t.total) },
+          { label: 'Échu', value: formatMoney(pastDueTotal) },
+          { label: 'Clients', value: data.customers.length },
+          { label: 'Factures', value: data.customers.reduce((s, c) => s + c.invoiceCount, 0) },
+          { label: 'Généré le', value: new Date(data.generatedAt).toLocaleString('fr-FR') },
+        ]}
+      />
+
+      <div className="flex flex-wrap items-end justify-between gap-4 print:hidden">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">AR Aging Report</h1>
           <p className="mt-1 text-sm text-muted-foreground">Outstanding invoices by days past due as of {data.asOfDate}</p>
@@ -115,8 +149,10 @@ export default function VNextFinanceAgingReport() {
             onChange={e => setAsOfDate(e.target.value)}
             className="w-[170px]"
           />
-          <Button variant="outline" size="sm" onClick={downloadCsv}>
-            <Download className="h-4 w-4" /> Export CSV
+          <PrintButton />
+          <Button variant="outline" size="sm" onClick={downloadCsv} disabled={downloading}>
+            {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            {downloading ? 'Téléchargement…' : 'Export CSV'}
           </Button>
         </div>
       </div>
@@ -267,6 +303,7 @@ export default function VNextFinanceAgingReport() {
           </Table>
         )}
       </Card>
+      <PrintFooter note={`Balance âgée au ${data.asOfDate}`} />
     </div>
   );
 }

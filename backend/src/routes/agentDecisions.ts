@@ -103,7 +103,49 @@ export const agentDecisionRoutes: FastifyPluginAsync = async (server) => {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: {
+              type: 'object',
+              properties: {
+                totalDecisions: { type: 'integer' },
+                byAgentType: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      agentType: { type: 'string' },
+                      count: { type: 'integer' },
+                    },
+                  },
+                },
+                byActionType: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      actionType: { type: 'string' },
+                      count: { type: 'integer' },
+                    },
+                  },
+                },
+                byOutcomeStatus: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      outcomeStatus: { type: 'string' },
+                      count: { type: 'integer' },
+                    },
+                  },
+                },
+                averageConfidence: { type: 'number', nullable: true },
+                promotedCount: { type: 'integer' },
+                pendingReviewCount: { type: 'integer' },
+                totalInputTokens: { type: 'integer' },
+                totalOutputTokens: { type: 'integer' },
+                totalTokens: { type: 'integer' },
+                averageDurationMs: { type: 'number', nullable: true },
+              },
+            },
             error: { type: 'string', nullable: true },
           },
         },

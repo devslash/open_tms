@@ -77,7 +77,24 @@ export async function themeAdminRoutes(server: FastifyInstance) {
         },
       },
       response: {
-        200: { type: 'object', properties: { data: { type: 'object' }, error: { type: 'object', nullable: true } } },
+        200: {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'object',
+              nullable: true,
+              properties: {
+                themeConfig: {
+                  type: 'object',
+                  nullable: true,
+                  additionalProperties: { type: 'string' },
+                },
+                themeUpdatedAt: { type: 'string', format: 'date-time', nullable: true },
+              },
+            },
+            error: { type: 'string', nullable: true },
+          },
+        },
         400: errorResponse,
       },
     },
@@ -259,7 +276,20 @@ export async function themeAdminRoutes(server: FastifyInstance) {
         },
       },
       response: {
-        200: { type: 'object', properties: { data: { type: 'object' }, error: { type: 'object', nullable: true } } },
+        200: {
+          type: 'object',
+          properties: {
+            data: {
+              type: 'object',
+              nullable: true,
+              properties: {
+                emailHeaderHtml: { type: 'string', nullable: true },
+                emailFooterHtml: { type: 'string', nullable: true },
+              },
+            },
+            error: { type: 'string', nullable: true },
+          },
+        },
         400: errorResponse,
       },
     },

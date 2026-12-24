@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
+import { BRAND } from '@open-tms/shared';
 import { API_URL } from './api';
 
 interface ThemeContextValue {
@@ -13,7 +14,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   hasLogo: false,
   logoUrl: null,
   themeUpdatedAt: null,
-  systemName: 'Open TMS',
+  systemName: BRAND.name,
   reloadTheme: () => {},
 });
 
@@ -31,7 +32,7 @@ interface CachedTheme {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [hasLogo, setHasLogo] = useState(false);
   const [themeUpdatedAt, setThemeUpdatedAt] = useState<string | null>(null);
-  const [systemName, setSystemName] = useState('Open TMS');
+  const [systemName, setSystemName] = useState<string>(BRAND.name);
 
   const applyTheme = useCallback((config: Record<string, string> | null) => {
     const root = document.documentElement;
@@ -60,7 +61,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             applyTheme(parsed.themeConfig);
             setHasLogo(parsed.hasLogo);
             setThemeUpdatedAt(parsed.themeUpdatedAt);
-            setSystemName(parsed.systemName || 'Open TMS');
+            setSystemName(parsed.systemName || BRAND.name);
             return;
           }
         }
@@ -68,14 +69,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         applyTheme(themeConfig);
         setHasLogo(logo);
         setThemeUpdatedAt(updatedAt);
-        setSystemName(name || 'Open TMS');
+        setSystemName(name || BRAND.name);
 
         // Cache for session
         sessionStorage.setItem(THEME_CACHE_KEY, JSON.stringify({
           themeConfig,
           themeUpdatedAt: updatedAt,
           hasLogo: logo,
-          systemName: name || 'Open TMS',
+          systemName: name || BRAND.name,
         }));
       }
     } catch {

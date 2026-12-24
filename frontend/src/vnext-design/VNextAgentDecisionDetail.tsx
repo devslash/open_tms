@@ -452,9 +452,9 @@ export default function VNextAgentDecisionDetail() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowOutcomeModal(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowOutcomeModal(false)}>Annuler</Button>
             <Button variant="gradient" onClick={recordOutcome} disabled={saving}>
-              {saving ? 'Saving...' : 'Save outcome'}
+              {saving ? 'Enregistrement...' : 'Save outcome'}
             </Button>
           </DialogFooter>
         </DialogContent>

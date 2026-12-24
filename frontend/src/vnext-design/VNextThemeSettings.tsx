@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Loader2, Palette, Save, Upload, Image as ImageIcon } from 'lucide-react';
 
+import { BRAND } from '@open-tms/shared';
 import { API_URL } from '../api';
+import { useTheme } from '../ThemeProvider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -25,9 +27,9 @@ const THEME_KEYS = [
 
 interface ThemeData {
   themeConfig: Record<string, string> | null;
-  logoUrl: string | null;
+  systemName: string;
   themeUpdatedAt: string | null;
-  name: string;
+  hasLogo: boolean;
 }
 
 function Banner({
@@ -56,6 +58,7 @@ function Banner({
 }
 
 export default function VNextThemeSettings() {
+  const { reloadTheme } = useTheme();
   const [loading, setLoading] = useState(true);
   const [orgName, setOrgName] = useState('');
   const [themeColors, setThemeColors] = useState<Record<string, string>>({});
@@ -72,13 +75,13 @@ export default function VNextThemeSettings() {
   async function loadTheme() {
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/v1/theme/config`);
+      const res = await fetch(`${API_URL}/api/v1/theme`);
       if (!res.ok) throw new Error('Failed to load theme configuration');
       const json = await res.json();
       const data: ThemeData = json.data;
-      setOrgName(data.name || '');
+      setOrgName(data.systemName || BRAND.name);
       setThemeColors(data.themeConfig || {});
-      setLogoUrl(data.logoUrl || null);
+      setLogoUrl(data.hasLogo ? `${API_URL}/api/v1/theme/logo` : null);
     } catch (e: any) {
       setAlert({ type: 'error', message: e.message || 'Failed to load theme' });
     } finally {
@@ -90,13 +93,17 @@ export default function VNextThemeSettings() {
     setSavingName(true);
     setAlert(null);
     try {
-      const res = await fetch(`${API_URL}/api/v1/theme/config`, {
+      const res = await fetch(`${API_URL}/api/v1/organization/settings`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: orgName }),
+        body: JSON.stringify({ name: orgName.trim() }),
       });
-      if (!res.ok) throw new Error('Failed to save system name');
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.error || 'Failed to save system name');
+      }
       setAlert({ type: 'success', message: 'System name saved successfully.' });
+      reloadTheme();
     } catch (e: any) {
       setAlert({ type: 'error', message: e.message || 'Failed to save system name' });
     } finally {
@@ -108,13 +115,17 @@ export default function VNextThemeSettings() {
     setSavingColors(true);
     setAlert(null);
     try {
-      const res = await fetch(`${API_URL}/api/v1/theme/config`, {
+      const res = await fetch(`${API_URL}/api/v1/theme`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ themeConfig: themeColors }),
       });
-      if (!res.ok) throw new Error('Failed to save theme colors');
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.error || 'Failed to save theme colors');
+      }
       setAlert({ type: 'success', message: 'Theme colors saved successfully.' });
+      reloadTheme();
     } catch (e: any) {
       setAlert({ type: 'error', message: e.message || 'Failed to save theme colors' });
     } finally {
@@ -127,14 +138,18 @@ export default function VNextThemeSettings() {
     setAlert(null);
     try {
       const formData = new FormData();
-      formData.append('logo', file);
-      const res = await fetch(`${API_URL}/api/v1/theme/upload-logo`, {
+      formData.append('file', file);
+      const res = await fetch(`${API_URL}/api/v1/theme/logo`, {
         method: 'POST',
         body: formData,
       });
-      if (!res.ok) throw new Error('Failed to upload logo');
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.error || 'Failed to upload logo');
+      }
       setAlert({ type: 'success', message: 'Logo uploaded successfully.' });
       await loadTheme();
+      reloadTheme();
     } catch (e: any) {
       setAlert({ type: 'error', message: e.message || 'Failed to upload logo' });
     } finally {
@@ -159,7 +174,7 @@ export default function VNextThemeSettings() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Theme and branding</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Customize the look and feel of your system</p>
+          <p className="mt-1 text-sm text-muted-foreground">Personnalisez l'apparence et la convivialité de votre système</p>
         </div>
       </div>
 
@@ -169,18 +184,18 @@ export default function VNextThemeSettings() {
 
       <Card>
         <CardHeader>
-          <CardTitle>System name</CardTitle>
-          <CardDescription>The display name shown across the application.</CardDescription>
+          <CardTitle>Nom du système</CardTitle>
+          <CardDescription>Le nom affiché dans toute l'application.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label>Organization name</Label>
-            <Input value={orgName} onChange={e => setOrgName(e.target.value)} placeholder="Enter organization name" />
+            <Label>Nom de l'organisation</Label>
+            <Input value={orgName} onChange={e => setOrgName(e.target.value)} placeholder="Entrez le nom de l'organisation" />
           </div>
           <div className="flex justify-end">
             <Button variant="gradient" onClick={saveName} disabled={savingName}>
               <Save className="h-4 w-4" />
-              {savingName ? 'Saving...' : 'Save name'}
+              {savingName ? 'Enregistrement...' : 'Enregistrer le nom'}
             </Button>
           </div>
         </CardContent>
@@ -196,20 +211,20 @@ export default function VNextThemeSettings() {
         <CardContent className="space-y-4">
           {logoUrl && (
             <div className="flex items-center gap-4">
-              <span className="text-sm text-muted-foreground">Current logo:</span>
+              <span className="text-sm text-muted-foreground">Logo actuel:</span>
               <img
                 src={`${API_URL}/api/v1/theme/logo`}
-                alt="Current logo"
+                alt="Logo actuel"
                 className="max-h-16 max-w-48 rounded-md border bg-background object-contain p-2"
               />
             </div>
           )}
           <div className="space-y-2">
-            <Label>Upload new logo</Label>
+            <Label>Télécharger un nouveau logo</Label>
             <label className="relative flex cursor-pointer flex-col items-center gap-2 rounded-md border-2 border-dashed border-input bg-background p-6 text-center text-sm text-muted-foreground hover:border-primary/40">
               <Upload className="h-8 w-8" />
-              <span className="font-medium">{uploadingLogo ? 'Uploading...' : 'Click to select a logo file'}</span>
-              <span className="text-xs">SVG, PNG, or JPG (max 2MB)</span>
+              <span className="font-medium">{uploadingLogo ? 'Téléchargement...' : 'Cliquez pour sélectionner un fichier logo'}</span>
+              <span className="text-xs">SVG, PNG ou JPG (max 2 Mo)</span>
               <input
                 type="file"
                 accept="image/svg+xml,image/png,image/jpeg"
@@ -229,10 +244,10 @@ export default function VNextThemeSettings() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Palette className="h-4 w-4 text-primary" />
-            Theme colors
+            Couleurs du thème
           </CardTitle>
           <CardDescription>
-            Saved colors are stored on the org but no longer applied dynamically; the active theme uses Tailwind tokens.
+            Les couleurs enregistrées sont stockées dans l'organisation mais ne sont plus appliquées dynamiquement ; le thème actif utilise les tokens Tailwind.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -258,10 +273,10 @@ export default function VNextThemeSettings() {
             ))}
           </div>
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={loadTheme}>Reset</Button>
+            <Button variant="outline" onClick={loadTheme}>Réinitialiser</Button>
             <Button variant="gradient" onClick={saveColors} disabled={savingColors}>
               <Save className="h-4 w-4" />
-              {savingColors ? 'Saving...' : 'Save colors'}
+              {savingColors ? 'Enregistrement...' : 'Enregistrer les couleurs'}
             </Button>
           </div>
         </CardContent>

@@ -459,7 +459,7 @@ export default function VNextQualityCapa() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCompletingFollowUp(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setCompletingFollowUp(null)}>Annuler</Button>
             <Button onClick={completeFollowUp}>Complete</Button>
           </DialogFooter>
         </DialogContent>
@@ -494,7 +494,7 @@ export default function VNextQualityCapa() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAddFollowUp(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowAddFollowUp(false)}>Annuler</Button>
             <Button variant="gradient" onClick={addFollowUp}>Add follow-up</Button>
           </DialogFooter>
         </DialogContent>
@@ -538,7 +538,7 @@ export default function VNextQualityCapa() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowCreateCapa(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowCreateCapa(false)}>Annuler</Button>
             <Button variant="gradient" onClick={createCapa} disabled={!createIssueId || !createTitle || !createDescription}>
               Create CAPA
             </Button>

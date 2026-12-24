@@ -20,6 +20,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
+import { BRAND } from '@open-tms/shared';
 import { PgBossEventBus } from './events/PgBossEventBus.js';
 import { registerEventHandlers } from './events/registerHandlers.js';
 import { QUEUES } from './queue/events.js';
@@ -116,7 +117,7 @@ async function startWorker() {
         user: process.env.SMTP_USER || '',
         password: process.env.SMTP_PASSWORD || '',
         fromEmail: process.env.EMAIL_FROM_ADDRESS || 'noreply@opentms.local',
-        fromName: process.env.EMAIL_FROM_NAME || 'Open TMS',
+        fromName: process.env.EMAIL_FROM_NAME || BRAND.name,
       });
       console.log(`[Worker] Email service: SMTP (${process.env.SMTP_HOST}:${process.env.SMTP_PORT})`);
     } else {

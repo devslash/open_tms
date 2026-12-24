@@ -671,7 +671,7 @@ export default function VNextSlaPolicies() {
             </Select>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowCloneModal(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowCloneModal(false)}>Annuler</Button>
             <Button variant="gradient" onClick={cloneOrgPolicy} disabled={!cloneCustomerId || saving}>
               {saving ? 'Cloning...' : 'Clone policy'}
             </Button>

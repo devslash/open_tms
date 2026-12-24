@@ -1,42 +1,47 @@
 import React, { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import {
+  AlertTriangle,
   CheckCircle2,
   Download,
   Loader2,
-  Mail,
   Package,
   Truck,
   XCircle,
 } from 'lucide-react';
 
 import { API_URL } from '../api';
-import { Badge } from '@/components/ui/badge';
+import { PrintButton, PrintFooter, PrintHeader } from '@/components/print/PrintDocument';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { readApiError } from '@/lib/apiFeedback';
+import { downloadApiFile } from '@/lib/fileDownload';
 import { cn } from '@/lib/utils';
 
-type StatusVariant = 'success' | 'warning' | 'destructive' | 'info' | 'muted';
-
-function statusChip(status: string): { label: string; variant: StatusVariant } {
-  switch ((status || '').toLowerCase()) {
-    case 'in_transit': return { label: 'In Transit', variant: 'info' };
-    case 'delivered': return { label: 'Delivered', variant: 'success' };
-    case 'delayed': return { label: 'Delayed', variant: 'warning' };
-    case 'picked_up':
-    case 'pickup': return { label: 'Pickup', variant: 'warning' };
-    case 'cancelled': return { label: 'Cancelled', variant: 'destructive' };
-    case 'booked': return { label: 'Booked', variant: 'muted' };
-    default: return { label: status || 'Unknown', variant: 'muted' };
-  }
+interface DailySummary {
+  date: string;
+  generatedAt: string;
+  shipmentsByStatus: Record<string, number>;
+  ordersByDeliveryStatus: Record<string, number>;
+  totalShipments: number;
+  totalOrders: number;
+  exceptionCount: number;
 }
+
+const SHIPMENT_STATUS_LABELS: Record<string, string> = {
+  draft: 'Brouillon',
+  ready: 'Prêt au départ',
+  in_progress: 'En route',
+  complete: 'Terminé',
+};
+
+const DELIVERY_STATUS_LABELS: Record<string, string> = {
+  not_moving: 'Sans mouvement',
+  in_transit: 'En transit',
+  delivered: 'Livré',
+  exception: 'Exception',
+  cancelled: 'Annulé',
+};
 
 const STAT_TONES = {
   primary: 'bg-primary/10 text-primary',
@@ -45,93 +50,166 @@ const STAT_TONES = {
   warning: 'bg-warning/15 text-warning',
 } as const;
 
-export default function VNextDailyReport() {
-  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  const todayISO = new Date().toISOString().split('T')[0];
+function formatCount(value: number): string {
+  return value.toLocaleString('fr-FR');
+}
 
-  const [shipments, setShipments] = useState<any[]>([]);
+function formatDate(iso: string): string {
+  return new Date(`${iso}T12:00:00`).toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+function StatusBreakdown({
+  title,
+  counts,
+  labels,
+  total,
+}: {
+  title: string;
+  counts: Record<string, number>;
+  labels: Record<string, string>;
+  total: number;
+}) {
+  const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...rows.map(([, count]) => count));
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">{title}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {rows.length === 0 && (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            Aucune donnée pour cette date.
+          </p>
+        )}
+        {rows.map(([status, count]) => (
+          <div key={status}>
+            <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+              <span className="font-medium">{labels[status] || status.replace(/_/g, ' ')}</span>
+              <span className="text-muted-foreground">
+                {formatCount(count)} · {total > 0 ? Math.round((count / total) * 100) : 0} %
+              </span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{ width: `${(count / max) * 100}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function VNextDailyReport() {
+  const now = new Date();
+  const todayISO = now.toISOString().split('T')[0];
+  const [summary, setSummary] = useState<DailySummary | null>(null);
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
-    async function fetchData() {
+
+    async function fetchSummary() {
       try {
-        let data: any[] = [];
-        const summaryRes = await fetch(`${API_URL}/api/v1/reports/daily/summary?date=${todayISO}`);
-        if (summaryRes.ok) {
-          const summaryJson = await summaryRes.json();
-          if (summaryJson.data && Array.isArray(summaryJson.data)) {
-            data = summaryJson.data;
-          } else if (summaryJson.data?.shipments && Array.isArray(summaryJson.data.shipments)) {
-            data = summaryJson.data.shipments;
-          }
+        const res = await fetch(`${API_URL}/api/v1/reports/daily/summary?date=${todayISO}`);
+        if (!res.ok) {
+          throw new Error(await readApiError(res, 'Chargement du rapport impossible'));
         }
-        if (data.length === 0) {
-          const shipRes = await fetch(`${API_URL}/api/v1/shipments`);
-          if (!shipRes.ok) throw new Error('Failed to load shipments');
-          const shipJson = await shipRes.json();
-          data = shipJson.data || [];
+        const json = await res.json();
+        if (!cancelled) {
+          setSummary(json.data);
+          setError('');
         }
-        if (!cancelled) setShipments(data);
-      } catch (e: any) {
-        if (!cancelled) setError(e.message || 'Failed to load data');
+      } catch (e) {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : 'Chargement du rapport impossible');
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
     }
-    fetchData();
+
+    fetchSummary();
     return () => { cancelled = true; };
   }, [todayISO]);
+
+  async function handleDownload() {
+    setDownloading(true);
+    try {
+      await downloadApiFile(
+        `/api/v1/reports/daily?date=${todayISO}&format=xlsx`,
+        `Rapport-journalier-${todayISO}.xlsx`
+      );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Téléchargement impossible');
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   if (loading) {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
 
-  if (error) {
+  if (error || !summary) {
     return (
       <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
         <XCircle className="h-5 w-5" />
-        {error}
+        {error || 'Rapport indisponible.'}
       </div>
     );
   }
 
-  const inTransit = shipments.filter((s: any) => s.status === 'in_transit');
-  const delivered = shipments.filter((s: any) => s.status === 'delivered');
-  const totalCount = shipments.length || 1;
-  const deliveredPct = parseFloat(((delivered.length / totalCount) * 100).toFixed(1));
-  const inTransitPct = parseFloat(((inTransit.length / totalCount) * 100).toFixed(1));
-
-  const deliveriesDue = shipments.filter((s: any) => s.status === 'in_transit' || s.status === 'delivered').slice(0, 10);
-
+  const deliveredOrders = summary.ordersByDeliveryStatus.delivered || 0;
+  const pendingShipments = (summary.shipmentsByStatus.ready || 0) + (summary.shipmentsByStatus.in_progress || 0);
   const stats = [
-    { tone: 'primary' as const, label: 'Total Shipments', value: shipments.length, icon: Truck },
-    { tone: 'success' as const, label: 'Delivered', value: `${deliveredPct}%`, icon: CheckCircle2 },
-    { tone: 'info' as const, label: 'In Transit', value: inTransit.length, icon: Package },
-    { tone: 'warning' as const, label: 'Delivered Today', value: delivered.length, icon: CheckCircle2 },
+    { tone: 'primary' as const, label: 'Voyages du jour', value: summary.totalShipments, icon: Truck },
+    { tone: 'info' as const, label: 'Commandes du jour', value: summary.totalOrders, icon: Package },
+    { tone: 'success' as const, label: 'Commandes livrées', value: deliveredOrders, icon: CheckCircle2 },
+    { tone: 'warning' as const, label: 'Exceptions', value: summary.exceptionCount, icon: AlertTriangle },
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-6 print:space-y-4">
+      <PrintHeader
+        title="Rapport journalier"
+        subtitle="Synthèse des opérations"
+        reference={summary.date}
+        meta={[
+          { label: 'Date du rapport', value: formatDate(summary.date) },
+          { label: 'Généré le', value: new Date(summary.generatedAt).toLocaleString('fr-FR') },
+          { label: 'Voyages', value: formatCount(summary.totalShipments) },
+          { label: 'Commandes', value: formatCount(summary.totalOrders) },
+          { label: 'Exceptions', value: formatCount(summary.exceptionCount) },
+        ]}
+      />
+
+      <div className="flex flex-wrap items-end justify-between gap-4 print:hidden">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Daily Report</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{today}</p>
+          <h1 className="text-3xl font-bold tracking-tight">Rapport journalier</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{formatDate(summary.date)}</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline">
-            <Download className="h-4 w-4" />
-            Export PDF
-          </Button>
-          <Button variant="outline">
-            <Mail className="h-4 w-4" />
-            Email Report
+          <PrintButton label="Imprimer" />
+          <Button variant="outline" size="sm" onClick={handleDownload} disabled={downloading}>
+            {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            Excel
           </Button>
         </div>
       </div>
@@ -144,7 +222,7 @@ export default function VNextDailyReport() {
               <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', STAT_TONES[stat.tone])}>
                 <Icon className="h-5 w-5" />
               </div>
-              <div className="mt-3 text-2xl font-bold tracking-tight">{stat.value}</div>
+              <div className="mt-3 text-2xl font-bold tracking-tight">{formatCount(stat.value)}</div>
               <div className="mt-1 text-sm text-muted-foreground">{stat.label}</div>
             </Card>
           );
@@ -152,118 +230,43 @@ export default function VNextDailyReport() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Shipments In Transit */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-base">Shipments In Transit</CardTitle>
-            <Badge variant="info">{inTransit.length} active</Badge>
-          </CardHeader>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Ref</TableHead>
-                  <TableHead>Origin</TableHead>
-                  <TableHead>Destination</TableHead>
-                  <TableHead>ETA</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {inTransit.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center text-sm text-muted-foreground">
-                      No shipments in transit
-                    </TableCell>
-                  </TableRow>
-                )}
-                {inTransit.slice(0, 10).map((s: any, i: number) => {
-                  const chip = statusChip(s.status);
-                  const origin = s.originCity && s.originState ? `${s.originCity}, ${s.originState}` : s.originCity || 'N/A';
-                  const dest = s.destinationCity && s.destinationState ? `${s.destinationCity}, ${s.destinationState}` : s.destinationCity || 'N/A';
-                  const eta = s.estimatedDelivery ? new Date(s.estimatedDelivery).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'N/A';
-                  return (
-                    <TableRow key={s.id || i}>
-                      <TableCell className="font-mono text-sm font-semibold">{s.referenceNumber || `SHP-${s.id}`}</TableCell>
-                      <TableCell className="text-sm">{origin}</TableCell>
-                      <TableCell className="text-sm">{dest}</TableCell>
-                      <TableCell className="text-sm">{eta}</TableCell>
-                      <TableCell><Badge variant={chip.variant}>{chip.label}</Badge></TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-
-        {/* Deliveries Due Today */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-base">Deliveries Due Today</CardTitle>
-            <Badge variant="success">{deliveriesDue.length} expected</Badge>
-          </CardHeader>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Ref</TableHead>
-                  <TableHead>Destination</TableHead>
-                  <TableHead>Carrier</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {deliveriesDue.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={4} className="text-center text-sm text-muted-foreground">
-                      No deliveries due today
-                    </TableCell>
-                  </TableRow>
-                )}
-                {deliveriesDue.map((d: any, i: number) => {
-                  const chip = statusChip(d.status);
-                  const dest = d.destinationCity && d.destinationState ? `${d.destinationCity}, ${d.destinationState}` : d.destinationCity || 'N/A';
-                  const carrier = d.carrier?.name || d.carrierName || 'N/A';
-                  return (
-                    <TableRow key={d.id || i}>
-                      <TableCell className="font-mono text-sm font-semibold">{d.referenceNumber || `SHP-${d.id}`}</TableCell>
-                      <TableCell className="text-sm">{dest}</TableCell>
-                      <TableCell className="text-sm">{carrier}</TableCell>
-                      <TableCell><Badge variant={chip.variant}>{chip.label}</Badge></TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+        <StatusBreakdown
+          title="Voyages par statut"
+          counts={summary.shipmentsByStatus}
+          labels={SHIPMENT_STATUS_LABELS}
+          total={summary.totalShipments}
+        />
+        <StatusBreakdown
+          title="Commandes par statut de livraison"
+          counts={summary.ordersByDeliveryStatus}
+          labels={DELIVERY_STATUS_LABELS}
+          total={summary.totalOrders}
+        />
       </div>
 
-      <Card>
+      <Card className="print:border-0 print:shadow-none">
         <CardHeader>
-          <CardTitle className="text-base">Delivery Performance</CardTitle>
+          <CardTitle className="text-base">Synthèse de la journée</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            {[
-              { label: 'Delivered', value: deliveredPct, color: 'bg-success' },
-              { label: 'In Transit', value: inTransitPct, color: 'bg-info' },
-              { label: 'Other', value: parseFloat((100 - deliveredPct - inTransitPct).toFixed(1)), color: 'bg-warning' },
-            ].map(row => (
-              <div key={row.label}>
-                <div className="mb-1.5 flex justify-between text-sm">
-                  <span className="font-medium">{row.label}</span>
-                  <span className="text-muted-foreground">{row.value}%</span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
-                  <div className={cn('h-full rounded-full transition-all', row.color)} style={{ width: `${row.value}%` }} />
-                </div>
-              </div>
-            ))}
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <div className="text-2xl font-bold tracking-tight">{formatCount(pendingShipments)}</div>
+              <div className="mt-1 text-sm text-muted-foreground">Voyages prêts ou en route</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold tracking-tight">{formatCount(deliveredOrders)}</div>
+              <div className="mt-1 text-sm text-muted-foreground">Commandes livrées</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold tracking-tight">{formatCount(summary.exceptionCount)}</div>
+              <div className="mt-1 text-sm text-muted-foreground">Exceptions signalées</div>
+            </div>
           </div>
         </CardContent>
       </Card>
+
+      <PrintFooter note={`Rapport journalier ${summary.date}`} />
     </div>
   );
 }

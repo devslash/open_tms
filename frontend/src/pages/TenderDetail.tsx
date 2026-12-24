@@ -220,7 +220,7 @@ export default function TenderDetail() {
             </Button>
           )}
           {['draft', 'open', 'evaluating'].includes(tender.status) && (
-            <Button variant="destructive" onClick={handleCancel} disabled={actionLoading}>Cancel</Button>
+            <Button variant="destructive" onClick={handleCancel} disabled={actionLoading}>Annuler</Button>
           )}
         </div>
       </div>
@@ -389,7 +389,7 @@ export default function TenderDetail() {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAwardModal(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowAwardModal(null)}>Annuler</Button>
             <Button variant="default" onClick={() => showAwardModal && handleAward(showAwardModal)} disabled={actionLoading}>
               Confirm Award
             </Button>

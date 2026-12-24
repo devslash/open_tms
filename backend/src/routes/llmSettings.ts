@@ -99,7 +99,17 @@ export const llmSettingsRoutes: FastifyPluginAsync = async (server) => {
         200: {
           type: 'object',
           properties: {
-            data: { type: 'object' },
+            data: {
+              type: 'object',
+              properties: {
+                llmProvider: { type: 'string', nullable: true },
+                llmModel: { type: 'string', nullable: true },
+                llmEnabled: { type: 'boolean' },
+                hasApiKey: { type: 'boolean' },
+                apiKeyMasked: { type: 'string', nullable: true },
+                envConfigured: { type: 'boolean' },
+              },
+            },
             error: { type: 'string', nullable: true },
           },
         },

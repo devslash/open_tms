@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { BRAND } from '@open-tms/shared';
 import { z } from 'zod';
 import { IEdiImportService } from '../services/EdiImportService.js';
 import { IEDI855Service, EDI855Data } from '../services/EDI855Service.js';
@@ -144,7 +145,7 @@ export async function ediImportRoutes(server: FastifyInstance) {
       poDate: order.orderDate || order.createdAt,
       ackDate: new Date(),
       ackType: body.ackType,
-      seller: { name: 'Open TMS', id: body.senderId },
+      seller: { name: BRAND.name, id: body.senderId },
       buyer: { name: order.customer.name, id: order.customer.id },
       lineItems,
     };

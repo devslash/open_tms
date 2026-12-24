@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { History, KeyRound, Loader2, Network, Webhook } from 'lucide-react';
+import { BRAND } from '@open-tms/shared';
 
 import { API_URL } from '../../../api';
 import { customerFetch } from '../CustomerDashboard';
@@ -54,7 +55,7 @@ export default function CustomerDeveloperDashboard() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Developer</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Manage the credentials, webhooks, and EDI configuration that connect your systems to Open TMS.
+          Manage the credentials, webhooks, and EDI configuration that connect your systems to {BRAND.name}.
         </p>
       </div>
 

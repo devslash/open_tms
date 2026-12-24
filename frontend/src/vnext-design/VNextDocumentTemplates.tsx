@@ -322,10 +322,10 @@ export default function VNextDocumentTemplates() {
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={cancelForm}>Cancel</Button>
+              <Button variant="outline" onClick={cancelForm}>Annuler</Button>
               <Button variant="gradient" onClick={saveTemplate} disabled={saving}>
                 <Save className="h-4 w-4" />
-                {saving ? 'Saving...' : editing ? 'Update template' : 'Create template'}
+                {saving ? 'Enregistrement...' : editing ? 'Update template' : 'Create template'}
               </Button>
             </div>
           </CardContent>

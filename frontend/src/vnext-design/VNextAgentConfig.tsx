@@ -445,7 +445,7 @@ export default function VNextAgentConfig() {
           <div className="flex justify-end">
             <Button variant="gradient" onClick={handleSaveSettings} disabled={saving}>
               <Save className="h-4 w-4" />
-              {saving ? 'Saving...' : 'Save configuration'}
+              {saving ? 'Enregistrement...' : 'Save configuration'}
             </Button>
           </div>
         </div>

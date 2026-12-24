@@ -322,7 +322,7 @@ export default function VNextCreateReturn() {
         )}
 
         <div className="flex justify-end gap-2">
-          <Button variant="outline" type="button" onClick={() => navigate('/returns')}>Cancel</Button>
+          <Button variant="outline" type="button" onClick={() => navigate('/returns')}>Annuler</Button>
           <Button variant="gradient" type="submit" disabled={saving || Object.keys(lineSelections).length === 0}>
             {saving ? 'Creating...' : 'Create RMA'}
           </Button>

@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { BRAND } from '@open-tms/shared';
 import { z } from 'zod';
 import { container, TOKENS } from '../di/index.js';
 import { ICommandBus } from '../commands/CommandBus.js';
@@ -199,7 +200,7 @@ export async function edi180Routes(server: FastifyInstance) {
       expectedReturnDate: body.expectedReturnDate ? new Date(body.expectedReturnDate) : undefined,
       transactionPurpose: '11', // Response to customer request
       receiver: {
-        name: org?.name ?? 'Open TMS',
+        name: org?.name ?? BRAND.name,
         address1: order?.origin?.address1,
         city: order?.origin?.city,
         state: order?.origin?.state ?? undefined,

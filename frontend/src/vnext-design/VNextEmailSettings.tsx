@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Loader2, Save, Send, Server, Lock, User } from 'lucide-react';
+import { BRAND } from '@open-tms/shared';
 
 import { API_URL } from '../api';
 import { Button } from '@/components/ui/button';
@@ -85,9 +86,19 @@ export default function VNextEmailSettings() {
       const res = await fetch(`${API_URL}/api/v1/email/settings`);
       if (!res.ok) throw new Error('Failed to load email settings');
       const json = await res.json();
-      const data = json.data || EMPTY_SETTINGS;
-      setSettings(data);
-      setOriginal(data);
+      const data = json.data || {};
+      const normalized: EmailSettings = {
+        emailProvider: data.emailProvider || EMPTY_SETTINGS.emailProvider,
+        smtpHost: data.smtpHost ?? EMPTY_SETTINGS.smtpHost,
+        smtpPort: data.smtpPort ?? EMPTY_SETTINGS.smtpPort,
+        smtpSecure: data.smtpSecure ?? EMPTY_SETTINGS.smtpSecure,
+        smtpUser: data.smtpUser ?? EMPTY_SETTINGS.smtpUser,
+        emailFromAddress: data.emailFromAddress ?? EMPTY_SETTINGS.emailFromAddress,
+        emailFromName: data.emailFromName ?? EMPTY_SETTINGS.emailFromName,
+        emailEnabled: data.emailEnabled ?? EMPTY_SETTINGS.emailEnabled,
+      };
+      setSettings(normalized);
+      setOriginal(normalized);
     } catch (e: any) {
       setAlert({ type: 'error', message: e.message || 'Failed to load email settings' });
     } finally {
@@ -109,7 +120,9 @@ export default function VNextEmailSettings() {
     setSaving(true);
     setAlert(null);
     try {
-      const body: any = { ...settings };
+      const body: Partial<EmailSettings> & { smtpPassword?: string } = { ...settings };
+      if (body.smtpUser === original.smtpUser) delete body.smtpUser;
+      delete body.smtpPassword;
       if (password) body.smtpPassword = password;
       const res = await fetch(`${API_URL}/api/v1/email/settings`, {
         method: 'PUT',
@@ -162,8 +175,8 @@ export default function VNextEmailSettings() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Email settings</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Configure email delivery for your system</p>
+          <h1 className="text-3xl font-bold tracking-tight">Paramètres de messagerie</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Configurer la livraison des e-mails pour votre système</p>
         </div>
       </div>
 
@@ -171,11 +184,11 @@ export default function VNextEmailSettings() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Email provider</CardTitle>
+          <CardTitle>Fournisseur d'e-mail</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Provider</Label>
+            <Label>Fournisseur</Label>
             <Select value={settings.emailProvider} onValueChange={v => handleChange('emailProvider', v)}>
               <SelectTrigger>
                 <SelectValue />
@@ -189,9 +202,9 @@ export default function VNextEmailSettings() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Email enabled</Label>
+            <Label>E-mail activé</Label>
             <div className="pt-2">
-              <Switch label="Enable email delivery" checked={settings.emailEnabled} onChange={v => handleChange('emailEnabled', v)} />
+              <Switch label="Activer la livraison des e-mails" checked={settings.emailEnabled} onChange={v => handleChange('emailEnabled', v)} />
             </div>
           </div>
         </CardContent>
@@ -203,12 +216,12 @@ export default function VNextEmailSettings() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Server className="h-4 w-4 text-primary" />
-                Server settings
+                Paramètres du serveur
               </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>Host</Label>
+                <Label>Hôte</Label>
                 <Input value={settings.smtpHost} onChange={e => handleChange('smtpHost', e.target.value)} placeholder="smtp.example.com" />
               </div>
               <div className="space-y-2">
@@ -221,9 +234,9 @@ export default function VNextEmailSettings() {
                 />
               </div>
               <div className="space-y-2 md:col-span-2">
-                <Label>Secure (TLS)</Label>
+                <Label>Sécurisé (TLS)</Label>
                 <div className="pt-1">
-                  <Switch label="Use TLS connection" checked={settings.smtpSecure} onChange={v => handleChange('smtpSecure', v)} />
+                  <Switch label="Utiliser la connexion TLS" checked={settings.smtpSecure} onChange={v => handleChange('smtpSecure', v)} />
                 </div>
               </div>
             </CardContent>
@@ -233,23 +246,23 @@ export default function VNextEmailSettings() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Lock className="h-4 w-4 text-primary" />
-                Authentication
+                Authentification
               </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>Username</Label>
+                <Label>Nom d'utilisateur</Label>
                 <Input value={settings.smtpUser} onChange={e => handleChange('smtpUser', e.target.value)} placeholder="user@example.com" />
               </div>
               <div className="space-y-2">
-                <Label>Password</Label>
+                <Label>Mot de passe</Label>
                 <Input
                   type="password"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  placeholder="Leave blank to keep existing"
+                  placeholder="Laisser vide pour conserver l'existant"
                 />
-                <p className="text-xs text-muted-foreground">Leave blank to keep current password</p>
+                <p className="text-xs text-muted-foreground">Laisser vide pour conserver le mot de passe actuel</p>
               </div>
             </CardContent>
           </Card>
@@ -258,12 +271,12 @@ export default function VNextEmailSettings() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="h-4 w-4 text-primary" />
-                Sender identity
+                Identité de l'expéditeur
               </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>From address</Label>
+                <Label>Adresse de l'expéditeur</Label>
                 <Input
                   type="email"
                   value={settings.emailFromAddress}
@@ -272,8 +285,8 @@ export default function VNextEmailSettings() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>From name</Label>
-                <Input value={settings.emailFromName} onChange={e => handleChange('emailFromName', e.target.value)} placeholder="Open TMS" />
+                <Label>Nom de l'expéditeur</Label>
+                <Input value={settings.emailFromName} onChange={e => handleChange('emailFromName', e.target.value)} placeholder={BRAND.name} />
               </div>
             </CardContent>
           </Card>
@@ -281,21 +294,21 @@ export default function VNextEmailSettings() {
       )}
 
       <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={handleCancel}>Cancel</Button>
+        <Button variant="outline" onClick={handleCancel}>Annuler</Button>
         <Button variant="gradient" onClick={handleSave} disabled={saving}>
           <Save className="h-4 w-4" />
-          {saving ? 'Saving...' : 'Save settings'}
+          {saving ? 'Enregistrement...' : 'Enregistrer les paramètres'}
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Send test email</CardTitle>
+          <CardTitle>Envoyer un e-mail de test</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex-1 space-y-2">
-              <Label>Recipient email</Label>
+              <Label>Adresse e-mail du destinataire</Label>
               <Input
                 type="email"
                 value={testEmail}
@@ -305,7 +318,7 @@ export default function VNextEmailSettings() {
             </div>
             <Button variant="outline" onClick={handleTestEmail} disabled={sendingTest || !testEmail.trim()}>
               <Send className="h-4 w-4" />
-              {sendingTest ? 'Sending...' : 'Send test'}
+              {sendingTest ? 'Envoi...' : 'Envoyer le test'}
             </Button>
           </div>
         </CardContent>

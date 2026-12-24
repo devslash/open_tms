@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import { BRAND } from '@open-tms/shared';
 import { randomUUID } from 'crypto';
 import { PrismaClient, Prisma } from '@prisma/client';
 import { container } from '../di/container.js';
@@ -106,6 +107,7 @@ export async function themeRoutes(server: FastifyInstance) {
                 themeConfig: { type: 'object', nullable: true, description: 'CSS custom property overrides (key: value pairs)' },
                 themeUpdatedAt: { type: 'string', format: 'date-time', nullable: true, description: 'Cache invalidation timestamp' },
                 hasLogo: { type: 'boolean' },
+                systemName: { type: 'string' },
               },
             },
             error: { type: 'object', nullable: true },
@@ -123,7 +125,7 @@ export async function themeRoutes(server: FastifyInstance) {
         themeConfig: org.themeConfig,
         themeUpdatedAt: org.themeUpdatedAt,
         hasLogo: !!org.logoStorageKey,
-        systemName: org.name || 'Open TMS',
+        systemName: org.name || BRAND.name,
       },
       error: null,
     };

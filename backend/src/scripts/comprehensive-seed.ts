@@ -16,6 +16,7 @@
 import { PrismaClient, Prisma } from '@prisma/client';
 import { createHmac, randomBytes } from 'crypto';
 import { seedSystemRoles } from '../auth/seedRoles.js';
+import { runBackfillSteps } from './backfill-read-models.js';
 
 const prisma = new PrismaClient();
 const NO_WIPE = process.argv.includes('--no-wipe');
@@ -2824,6 +2825,7 @@ async function main() {
   console.log('✓ Kanban views');
 
   await backfillReadModels(org.id);
+  await runBackfillSteps(prisma, ['financialSummaries', 'invoices']);
   console.log('✓ Read models backfilled');
 
   console.log('\n================================');

@@ -302,7 +302,7 @@ export default function VNextTriageBoard() {
             className="max-w-xs"
           />
           <Button size="sm" onClick={saveBoard} disabled={!boardName.trim()}>Save</Button>
-          <Button size="sm" variant="ghost" onClick={() => setSavingBoard(false)}>Cancel</Button>
+          <Button size="sm" variant="ghost" onClick={() => setSavingBoard(false)}>Annuler</Button>
           <span className="text-xs text-muted-foreground">
             Saves the current filters and view mode.
           </span>

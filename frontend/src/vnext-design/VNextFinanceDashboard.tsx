@@ -94,8 +94,8 @@ export default function VNextFinanceDashboard() {
             invoices: {
               total: invoices.length,
               draft: invoices.filter((i: any) => i.status === 'draft').length,
-              sent: invoices.filter((i: any) => i.status === 'sent').length,
-              overdue: invoices.filter((i: any) => i.status === 'overdue' || (i.status === 'sent' && new Date(i.dueDate) < new Date())).length,
+              sent: invoices.filter((i: any) => ['sent', 'partial_paid'].includes(i.status)).length,
+              overdue: invoices.filter((i: any) => i.status === 'overdue' || (['sent', 'partial_paid'].includes(i.status) && new Date(i.dueDate) < new Date())).length,
               totalCents: invoices.reduce((s: number, i: any) => s + (i.totalCents || 0), 0),
               paidCents: invoices.reduce((s: number, i: any) => s + (i.paidCents || 0), 0),
               balanceCents: invoices.reduce((s: number, i: any) => s + (i.balanceCents || 0), 0),

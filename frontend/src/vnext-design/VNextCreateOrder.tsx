@@ -429,11 +429,11 @@ export default function VNextCreateOrder() {
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button variant="outline" asChild>
-          <Link to={isEdit && id ? `/orders/${id}` : '/orders'}>Cancel</Link>
+          <Link to={isEdit && id ? `/orders/${id}` : '/orders'}>Annuler</Link>
         </Button>
         <Button variant="gradient" onClick={handleSubmit} disabled={submitting}>
           {isEdit ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          {submitting ? (isEdit ? 'Saving...' : 'Creating...') : (isEdit ? 'Save changes' : 'Create order')}
+          {submitting ? (isEdit ? 'Enregistrement...' : 'Creating...') : (isEdit ? 'Save changes' : 'Create order')}
         </Button>
       </div>
     </div>

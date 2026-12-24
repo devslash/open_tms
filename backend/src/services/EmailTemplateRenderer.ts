@@ -9,6 +9,7 @@
  */
 
 import Handlebars from 'handlebars';
+import { BRAND } from '@open-tms/shared';
 import { DomainEvent } from '../events/DomainEvent.js';
 
 export interface RenderedEmail {
@@ -53,7 +54,7 @@ function wrapInBaseLayout(content: string, branding: OrgBranding): string {
   const headerHtml = branding.emailHeaderHtml || defaultHeaderHtml;
 
   // Footer: use custom HTML if provided, otherwise default
-  const defaultFooterHtml = `Sent by ${branding.orgName} via Open TMS`;
+  const defaultFooterHtml = `Sent by ${branding.orgName} via ${BRAND.name}`;
   const footerHtml = branding.emailFooterHtml || defaultFooterHtml;
 
   return `<!DOCTYPE html>

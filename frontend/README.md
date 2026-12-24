@@ -1,6 +1,6 @@
 # Frontend
 
-Vite + React TS app for Open TMS.
+Vite + React TS app for Fleetexia.
 
 - Dev: `npm run dev`
 - Build: `npm run build`

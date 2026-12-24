@@ -242,7 +242,7 @@ export default function VNextReportsDashboard() {
           Icon={Warehouse}
           iconClass="bg-warning/15 text-warning"
           value={shipments.atLocations}
-          label="At Locations"
+          label="Ready to Dispatch"
         />
         <StatCard
           Icon={CheckCircle2}
@@ -331,12 +331,9 @@ export default function VNextReportsDashboard() {
           </CardHeader>
           <CardContent>
             <StatusBar label="Draft" count={shipments.byStatus['draft'] || 0} total={shipments.total} colorClass="bg-muted-foreground" />
-            <StatusBar label="Booked" count={shipments.byStatus['booked'] || 0} total={shipments.total} colorClass="bg-info" />
-            <StatusBar label="In Transit" count={shipments.byStatus['in_transit'] || 0} total={shipments.total} colorClass="bg-primary" />
-            <StatusBar label="At Pickup" count={shipments.byStatus['at_pickup'] || 0} total={shipments.total} colorClass="bg-warning" />
-            <StatusBar label="At Delivery" count={shipments.byStatus['at_delivery'] || 0} total={shipments.total} colorClass="bg-warning" />
-            <StatusBar label="Delivered" count={shipments.byStatus['delivered'] || 0} total={shipments.total} colorClass="bg-success" />
-            <StatusBar label="Exception" count={shipments.byStatus['exception'] || 0} total={shipments.total} colorClass="bg-destructive" />
+            <StatusBar label="Ready" count={shipments.byStatus['ready'] || 0} total={shipments.total} colorClass="bg-warning" />
+            <StatusBar label="In Progress" count={shipments.byStatus['in_progress'] || 0} total={shipments.total} colorClass="bg-primary" />
+            <StatusBar label="Complete" count={shipments.byStatus['complete'] || 0} total={shipments.total} colorClass="bg-success" />
           </CardContent>
         </Card>
 
@@ -345,11 +342,11 @@ export default function VNextReportsDashboard() {
             <CardTitle className="text-base">Order Delivery Status</CardTitle>
           </CardHeader>
           <CardContent>
-            <StatusBar label="Unassigned" count={orders.byDeliveryStatus['unassigned'] || 0} total={orders.total} colorClass="bg-muted-foreground" />
-            <StatusBar label="Assigned" count={orders.byDeliveryStatus['assigned'] || 0} total={orders.total} colorClass="bg-info" />
+            <StatusBar label="Not Moving" count={orders.byDeliveryStatus['not_moving'] || 0} total={orders.total} colorClass="bg-muted-foreground" />
             <StatusBar label="In Transit" count={orders.byDeliveryStatus['in_transit'] || 0} total={orders.total} colorClass="bg-primary" />
             <StatusBar label="Delivered" count={orders.byDeliveryStatus['delivered'] || 0} total={orders.total} colorClass="bg-success" />
             <StatusBar label="Exception" count={orders.byDeliveryStatus['exception'] || 0} total={orders.total} colorClass="bg-destructive" />
+            <StatusBar label="Cancelled" count={orders.byDeliveryStatus['cancelled'] || 0} total={orders.total} colorClass="bg-warning" />
           </CardContent>
         </Card>
       </div>

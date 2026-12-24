@@ -181,7 +181,7 @@ export default function CustomerWebhooks() {
                   id="hook-url"
                   value={form.url}
                   onChange={e => setForm(f => ({ ...f, url: e.target.value }))}
-                  placeholder="https://yourdomain.com/webhooks/open-tms"
+                  placeholder="https://yourdomain.com/webhooks/fleetexia"
                 />
               </div>
             </div>
@@ -225,7 +225,7 @@ export default function CustomerWebhooks() {
               <Button variant="gradient" onClick={handleCreate} disabled={busy === 'create'}>
                 {busy === 'create' ? 'Creating...' : 'Create'}
               </Button>
-              <Button variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setShowCreate(false)}>Annuler</Button>
             </div>
           </CardContent>
         </Card>

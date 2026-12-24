@@ -681,10 +681,10 @@ export default function VNextCAPAReports() {
           )}
 
           <DialogFooter>
-            <Button variant="outline" onClick={closeModal} disabled={submitting}>Cancel</Button>
+            <Button variant="outline" onClick={closeModal} disabled={submitting}>Annuler</Button>
             <Button variant="gradient" onClick={handleSubmit} disabled={submitting}>
               <Save className="h-4 w-4" />
-              {submitting ? 'Saving...' : isEdit ? 'Update Report' : 'Create Report'}
+              {submitting ? 'Enregistrement...' : isEdit ? 'Update Report' : 'Create Report'}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -506,7 +506,7 @@ export default function VNextReturnDetail() {
                 </div>
                 <div className="mt-4 flex gap-2">
                   <Button variant="gradient" onClick={handleGenerateLabel} disabled={!!busy}>Generate</Button>
-                  <Button variant="outline" onClick={() => setShowLabelForm(false)} disabled={!!busy}>Cancel</Button>
+                  <Button variant="outline" onClick={() => setShowLabelForm(false)} disabled={!!busy}>Annuler</Button>
                 </div>
               </div>
             )}
@@ -537,7 +537,7 @@ export default function VNextReturnDetail() {
                 </div>
                 <div className="mt-4 flex gap-2">
                   <Button variant="gradient" onClick={handleSchedulePickup} disabled={!!busy}>Schedule</Button>
-                  <Button variant="outline" onClick={() => setShowPickupForm(false)} disabled={!!busy}>Cancel</Button>
+                  <Button variant="outline" onClick={() => setShowPickupForm(false)} disabled={!!busy}>Annuler</Button>
                 </div>
               </div>
             )}
@@ -608,7 +608,7 @@ export default function VNextReturnDetail() {
                             <Input type="number" min="0" max={line.requestedQuantity} value={receiveQty} onChange={e => setReceiveQty(e.target.value)} className="w-32" />
                           </div>
                           <Button variant="gradient" onClick={handleReceive} disabled={!!busy}>Save</Button>
-                          <Button variant="outline" onClick={() => setReceivingLineId(null)}>Cancel</Button>
+                          <Button variant="outline" onClick={() => setReceivingLineId(null)}>Annuler</Button>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -655,7 +655,7 @@ export default function VNextReturnDetail() {
                         </div>
                         <div className="mt-3 flex gap-2">
                           <Button variant="gradient" onClick={handleInspect} disabled={!!busy || !inspectionForm.disposition}>Save Disposition</Button>
-                          <Button variant="outline" onClick={() => setInspectingLineId(null)}>Cancel</Button>
+                          <Button variant="outline" onClick={() => setInspectingLineId(null)}>Annuler</Button>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -703,7 +703,7 @@ export default function VNextReturnDetail() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowComplete(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowComplete(false)}>Annuler</Button>
             <Button variant="gradient" onClick={handleComplete} disabled={!!busy}>{busy === 'complete' ? 'Processing...' : 'Complete & Refund'}</Button>
           </DialogFooter>
         </DialogContent>

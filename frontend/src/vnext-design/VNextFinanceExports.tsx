@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
+import { toast } from 'sonner';
 import {
   BarChart3,
   CreditCard,
   DollarSign,
   Download,
+  Loader2,
   Receipt,
   Truck,
 } from 'lucide-react';
 
-import { API_URL } from '../api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { DatePicker } from '@/components/ui/date-picker';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -21,6 +21,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { getErrorMessage } from '@/lib/apiFeedback';
+import { downloadApiFile } from '@/lib/fileDownload';
 import { cn } from '@/lib/utils';
 
 interface ExportOption {
@@ -94,8 +96,9 @@ export default function VNextFinanceExports() {
   const [dateFrom, setDateFrom] = useState(thirtyDaysAgo);
   const [dateTo, setDateTo] = useState(today);
   const [extraFilters, setExtraFilters] = useState<Record<string, string>>({});
+  const [downloading, setDownloading] = useState<string | null>(null);
 
-  const download = (exp: ExportOption) => {
+  const download = async (exp: ExportOption) => {
     const params = new URLSearchParams();
     if (exp.supportsDateRange) {
       if (dateFrom) params.set('from', dateFrom);
@@ -108,7 +111,17 @@ export default function VNextFinanceExports() {
       }
     }
     const qs = params.toString();
-    window.open(`${API_URL}${exp.endpoint}${qs ? '?' + qs : ''}`, '_blank');
+    setDownloading(exp.key);
+    try {
+      await downloadApiFile(
+        `${exp.endpoint}${qs ? '?' + qs : ''}`,
+        `${exp.key}-${today}.csv`
+      );
+    } catch (e) {
+      toast.error(getErrorMessage(e, 'Téléchargement impossible'));
+    } finally {
+      setDownloading(null);
+    }
   };
 
   return (
@@ -195,8 +208,8 @@ export default function VNextFinanceExports() {
                   </div>
                 )}
 
-                <Button variant="outline" className="w-full" onClick={() => download(exp)}>
-                  <Download className="h-4 w-4" />
+                <Button variant="outline" className="w-full" onClick={() => download(exp)} disabled={!!downloading}>
+                  {downloading === exp.key ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
                   Download CSV
                 </Button>
               </CardContent>
