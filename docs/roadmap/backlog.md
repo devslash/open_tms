@@ -112,6 +112,13 @@ The executive dashboard exists. Background in
 
 ## Developer experience and deployment
 
+- **Full page-by-page cleanup of dead code and dead features**: walk every page of the app,
+  list what it renders and calls, and delete what nothing uses (components, hooks, helpers,
+  routes, API endpoints, commands, services, DTOs, tests, docs). Also remove dead controls
+  (buttons without an action, filters without an effect, tabs/columns that are always empty) and
+  finish the French labels while passing through. Each page gets a before/after line in the
+  report. Acceptance: no control without a visible effect, no module without a caller except
+  documented integrations (customer API, EDI, webhooks, portals)
 - #412: a bootstrap command for the first organisation and admin user
 - #413: bring the README back in line with the code
 - #414: loose ends from the TMS-only change
