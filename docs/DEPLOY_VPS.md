@@ -85,29 +85,53 @@ Le premier build télécharge les images et installe les dépendances : compter 
 minutes selon le VPS. Le conteneur `backend` applique automatiquement `prisma migrate
 deploy` à son démarrage (`backend/entrypoint.sh`).
 
-### 4. Initialiser les données de démonstration
+### 4. Choisir le profil de build
 
-Il n'y a pas d'inscription publique. Sur une base neuve, deux possibilités :
+Le profil est figé dans le bundle au moment de la construction de l'image, via
+`BUILD_PROFILE` dans `deploy/.env` :
 
-**Option A - générer un jeu de démonstration dans le conteneur** (efface les données
+| Profil | Usage | Contenu |
+|---|---|---|
+| `client` (défaut) | instance vendue à un client | code de démo et route `/api/v1/seed` absents |
+| `demo` | démonstration pour un prospect | jeu de données et scripts de démo inclus |
+
+Après un changement de profil : `docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build`.
+
+### 5. Initialiser la base
+
+Il n'y a pas d'inscription publique. Sur une base neuve :
+
+**Instance client** - créer l'organisation et le premier administrateur :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file deploy/.env exec backend \
+  node dist/scripts/bootstrap-admin.js --email admin@exemple.fr \
+  --password 'MotDePasseSolide1' --org 'Transports Exemple' --type shipper
+```
+
+Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un
+chiffre. La commande refuse de s'exécuter si un utilisateur existe déjà. Se connecter ensuite
+et activer la licence dans **Paramètres → Licence** (voir `docs/LICENCE.md`).
+
+**Image démo** - générer le jeu de démonstration dans le conteneur (efface les données
 existantes, à réserver à une base neuve) :
 
 ```bash
 docker compose -f docker-compose.prod.yml --env-file deploy/.env exec backend \
-  npx tsx src/scripts/comprehensive-seed.ts
+  node dist/scripts/comprehensive-seed.js
 ```
 
 Le script affiche les identifiants de démo en terminant (compte admin :
 `admin@meridian-tms.demo` / `Password1!`). Changer ce mot de passe après la démo.
 
-**Option B - restaurer un dump de la base locale** (les données de démo déjà validées) :
+**Alternative** - restaurer un dump de la base locale (les données de démo déjà validées) :
 
 ```bash
 docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T db \
   pg_restore -U tms -d tms --clean --if-exists < dump.sql
 ```
 
-### 5. Vérifier
+### 6. Vérifier
 
 ```bash
 docker compose -f docker-compose.prod.yml --env-file deploy/.env ps
@@ -119,7 +143,7 @@ curl -I http://<IP>:8080             # ou https://demo.example.com
 - L'interface se connecte et affiche « Fleetexia ».
 - `/docs` reste masqué en production (404), c'est normal.
 
-### 6. Après la démo
+### 7. Après la démo
 
 - Changer le mot de passe administrateur.
 - Sauvegarder `deploy/.env` (hors du VPS si possible) et la base :

@@ -65,7 +65,7 @@ async function main() {
   }
 }
 
-if (process.argv[1]?.endsWith('backfill-shipment-service-level.ts')) {
+if (/backfill-shipment-service-level\.(ts|js)$/.test(process.argv[1] ?? '')) {
   main().catch((err) => {
     console.error('[backfill-service-level] failed', err);
     process.exit(1);

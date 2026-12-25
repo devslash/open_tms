@@ -10,7 +10,6 @@ import { themeRoutes } from '../theme.js';
 import { themeAdminRoutes } from '../themeAdmin.js';
 import { internalUserRoutes } from '../internalUsers.js';
 import { webhookRoutes } from '../webhook.js';
-import { seedRoutes } from '../seed.js';
 import { customerRoutes } from '../customers.js';
 import { locationRoutes } from '../locations.js';
 import { geofenceRoutes } from '../geofences.js';
@@ -32,6 +31,12 @@ import { triageRoutes } from '../triage.js';
 import { commentRoutes } from '../comments.js';
 import { roleRoutes } from '../roles.js';
 import { customerUserRoutes } from '../customerUsers.js';
+import { BUILD_PROFILE } from '../../config/buildProfile.js';
+
+// Replaced at bundle time by backend/scripts/build.ts. The gate must stay in this file (see
+// config/buildProfile.ts). The seed module is imported dynamically inside the gate: a static
+// import would be bundled even when the condition folds to false.
+declare const __BUILD_PROFILE__: string | undefined;
 
 /**
  * Registered at the root, outside the JWT scope. These routes are public or authenticate
@@ -41,7 +46,11 @@ export async function registerCorePublicRoutes(server: FastifyInstance): Promise
   await server.register(themeRoutes);              // Two unauthenticated branding reads only
   await server.register(internalUserRoutes);         // Internal user admin (own JWT auth + permission check internally)
   await server.register(webhookRoutes);              // Own API key auth internally
-  await server.register(seedRoutes);                 // Dev/demo only (guarded by NODE_ENV)
+  // Demo profile only. In a client build this branch folds away and seed.ts is not bundled.
+  if ((typeof __BUILD_PROFILE__ === 'undefined' ? BUILD_PROFILE : __BUILD_PROFILE__) === 'demo') {
+    const { seedRoutes } = await import('../seed.js');
+    await server.register(seedRoutes);
+  }
 }
 
 /** Registered inside the JWT scope: an internal user token is required. */
