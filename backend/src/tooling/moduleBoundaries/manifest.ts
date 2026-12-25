@@ -59,6 +59,10 @@ export const PATH_RULES: readonly PathRule[] = [
   // Per-module DI and route registration. These are checked, not exempt: each one may only see
   // its own module. Only the composition roots, di/registry.ts and index.ts, see them all.
   { pattern: /^(di|routes)\/modules\/core\.ts$/, module: 'core' },
+  // Licence enforcement guards every module, so it sits in core with the auth and tenancy plumbing.
+  { pattern: /^license\//, module: 'core' },
+  { pattern: /^routes\/license\.ts$/, module: 'core' },
+  { pattern: /^repositories\/LicenseStateRepository\.ts$/, module: 'core' },
   { pattern: /^(di|routes)\/modules\/finance\.ts$/, module: 'finance' },
   { pattern: /^(di|routes)\/modules\/quality\.ts$/, module: 'quality' },
   { pattern: /^(di|routes)\/modules\/tms\.ts$/, module: 'tms' },

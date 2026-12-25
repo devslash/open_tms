@@ -1040,3 +1040,17 @@ model KanbanView {
 
   @@index([orgId])
 }
+// Licence state for this instance. Table role: authoritative mutable, a single row (id = 1) that
+// holds the instance secret, the last valid licence token and the last heartbeat. It is instance
+// state, not tenant data, so it carries no orgId. See docs/LICENCE.md.
+model LicenseState {
+  id              Int       @id @default(1)
+  instanceSecret  String
+  token           String?
+  licenseId       String?
+  activatedAt     DateTime?
+  lastHeartbeatAt DateTime?
+  heartbeatStatus String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}

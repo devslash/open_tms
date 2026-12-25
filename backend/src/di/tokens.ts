@@ -146,6 +146,9 @@ export const TOKENS = {
   // Chat / WhatsApp tokens
   IChatRepository: Symbol.for('IChatRepository'),
 
+  // License tokens
+  ILicenseService: Symbol.for('ILicenseService'),
+
   // Infrastructure tokens
   PrismaClient: Symbol.for('PrismaClient'),
   IFileStorageProvider: Symbol.for('IFileStorageProvider'),

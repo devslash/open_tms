@@ -103,6 +103,9 @@ export const PERMISSIONS = {
   USERS_WRITE: 'users:write',
   ROLES_READ: 'roles:read',
   ROLES_WRITE: 'roles:write',
+  // Licence of this instance: read the status, activate a code. Admin has "*".
+  LICENSE_READ: 'license:read',
+  LICENSE_WRITE: 'license:write',
 
   // Wildcard
   ALL: '*',
