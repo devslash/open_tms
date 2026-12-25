@@ -69,31 +69,62 @@ Serveur de licences :
 
 ## Mise en service sur le VPS
 
-1. Base dédiée, par exemple `fleetexia_licenses`, et son utilisateur.
+Le serveur de licences est hébergé par l'éditeur, sur son propre VPS, à côté de la ou des
+instances. Il a sa propre base PostgreSQL (`license-server/docker-compose.yml`), séparée des bases
+clientes.
+
+1. Préparer l'environnement et construire l'image :
+
+   ```bash
+   cd license-server
+   cp .env.example .env && chmod 600 .env   # renseigner LICENSE_DB_PASSWORD (lettres/chiffres)
+   docker compose --env-file .env build
+   ```
+
 2. Clé de signature, générée sur le VPS uniquement (jamais sur un poste de travail) :
 
    ```bash
-   sudo mkdir -p /etc/fleetexia-license && sudo chown root:root /etc/fleetexia-license
-   sudo LICENSE_PRIVATE_KEY_FILE=/etc/fleetexia-license/signing.key npm -w license-server run keygen
+   sudo mkdir -p /etc/fleetexia-license
+   sudo chown 1000:1000 /etc/fleetexia-license && sudo chmod 700 /etc/fleetexia-license
+   docker compose --env-file .env run --rm server node dist/cli/generateSigningKey.js
    ```
 
-   La clé privée est écrite dans le fichier (0600) et n'est jamais affichée. La commande imprime la
-   clé publique à reporter dans `LICENSE_PUBLIC_KEY` des instances clientes.
-3. Appliquer les migrations du serveur : `npx prisma migrate deploy --schema prisma/schema.prisma`
-   avec `LICENSE_DATABASE_URL`.
-4. Démarrer le serveur derrière le Caddy du VPS (`/v1/activate`, `/v1/heartbeat`, `/health`).
-5. Créer la licence et le code d'activation du client :
+   La clé privée est écrite dans `/etc/fleetexia-license/signing.key` (0600, dossier 0700) et
+   n'est jamais affichée. La commande imprime la clé publique à reporter dans `LICENSE_PUBLIC_KEY`
+   des instances clientes.
+
+3. Démarrer la base et le serveur (les migrations sont appliquées au démarrage du conteneur) :
 
    ```bash
-   npm -w license-server run admin -- create --customer "Transports Exemple" --plan pro --months 12
+   docker compose --env-file .env up -d
+   ```
+
+   Le serveur écoute sur `127.0.0.1:3100`. Ajouter le reverse proxy dans le Caddy de l'hôte :
+
+   ```caddyfile
+   licences.exemple.com {
+       reverse_proxy 127.0.0.1:3100
+   }
+   ```
+
+   Exposer `/v1/activate`, `/v1/heartbeat` et `/health`. Renseigner `LICENSE_SERVER_URL` sur les
+   instances et la clé publique dans `LICENSE_PUBLIC_KEY`.
+
+4. Créer la licence et le code d'activation du client :
+
+   ```bash
+   docker compose --env-file .env run --rm server node dist/cli/admin.js \
+     create --customer "Transports Exemple" --plan pro --months 12
    ```
 
    La commande affiche le code d'activation une seule fois. Le transmettre au client, qui l'entre
    dans **Paramètres → Licence** (ou `POST /api/v1/license/activate` avec un jeton administrateur).
    L'onglet Licence affiche aussi l'état courant (active, période de grâce, expirée, révoquée).
 
-Autres commandes : `admin list`, `admin revoke <licenseId>`, `admin renew <licenseId> --months n`,
-`admin rebind <licenseId>` (créer un nouveau code après un changement légitime de domaine).
+Autres commandes : `admin.js list`, `admin.js revoke <licenseId>`, `admin.js renew <licenseId> --months n`,
+`admin.js rebind <licenseId>` (créer un nouveau code après un changement légitime de domaine).
+Sauvegarder `/etc/fleetexia-license/signing.key` (hors du serveur, en lieu sûr) et la base du serveur
+de licences : sans la clé, les licences existantes ne peuvent plus être renouvelées.
 
 ## Rotation de clé
 

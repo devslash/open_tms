@@ -217,8 +217,21 @@ firewall.
 ## First login
 
 There is no self-registration and no setup endpoint. `POST /api/v1/seed` exists but returns 403
-whenever `NODE_ENV=production`, so on a real install the only route in is the seed script, run
-directly against the database:
+whenever `NODE_ENV=production`, and it is only compiled into the `demo` build profile.
+
+For a real installation, create the system roles, the organisation and its first administrator:
+
+```bash
+cd backend
+set -a; . /etc/opentms/app.env; set +a
+npx tsx src/scripts/bootstrap-admin.ts --email admin@exemple.fr \
+  --password 'MotDePasseSolide1' --org 'Transports Exemple' --type shipper
+```
+
+The command refuses to run when a user already exists. In a client build the licence must then be
+activated in **Paramètres → Licence** before writes are allowed (see [LICENCE.md](LICENCE.md)).
+
+For an evaluation, the demo seed is still available in the source tree:
 
 ```bash
 cd backend
@@ -227,12 +240,8 @@ npx tsx src/scripts/comprehensive-seed.ts
 ```
 
 It prints the demo credentials when it finishes. Note that it **wipes existing data** unless you
-pass `--no-wipe`.
-
-This creates a full demo organisation with fictional shipments, customers and carriers, which is
-what you want for an evaluation and not what you want for a real installation. If you are setting up
-in earnest, seed it, log in, change the passwords, and delete the demo records. A proper bootstrap
-command is worth having and does not exist yet.
+pass `--no-wipe`. It is deliberately absent from `BUILD_PROFILE=client` images used for real
+installations.
 
 ## Upgrading
 

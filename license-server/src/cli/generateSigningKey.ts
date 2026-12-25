@@ -2,7 +2,7 @@
  * Generates the Ed25519 signing key. Run on the license server VPS, as root, never on a
  * development machine: the private key must exist only on the host that signs.
  *
- *   LICENSE_PRIVATE_KEY_FILE=/etc/open-tms/license/signing.key npm -w license-server run keygen
+ *   docker compose --env-file .env run --rm server node dist/cli/generateSigningKey.js
  *
  * Prints the public key only. The private key is written to the file, with mode 0600, and is never
  * printed, logged or copied anywhere else.

@@ -2,7 +2,8 @@
  * Local admin CLI. Runs on the license server host with LICENSE_DATABASE_URL set. There is no admin
  * HTTP API, so an administrator's workstation never holds admin credentials for the licence server.
  *
- *   npm -w license-server run admin -- create --customer "Transports Exemple" --plan pro --months 12
+ *   docker compose --env-file .env run --rm server node dist/cli/admin.js \
+ *     create --customer "Transports Exemple" --plan pro --months 12
  */
 import { z } from 'zod';
 import { createPrismaClient } from '../db/client.js';

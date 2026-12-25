@@ -12,6 +12,7 @@ docs
 edi-collector
 CAHIER_upgrad.md
 **/dist
+**/generated
 **/*.tsbuildinfo
 **/*.log
 .env

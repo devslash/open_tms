@@ -1,0 +1,48 @@
+# Licence server stack, hosted by the editor (not on client instances).
+#   cd license-server
+#   cp .env.example .env && chmod 600 .env   # set LICENSE_DB_PASSWORD
+#   docker compose --env-file .env up -d --build
+# The server listens on 127.0.0.1:3100 on the host; expose it through the host's reverse proxy.
+# See docs/LICENCE.md.
+
+name: fleetexia-license
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${LICENSE_DB_USER:-fleetexia}
+      POSTGRES_PASSWORD: ${LICENSE_DB_PASSWORD:?Set LICENSE_DB_PASSWORD in license-server/.env}
+      POSTGRES_DB: ${LICENSE_DB_NAME:-fleetexia_licenses}
+    volumes:
+      - license-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: ..
+      dockerfile: license-server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      LICENSE_DATABASE_URL: postgresql://${LICENSE_DB_USER:-fleetexia}:${LICENSE_DB_PASSWORD}@db:5432/${LICENSE_DB_NAME:-fleetexia_licenses}?schema=public
+      LICENSE_PRIVATE_KEY_FILE: /keys/signing.key
+      LICENSE_PUBLIC_KEY: ${LICENSE_PUBLIC_KEY:-}
+      LICENSE_HOST: 0.0.0.0
+      LICENSE_TRUST_PROXY: "true"
+      PORT: "3100"
+    volumes:
+      # Directory owned by uid 1000 on the host (the container's node user); holds signing.key.
+      - /etc/fleetexia-license:/keys
+    ports:
+      - "127.0.0.1:${LICENSE_PORT:-3100}:3100"
+
+volumes:
+  license-db-data:

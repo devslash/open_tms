@@ -11,6 +11,7 @@ COPY package.json package-lock.json* .npmrc* ./
 COPY backend/package.json ./backend/package.json
 COPY frontend/package.json ./frontend/package.json
 COPY packages/shared/package.json ./packages/shared/package.json
+COPY license-server/package.json ./license-server/package.json
 RUN npm ci
 
 FROM node:24-alpine AS build

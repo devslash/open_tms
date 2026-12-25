@@ -63,6 +63,10 @@ En mode TLS, ajouter aussi `CADDY_SITE_ADDRESS=demo.example.com` et `BACKEND_BIN
 (l'API n'est alors joignable que via Caddy). En mode direct, ne pas définir
 `CADDY_SITE_ADDRESS`.
 
+Pour le profil `client`, renseigner aussi `LICENSE_PUBLIC_KEY` (clé publique imprimée par le
+serveur de licences) et `LICENSE_SERVER_URL` ; sans elles, l'instance refuse les modifications
+jusqu'à l'activation de la licence. Voir `docs/LICENCE.md`.
+
 Les options e-mail, IA, WhatsApp et S3/MinIO sont commentées : sans elles, les e-mails
 sont écrits dans les logs et les fichiers sont stockés dans PostgreSQL (suffisant pour une
 démo).

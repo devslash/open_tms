@@ -5,7 +5,8 @@
   "workspaces": [
     "backend",
     "frontend",
-    "packages/*"
+    "packages/*",
+    "license-server"
   ],
   "overrides": {
     "tailwindcss": "^3.4.19",
