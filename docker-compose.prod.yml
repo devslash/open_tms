@@ -25,7 +25,8 @@
 #
 # See docs/DEPLOY_VPS.md for the full step-by-step guide.
 
-name: fleetexia
+# Overridable per instance in deploy/.env (one unique project name per instance on the same host).
+name: ${COMPOSE_PROJECT_NAME:-fleetexia}
 
 services:
   db:

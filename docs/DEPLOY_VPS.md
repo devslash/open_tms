@@ -20,7 +20,7 @@ Linux avec Docker. Trois modes sont possibles :
 | Disque | 20 Go libres |
 | Réseau | Accès sortant HTTPS vers Docker Hub et le registre npm |
 | Ports | 22 (SSH) ; 8080 et 3001 en mode direct ; 80 et 443 en mode TLS |
-| Code | Le dépôt de l'application (branche `cahier-upgrad` ou `main`) cloné sur le VPS |
+| Code | Le dépôt de l'application (branche `main`, ou un tag de version) cloné sur le VPS |
 
 Installer Docker et le plugin Compose sur le VPS (Ubuntu/Debian) :
 
@@ -37,8 +37,10 @@ sudo usermod -aG docker "$USER"   # puis se reconnecter en SSH
 ```bash
 git clone https://github.com/devslash/open_tms.git fleetexia
 cd fleetexia
-git checkout cahier-upgrad
 ```
+
+La branche de livraison est `main`. Pour figer une version, déployer un tag (`git fetch --tags` puis
+`git checkout vX.Y.Z`) plutôt que la pointe de `main`.
 
 ### 2. Créer le fichier d'environnement
 
@@ -199,6 +201,10 @@ demo.example.com {
 Recharger Caddy (`sudo systemctl reload caddy` ou `caddy reload --config /etc/caddy/Caddyfile`).
 Le certificat du sous-domaine est géré par ce Caddy ; le domaine doit déjà pointer vers le VPS.
 
+Quand un reverse proxy est utilisé, binder les ports du compose sur `127.0.0.1`. Docker publie les
+ports via iptables et peut contourner UFW : ne pas compter sur UFW pour restreindre un port publié
+par un conteneur.
+
 ### 9. Mettre à jour une instance déjà livrée
 
 Pour livrer un correctif ou une évolution après installation chez le client, il n'est pas
@@ -206,27 +212,42 @@ nécessaire de recréer le projet : on remplace le code et les images sur le ser
 la base et `deploy/.env`.
 
 1. Se connecter en SSH au serveur (clé SSH dédiée, pas de partage de mot de passe).
-2. Sauvegarder la base avant toute mise à jour :
+2. Sauvegarder la base avant toute mise à jour (le script garde les 14 derniers dumps) :
+
+   ```bash
+   ./deploy/backup-db.sh backups
+   ```
+
+   Ou manuellement :
 
    ```bash
    docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T db \
      pg_dump -U tms -d tms > sauvegarde-$(date +%F-%H%M).sql
    ```
 
-3. Récupérer la nouvelle version et reconstruire les conteneurs :
+3. Déployer une version identifiée (tag de préférence, ou `main`). Le script sauvegarde la base,
+   bascule le code, reconstruit et redémarre la stack, puis attend `/health` :
 
    ```bash
-   cd fleetexia
-   git pull
+   ./deploy/update-instance.sh v1.0.1
+   ```
+
+   Ou manuellement :
+
+   ```bash
+   git fetch --tags origin
+   git checkout v1.0.1
    docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
    ```
 
    Le conteneur `backend` applique `prisma migrate deploy` à son démarrage. Les migrations doivent
-   rester additives et sans perte pour préserver les données du client. En déploiement par image
-   privée : construire l'image `client` en CI, la pousser dans un registre privé, puis
-   `docker compose pull && docker compose up -d`.
+   rester additives et sans perte pour préserver les données du client (méthode expand/contract :
+   ajouter colonne/table et code compatible dans une release, supprimer l'ancien schéma dans une
+   release ultérieure). En déploiement par image privée : construire l'image `client` en CI, la
+   pousser dans un registre privé, puis `docker compose pull && docker compose up -d`.
 
-4. Vérifier : `docker compose ... ps`, `curl -fsS https://<domaine>/health`, puis l'interface.
+4. Vérifier : `docker compose ... ps`, `curl -fsS https://<domaine>/health`, puis l'interface et
+   la checklist de recette (section 12).
 
 Points d'attention :
 
@@ -238,8 +259,9 @@ Points d'attention :
   (commit ou tag déployé). Pour un besoin propre à un client, préférer une variable d'environnement
   ou un réglage d'organisation ; sinon une branche par-dessus la branche principale, fusionnée
   régulièrement, plutôt qu'une copie divergente du projet.
-- Retour arrière : revenir au commit/tag précédent puis relancer `up -d --build` ; si une
-  migration a modifié le schéma, restaurer la sauvegarde SQL.
+- Retour arrière : `git checkout <tag précédent>` puis
+  `docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build` ; si une
+  migration a modifié le schéma, restaurer la sauvegarde SQL produite par `backup-db.sh`.
 
 ### 10. Shared hosting, VPS ou PaaS
 
@@ -254,6 +276,33 @@ Points d'attention :
   frontend (build statique) et worker séparément, avec `DATABASE_URL` vers la base managée. Sur
   une image `client`, renseigner aussi `LICENSE_PUBLIC_KEY` et `LICENSE_SERVER_URL`.
 
+### 11. Plusieurs instances sur le même VPS
+
+Chaque instance garde son propre dossier, son `deploy/.env`, sa base et ses volumes. Pour éviter
+les collisions :
+
+- Dossier distinct par instance : `/opt/fleetexia-<client>`.
+- `COMPOSE_PROJECT_NAME` unique dans chaque `deploy/.env` (ex. `fleetexia-client-a`) : réseau,
+  conteneurs et volume `db-data` sont préfixés par ce nom.
+- Ports distincts par instance dans `deploy/.env` (ex. `127.0.0.1:8081` / `127.0.0.1:3002`),
+  chacun derrière son sous-domaine dans le Caddy de l'hôte.
+- Ne jamais partager `deploy/.env`, volume de base ou dump entre deux instances.
+- Déployer une mise à jour sur une instance pilote, vérifier, puis dérouler instance par instance.
+- Sauvegardes par instance : `./deploy/backup-db.sh /var/backups/fleetexia-<client>`.
+
+### 12. Checklist de recette (avant livraison et après mise à jour)
+
+1. `docker compose -f docker-compose.prod.yml --env-file deploy/.env ps` : `db` et `backend`
+   `healthy`.
+2. `curl -fsS https://<domaine>/health` (ou `http://<IP>:3001/health`) répond `{"status":"ok"}`.
+3. Connexion avec l'administrateur ; l'interface affiche Fleetexia sans erreur console.
+4. Instance client : onglet **Paramètres → Licence** actif, écritures autorisées ; instance démo :
+   données de démonstration présentes.
+5. Créer puis modifier un enregistrement test, télécharger un document, vérifier les logs backend
+   (`docker compose ... logs --since=10m backend`).
+6. Redémarrer la stack (`docker compose ... restart`) et vérifier que les données persistent.
+7. Vérifier qu'un dump récent existe et que la procédure de rollback est connue (tag précédent).
+
 ## Dépannage
 
 | Symptôme | Piste |
@@ -267,6 +316,7 @@ Points d'attention :
 ## Ce que le compose ne couvre pas
 
 - **EDI collector** : service séparé optionnel (`edi-collector/`), inutile pour la démo.
-- **Sauvegardes automatiques** : à planifier hors compose (cron + `pg_dump`).
+- **Sauvegardes automatiques** : script `deploy/backup-db.sh` fourni ; le planifier hors compose
+  (ex. cron quotidien : `30 3 * * * /opt/fleetexia/deploy/backup-db.sh /var/backups/fleetexia`).
 - **Supervision** : `/metrics` est exposé par le backend ; aucun Prometheus/Grafana n'est
   inclus dans cette stack.

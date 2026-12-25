@@ -307,28 +307,34 @@ Client and demo instances on a VPS use `docker-compose.prod.yml` and the profile
 A delivered instance can be updated remotely from the server without recreating the project, the database or the client data.
 
 1. **Access the server over SSH** (key-based login recommended).
-2. **Back up the database first**:
+2. **Back up the database first** (keeps the last 14 dumps):
 
    ```bash
-   docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T db \
-     pg_dump -U tms -d tms > backup-$(date +%F-%H%M).sql
+   ./deploy/backup-db.sh backups
    ```
 
-3. **Fetch the new code and rebuild the containers**:
+3. **Deploy a tagged version (recommended) or `main`**:
 
    ```bash
-   cd fleetexia
-   git pull
+   ./deploy/update-instance.sh v1.0.1
+   ```
+
+   The script backs up the database, fetches tags, checks out the ref, rebuilds and restarts the stack, then waits for `/health`. Manual equivalent:
+
+   ```bash
+   git fetch --tags origin && git checkout v1.0.1
    docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
    ```
 
-   The backend container runs `prisma migrate deploy` automatically at startup. Migrations must stay additive and non-destructive so existing client data is preserved. For a private image workflow, build the `client` image in CI, push it to a private registry, then run `docker compose pull && docker compose up -d`.
+   The backend container runs `prisma migrate deploy` automatically at startup. Migrations must stay additive and non-destructive (expand/contract: add new columns and compatible code in one release, drop old schema in a later release) so existing client data is preserved. For a private image workflow, build the `client` image in CI, push it to a private registry, then run `docker compose pull && docker compose up -d`.
 4. **Check the result**: `docker compose ... ps`, `curl -fsS https://<domain>/health`, then open the application.
 
 Notes:
 - `deploy/.env` and the Docker volumes (`db-data`) stay in place, so configuration and data survive updates.
 - The licence stays valid after an update as long as the database volume and the `PUBLIC_URL` host do not change. Changing the domain requires a licence rebind on the licence server (see `docs/LICENCE.md`).
 - Avoid editing files directly on the server; keep changes in git and deploy a tagged commit or image. If a client needs a specific change, keep it on a branch layered on top of the upstream branch and merge upstream regularly instead of maintaining a separate copy of the project.
+- Rollback: check out the previous tag and run `docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build`; restore the SQL dump if a migration changed the schema.
+- Several instances on one VPS: give each instance its own directory, `deploy/.env`, `COMPOSE_PROJECT_NAME`, ports and database volume (see `docs/DEPLOY_VPS.md`, section 11). Never share a database, volume or `.env` between clients.
 
 ### Hosting Requirements
 
