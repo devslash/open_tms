@@ -214,7 +214,6 @@ export default function VNextShipments() {
   const [shipmentTypes, setShipmentTypes] = useState<Record<string, ShipmentTypeSummary>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [refreshKey, setRefreshKey] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkStatus, setBulkStatus] = useState('');
   const [bulkBusy, setBulkBusy] = useState(false);
@@ -266,7 +265,7 @@ export default function VNextShipments() {
     return () => {
       cancelled = true;
     };
-  }, [createdFrom, createdTo, updatedFrom, updatedTo, sortBy, sortOrder, refreshKey]);
+  }, [createdFrom, createdTo, updatedFrom, updatedTo, sortBy, sortOrder]);
 
   const statusCounts = useMemo(() => ({
     all: shipments.length,
