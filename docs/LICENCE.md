@@ -89,7 +89,8 @@ Serveur de licences :
    ```
 
    La commande affiche le code d'activation une seule fois. Le transmettre au client, qui l'entre
-   sur l'écran d'activation (ou `POST /api/v1/license/activate` avec un jeton administrateur).
+   dans **Paramètres → Licence** (ou `POST /api/v1/license/activate` avec un jeton administrateur).
+   L'onglet Licence affiche aussi l'état courant (active, période de grâce, expirée, révoquée).
 
 Autres commandes : `admin list`, `admin revoke <licenseId>`, `admin renew <licenseId> --months n`,
 `admin rebind <licenseId>` (créer un nouveau code après un changement légitime de domaine).
