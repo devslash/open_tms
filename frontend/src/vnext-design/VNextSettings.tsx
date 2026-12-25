@@ -12,6 +12,7 @@ import {
   Thermometer,
   Loader2,
   ExternalLink,
+  KeyRound,
 } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,6 +29,7 @@ import {
 } from '@/components/ui/select';
 import { BRAND } from '@open-tms/shared';
 import { API_URL } from '../api';
+import { useCurrentUser } from '../hooks/useCurrentUser';
 
 function Switch({
   label,
@@ -648,6 +650,165 @@ function BrokerageTab() {
   );
 }
 
+interface LicenseStatusView {
+  status: string;
+  allowsMutations: boolean;
+  message: string;
+  errorCode: string | null;
+  plan: string | null;
+  expiresAt: string | null;
+  graceEndsAt: string | null;
+}
+
+function formatDate(value: string | null): string {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function LicenseTab() {
+  const { hasPermission } = useCurrentUser();
+  const canActivate = hasPermission('license:write');
+  const [view, setView] = useState<LicenseStatusView | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [code, setCode] = useState('');
+  const [activating, setActivating] = useState(false);
+  const [message, setMessage] = useState<{ variant: 'success' | 'error'; text: string } | null>(null);
+
+  const loadStatus = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/v1/license/status`);
+      const json = await res.json();
+      if (!res.ok || json.error) {
+        setView(null);
+        setMessage({ variant: 'error', text: json.error || 'Impossible de lire l’état de la licence.' });
+      } else {
+        setView(json.data as LicenseStatusView);
+      }
+    } catch {
+      setMessage({ variant: 'error', text: 'Impossible de lire l’état de la licence.' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadStatus();
+  }, []);
+
+  const activate = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = code.trim();
+    if (!trimmed) return;
+    setActivating(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`${API_URL}/api/v1/license/activate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: trimmed }),
+      });
+      const json = await res.json();
+      if (!res.ok || json.error) {
+        setMessage({ variant: 'error', text: json.error || 'L’activation a échoué.' });
+      } else {
+        setView(json.data as LicenseStatusView);
+        setCode('');
+        setMessage({ variant: 'success', text: 'Licence activée. Les modifications sont de nouveau autorisées.' });
+      }
+    } catch {
+      setMessage({ variant: 'error', text: 'Le serveur de licences est injoignable. Réessayez plus tard.' });
+    } finally {
+      setActivating(false);
+    }
+  };
+
+  const statusTone = view?.allowsMutations
+    ? 'border-success/30 bg-success/10 text-success'
+    : 'border-destructive/30 bg-destructive/10 text-destructive';
+
+  return (
+    <div className="space-y-6">
+      {message && (
+        <Banner variant={message.variant} message={message.text} onClose={() => setMessage(null)} />
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <KeyRound className="h-4 w-4 text-primary" />
+            Licence de l’installation
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {loading ? (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Chargement de l’état de la licence…
+            </div>
+          ) : view ? (
+            <>
+              <div className={`rounded-md border p-3 text-sm ${statusTone}`}>{view.message}</div>
+              <dl className="grid gap-3 text-sm sm:grid-cols-3">
+                <div>
+                  <dt className="text-muted-foreground">Statut</dt>
+                  <dd className="font-medium">{view.status}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Formule</dt>
+                  <dd className="font-medium">{view.plan ?? '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">Expiration</dt>
+                  <dd className="font-medium">{formatDate(view.expiresAt)}</dd>
+                </div>
+              </dl>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">État de la licence indisponible.</p>
+          )}
+        </CardContent>
+      </Card>
+
+      {canActivate ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Activer une licence</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={activate} className="space-y-3">
+              <div className="space-y-2">
+                <Label htmlFor="license-code">Code d’activation</Label>
+                <Input
+                  id="license-code"
+                  value={code}
+                  onChange={e => setCode(e.target.value)}
+                  placeholder="XXXX-XXXX-XXXX-XXXX"
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Saisissez le code à usage unique fourni avec votre licence. Chaque code ne peut
+                  être utilisé que sur une seule installation.
+                </p>
+              </div>
+              <Button type="submit" disabled={activating || !code.trim()}>
+                {activating && <Loader2 className="h-4 w-4 animate-spin" />}
+                Activer
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Seul un administrateur peut activer une licence.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function VNextSettings() {
   return (
     <div className="space-y-6">
@@ -667,12 +828,14 @@ export default function VNextSettings() {
           <TabsTrigger value="notifications"><Bell className="mr-1 h-4 w-4" />Notifications</TabsTrigger>
           <TabsTrigger value="integrations"><Plug className="mr-1 h-4 w-4" />Intégrations</TabsTrigger>
           <TabsTrigger value="theme"><Palette className="mr-1 h-4 w-4" />Thème</TabsTrigger>
+          <TabsTrigger value="license"><KeyRound className="mr-1 h-4 w-4" />Licence</TabsTrigger>
         </TabsList>
         <TabsContent value="general" className="mt-6"><GeneralTab /></TabsContent>
         <TabsContent value="brokerage" className="mt-6"><BrokerageTab /></TabsContent>
         <TabsContent value="notifications" className="mt-6"><NotificationsTab /></TabsContent>
         <TabsContent value="integrations" className="mt-6"><IntegrationsTab /></TabsContent>
         <TabsContent value="theme" className="mt-6"><ThemeTab /></TabsContent>
+        <TabsContent value="license" className="mt-6"><LicenseTab /></TabsContent>
       </Tabs>
     </div>
   );

@@ -1,0 +1,48 @@
+// License server schema. Separate from the instance schema in backend/prisma/schema/: this database
+// belongs to the licence issuer, not to any customer instance. See docs/LICENCE.md.
+
+generator client {
+  provider = "prisma-client-js"
+  // Own output folder, so generating this client never overwrites the client the backend uses
+  // from node_modules/.prisma/client.
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("LICENSE_DATABASE_URL")
+}
+
+// Table role: authoritative mutable. One row per licence, written by the admin CLI and by
+// activation and heartbeat. Small and bounded (one row per customer installation), so the primary
+// key is the only index it needs.
+model License {
+  id               String           @id @default(uuid())
+  customer         String
+  plan             String
+  features         String[]
+  graceDays        Int
+  issuedAt         DateTime
+  expiresAt        DateTime
+  boundFingerprint String?
+  activatedAt      DateTime?
+  lastHeartbeatAt  DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  activationCodes  ActivationCode[]
+}
+
+// Table role: ledger-like. One row per activation code. Only the SHA-256 hash of the code is stored,
+// never the code itself. consumedAt is the single claim marker, set once by a conditional update.
+model ActivationCode {
+  id         String    @id @default(uuid())
+  licenseId  String
+  codeHash   String    @unique
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  license    License   @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+
+  // Serves the cascade and the "codes for this licence" lookup used by rebind.
+  @@index([licenseId])
+}

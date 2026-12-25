@@ -66,6 +66,7 @@ import { CustomerAuthService } from '../../services/CustomerAuthService.js';
 import { IssueRepository } from '../../repositories/IssueRepository.js';
 import { TriageRepository } from '../../repositories/TriageRepository.js';
 import { IBinaryStorageProvider } from '../../storage/IBinaryStorageProvider.js';
+import { createLicenseService } from '../../license/createLicenseService.js';
 
 export function registerCoreDependencies(prisma: PrismaClient): void {
   // Lets other modules find an open issue without reading the issue table (#359)
@@ -85,6 +86,10 @@ export function registerCoreDependencies(prisma: PrismaClient): void {
 
   container.singleton(TOKENS.IGeofenceRepository).toFactory(() => {
     return new GeofenceRepository(container.resolve(TOKENS.PrismaClient));
+  });
+
+  container.singleton(TOKENS.ILicenseService).toFactory(() => {
+    return createLicenseService(container.resolve(TOKENS.PrismaClient));
   });
 
   container.singleton(TOKENS.ILocationResolutionService).toFactory(() => {

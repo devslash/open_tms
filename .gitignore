@@ -35,6 +35,7 @@ packages/**/dist/
 
 # Prisma
 **/.prisma/
+license-server/generated/
 
 # macOS
 .DS_Store

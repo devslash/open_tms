@@ -4,6 +4,7 @@ export * from './shipmentShareSections.js';
 export * from './geofenceValidation.js';
 export * from './stopPurposes.js';
 export * from './brand.js';
+export * from './license.js';
 
 export type ID = string;
 

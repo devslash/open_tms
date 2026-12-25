@@ -32,6 +32,7 @@ import { triageRoutes } from '../triage.js';
 import { commentRoutes } from '../comments.js';
 import { roleRoutes } from '../roles.js';
 import { customerUserRoutes } from '../customerUsers.js';
+import { licenseRoutes } from '../license.js';
 
 /**
  * Registered at the root, outside the JWT scope. These routes are public or authenticate
@@ -68,4 +69,5 @@ export async function registerCoreAuthenticatedRoutes(app: FastifyInstance): Pro
   await app.register(commentRoutes);
   await app.register(roleRoutes);
   await app.register(customerUserRoutes);
+  await app.register(licenseRoutes);
 }

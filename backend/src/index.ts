@@ -50,6 +50,9 @@ import type { ITradingPartnerRepository } from './repositories/TradingPartnerRep
 import type { IOutboundEdiDeliveryService } from './services/OutboundEdiDeliveryService.js';
 import { authenticateJWT } from './middleware/jwtAuth.js';
 import { registerStrictOrgScope } from './auth/orgScopeMiddleware.js';
+import { registerLicenseGate } from './license/licenseGate.js';
+import { isLicenceEnforced } from './license/licenseProfile.js';
+import type { LicenseService } from './license/LicenseService.js';
 import { registerCorePublicRoutes, registerCoreAuthenticatedRoutes } from './routes/modules/core.js';
 import { registerFinancePublicRoutes, registerFinanceAuthenticatedRoutes } from './routes/modules/finance.js';
 import { registerQualityPublicRoutes, registerQualityAuthenticatedRoutes } from './routes/modules/quality.js';
@@ -105,6 +108,14 @@ async function start() {
 
   // Initialize Dependency Injection Container
   registerDependencies(server.prisma);
+
+  // Licence: verified offline on boot, then re-checked by the service's timer. Registered before
+  // any route so the gate covers every mutating route.
+  const licenseService = container.resolve<LicenseService>(TOKENS.ILicenseService);
+  await licenseService.start();
+  registerLicenseGate(server, () => licenseService.current());
+  server.log.info(`Profil de build : ${isLicenceEnforced() ? 'client (licence exigée)' : 'demo (licence non exigée)'}`);
+  server.addHook('onClose', async () => licenseService.stop());
 
   // Seed built-in shipment types (idempotent)
   try {
