@@ -55,7 +55,7 @@ export async function seedBuiltInShipmentTypes(prisma: PrismaClient): Promise<vo
   }
 }
 
-export async function seedBuiltInShipmentTypesForOrg(prisma: PrismaClient, orgId: string): Promise<void> {
+async function seedBuiltInShipmentTypesForOrg(prisma: PrismaClient, orgId: string): Promise<void> {
   for (const t of BUILT_IN_TYPES) {
     const existing = await prisma.shipmentType.findFirst({ where: { orgId, name: t.name } });
     if (existing) {

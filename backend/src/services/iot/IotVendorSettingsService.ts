@@ -5,7 +5,7 @@
 import { IIotVendorRepository, IotVendorRow } from '../../repositories/IotVendorRepository.js';
 
 /** Vendors the platform knows about. System Loco is the only one so far. */
-export const KNOWN_IOT_VENDORS: ReadonlyArray<{ vendorKey: string; name: string }> = [
+const KNOWN_IOT_VENDORS: ReadonlyArray<{ vendorKey: string; name: string }> = [
   { vendorKey: 'system_loco', name: 'System Loco' },
 ];
 

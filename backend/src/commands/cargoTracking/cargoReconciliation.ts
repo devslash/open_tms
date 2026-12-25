@@ -27,7 +27,7 @@ export interface ReconciliationResult {
   discrepanciesCreated: number;
 }
 
-export function emptyResult(shipmentId: string, stopId?: string): ReconciliationResult {
+function emptyResult(shipmentId: string, stopId?: string): ReconciliationResult {
   return { stopId, shipmentId, missingUnits: [], unexpectedUnits: [], leftOnVehicle: [], discrepanciesCreated: 0 };
 }
 

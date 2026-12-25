@@ -5,5 +5,5 @@ export { RemoveShipmentFromConsolidationCommandHandler, REMOVE_SHIPMENT_FROM_CON
 export { ArchiveConsolidationCommandHandler, ARCHIVE_CONSOLIDATION } from './ArchiveConsolidationCommand.js';
 export { TransitionConsolidationStatusCommandHandler, TRANSITION_CONSOLIDATION_STATUS } from './TransitionConsolidationStatusCommand.js';
 export { ReorderConsolidationStopsCommandHandler, REORDER_CONSOLIDATION_STOPS } from './ReorderConsolidationStopsCommand.js';
-export { SyncConsolidationProgressCommandHandler, SYNC_CONSOLIDATION_PROGRESS } from './SyncConsolidationProgressCommand.js';
+export { SyncConsolidationProgressCommandHandler } from './SyncConsolidationProgressCommand.js';
 export { ShipOrdersTogetherCommandHandler, SHIP_ORDERS_TOGETHER } from './ShipOrdersTogetherCommand.js';

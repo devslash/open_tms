@@ -1,2 +1,2 @@
-export { CreateVehicleDocumentCommandHandler, CREATE_VEHICLE_DOCUMENT } from './CreateVehicleDocumentCommand.js';
-export { DeleteVehicleDocumentCommandHandler, DELETE_VEHICLE_DOCUMENT } from './DeleteVehicleDocumentCommand.js';
+export { CreateVehicleDocumentCommandHandler } from './CreateVehicleDocumentCommand.js';
+export { DeleteVehicleDocumentCommandHandler } from './DeleteVehicleDocumentCommand.js';

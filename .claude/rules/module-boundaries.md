@@ -87,7 +87,7 @@ sign the design has a cross-module dependency that wants an event or an interfac
 
 ## Composition roots and exemptions
 
-`index.ts`, `worker.ts`, `di/registry.ts`, `commands/index.ts` and `events/registerHandlers.ts`
+`index.ts`, `worker.ts`, `di/registry.ts` and `events/registerHandlers.ts`
 wire every module together, which is their job, so the check skips them. The per-module DI and
 route files are not exempt: each is checked against its own module's dependencies. Tests and
 `scripts/` are exempt too.

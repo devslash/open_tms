@@ -2,8 +2,6 @@ export {
   CreateShipmentShareLinkCommandHandler,
   CREATE_SHIPMENT_SHARE_LINK,
   SHARE_LINK_SHIPMENT_NOT_FOUND,
-  SHARE_LINK_NO_SECTIONS,
-  SHARE_LINK_EXPIRY_IN_PAST,
 } from './CreateShipmentShareLinkCommand.js';
 export type {
   CreateShipmentShareLinkPayload,

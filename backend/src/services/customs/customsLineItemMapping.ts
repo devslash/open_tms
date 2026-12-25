@@ -5,7 +5,7 @@ export interface CustomsLineItemPricing {
 }
 
 /** Declared value in cents: prefers the line total, falls back to unit price * quantity. */
-export function declaredValueCentsFor(li: CustomsLineItemPricing): number | null {
+function declaredValueCentsFor(li: CustomsLineItemPricing): number | null {
   return li.totalPriceCents ?? (li.unitPriceCents != null ? li.unitPriceCents * li.quantity : null);
 }
 
