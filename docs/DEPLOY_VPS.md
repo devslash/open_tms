@@ -16,7 +16,7 @@ Linux avec Docker. Deux modes sont possibles :
 |---|---|
 | VPS | Linux x64, 2 vCPU et 4 Go de RAM minimum (4 vCPU / 8 Go plus confortable pour le build sur la machine) |
 | Disque | 20 Go libres |
-| Réseau | Accès sortant HTTP/HTTPS vers Docker Hub (ou `public.ecr.aws`), et le registre npm |
+| Réseau | Accès sortant HTTPS vers Docker Hub et le registre npm |
 | Ports | 22 (SSH) ; 8080 et 3001 en mode direct ; 80 et 443 en mode TLS |
 | Code | Le dépôt de l'application (branche `cahier-upgrad` ou `main`) cloné sur le VPS |
 
