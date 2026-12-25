@@ -57,7 +57,7 @@ export default function VNextCutoffDashboard() {
       const res = await fetch(`${API_URL}/api/v1/cutoff-monitor/run`, { method: 'POST' });
       const json = await res.json();
       if (json.data) {
-        alert(`Scan complete: evaluated ${json.data.evaluated} shipments, ${json.data.atRisk} at risk (${json.data.critical} critical, ${json.data.warning} warning), ${json.data.notified} notified.`);
+        alert(`Analyse terminée : ${json.data.evaluated} expéditions évaluées, ${json.data.atRisk} à risque (${json.data.critical} critique, ${json.data.warning} avertissement), ${json.data.notified} notifiées.`);
       }
       load();
     } finally { setRunning(false); }
@@ -70,32 +70,32 @@ export default function VNextCutoffDashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Cutoff At Risk</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Seuil à risque</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Shipments projected to miss a carrier cutoff. Warning and critical severities auto-raise triage issues.
+            Les expéditions devraient manquer une date limite du transporteur. Les avertissements et les gravités critiques soulèvent automatiquement des problèmes de tri.
           </p>
         </div>
         <Button variant="outline" onClick={handleRunNow} disabled={running}>
-          {running ? 'Scanning...' : 'Run scan now'}
+          {running ? 'Analyse en cours...' : 'Lancer l\'analyse maintenant'}
         </Button>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card>
           <CardContent className="p-5">
-            <div className="text-xs text-muted-foreground">At risk</div>
+            <div className="text-xs text-muted-foreground">À risque</div>
             <div className="mt-1 text-3xl font-bold">{shipments.length}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-5">
-            <div className="text-xs text-muted-foreground">Critical</div>
+            <div className="text-xs text-muted-foreground">Critique</div>
             <div className="mt-1 text-3xl font-bold text-destructive">{critical}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-5">
-            <div className="text-xs text-muted-foreground">Warning</div>
+            <div className="text-xs text-muted-foreground">Avertissement</div>
             <div className="mt-1 text-3xl font-bold text-warning">{warning}</div>
           </CardContent>
         </Card>
@@ -108,22 +108,22 @@ export default function VNextCutoffDashboard() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All at-risk</SelectItem>
-              <SelectItem value="critical">Critical only</SelectItem>
-              <SelectItem value="warning">Warning only</SelectItem>
+              <SelectItem value="all">Tous à risque</SelectItem>
+              <SelectItem value="critical">Critique uniquement</SelectItem>
+              <SelectItem value="warning">Avertissement uniquement</SelectItem>
             </SelectContent>
           </Select>
         </CardContent>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Shipment</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Carrier</TableHead>
-              <TableHead>Customer</TableHead>
-              <TableHead>Severity</TableHead>
-              <TableHead>Flagged</TableHead>
-              <TableHead>Issue</TableHead>
+              <TableHead>Expédition</TableHead>
+              <TableHead>Statut</TableHead>
+              <TableHead>Transporteur</TableHead>
+              <TableHead>Client</TableHead>
+              <TableHead>Gravité</TableHead>
+              <TableHead>Signalé</TableHead>
+              <TableHead>Problème</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -137,7 +137,7 @@ export default function VNextCutoffDashboard() {
             {!loading && shipments.length === 0 && (
               <TableRow>
                 <TableCell colSpan={7} className="py-12 text-center text-sm text-muted-foreground">
-                  No shipments at risk. Scans run automatically every 5 minutes.
+                  Aucune expédition à risque. Les analyses s'exécutent automatiquement toutes les 5 minutes.
                 </TableCell>
               </TableRow>
             )}
@@ -161,7 +161,7 @@ export default function VNextCutoffDashboard() {
                 </TableCell>
                 <TableCell>
                   {s.lastCutoffRiskIssueId
-                    ? <Link to={`/issues/${s.lastCutoffRiskIssueId}`} className="font-mono text-sm text-primary hover:underline">View issue</Link>
+                    ? <Link to={`/issues/${s.lastCutoffRiskIssueId}`} className="font-mono text-sm text-primary hover:underline">Voir le problème</Link>
                     : <span className="text-muted-foreground">-</span>}
                 </TableCell>
               </TableRow>

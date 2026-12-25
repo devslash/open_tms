@@ -96,9 +96,9 @@ export default function VNextCarrierCutoffs() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Carrier Cutoffs</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Seuils des transporteurs</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Configure the latest handoff time per day for each carrier. The cutoff monitor compares each open shipment's projected ready time against these rows and raises an issue when shipments are at risk.
+          Configurez l'heure limite de transfert par jour pour chaque transporteur. Le moniteur de seuil compare l'heure de disponibilité prévue de chaque envoi ouvert avec ces lignes et signale un problème lorsque les envois sont à risque.
         </p>
       </div>
 
@@ -106,7 +106,7 @@ export default function VNextCarrierCutoffs() {
         <CardContent className="flex flex-wrap items-center gap-2 p-4">
           <Select value={selectedCarrier} onValueChange={setSelectedCarrier}>
             <SelectTrigger className="w-[260px]">
-              <SelectValue placeholder="Select a carrier..." />
+              <SelectValue placeholder="Sélectionnez un transporteur..." />
             </SelectTrigger>
             <SelectContent>
               {carriers.map(c => (
@@ -117,7 +117,7 @@ export default function VNextCarrierCutoffs() {
           {selectedCarrier && (
             <Button variant="gradient" className="ml-auto" onClick={() => setShowCreate(v => !v)}>
               <Plus className="h-4 w-4" />
-              New cutoff
+              Nouveau seuil
             </Button>
           )}
         </CardContent>
@@ -133,12 +133,12 @@ export default function VNextCarrierCutoffs() {
       {selectedCarrier && showCreate && (
         <Card>
           <CardHeader>
-            <CardTitle>New cutoff row</CardTitle>
+            <CardTitle>Nouvelle ligne de seuil</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>Day of week</Label>
+                <Label>Jour de la semaine</Label>
                 <Select value={String(form.dayOfWeek)} onValueChange={v => setForm(f => ({ ...f, dayOfWeek: parseInt(v) }))}>
                   <SelectTrigger>
                     <SelectValue />
@@ -151,15 +151,15 @@ export default function VNextCarrierCutoffs() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Cutoff time (HH:mm, local)</Label>
+                <Label>Heure limite (HH:mm, locale)</Label>
                 <Input value={form.cutoffLocalTime} onChange={e => setForm(f => ({ ...f, cutoffLocalTime: e.target.value }))} placeholder="16:30" />
               </div>
               <div className="space-y-2">
-                <Label>Timezone (IANA)</Label>
+                <Label>Fuseau horaire (IANA)</Label>
                 <Input value={form.timezone} onChange={e => setForm(f => ({ ...f, timezone: e.target.value }))} placeholder="America/New_York" />
               </div>
               <div className="space-y-2">
-                <Label>Service level (optional)</Label>
+                <Label>Niveau de service (optionnel)</Label>
                 <Input value={form.serviceLevel} onChange={e => setForm(f => ({ ...f, serviceLevel: e.target.value }))} placeholder="ground" />
               </div>
             </div>
@@ -168,7 +168,7 @@ export default function VNextCarrierCutoffs() {
               <Input value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
             </div>
             <div className="flex gap-2">
-              <Button variant="gradient" onClick={handleCreate}>Create</Button>
+              <Button variant="gradient" onClick={handleCreate}>Créer</Button>
               <Button variant="outline" onClick={() => setShowCreate(false)}>Annuler</Button>
             </div>
           </CardContent>
@@ -180,9 +180,9 @@ export default function VNextCarrierCutoffs() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Day</TableHead>
-                <TableHead>Cutoff</TableHead>
-                <TableHead>Timezone</TableHead>
+                <TableHead>Jour</TableHead>
+                <TableHead>Seuil</TableHead>
+                <TableHead>Fuseau horaire</TableHead>
                 <TableHead>Service</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Notes</TableHead>
@@ -200,7 +200,7 @@ export default function VNextCarrierCutoffs() {
               {!loading && cutoffs.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={7} className="py-12 text-center text-sm text-muted-foreground">
-                    No cutoff rows configured for this carrier.
+                    Aucune ligne de seuil configurée pour ce transporteur.
                   </TableCell>
                 </TableRow>
               )}

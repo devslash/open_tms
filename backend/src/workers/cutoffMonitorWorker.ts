@@ -12,7 +12,7 @@ import { ShipmentCutoffMonitorService } from '../services/cutoff/ShipmentCutoffM
 
 export function createCutoffMonitorWorker(service: ShipmentCutoffMonitorService) {
   return async () => {
-    console.log('[CutoffMonitorWorker] Scanning shipments for cutoff risk');
+    console.log('[CutoffMonitorWorker] Analyse des envois pour le risque de seuil');
     try {
       const results = await service.runOnce();
       const atRisk = results.filter(r => r.severity && r.severity !== null);
@@ -25,7 +25,7 @@ export function createCutoffMonitorWorker(service: ShipmentCutoffMonitorService)
         `notifications fired: ${notified}`,
       );
     } catch (err) {
-      console.error('[CutoffMonitorWorker] Fatal error during scan:', (err as Error).message);
+      console.error('[CutoffMonitorWorker] Erreur fatale lors de l\'analyse des envois:', (err as Error).message);
       throw err;
     }
   };
@@ -44,8 +44,8 @@ export async function registerCutoffMonitorSchedule(boss: any, cronExpression?: 
     }).catch(() => {});
 
     await boss.schedule(CUTOFF_MONITOR_QUEUE, cron, {}, { tz: 'UTC' });
-    console.log(`[CutoffMonitor] Cron schedule registered: "${cron}" on queue "${CUTOFF_MONITOR_QUEUE}"`);
+    console.log(`[CutoffMonitor] Planification Cron enregistrée: "${cron}" sur la queue "${CUTOFF_MONITOR_QUEUE}"`);
   } catch (err) {
-    console.error('[CutoffMonitor] Failed to register cron schedule:', (err as Error).message);
+    console.error('[CutoffMonitor] Échec de l\'enregistrement du planning cron:', (err as Error).message);
   }
 }

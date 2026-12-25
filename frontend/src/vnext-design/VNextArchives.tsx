@@ -210,14 +210,14 @@ export default function VNextArchives() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Archives</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Orders, shipments, and carriers that have been archived</p>
+        <p className="mt-1 text-sm text-muted-foreground">Commandes, expéditions et transporteurs archivés</p>
       </div>
 
       <Tabs value={tab} onValueChange={v => setTab(v as 'orders' | 'shipments' | 'carriers')}>
         <TabsList>
-          <TabsTrigger value="orders">Orders {ordersLoaded && `(${orders.length})`}</TabsTrigger>
-          <TabsTrigger value="shipments">Shipments {shipmentsLoaded && `(${shipments.length})`}</TabsTrigger>
-          <TabsTrigger value="carriers">Carriers {carriersLoaded && `(${carriers.length})`}</TabsTrigger>
+          <TabsTrigger value="orders">Commandes {ordersLoaded && `(${orders.length})`}</TabsTrigger>
+          <TabsTrigger value="shipments">Expéditions {shipmentsLoaded && `(${shipments.length})`}</TabsTrigger>
+          <TabsTrigger value="carriers">Transporteurs {carriersLoaded && `(${carriers.length})`}</TabsTrigger>
         </TabsList>
 
         <Card className="mt-4">
@@ -226,9 +226,9 @@ export default function VNextArchives() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder={
-                  tab === 'orders' ? 'Search archived orders...'
-                    : tab === 'shipments' ? 'Search archived shipments...'
-                    : 'Search archived carriers...'
+                  tab === 'orders' ? 'Rechercher les commandes archivées...'
+                    : tab === 'shipments' ? 'Rechercher les expéditions archivées...'
+                    : 'Rechercher les transporteurs archivés...'
                 }
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -242,7 +242,7 @@ export default function VNextArchives() {
           {loading ? (
             <div className="flex flex-col items-center gap-3 py-16 text-muted-foreground">
               <Loader2 className="h-8 w-8 animate-spin" />
-              <h3 className="text-sm font-medium">Loading...</h3>
+              <h3 className="text-sm font-medium">Chargement...</h3>
             </div>
           ) : error ? (
             <div className="flex items-center gap-3 p-4 text-sm text-destructive">
@@ -255,17 +255,17 @@ export default function VNextArchives() {
                 {filteredOrders.length === 0 ? (
                   <div className="flex flex-col items-center gap-2 py-16 text-muted-foreground">
                     <Archive className="h-8 w-8" />
-                    <p className="text-sm">No archived orders</p>
+                    <p className="text-sm">Aucune commande archivée</p>
                   </div>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Order</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead>Route</TableHead>
-                        <TableHead>Status before archive</TableHead>
-                        <TableHead>Archived on</TableHead>
+                        <TableHead>Commande</TableHead>
+                        <TableHead>Client</TableHead>
+                        <TableHead>Itinéraire</TableHead>
+                        <TableHead>Statut avant archivage</TableHead>
+                        <TableHead>Archivé le</TableHead>
                         <TableHead className="w-[140px]"></TableHead>
                       </TableRow>
                     </TableHeader>
@@ -302,7 +302,7 @@ export default function VNextArchives() {
                                   ) : (
                                     <ArchiveRestore className="h-4 w-4" />
                                   )}
-                                  Unarchive
+                                  Restaurer
                                 </Button>
                               )}
                             </div>
@@ -318,18 +318,18 @@ export default function VNextArchives() {
                 {filteredShipments.length === 0 ? (
                   <div className="flex flex-col items-center gap-2 py-16 text-muted-foreground">
                     <Archive className="h-8 w-8" />
-                    <p className="text-sm">No archived shipments</p>
+                    <p className="text-sm">Aucune expédition archivée</p>
                   </div>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Shipment</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead>Route</TableHead>
-                        <TableHead>Carrier</TableHead>
-                        <TableHead>Status before archive</TableHead>
-                        <TableHead>Archived on</TableHead>
+                        <TableHead>Expédition</TableHead>
+                        <TableHead>Client</TableHead>
+                        <TableHead>Itinéraire</TableHead>
+                        <TableHead>Transporteur</TableHead>
+                        <TableHead>Statut avant archivage</TableHead>
+                        <TableHead>Archivé le</TableHead>
                         <TableHead className="w-[140px]"></TableHead>
                       </TableRow>
                     </TableHeader>
@@ -367,7 +367,7 @@ export default function VNextArchives() {
                                   ) : (
                                     <ArchiveRestore className="h-4 w-4" />
                                   )}
-                                  Unarchive
+                                  Restaurer
                                 </Button>
                               )}
                             </div>
@@ -383,16 +383,16 @@ export default function VNextArchives() {
                 {filteredCarriers.length === 0 ? (
                   <div className="flex flex-col items-center gap-2 py-16 text-muted-foreground">
                     <Archive className="h-8 w-8" />
-                    <p className="text-sm">No archived carriers</p>
+                    <p className="text-sm">Aucun transporteur archivé</p>
                   </div>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Carrier</TableHead>
+                        <TableHead>Transporteur</TableHead>
                         <TableHead>MC / DOT</TableHead>
-                        <TableHead>Contact email</TableHead>
-                        <TableHead>Archived on</TableHead>
+                        <TableHead>Email de contact</TableHead>
+                        <TableHead>Archivé le</TableHead>
                         <TableHead className="w-[140px]"></TableHead>
                       </TableRow>
                     </TableHeader>
@@ -424,7 +424,7 @@ export default function VNextArchives() {
                                   ) : (
                                     <ArchiveRestore className="h-4 w-4" />
                                   )}
-                                  Unarchive
+                                  Restaurer
                                 </Button>
                               )}
                             </div>

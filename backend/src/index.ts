@@ -218,10 +218,10 @@ async function start() {
           const cutoffService = new ShipmentCutoffMonitorService(server.prisma, eventBus);
           await registerCutoffMonitorSchedule(cutoffBoss);
           await queue.subscribe(CUTOFF_MONITOR_QUEUE, createCutoffMonitorWorker(cutoffService));
-          server.log.info('Cutoff-at-risk monitor worker registered');
+          server.log.info('Agent de surveillance du seuil de risque enregistré');
         }
       } catch (err) {
-        server.log.warn('Cutoff monitor worker failed to register: ' + (err as Error).message);
+        server.log.warn('L\'agent de surveillance du seuil de risque n\'a pas pu être enregistré : ' + (err as Error).message);
       }
 
       // Order auto-archive worker — archives delivered/cancelled orders after the retention window
@@ -233,10 +233,10 @@ async function start() {
           const archiveService = new OrderAutoArchiveService(server.prisma, commandBus, retentionDays);
           await registerOrderAutoArchiveSchedule(archiveBoss);
           await queue.subscribe(ORDER_AUTO_ARCHIVE_QUEUE, createOrderAutoArchiveWorker(archiveService));
-          server.log.info(`Order auto-archive worker registered (retention: ${retentionDays} days)`);
+          server.log.info(`Agent d'archivage automatique des commandes enregistré (rétention : ${retentionDays} jours)`);
         }
       } catch (err) {
-        server.log.warn('Order auto-archive worker failed to register: ' + (err as Error).message);
+        server.log.warn('L\'agent d\'archivage automatique des commandes n\'a pas pu être enregistré : ' + (err as Error).message);
       }
 
       // Carrier-user anonymisation worker — scrubs PII from portal users whose
@@ -248,10 +248,10 @@ async function start() {
           const anonService = new CarrierUserAnonymizationService(server.prisma, anonDays);
           await registerCarrierUserAnonymizeSchedule(anonBoss);
           await queue.subscribe(CARRIER_USER_ANONYMIZE_QUEUE, createCarrierUserAnonymizeWorker(anonService));
-          server.log.info(`Carrier-user anonymisation worker registered (retention: ${anonDays} days)`);
+          server.log.info(`Agent d'anonymisation des utilisateurs du transporteur enregistré (rétention : ${anonDays} jours)`);
         }
       } catch (err) {
-        server.log.warn('Carrier-user anonymisation worker failed to register: ' + (err as Error).message);
+        server.log.warn('L\'agent d\'anonymisation des utilisateurs du transporteur n\'a pas pu être enregistré : ' + (err as Error).message);
       }
 
       // Webhook retry worker — re-sends failed CustomerWebhookDelivery rows with exponential backoff
@@ -261,10 +261,10 @@ async function start() {
           const deliveryService = new CustomerWebhookDeliveryService(server.prisma);
           await registerWebhookRetrySchedule(retryBoss);
           await queue.subscribe(WEBHOOK_RETRY_QUEUE, createWebhookRetryWorker(deliveryService));
-          server.log.info('Webhook retry worker registered');
+          server.log.info('Agent de réessai des webhooks enregistré');
         }
       } catch (err) {
-        server.log.warn('Webhook retry worker failed to register: ' + (err as Error).message);
+        server.log.warn('L\'agent de réessai des webhooks n\'a pas pu être enregistré : ' + (err as Error).message);
       }
 
       // SLA Monitor — register cron schedule and worker (always enabled)
@@ -274,10 +274,10 @@ async function start() {
         if (slaBoss) {
           await registerSlaMonitorSchedule(slaBoss);
           await queue.subscribe(SLA_MONITOR_QUEUE, createSlaMonitorWorker(server.prisma, slaService));
-          server.log.info('SLA monitor worker registered');
+          server.log.info('Agent de surveillance SLA enregistré');
         }
       } catch (err) {
-        server.log.warn('SLA monitor worker failed to register: ' + (err as Error).message);
+        server.log.warn('L\'agent de surveillance SLA n\'a pas pu être enregistré : ' + (err as Error).message);
       }
 
       // Financial cron workers — always enabled
@@ -294,10 +294,10 @@ async function start() {
           await queue.subscribe(INVOICE_CONSOLIDATION_QUEUE, createInvoiceConsolidationWorker(server.prisma));
           await registerCarrierPaymentBatchSchedule(finBoss);
           await queue.subscribe(CARRIER_PAYMENT_BATCH_QUEUE, createCarrierPaymentBatchWorker(server.prisma));
-          server.log.info('Financial cron workers registered (quote expiration, invoice overdue, invoice due-soon, invoice consolidation, carrier payment batch)');
+          server.log.info('Agents cron financiers enregistrés (expiration des devis, factures en retard, factures à échéance prochaine, consolidation des factures, lot de paiement des transporteurs)');
         }
       } catch (err) {
-        server.log.warn('Financial cron workers failed to register: ' + (err as Error).message);
+        server.log.warn('Les agents cron financiers n\'ont pas pu être enregistrés : ' + (err as Error).message);
       }
 
       // Carrier Tracking Poll -- register cron schedule and worker (always enabled)
@@ -311,10 +311,10 @@ async function start() {
             CARRIER_TRACKING_POLL_QUEUE,
             createCarrierTrackingPollWorker(server.prisma, carrierTrackingService, carrierTrackingRepo),
           );
-          server.log.info('Carrier tracking poll worker registered');
+          server.log.info('Agent de sondage du suivi des transporteurs enregistré');
         }
       } catch (err) {
-        server.log.warn('Carrier tracking poll worker failed to register: ' + (err as Error).message);
+        server.log.warn('L\'agent de sondage du suivi des transporteurs n\'a pas pu être enregistré : ' + (err as Error).message);
       }
 
       // EDI Retry Worker — retries failed outbound EDI deliveries
@@ -326,24 +326,24 @@ async function start() {
           const ediDeliveryService = container.resolve<IOutboundEdiDeliveryService>(TOKENS.IOutboundEdiDeliveryService);
           await registerEdiRetrySchedule(ediRetryBoss);
           await queue.subscribe(EDI_RETRY_QUEUE, createEdiRetryWorker(server.prisma, ediPartnerRepo, ediDeliveryService));
-          server.log.info('EDI retry worker registered');
+          server.log.info('Agent de réessai EDI enregistré');
         }
       } catch (err) {
-        server.log.warn('EDI retry worker failed to register: ' + (err as Error).message);
+        server.log.warn('L\'agent de réessai EDI n\'a pas pu être enregistré : ' + (err as Error).message);
       }
 
-      server.log.info('Embedded queue workers registered (set DISABLE_EMBEDDED_WORKERS=true to use separate worker container)');
+      server.log.info('Travailleurs de file d\'attente intégrés enregistrés (définir DISABLE_EMBEDDED_WORKERS=true pour utiliser un conteneur de travailleur séparé)');
     } else {
-      server.log.info('Embedded workers disabled — using separate worker container');
+      server.log.info('Travailleurs intégrés désactivés — utilisation d\'un conteneur de travailleur séparé');
     }
 
     // Graceful shutdown
     server.addHook('onClose', async () => {
-      server.log.info('Stopping queue adapter...');
+      server.log.info('Arrêt de l\'adaptateur de file d\'attente...');
       await queue.stop();
     });
   } catch (err) {
-    server.log.warn('Queue adapter failed to start, running without queue processing: ' + (err as Error).message);
+    server.log.warn('L\'adaptateur de file d\'attente n\'a pas pu démarrer, exécution sans traitement de file d\'attente : ' + (err as Error).message);
   }
 
   // Start the server with automatic port retry

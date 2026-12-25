@@ -224,14 +224,14 @@ export default function VNextShipmentTypes() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Shipment types</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Types d'expédition</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Templates that pre-decide required fields, default values, and icon. {rows.length} total - {builtInCount} built-in.
+            Modèles qui pré-décident des champs requis, des valeurs par défaut et de l'icône. {rows.length} au total - {builtInCount} intégrés.
           </p>
         </div>
         <Button variant="gradient" onClick={openCreate}>
           <Plus className="h-4 w-4" />
-          New type
+          Nouveau type
         </Button>
       </div>
 
@@ -246,11 +246,11 @@ export default function VNextShipmentTypes() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-16">Icon</TableHead>
-                  <TableHead>Name</TableHead>
+                  <TableHead>Nom</TableHead>
                   <TableHead>Description</TableHead>
-                  <TableHead>Required fields</TableHead>
-                  <TableHead>Pre-filled defaults</TableHead>
-                  <TableHead className="w-24">Built-in</TableHead>
+                  <TableHead>Champs obligatoires</TableHead>
+                  <TableHead>Valeurs par défaut pré-remplies</TableHead>
+                  <TableHead className="w-24">Intégré</TableHead>
                   <TableHead className="w-28 text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -258,7 +258,7 @@ export default function VNextShipmentTypes() {
                 {rows.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={7} className="py-6 text-center text-sm text-muted-foreground">
-                      No shipment types yet.
+                      Aucun type d'expédition pour le moment.
                     </TableCell>
                   </TableRow>
                 )}
@@ -273,7 +273,7 @@ export default function VNextShipmentTypes() {
                       {t.requiredFields.length === 0 ? '-' : t.requiredFields.map(f => SHIPMENT_FIELD_LABELS[f] || f).join(', ')}
                     </TableCell>
                     <TableCell className="text-sm">{defaultsLabel(t.defaults || {})}</TableCell>
-                    <TableCell>{t.isBuiltIn ? <Badge variant="secondary">Built-in</Badge> : '-'}</TableCell>
+                    <TableCell>{t.isBuiltIn ? <Badge variant="secondary">Intégré</Badge> : '-'}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
                         <Button variant="ghost" size="icon" onClick={() => openEdit(t)}>
@@ -297,7 +297,7 @@ export default function VNextShipmentTypes() {
       <Dialog open={showForm} onOpenChange={setShowForm}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{editing ? 'Edit shipment type' : 'New shipment type'}</DialogTitle>
+            <DialogTitle>{editing ? 'Modifier le type d\'expédition' : 'Nouveau type d\'expédition'}</DialogTitle>
           </DialogHeader>
 
           <div className="space-y-6">
@@ -309,17 +309,17 @@ export default function VNextShipmentTypes() {
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>Name</Label>
-                <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Weekly Dallas Reefer" />
+                <Label>Nom</Label>
+                <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="ex. Dallas Reefer hebdomadaire" />
               </div>
               <div className="space-y-2">
                 <Label>Description</Label>
-                <Input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Optional" />
+                <Input value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Optionnel" />
               </div>
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold">Icon and color</h3>
+              <h3 className="text-sm font-semibold">Icône et couleur</h3>
               <div className="flex flex-wrap gap-2">
                 {ICON_CHOICES.map(icon => (
                   <button
@@ -360,41 +360,41 @@ export default function VNextShipmentTypes() {
                 Default values
               </h3>
               <p className="text-xs text-muted-foreground">
-                Pre-fill the new shipment form with these values. The user can still change them.
+                Pré-remplissez le nouveau formulaire d'expédition avec ces valeurs. L'utilisateur peut toujours les modifier.
               </p>
               <div className="grid gap-4 md:grid-cols-3">
                 <div className="space-y-2">
-                  <Label>Default customer</Label>
+                  <Label>Client par défaut</Label>
                   <Select value={form.defaultCustomerId || 'none'} onValueChange={v => setForm(f => ({ ...f, defaultCustomerId: v === 'none' ? '' : v }))}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="none">Aucune</SelectItem>
                       {customers.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Default origin</Label>
+                  <Label>Origine par défaut</Label>
                   <Select value={form.defaultOriginId || 'none'} onValueChange={v => setForm(f => ({ ...f, defaultOriginId: v === 'none' ? '' : v }))}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="none">Aucune</SelectItem>
                       {locations.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Default destination</Label>
+                  <Label>Destination par défaut</Label>
                   <Select value={form.defaultDestinationId || 'none'} onValueChange={v => setForm(f => ({ ...f, defaultDestinationId: v === 'none' ? '' : v }))}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">None</SelectItem>
+                      <SelectItem value="none">Aucune</SelectItem>
                       {locations.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
@@ -405,10 +405,10 @@ export default function VNextShipmentTypes() {
             <div className="space-y-3">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
                 <CheckSquare className="h-4 w-4" />
-                Required fields
+                Champs obligatoires
               </h3>
               <p className="text-xs text-muted-foreground">
-                These must be filled for a shipment of this type to leave draft. Users can still save drafts with missing fields.
+                Ces champs doivent être remplis pour qu'une expédition de ce type quitte le brouillon. Les utilisateurs peuvent toujours enregistrer des brouillons avec des champs manquants.
               </p>
               <div className="flex flex-wrap gap-3">
                 {SELECTABLE_FIELDS.map(field => (
@@ -429,11 +429,11 @@ export default function VNextShipmentTypes() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowForm(false)}>
               <X className="h-4 w-4" />
-              Cancel
+              Annuler
             </Button>
             <Button variant="gradient" onClick={handleSave}>
               <Save className="h-4 w-4" />
-              {editing ? 'Save changes' : 'Create type'}
+              {editing ? 'Enregistrer les modifications' : 'Créer le type'}
             </Button>
           </DialogFooter>
         </DialogContent>
