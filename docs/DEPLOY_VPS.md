@@ -199,6 +199,61 @@ demo.example.com {
 Recharger Caddy (`sudo systemctl reload caddy` ou `caddy reload --config /etc/caddy/Caddyfile`).
 Le certificat du sous-domaine est géré par ce Caddy ; le domaine doit déjà pointer vers le VPS.
 
+### 9. Mettre à jour une instance déjà livrée
+
+Pour livrer un correctif ou une évolution après installation chez le client, il n'est pas
+nécessaire de recréer le projet : on remplace le code et les images sur le serveur en conservant
+la base et `deploy/.env`.
+
+1. Se connecter en SSH au serveur (clé SSH dédiée, pas de partage de mot de passe).
+2. Sauvegarder la base avant toute mise à jour :
+
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T db \
+     pg_dump -U tms -d tms > sauvegarde-$(date +%F-%H%M).sql
+   ```
+
+3. Récupérer la nouvelle version et reconstruire les conteneurs :
+
+   ```bash
+   cd fleetexia
+   git pull
+   docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
+   ```
+
+   Le conteneur `backend` applique `prisma migrate deploy` à son démarrage. Les migrations doivent
+   rester additives et sans perte pour préserver les données du client. En déploiement par image
+   privée : construire l'image `client` en CI, la pousser dans un registre privé, puis
+   `docker compose pull && docker compose up -d`.
+
+4. Vérifier : `docker compose ... ps`, `curl -fsS https://<domaine>/health`, puis l'interface.
+
+Points d'attention :
+
+- Les volumes Docker (`db-data`) et `deploy/.env` ne sont pas recréés par `up -d --build`.
+- Une mise à jour ne casse pas la licence tant que le volume de base (qui contient le secret
+  d'instance) et l'hôte de `PUBLIC_URL` restent les mêmes. Changer de domaine nécessite un
+  `admin rebind` sur le serveur de licences (voir `docs/LICENCE.md`).
+- Ne pas modifier les fichiers directement sur le serveur : les changements restent dans git
+  (commit ou tag déployé). Pour un besoin propre à un client, préférer une variable d'environnement
+  ou un réglage d'organisation ; sinon une branche par-dessus la branche principale, fusionnée
+  régulièrement, plutôt qu'une copie divergente du projet.
+- Retour arrière : revenir au commit/tag précédent puis relancer `up -d --build` ; si une
+  migration a modifié le schéma, restaurer la sauvegarde SQL.
+
+### 10. Shared hosting, VPS ou PaaS
+
+- **Shared hosting (cPanel, hébergement mutualisé)** : non compatible. Fleetexia a besoin de
+  processus Node persistants (API + workers), de PostgreSQL avec les files `pg-boss`, et de
+  Docker. Un hébergement mutualisé classique n'exécute que PHP ou des fichiers statiques et ne
+  fournit ni PostgreSQL ni ports applicatifs. Seule l'interface peut être servie en statique,
+  mais l'API, les workers et la base restent sur un VPS ou une plateforme managée.
+- **VPS (recommandé)** : Linux x64 avec Docker et Compose, 2 vCPU / 4 Go minimum (4 vCPU / 8 Go
+  conseillé pour le build), 20 Go libres, accès root/sudo. Voir les prérequis en début de guide.
+- **PaaS compatible Docker** (conteneurs + PostgreSQL managé) : possible en déployant backend,
+  frontend (build statique) et worker séparément, avec `DATABASE_URL` vers la base managée. Sur
+  une image `client`, renseigner aussi `LICENSE_PUBLIC_KEY` et `LICENSE_SERVER_URL`.
+
 ## Dépannage
 
 | Symptôme | Piste |

@@ -26,10 +26,13 @@ See the [Contributing Guide](./CONTRIBUTING.md) for details, and the [Roadmap](.
 
 | Option | How | What you get |
 |--------|-----|--------------|
-| **Docker** | `docker compose up --build` | The full stack on one machine: database, API, worker, frontend, EDI collector and object storage |
-| **Your own server** | See [`docs/SELF_HOSTING.md`](docs/SELF_HOSTING.md) | Node + PostgreSQL + object storage + a reverse proxy, no managed services |
+| **Docker (development)** | `docker compose up --build` | The full stack on one machine: database, API, worker, frontend, EDI collector and object storage |
+| **VPS (client or demo instance)** | See [`docs/DEPLOY_VPS.md`](docs/DEPLOY_VPS.md) | Production compose (`docker-compose.prod.yml`) with build profiles, licence activation and first-run admin bootstrap |
+| **Your own server (no Docker)** | See [`docs/SELF_HOSTING.md`](docs/SELF_HOSTING.md) | Node + PostgreSQL + object storage + a reverse proxy, no managed services |
 
-> **After deployment:** There is no self-registration or setup endpoint, and `POST /api/v1/seed` is disabled when `NODE_ENV=production`. Create your first login by running the seed script against the database: `cd backend && npx tsx src/scripts/comprehensive-seed.ts`. It prints the demo credentials when it finishes, and wipes existing data unless you pass `--no-wipe`.
+> **After deployment:** There is no self-registration or setup endpoint, and `POST /api/v1/seed` is disabled when `NODE_ENV=production` and absent from `client` builds. On a real install, create the organisation and first administrator with `node dist/scripts/bootstrap-admin.js` (or `npx tsx src/scripts/bootstrap-admin.ts` from source), then activate the licence in **Settings → Licence** for a `client` build. The demo seed (`comprehensive-seed.ts` or `/api/v1/seed`) is for evaluations only and wipes existing data unless `--no-wipe` is passed. See [`docs/DEPLOY_VPS.md`](docs/DEPLOY_VPS.md) and [`docs/LICENCE.md`](docs/LICENCE.md).
+>
+> **Shared hosting (cPanel, OVH mutualisé, etc.) is not supported.** Fleetexia needs long-running Node processes (API and workers), PostgreSQL with `pg-boss` queues and Docker (or equivalent). Use a VPS (2 vCPU / 4 GB minimum, 4 vCPU / 8 GB recommended) or a Docker-capable PaaS. See [Hosting requirements](#hosting-requirements) below.
 
 ## ✨ Features
 
@@ -239,20 +242,46 @@ npm run dev
 
 5. **Access the application:**
 - **Frontend**: http://localhost:5173
+- **Backend API**: http://localhost:3001 (health check: http://localhost:3001/health)
+- **API Documentation**: http://localhost:3001/docs (Swagger UI, hidden in production)
+
+If you started the development stack with Docker Compose instead (`docker compose up -d`), the URLs are:
+- **Frontend**: http://localhost:8080
 - **Backend API**: http://localhost:3001
-- **API Documentation**: http://localhost:3001/docs
+- **PostgreSQL**: `localhost:55432` (user `tms`, database `tms`)
+- **MinIO console**: http://localhost:9001
 
 ### First Time Setup
 
-1. **Seed the database with sample data:**
+1. **Seed the database with sample data (development only):**
 ```bash
 curl -X POST http://localhost:3001/api/v1/seed
 ```
+> Warning: the seed wipes existing data unless you pass `--no-wipe` (or use `npm -w backend run seed:keep`). Never run it against a database whose data you want to keep.
 
-2. **Explore the features:**
+2. **Sign in with the demo account** (when the database contains the demo seed):
+- Email: `admin@meridian-tms.demo`
+- Password: `Password1!`
+
+3. **Explore the features:**
 - Navigate through Customers, Locations, and Shipments
 - Create, edit, and delete records
 - View shipment details with interactive maps
+
+### Marketing Website (`www/`)
+
+The marketing site is a separate React + Vite app in `www/`. It is not part of the npm workspaces at the repository root, not included in the Fleetexia Docker images, and has its own `node_modules`. Firebase is optional (analytics only): the site runs without `www/.env`.
+
+```powershell
+cd www
+npm run dev
+```
+
+- Default URL: http://localhost:5173 (Vite picks the next free port, e.g. 5174, if 5173 is already in use; check the URL printed in the terminal)
+- Sections: `/` (home), `/blog`, `/docs`, `/presentations/`
+- Production build: `npm run build` (output in `www/dist/`), preview with `npm run preview`
+
+The Fleetexia frontend also defaults to port 5173. Run only one of the two dev servers at a time, or give the marketing site another port (`npm run dev -- --port 5174`) or change `VITE_PORT` in `frontend/.env`.
 
 ## 🌐 Deployment Options
 
@@ -270,6 +299,52 @@ docker compose up --build -d
 docker build -f backend/Dockerfile -t open-tms-backend .
 docker build -f frontend/Dockerfile -t open-tms-frontend .
 ```
+
+Client and demo instances on a VPS use `docker-compose.prod.yml` and the profiles `BUILD_PROFILE=client` (default) or `BUILD_PROFILE=demo`. See [`docs/DEPLOY_VPS.md`](docs/DEPLOY_VPS.md) for the full procedure and [`docs/LICENCE.md`](docs/LICENCE.md) for activation.
+
+### Updating a Delivered Instance
+
+A delivered instance can be updated remotely from the server without recreating the project, the database or the client data.
+
+1. **Access the server over SSH** (key-based login recommended).
+2. **Back up the database first**:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T db \
+     pg_dump -U tms -d tms > backup-$(date +%F-%H%M).sql
+   ```
+
+3. **Fetch the new code and rebuild the containers**:
+
+   ```bash
+   cd fleetexia
+   git pull
+   docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
+   ```
+
+   The backend container runs `prisma migrate deploy` automatically at startup. Migrations must stay additive and non-destructive so existing client data is preserved. For a private image workflow, build the `client` image in CI, push it to a private registry, then run `docker compose pull && docker compose up -d`.
+4. **Check the result**: `docker compose ... ps`, `curl -fsS https://<domain>/health`, then open the application.
+
+Notes:
+- `deploy/.env` and the Docker volumes (`db-data`) stay in place, so configuration and data survive updates.
+- The licence stays valid after an update as long as the database volume and the `PUBLIC_URL` host do not change. Changing the domain requires a licence rebind on the licence server (see `docs/LICENCE.md`).
+- Avoid editing files directly on the server; keep changes in git and deploy a tagged commit or image. If a client needs a specific change, keep it on a branch layered on top of the upstream branch and merge upstream regularly instead of maintaining a separate copy of the project.
+
+### Hosting Requirements
+
+| Requirement | Minimum | Notes |
+|---|---|---|
+| OS / runtime | Linux x64 with Docker and Docker Compose | Root or sudo access to install Docker and bind ports 80/443 |
+| CPU / RAM | 2 vCPU / 4 GB | 4 vCPU / 8 GB recommended for a comfortable Docker build |
+| Disk | 20 GB free | Plus space for database backups and uploaded documents |
+| Database | PostgreSQL 16 (included in the compose) | Managed PostgreSQL can be used instead by changing `DATABASE_URL` |
+| Processes | API server + workers + PostgreSQL | The API publishes domain events to PostgreSQL (`pg-boss`) and workers process them |
+| Network | Outbound HTTPS (Docker Hub, npm) or a private registry | Ports 22, 80 and 443; or localhost ports behind an existing reverse proxy |
+| TLS | Caddy (included, `--profile tls`) or an existing reverse proxy | The public URL must match `PUBLIC_URL`, `CORS_ORIGINS` and `VITE_API_URL` |
+
+- **VPS (recommended)**: full control, Docker installed once, `docs/DEPLOY_VPS.md` covers direct HTTP, TLS with Caddy, or running behind an existing host Caddy.
+- **Shared hosting**: not compatible. Classic shared hosting only runs PHP or static files, does not allow long-running Node processes or Docker, and rarely provides PostgreSQL or custom ports. The frontend alone could be hosted as static files, but the API, workers and database still need a VPS or a managed platform.
+- **Docker-capable PaaS** (e.g. a platform offering containers + managed PostgreSQL): possible by deploying the backend, frontend (static build) and worker as separate services and pointing `DATABASE_URL` at the managed PostgreSQL. The licence still requires the `LICENSE_PUBLIC_KEY` and `LICENSE_SERVER_URL` environment variables on `client` builds.
 
 ### 🔧 Running Workers
 
@@ -845,14 +920,19 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Marketing Site
 
-The `www/` directory contains the Fleetexia marketing and landing page — a standalone React + Vite + Tailwind CSS site deployable to Firebase Hosting (or any static host).
+The `www/` directory contains the Fleetexia marketing and landing page: a standalone React + Vite + Tailwind CSS site deployable to Firebase Hosting (or any static host).
 
 ```bash
 cd www
 npm install
-npm run dev      # Development server
-npm run build    # Production build → www/dist/
+npm run dev      # Development server: http://localhost:5173 (or next free port)
+npm run preview  # Preview the production build
+npm run build    # Production build, output in www/dist/
 ```
+
+- Root URL in development: http://localhost:5173 (`/blog`, `/docs`, `/presentations/` also available)
+- Port conflict: the Fleetexia frontend also defaults to port 5173. Run one dev server at a time, use `npm run dev -- --port 5174` for the marketing site, or change `VITE_PORT` in `frontend/.env`.
+- Firebase is optional (analytics only). To enable it, copy `www/.env.example` to `www/.env` and fill in the `VITE_FIREBASE_*` values.
 
 The site includes:
 - Product landing page with feature overview
