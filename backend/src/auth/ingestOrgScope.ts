@@ -67,7 +67,7 @@ function signatureMatches(rawBody: Buffer, signature: string, secret: string): b
  * fallback belongs to no Organization, so it only attributes a request when exactly one
  * Organization exists (same rule as #239). With several, an env-signed webhook is refused.
  */
-export async function resolveSystemLocoOrgId(
+async function resolveSystemLocoOrgId(
   prisma: PrismaClient,
   rawBody: Buffer,
   signature: string,

@@ -18,7 +18,7 @@ export interface ChangeOrderDeliveryStatusPayload {
 
 export const CHANGE_ORDER_DELIVERY_STATUS = 'order.change_delivery_status';
 
-export class OrderNotFoundError extends Error {
+class OrderNotFoundError extends Error {
   constructor() {
     super('Order not found');
     this.name = 'OrderNotFoundError';
@@ -91,7 +91,7 @@ export interface ResolveOrderDeliveryExceptionPayload {
 
 export const RESOLVE_ORDER_DELIVERY_EXCEPTION = 'order.resolve_delivery_exception';
 
-export class OrderNotInExceptionError extends Error {
+class OrderNotInExceptionError extends Error {
   constructor() {
     super('Order is not in exception status');
     this.name = 'OrderNotInExceptionError';

@@ -7,7 +7,7 @@ import { QUEUES } from '../../queue/events.js';
 import { normalizeWhatsAppPhone } from '../../integrations/whatsapp/IWhatsAppProvider.js';
 
 export const SEND_CHAT_MESSAGE = 'chat.send_message';
-export const MAX_CHAT_MESSAGE_LENGTH = 4000;
+const MAX_CHAT_MESSAGE_LENGTH = 4000;
 
 /** Appends the absolute share link so a driver on WhatsApp can open the invoice/shipment. */
 export function buildWhatsAppOutboundText(

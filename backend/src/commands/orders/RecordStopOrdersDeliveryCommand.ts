@@ -16,7 +16,7 @@ export interface RecordStopOrdersDeliveryPayload {
 
 export const RECORD_STOP_ORDERS_DELIVERY = 'order.record_stop_delivery';
 
-export class ShipmentStopNotFoundError extends Error {
+class ShipmentStopNotFoundError extends Error {
   constructor() {
     super('Shipment stop not found');
     this.name = 'ShipmentStopNotFoundError';

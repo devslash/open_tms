@@ -74,8 +74,8 @@ export interface ModeRules {
  *  | UN/class/PG/PSN     |  -  |  -  |   -    |   Y    |
  *  | hsCode/CoO          |  -  |  -  |   -    |   -    |   (international flag adds these)
  */
-export const DEFAULT_REQUIRED_ALWAYS: LineField[] = ['description', 'quantity', 'unitOfMeasure', 'weight'];
-export const DEFAULT_RECOMMENDED_ALWAYS: LineField[] = ['sku', 'declaredValue'];
+const DEFAULT_REQUIRED_ALWAYS: LineField[] = ['description', 'quantity', 'unitOfMeasure', 'weight'];
+const DEFAULT_RECOMMENDED_ALWAYS: LineField[] = ['sku', 'declaredValue'];
 
 const DIMENSIONS: LineField[] = ['length', 'width', 'height'];
 const LTL_CLASSIFICATION: LineField[] = ['freightClass', 'nmfcCode', 'stackable'];

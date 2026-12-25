@@ -45,7 +45,7 @@ const ORDER_DETAIL_INCLUDE = {
 } as const;
 
 /** A failed delivery command, carrying the handler's message (routes surface it as-is). */
-export class OrderDeliveryCommandError extends Error {
+class OrderDeliveryCommandError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'OrderDeliveryCommandError';

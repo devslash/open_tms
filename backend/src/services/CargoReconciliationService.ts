@@ -4,7 +4,7 @@ import { CommandResult } from '../commands/types.js';
 import { RECONCILE_STOP_CARGO, CHECK_LEFT_ON_VEHICLE } from '../commands/cargoTracking/index.js';
 import { ReconciliationResult } from '../commands/cargoTracking/cargoReconciliation.js';
 
-export class CargoReconciliationFailedError extends Error {}
+class CargoReconciliationFailedError extends Error {}
 
 /**
  * Entry point for system-driven cargo reconciliation (stop completion from geofence, IoT or the

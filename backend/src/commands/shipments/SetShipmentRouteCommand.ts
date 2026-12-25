@@ -22,7 +22,7 @@ export interface SetShipmentRoutePayload {
 
 export const SET_SHIPMENT_ROUTE = 'shipment.set_route';
 
-export class ShipmentNotFoundError extends Error {
+class ShipmentNotFoundError extends Error {
   constructor() {
     super('Shipment not found');
     this.name = 'ShipmentNotFoundError';

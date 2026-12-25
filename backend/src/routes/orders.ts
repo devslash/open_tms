@@ -37,7 +37,7 @@ import { requirePermission } from '../middleware/jwtAuth.js';
 import { guardWrites } from '../auth/guardWrites.js';
 
 // Validation schemas (exported for reuse by customerApi.ts)
-export const lineItemSchema = z.object({
+const lineItemSchema = z.object({
   sku: z.string().min(1),
   description: z.string().optional(),
   quantity: z.number().int().positive(),
@@ -67,7 +67,7 @@ export const lineItemSchema = z.object({
   tempMaxC: z.number().optional(),
 });
 
-export const trackableUnitSchema = z.object({
+const trackableUnitSchema = z.object({
   identifier: z.string().min(1),
   unitType: z.string().min(1),
   customTypeName: z.string().optional(),
@@ -77,7 +77,7 @@ export const trackableUnitSchema = z.object({
   lineItems: z.array(lineItemSchema).min(1, 'Each trackable unit must have at least one line item')
 });
 
-export const packingSummarySchema = z.object({
+const packingSummarySchema = z.object({
   packagingTypeId: z.string().uuid().nullable().optional(),
   unitCount: z.number().int().positive(),
   stackable: z.boolean().optional(),

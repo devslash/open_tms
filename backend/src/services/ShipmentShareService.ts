@@ -27,15 +27,15 @@ if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
 const JWT_SECRET = process.env.JWT_SECRET || 'open-tms-dev-secret-change-in-production';
 
 /** Distinct issuer so a viewer token can never authenticate an admin, portal or warehouse route. */
-export const SHARE_JWT_ISSUER = 'open-tms-share';
+const SHARE_JWT_ISSUER = 'open-tms-share';
 
 /**
  * BUSINESS RULE: five wrong access codes lock a link for 15 minutes, matching the account
  * lockout rule. The link is the only credential a recipient has, and the public endpoint is
  * unauthenticated by design, so brute force is the realistic attack.
  */
-export const SHARE_MAX_FAILED_ATTEMPTS = 5;
-export const SHARE_LOCKOUT_MINUTES = 15;
+const SHARE_MAX_FAILED_ATTEMPTS = 5;
+const SHARE_LOCKOUT_MINUTES = 15;
 
 /** A viewer session lasts two hours, or until the link expires, whichever comes first. */
 const VIEWER_SESSION_HOURS = 2;

@@ -89,7 +89,7 @@ export const CORROBORATION_BOOST = 15;
 export const MAX_SIGNAL_SCORE = 95;
 
 /** Ordinal ranking so priorities can be compared / escalated. */
-export const PRIORITY_RANK: Record<IssuePriority, number> = {
+const PRIORITY_RANK: Record<IssuePriority, number> = {
   low: 1,
   medium: 2,
   high: 3,

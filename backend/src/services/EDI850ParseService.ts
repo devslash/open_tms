@@ -27,7 +27,7 @@ export interface EdiFieldMappingConfig {
   customMappings?: Record<string, string>;
 }
 
-export const DEFAULT_FIELD_MAPPING: EdiFieldMappingConfig = {
+const DEFAULT_FIELD_MAPPING: EdiFieldMappingConfig = {
   orderNumber: 'BEG-03',
   poNumber: 'BEG-03',
   orderDate: 'BEG-05',

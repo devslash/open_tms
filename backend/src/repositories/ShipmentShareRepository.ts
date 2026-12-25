@@ -250,4 +250,4 @@ export class ShipmentShareViewRepository {
  * confirmations carry commercial and regulatory detail that belongs between the organisation,
  * its carrier and the authorities, never on a link sent to a consignee.
  */
-export const SHAREABLE_DOCUMENT_TYPES = ['bol', 'label', 'attachment'];
+const SHAREABLE_DOCUMENT_TYPES = ['bol', 'label', 'attachment'];
