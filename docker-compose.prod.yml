@@ -98,6 +98,7 @@ services:
       dockerfile: frontend/Dockerfile
       args:
         BUILD_PROFILE: ${BUILD_PROFILE:-client}
+        VITE_API_URL: ${VITE_API_URL:?Set VITE_API_URL in deploy/.env (public API origin)}
     restart: unless-stopped
     environment:
       # Rewritten into the JS bundle when the container starts (see frontend/Dockerfile).

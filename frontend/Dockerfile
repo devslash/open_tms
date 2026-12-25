@@ -14,11 +14,13 @@ RUN npm ci
 
 FROM node:24-alpine AS build
 ARG BUILD_PROFILE=client
+ARG VITE_API_URL=
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/frontend/node_modules ./frontend/node_modules
 COPY . .
 ENV BUILD_PROFILE=${BUILD_PROFILE}
+ENV VITE_API_URL=${VITE_API_URL}
 RUN npm -w packages/shared run build
 RUN npm -w frontend run build
 
