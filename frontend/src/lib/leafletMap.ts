@@ -22,7 +22,7 @@ export const worldBoundsMapOptions: Partial<MapOptions> = {
 };
 
 /** Tile layer options that stop the world tiles repeating when zoomed out. */
-export const noWrapTileOptions = { noWrap: true } as const;
+const noWrapTileOptions = { noWrap: true } as const;
 
 /**
  * Caps zoom-out at the point where the whole world just fits the container,
@@ -107,7 +107,7 @@ const OSM_TILE_URL = import.meta.env.DEV
   : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-export function createBaseTileLayer(): L.TileLayer {
+function createBaseTileLayer(): L.TileLayer {
   return L.tileLayer(OSM_TILE_URL, {
     attribution: OSM_ATTRIBUTION,
     maxZoom: 19,

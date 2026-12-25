@@ -34,7 +34,7 @@ function getPlacesService(): google.maps.places.PlacesService {
   return placesService;
 }
 
-export async function googleAutocomplete(input: string): Promise<{ placeId: string; description: string }[]> {
+async function googleAutocomplete(input: string): Promise<{ placeId: string; description: string }[]> {
   const service = getAutocompleteService();
   return new Promise((resolve) => {
     service.getPlacePredictions({ input, types: ['geocode', 'establishment'] }, (predictions, status) => {
@@ -47,7 +47,7 @@ export async function googleAutocomplete(input: string): Promise<{ placeId: stri
   });
 }
 
-export async function googleGetPlaceDetails(placeId: string): Promise<GeocodingResult | null> {
+async function googleGetPlaceDetails(placeId: string): Promise<GeocodingResult | null> {
   const service = getPlacesService();
   return new Promise((resolve) => {
     service.getDetails({ placeId, fields: ['geometry', 'formatted_address', 'address_components'] }, (place, status) => {

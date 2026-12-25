@@ -134,7 +134,7 @@ export function TimeSeriesChart({
 
 export type TelemetryPeriodKey = '24h' | '3d' | '7d' | '30d' | 'all' | 'custom';
 
-export const TELEMETRY_PERIODS: { key: TelemetryPeriodKey; label: string; hours?: number }[] = [
+const TELEMETRY_PERIODS: { key: TelemetryPeriodKey; label: string; hours?: number }[] = [
   { key: '24h', label: '24 h', hours: 24 },
   { key: '3d', label: '3 jours', hours: 72 },
   { key: '7d', label: '7 jours', hours: 168 },

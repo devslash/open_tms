@@ -61,7 +61,7 @@ export function orderPickups(orders: OrderForShipment[]): string[] {
 }
 
 /** The stops the form's route collects at, origin first. */
-export function pickupStops(form: RouteForm): string[] {
+function pickupStops(form: RouteForm): string[] {
   const origin = form.useCustomRoute ? form.originId : form.laneOriginId ?? '';
   const others = form.otherStops ?? {};
   return [origin, ...(form.useCustomRoute ? form.pickupWaypoints.filter((id) => !others[id]) : [])].filter(Boolean);
@@ -72,11 +72,6 @@ export function dropStops(form: RouteForm): string[] {
   const destination = form.useCustomRoute ? form.destinationId : form.laneDestinationId ?? '';
   const others = form.otherStops ?? {};
   return [...form.waypoints.filter((id) => !others[id]), destination].filter(Boolean);
-}
-
-/** Every stop the form's route visits: the pickups, then the drops. */
-export function routeStops(form: RouteForm): string[] {
-  return [...pickupStops(form), ...dropStops(form)];
 }
 
 const day = (iso?: string | null) => (iso ? iso.slice(0, 10) : '');
@@ -203,7 +198,7 @@ export interface RouteStops {
   otherStops: Record<string, OtherStopDetail>;
 }
 
-export const isOtherType = (type: RouteStopType) => type !== 'pickup' && type !== 'drop';
+const isOtherType = (type: RouteStopType) => type !== 'pickup' && type !== 'drop';
 
 /** The pickup and drop lists as one list in visiting order, other stops in their place. */
 export function toRows({ pickupWaypoints, waypoints, otherStops }: RouteStops): RouteStopRow[] {
