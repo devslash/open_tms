@@ -1,6 +1,8 @@
 # Frontend Dockerfile
 # Build context must be the repository root (npm workspaces monorepo), e.g.:
-#   docker build -f frontend/Dockerfile -t open-tms-frontend .
+#   docker build -f frontend/Dockerfile -t fleetexia-frontend .
+#
+# The runtime image is the unprivileged nginx image: it listens on 8080 as a non-root user.
 FROM node:24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json* .npmrc* ./
@@ -10,30 +12,39 @@ COPY packages/shared/package.json ./packages/shared/package.json
 RUN npm ci
 
 FROM node:24-alpine AS build
+ARG BUILD_PROFILE=client
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/frontend/node_modules ./frontend/node_modules
 COPY . .
 RUN npm -w packages/shared run build
+ENV BUILD_PROFILE=${BUILD_PROFILE}
+RUN npm -w packages/shared run build
 RUN npm -w frontend run build
 
-FROM nginx:1.27-alpine AS runner
+FROM nginxinc/nginx-unprivileged:1.27-alpine AS runner
+USER root
 WORKDIR /usr/share/nginx/html
 COPY --from=build /app/frontend/dist .
-# Fall back to index.html for client-side (React Router) routes, since
-# nginx otherwise 404s on any path that isn't a real static file.
-RUN echo 'server {' > /etc/nginx/conf.d/default.conf && \
-    echo '    listen 80;' >> /etc/nginx/conf.d/default.conf && \
-    echo '    root /usr/share/nginx/html;' >> /etc/nginx/conf.d/default.conf && \
-    echo '    index index.html;' >> /etc/nginx/conf.d/default.conf && \
-    echo '    location / {' >> /etc/nginx/conf.d/default.conf && \
-    echo '        try_files $uri $uri/ /index.html;' >> /etc/nginx/conf.d/default.conf && \
-    echo '    }' >> /etc/nginx/conf.d/default.conf && \
-    echo '}' >> /etc/nginx/conf.d/default.conf
-# Create entrypoint script for runtime API URL override
-RUN echo '#!/bin/sh' > /docker-entrypoint.d/99-envsubst.sh && \
-    echo 'set -e' >> /docker-entrypoint.d/99-envsubst.sh && \
-    echo 'VITE_API_URL="${VITE_API_URL:-http://localhost:3001}"' >> /docker-entrypoint.d/99-envsubst.sh && \
-    echo 'find /usr/share/nginx/html -type f -name "*.js" -print0 | xargs -0 sed -i "s|http://localhost:3001|${VITE_API_URL}|g"' >> /docker-entrypoint.d/99-envsubst.sh && \
-    chmod +x /docker-entrypoint.d/99-envsubst.sh
-EXPOSE 80
+# Fall back to index.html for client-side (React Router) routes, since nginx otherwise 404s on
+# any path that isn't a real static file. nginx-unprivileged already listens on 8080 as non-root.
+RUN printf '%s\n' \
+    'server {' \
+    '    listen 8080;' \
+    '    root /usr/share/nginx/html;' \
+    '    index index.html;' \
+    '    location / {' \
+    '        try_files $uri $uri/ /index.html;' \
+    '    }' \
+    '}' > /etc/nginx/conf.d/default.conf
+# Rewrite the API origin baked in at build time with the VITE_API_URL of the running container.
+RUN printf '%s\n' \
+    '#!/bin/sh' \
+    'set -e' \
+    'VITE_API_URL="${VITE_API_URL:-http://localhost:3001}"' \
+    'find /usr/share/nginx/html -type f -name "*.js" -print0 | xargs -0 sed -i "s|http://localhost:3001|${VITE_API_URL}|g"' \
+    > /docker-entrypoint.d/99-envsubst.sh && \
+    chmod +x /docker-entrypoint.d/99-envsubst.sh && \
+    chown -R 101:101 /usr/share/nginx/html
+USER 101
+EXPOSE 8080

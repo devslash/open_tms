@@ -286,6 +286,12 @@ async function readRouteRegistration(sourceRoot: string, moduleFiles: string[]):
       const names = match[1] ? match[1].split(',').map((name) => name.trim().split(/\s+as\s+/).pop()!) : [match[2]];
       for (const name of names.filter(Boolean)) importedFrom.set(name, `routes/${match[3]}.ts`);
     }
+    // Conditional dynamic imports, e.g. the demo-only seed route in a client build:
+    //   const { seedRoutes } = await import('../seed.js');
+    for (const match of source.matchAll(/const\s*\{([^}]*)\}\s*=\s*await\s+import\(\s*['"]\.\.\/([\w-]+)\.js['"]\s*\)/g)) {
+      const names = match[1].split(',').map((name) => name.trim().split(/\s*:\s*/).pop()!.trim());
+      for (const name of names.filter(Boolean)) importedFrom.set(name, `routes/${match[2]}.ts`);
+    }
     for (const block of source.matchAll(REGISTER_BLOCK)) {
       const bucket = block[1] === 'Authenticated' ? registration.authenticated : registration.public;
       for (const call of block[0].matchAll(/\.register\(\s*(\w+)/g)) {
