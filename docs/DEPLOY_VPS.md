@@ -1,7 +1,7 @@
 # Déploiement Fleetexia sur un VPS (démo)
 
 Guide pas à pas pour installer la stack complète (PostgreSQL, API, frontend) sur un VPS
-Linux avec Docker. Deux modes sont possibles :
+Linux avec Docker. Trois modes sont possibles :
 
 - **Mode direct (sans TLS)** : accès par IP, ports 8080 (interface) et 3001 (API). Le plus
   rapide pour une démo. Le navigateur affiche « non sécurisé » et certains navigateurs
@@ -9,6 +9,8 @@ Linux avec Docker. Deux modes sont possibles :
 - **Mode TLS (recommandé dès qu'un nom de domaine pointe sur le VPS)** : Caddy termine
   TLS sur les ports 80/443, l'interface et l'API partagent la même origine, et les
   certificats sont automatiques (Let's Encrypt).
+- **Derrière un Caddy déjà présent sur l'hôte** (VPS mutualisé) : le compose n'expose que
+  des ports locaux et le Caddy existant fait le reverse proxy du sous-domaine (voir étape 8).
 
 ## Prérequis
 
@@ -163,6 +165,39 @@ docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T db \
 git pull
 docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
 ```
+
+### 8. Variante : Caddy déjà présent sur l'hôte
+
+Si un Caddy de l'hôte occupe déjà les ports 80/443 (plusieurs sites sur le même VPS), ne pas
+lancer le profil `tls` du compose (il ne pourrait pas prendre les ports). Dans `deploy/.env` :
+
+- `FRONTEND_BIND=127.0.0.1` et `FRONTEND_PORT=8080`
+- `BACKEND_BIND=127.0.0.1` et `BACKEND_PORT=3001`
+- `PUBLIC_URL`, `CORS_ORIGINS` et `VITE_API_URL` = `https://<domaine>` (même origine pour
+  l'interface et l'API)
+
+Lancer la stack sans `--profile tls` :
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
+```
+
+Puis ajouter le site dans le Caddyfile de l'hôte :
+
+```caddyfile
+demo.example.com {
+    @api path /api/* /health /metrics /docs /docs/*
+    handle @api {
+        reverse_proxy 127.0.0.1:3001
+    }
+    handle {
+        reverse_proxy 127.0.0.1:8080
+    }
+}
+```
+
+Recharger Caddy (`sudo systemctl reload caddy` ou `caddy reload --config /etc/caddy/Caddyfile`).
+Le certificat du sous-domaine est géré par ce Caddy ; le domaine doit déjà pointer vers le VPS.
 
 ## Dépannage
 

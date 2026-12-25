@@ -54,7 +54,7 @@ Backend (instance) :
 | Variable | Rôle |
 |---|---|
 | `PUBLIC_URL` | URL publique de l'instance ; son hôte entre dans l'empreinte |
-| `LICENSE_PUBLIC_KEY` | clé publique Ed25519 (base64 brute), imprimée par `keygen` |
+| `LICENSE_PUBLIC_KEY` | clé publique Ed25519 (base brute base64), imprimée par la génération de clé |
 | `LICENSE_SERVER_URL` | URL du serveur de licences (ex. `https://licences.exemple.com`) |
 
 Serveur de licences :
