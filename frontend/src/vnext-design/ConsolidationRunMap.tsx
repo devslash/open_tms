@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 
 import MapView from '../maps/Map';
 import type { MapMarker, MapPolyline } from '../maps/types';
-import { stopTypeLabel } from '@open-tms/shared';
+import { stopTypeLabelFr } from '@/lib/fr';
 
 // Hex colors used inside map HTML strings (cannot use Tailwind/var(--*)); same palette as the
 // shipment detail map.
@@ -52,7 +52,7 @@ export default function ConsolidationRunMap({ reference, stops, position }: Prop
         s.sequenceNumber,
       ),
       size: { width: 24, height: 24 },
-      popupHtml: `<strong>${s.sequenceNumber}. ${escape(s.location.name)}</strong><br/>${escape(stopTypeLabel(s))} · ${escape(s.status)}`,
+      popupHtml: `<strong>${s.sequenceNumber}. ${escape(s.location.name)}</strong><br/>${escape(stopTypeLabelFr(s))} · ${escape(s.status === 'completed' ? 'Terminé' : s.status === 'arrived' ? 'Arrivé' : s.status === 'in_progress' ? 'En cours' : s.status === 'pending' ? 'En attente' : s.status)}`,
       zIndex: 10,
     }));
     if (position) {
@@ -61,7 +61,7 @@ export default function ConsolidationRunMap({ reference, stops, position }: Prop
         position: { lat: position.lat, lng: position.lng },
         html: `<div style="width:18px;height:18px;border-radius:50%;background:${COLOR_POSITION};border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
         size: { width: 18, height: 18 },
-        popupHtml: `<strong>Last position</strong>${position.at ? `<br/>${new Date(position.at).toLocaleString()}` : ''}`,
+        popupHtml: `<strong>Dernière position</strong>${position.at ? `<br/>${new Date(position.at).toLocaleString('fr-FR')}` : ''}`,
         zIndex: 20,
       });
     }

@@ -13,7 +13,7 @@ export interface UpdateCustomerDTO {
 }
 
 export interface ICustomersRepository {
-  all(orgId: string): Promise<Customer[]>;
+  all(orgId: string, options?: { includeArchived?: boolean }): Promise<Customer[]>;
   findById(id: string, orgId: string): Promise<Customer | null>;
   create(data: CreateCustomerDTO): Promise<Customer>;
   update(id: string, orgId: string, data: UpdateCustomerDTO): Promise<Customer>;
@@ -25,8 +25,9 @@ export interface ICustomersRepository {
 export class CustomersRepository implements ICustomersRepository {
   constructor(private prisma: PrismaClient) {}
 
-  async all(orgId: string): Promise<Customer[]> {
-    const where: any = { archived: false, orgId };
+  async all(orgId: string, options?: { includeArchived?: boolean }): Promise<Customer[]> {
+    const where: any = { orgId };
+    if (!options?.includeArchived) where.archived = false;
     return this.prisma.customer.findMany({
       where,
       orderBy: { createdAt: 'desc' }

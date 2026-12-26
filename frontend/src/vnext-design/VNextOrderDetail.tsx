@@ -49,6 +49,19 @@ import HandlingUnitsEditor, { HUEditorEndpoints } from '../components/HandlingUn
 import { useCurrentUser } from '../hooks/useCurrentUser';
 import { NOTE_TAGS } from './VNextCreateShipment';
 import { cn } from '@/lib/utils';
+import {
+  EMPTY_VALUE,
+  deliveryStatusLabelFr,
+  fmtDateFr,
+  fmtDateTimeFr,
+  importSourceLabelFr,
+  issueCategoryLabelFr,
+  issuePriorityLabelFr,
+  issueStatusLabelFr,
+  orderStatusLabel,
+  pluralFr,
+  shipmentStatusLabelFr,
+} from '@/lib/fr';
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' | 'muted';
 
@@ -158,31 +171,6 @@ function deliveryStatusVariant(status?: string): BadgeVariant {
   return 'secondary';
 }
 
-// 'verified' and 'assigned' read as "Available" / "Assigned" — see
-// VNextOrders.tsx for the same mapping and the rationale.
-const ORDER_STATUS_LABEL: Record<string, string> = {
-  pending: 'Pending approval',
-  verified: 'Available',
-  assigned: 'Assigned',
-  issue: 'Needs attention',
-  cancelled: 'Cancelled',
-  archived: 'Archived',
-};
-function orderStatusLabel(status?: string): string {
-  const s = status?.toLowerCase().replace(/[_ ]/g, '') || '';
-  return ORDER_STATUS_LABEL[s] || status || '';
-}
-
-const DELIVERY_STATUS_LABEL: Record<string, string> = {
-  in_transit: 'In transit',
-  delivered: 'Delivered',
-  exception: 'Exception',
-};
-function deliveryStatusLabel(status?: string): string {
-  if (!status) return 'Not moving yet';
-  return DELIVERY_STATUS_LABEL[status] || status;
-}
-
 function issuePriorityVariant(priority?: string): BadgeVariant {
   if (priority === 'critical' || priority === 'high') return 'destructive';
   if (priority === 'medium') return 'warning';
@@ -190,15 +178,11 @@ function issuePriorityVariant(priority?: string): BadgeVariant {
 }
 
 function formatDate(d?: string): string {
-  if (!d) return '-';
-  const date = new Date(d);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return fmtDateFr(d);
 }
 
 function formatDateTime(d?: string): string {
-  if (!d) return '-';
-  const date = new Date(d);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return fmtDateTimeFr(d);
 }
 
 function InfoItem({ label, children }: { label: string; children: React.ReactNode }) {
@@ -225,15 +209,15 @@ const NOTE_GROUPS: {
   iconText: string;
 }[] = [
   {
-    key: 'issue', label: 'Issues', Icon: AlertTriangle, empty: 'No issues noted for this order.',
+    key: 'issue', label: 'Incidents', Icon: AlertTriangle, empty: 'Aucun incident signalé pour cette commande.',
     border: 'border-l-4 border-l-destructive', iconBg: 'bg-destructive/10', iconText: 'text-destructive',
   },
   {
-    key: 'requirement', label: 'Additional requirements', Icon: Info, empty: 'No additional requirements noted.',
+    key: 'requirement', label: 'Exigences supplémentaires', Icon: Info, empty: 'Aucune exigence supplémentaire signalée.',
     border: 'border-l-4 border-l-info', iconBg: 'bg-info/10', iconText: 'text-info',
   },
   {
-    key: '', label: 'Standard notes', Icon: MessageSquare, empty: 'No standard notes yet.',
+    key: '', label: 'Notes standard', Icon: MessageSquare, empty: 'Aucune note standard pour le moment.',
     border: 'border-l-4 border-l-primary', iconBg: 'bg-primary/10', iconText: 'text-primary',
   },
 ];
@@ -273,14 +257,14 @@ function NotesTab({ orderId }: { orderId: string }) {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to post comment');
+        toast.error(json.error || 'Échec de la publication du commentaire');
         return;
       }
       setNewComment('');
       setNoteTag(NOTE_TAGS[0].key);
       loadComments();
     } catch {
-      toast.error('Failed to post comment');
+      toast.error('Échec de la publication du commentaire');
     } finally {
       setSubmitting(false);
     }
@@ -307,31 +291,31 @@ function NotesTab({ orderId }: { orderId: string }) {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to update comment');
+        toast.error(json.error || 'Échec de la modification du commentaire');
         return;
       }
       cancelEdit();
       loadComments();
     } catch {
-      toast.error('Failed to update comment');
+      toast.error('Échec de la modification du commentaire');
     } finally {
       setBusyId(null);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('Delete this comment? It will be hidden but kept for audit.')) return;
+    if (!window.confirm('Supprimer ce commentaire ? Il sera masqué mais conservé pour l’audit.')) return;
     setBusyId(id);
     try {
       const res = await fetch(`${API_URL}/api/v1/comments/${id}`, { method: 'DELETE' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to delete comment');
+        toast.error(json.error || 'Échec de la suppression du commentaire');
         return;
       }
       loadComments();
     } catch {
-      toast.error('Failed to delete comment');
+      toast.error('Échec de la suppression du commentaire');
     } finally {
       setBusyId(null);
     }
@@ -365,12 +349,12 @@ function NotesTab({ orderId }: { orderId: string }) {
         </div>
         <div className="flex-1">
           <div className="mb-1 flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold">{c.authorName || 'Unknown user'}</span>
+            <span className="text-sm font-semibold">{c.authorName || 'Utilisateur inconnu'}</span>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">
-                {c.createdAt ? new Date(c.createdAt).toLocaleString() : ''}
+                {c.createdAt ? fmtDateTimeFr(c.createdAt) : ''}
                 {c.updatedAt && c.createdAt && c.updatedAt !== c.createdAt && (
-                  <span className="ml-1 italic">(edited)</span>
+                  <span className="ml-1 italic">(modifié)</span>
                 )}
               </span>
               {!isEditing && (canEdit || canDelete) && (
@@ -381,7 +365,7 @@ function NotesTab({ orderId }: { orderId: string }) {
                       onClick={() => beginEdit(c)}
                       disabled={busy}
                       className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-                      title="Edit comment"
+                      title="Modifier le commentaire"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -392,7 +376,7 @@ function NotesTab({ orderId }: { orderId: string }) {
                       onClick={() => handleDelete(c.id)}
                       disabled={busy}
                       className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      title={isAuthor ? 'Delete comment' : 'Delete (admin)'}
+                      title={isAuthor ? 'Supprimer le commentaire' : 'Supprimer (admin)'}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -417,9 +401,9 @@ function NotesTab({ orderId }: { orderId: string }) {
                   onClick={() => saveEdit(c.id)}
                   disabled={busy || !editingDraft.trim() || editingDraft === c.body}
                 >
-                  {busy ? '...' : 'Save'}
+                  {busy ? '…' : 'Enregistrer'}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={cancelEdit} disabled={busy} title="Cancel">
+                <Button size="sm" variant="ghost" onClick={cancelEdit} disabled={busy} title="Annuler">
                   <X className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -464,11 +448,11 @@ function NotesTab({ orderId }: { orderId: string }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Add a note</CardTitle>
+          <CardTitle className="text-base">Ajouter une note</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="space-y-2">
-            <Label>Tag</Label>
+            <Label>Étiquette</Label>
             <div className="flex flex-wrap gap-2">
               {NOTE_TAGS.map(t => (
                 <button
@@ -489,13 +473,13 @@ function NotesTab({ orderId }: { orderId: string }) {
           <div className="flex gap-2">
             <textarea
               className="flex w-full flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              placeholder="Add a note..."
+              placeholder="Ajouter une note…"
               value={newComment}
               onChange={e => setNewComment(e.target.value)}
               rows={2}
             />
             <Button variant="gradient" onClick={handleSubmit} disabled={submitting || !newComment.trim()} className="self-end">
-              {submitting ? '...' : 'Post'}
+              {submitting ? '…' : 'Publier'}
             </Button>
           </div>
         </CardContent>
@@ -526,13 +510,13 @@ export default function VNextOrderDetail() {
   const loadOrder = useCallback(async () => {
     try {
       const res = await fetch(`${API_URL}/api/v1/orders/${id}`);
-      if (!res.ok) throw new Error(`Failed to load order (${res.status})`);
+      if (!res.ok) throw new Error(`Échec du chargement de la commande (${res.status})`);
       const json = await res.json();
       if (json.error) throw new Error(json.error);
       setOrder(json.data);
       setError('');
     } catch (err: any) {
-      setError(err.message || 'Failed to load order');
+      setError(err.message || 'Échec du chargement de la commande');
     }
   }, [id]);
 
@@ -561,13 +545,13 @@ export default function VNextOrderDetail() {
       const res = await fetch(`${API_URL}/api/v1/orders/${id}`, { method: 'DELETE' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to archive order', { duration: 8000 });
+        toast.error(json.error || 'Échec de l’archivage de la commande', { duration: 8000 });
         return;
       }
-      toast.success('Order archived');
+      toast.success('Commande archivée');
       navigate('/orders');
     } catch {
-      toast.error('Failed to archive order');
+      toast.error('Échec de l’archivage de la commande');
     } finally {
       setArchiving(false);
     }
@@ -580,13 +564,13 @@ export default function VNextOrderDetail() {
       const res = await fetch(`${API_URL}/api/v1/orders/${id}/cancel`, { method: 'POST' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to cancel order', { duration: 8000 });
+        toast.error(json.error || 'Échec de l’annulation de la commande', { duration: 8000 });
         return;
       }
-      toast.success('Order cancelled');
+      toast.success('Commande annulée');
       loadOrder();
     } catch {
-      toast.error('Failed to cancel order');
+      toast.error('Échec de l’annulation de la commande');
     } finally {
       setCancelling(false);
       setConfirmCancel(false);
@@ -600,13 +584,13 @@ export default function VNextOrderDetail() {
       const res = await fetch(`${API_URL}/api/v1/orders/${id}/unarchive`, { method: 'POST' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to unarchive order', { duration: 8000 });
+        toast.error(json.error || 'Échec du désarchivage de la commande', { duration: 8000 });
         return;
       }
-      toast.success('Order restored');
+      toast.success('Commande restaurée');
       loadOrder();
     } catch {
-      toast.error('Failed to unarchive order');
+      toast.error('Échec du désarchivage de la commande');
     } finally {
       setUnarchiving(false);
     }
@@ -619,13 +603,13 @@ export default function VNextOrderDetail() {
       const res = await fetch(`${API_URL}/api/v1/orders/${id}/soft-delete`, { method: 'POST' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to delete order', { duration: 8000 });
+        toast.error(json.error || 'Échec de la suppression de la commande', { duration: 8000 });
         return;
       }
-      toast.success('Order deleted');
+      toast.success('Commande supprimée');
       navigate('/orders');
     } catch {
-      toast.error('Failed to delete order');
+      toast.error('Échec de la suppression de la commande');
     } finally {
       setDeleting(false);
       setConfirmDelete(false);
@@ -650,7 +634,7 @@ export default function VNextOrderDetail() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading order...</h3>
+        <h3 className="text-lg font-medium">Chargement de la commande…</h3>
       </div>
     );
   }
@@ -659,7 +643,7 @@ export default function VNextOrderDetail() {
     return (
       <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
         <CircleAlert className="h-5 w-5" />
-        {error || 'Order not found'}
+        {error || 'Commande introuvable'}
       </div>
     );
   }
@@ -667,13 +651,13 @@ export default function VNextOrderDetail() {
   const openIssues = issues.filter(i => i.status === 'open' || i.status === 'in_progress');
 
   const tabs = [
-    { value: 'details', label: 'Details' },
+    { value: 'details', label: 'Détails' },
     { value: 'notes', label: 'Notes' },
-    { value: 'line-items', label: 'Line items' },
-    { value: 'handling-units', label: 'Handling units' },
-    { value: 'shipments', label: 'Shipments' },
-    { value: 'issues', label: `Issues${issues.length > 0 ? ` (${issues.length})` : ''}` },
-    { value: 'activity', label: 'Activity' },
+    { value: 'line-items', label: 'Articles' },
+    { value: 'handling-units', label: 'Unités de manutention' },
+    { value: 'shipments', label: 'Voyages' },
+    { value: 'issues', label: `Incidents${issues.length > 0 ? ` (${issues.length})` : ''}` },
+    { value: 'activity', label: 'Activité' },
   ];
 
   return (
@@ -681,7 +665,7 @@ export default function VNextOrderDetail() {
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Button variant="ghost" size="sm" onClick={() => navigate('/orders')} className="-ml-2 h-auto px-2 py-1">
           <ArrowLeft className="h-4 w-4" />
-          Orders
+          Commandes
         </Button>
         <span>/ {order.orderNumber || order.id}</span>
       </div>
@@ -692,17 +676,17 @@ export default function VNextOrderDetail() {
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Badge variant={statusVariant(order.status)}>{orderStatusLabel(order.status)}</Badge>
             {order.deliveryStatus && (
-              <Badge variant={deliveryStatusVariant(order.deliveryStatus)}>{deliveryStatusLabel(order.deliveryStatus)}</Badge>
+              <Badge variant={deliveryStatusVariant(order.deliveryStatus)}>{deliveryStatusLabelFr(order.deliveryStatus)}</Badge>
             )}
             {order.poNumber && (
-              <span className="text-sm text-muted-foreground">PO# {order.poNumber}</span>
+              <span className="text-sm text-muted-foreground">N° BC {order.poNumber}</span>
             )}
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => navigate(`/orders/${order.id}/edit`)}>
             <Pencil className="h-4 w-4" />
-            Edit
+            Modifier
           </Button>
           <Button variant="outline" size="sm" onClick={() => navigate(`/documents?orderId=${order.id}`)}>
             <FileText className="h-4 w-4" />
@@ -711,7 +695,7 @@ export default function VNextOrderDetail() {
           {hasPermission('shipments:write') && order.status === 'verified' && !order.archived && !order.deletedAt && (
             <Button variant="outline" size="sm" onClick={() => navigate(`/shipments/create?orderIds=${order.id}`)}>
               <Truck className="h-4 w-4" />
-              Create shipment
+              Créer un voyage
             </Button>
           )}
           {hasPermission('orders:write') && ['pending', 'verified', 'issue'].includes(order.status) && !order.deletedAt && (
@@ -723,20 +707,20 @@ export default function VNextOrderDetail() {
               className="text-destructive hover:text-destructive"
             >
               <XCircle className="h-4 w-4" />
-              Cancel order
+              Annuler la commande
             </Button>
           )}
           {hasPermission('orders:write') && !order.archived && !order.deletedAt && (
             <Button variant="outline" size="sm" onClick={handleArchive} disabled={archiving}>
               {archiving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Archive className="h-4 w-4" />}
-              Archive
+              Archiver
             </Button>
           )}
           {hasPermission('orders:delete') && !order.deletedAt && (
             <Button variant="outline" size="sm" onClick={() => setConfirmDelete(true)} disabled={deleting}
               className="text-destructive hover:text-destructive">
               <Trash2 className="h-4 w-4" />
-              Delete
+              Supprimer
             </Button>
           )}
         </div>
@@ -747,13 +731,13 @@ export default function VNextOrderDetail() {
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-warning/30 bg-warning/10 p-4 text-sm">
           <Archive className="h-5 w-5 text-warning" />
           <div className="flex-1">
-            <span className="font-medium text-warning">This order is archived.</span>
-            <span className="ml-1 text-muted-foreground">It does not appear in active order lists.</span>
+            <span className="font-medium text-warning">Cette commande est archivée.</span>
+            <span className="ml-1 text-muted-foreground">Elle n’apparaît pas dans les listes actives.</span>
           </div>
           {hasPermission('orders:delete') && (
             <Button variant="outline" size="sm" onClick={handleUnarchive} disabled={unarchiving}>
               {unarchiving ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArchiveRestore className="h-4 w-4" />}
-              Unarchive
+              Désarchiver
             </Button>
           )}
         </div>
@@ -772,15 +756,15 @@ export default function VNextOrderDetail() {
             <CircleAlert className={cn('h-5 w-5', hasCritical ? 'text-destructive' : 'text-warning')} />
             <div className="flex-1">
               <span className={cn('font-medium', hasCritical ? 'text-destructive' : 'text-warning')}>
-                {openIssues.length} open issue{openIssues.length === 1 ? '' : 's'} on this order.
+                {pluralFr(openIssues.length, 'incident ouvert', 'incidents ouverts')} sur cette commande.
               </span>
               <span className="ml-1 text-muted-foreground">
                 {openIssues[0].title}
-                {openIssues.length > 1 ? ` and ${openIssues.length - 1} more` : ''}
+                {openIssues.length > 1 ? ` et ${openIssues.length - 1} de plus` : ''}
               </span>
             </div>
             <Button variant="outline" size="sm" onClick={() => setActiveTab('issues')}>
-              View
+              Voir
             </Button>
           </div>
         );
@@ -790,17 +774,17 @@ export default function VNextOrderDetail() {
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete this order?</DialogTitle>
+            <DialogTitle>Supprimer cette commande ?</DialogTitle>
             <DialogDescription>
-              {order.orderNumber || order.id} will be removed from all views. The record is retained for audit
-              but cannot be restored from the UI. This is different from archiving.
+              {order.orderNumber || order.id} sera retirée de toutes les vues. L’enregistrement est conservé pour l’audit
+              mais ne peut pas être restauré depuis l’interface. C’est différent de l’archivage.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmDelete(false)} disabled={deleting}>Annuler</Button>
             <Button variant="destructive" onClick={handleSoftDelete} disabled={deleting}>
               {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-              Delete order
+              Supprimer la commande
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -810,17 +794,17 @@ export default function VNextOrderDetail() {
       <Dialog open={confirmCancel} onOpenChange={setConfirmCancel}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Cancel this order?</DialogTitle>
+            <DialogTitle>Annuler cette commande ?</DialogTitle>
             <DialogDescription>
-              {order.orderNumber || order.id} will be marked cancelled. This can only be done before the order
-              is assigned to a shipment, and can't be undone from here.
+              {order.orderNumber || order.id} sera marquée comme annulée. Cela n’est possible que tant que la commande
+              n’est pas affectée à un voyage, et l’action est irréversible depuis cet écran.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmCancel(false)} disabled={cancelling}>Never mind</Button>
+            <Button variant="outline" onClick={() => setConfirmCancel(false)} disabled={cancelling}>Annuler</Button>
             <Button variant="destructive" onClick={handleCancel} disabled={cancelling}>
               {cancelling ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
-              Cancel order
+              Annuler la commande
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -831,9 +815,9 @@ export default function VNextOrderDetail() {
         <div className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex items-center gap-2 text-sm font-medium">
             <span className="inline-block h-2 w-2 rounded-full bg-success" />
-            {order.origin ? `${order.origin.city}, ${order.origin.state}` : 'Origin not set'}
+            {order.origin ? `${order.origin.city}, ${order.origin.state}` : 'Origine non renseignée'}
             <ArrowLeft className="h-3.5 w-3.5 rotate-180 text-muted-foreground" />
-            {order.destination ? `${order.destination.city}, ${order.destination.state}` : 'Destination not set'}
+            {order.destination ? `${order.destination.city}, ${order.destination.state}` : 'Destination non renseignée'}
             <span className="inline-block h-2 w-2 rounded-full bg-destructive" />
           </div>
           <span className="text-xs text-muted-foreground">
@@ -861,15 +845,15 @@ export default function VNextOrderDetail() {
               </CardHeader>
               <CardContent>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <InfoItem label="Client">{order.customer?.name || '-'}</InfoItem>
-                  <InfoItem label="Numéro de PO">{order.poNumber || '-'}</InfoItem>
-                  <InfoItem label="Niveau de service">{order.serviceLevel || '-'}</InfoItem>
-                  <InfoItem label="Source d'importation">{order.importSource || '-'}</InfoItem>
+                  <InfoItem label="Client">{order.customer?.name || EMPTY_VALUE}</InfoItem>
+                  <InfoItem label="Numéro de bon de commande">{order.poNumber || EMPTY_VALUE}</InfoItem>
+                  <InfoItem label="Niveau de service">{order.serviceLevel || EMPTY_VALUE}</InfoItem>
+                  <InfoItem label="Source d’importation">{importSourceLabelFr(order.importSource)}</InfoItem>
                   <InfoItem label="Exigences">
                     <div className="flex flex-wrap gap-1">
-                      {order.temperatureControl && <Badge variant="muted">Temp control</Badge>}
-                      {order.requiresHazmat && <Badge variant="warning">Hazmat</Badge>}
-                      {!order.temperatureControl && !order.requiresHazmat && '-'}
+                      {order.temperatureControl && <Badge variant="muted">Temp. contrôlée</Badge>}
+                      {order.requiresHazmat && <Badge variant="warning">ADR (matières dangereuses)</Badge>}
+                      {!order.temperatureControl && !order.requiresHazmat && EMPTY_VALUE}
                     </div>
                   </InfoItem>
                   <InfoItem label="Créé">{formatDateTime(order.createdAt)}</InfoItem>
@@ -887,9 +871,9 @@ export default function VNextOrderDetail() {
                   <div className="flex items-center gap-3">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-success" />
                     <div>
-                      <div className="text-sm font-semibold">{order.origin?.name || 'Origin'}</div>
+                      <div className="text-sm font-semibold">{order.origin?.name || 'Origine'}</div>
                       <div className="text-xs text-muted-foreground">
-                        {order.origin ? `${order.origin.city}, ${order.origin.state}` : 'Not set'}
+                        {order.origin ? `${order.origin.city}, ${order.origin.state}` : 'Non renseignée'}
                       </div>
                     </div>
                   </div>
@@ -899,7 +883,7 @@ export default function VNextOrderDetail() {
                     <div>
                       <div className="text-sm font-semibold">{order.destination?.name || 'Destination'}</div>
                       <div className="text-xs text-muted-foreground">
-                        {order.destination ? `${order.destination.city}, ${order.destination.state}` : 'Not set'}
+                        {order.destination ? `${order.destination.city}, ${order.destination.state}` : 'Non renseignée'}
                       </div>
                     </div>
                   </div>
@@ -943,7 +927,7 @@ export default function VNextOrderDetail() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>Articles</CardTitle>
-              <span className="text-sm text-muted-foreground">{order.lineItems?.length || 0} items</span>
+              <span className="text-sm text-muted-foreground">{pluralFr(order.lineItems?.length || 0, 'article')}</span>
             </CardHeader>
             <CardContent className="p-0">
               <Separator />
@@ -984,7 +968,7 @@ export default function VNextOrderDetail() {
 
                   {order.lineItems.some((li) => li.hazmat) && (
                     <div className="m-4 rounded-md border border-warning/40 bg-warning/10 p-3">
-                      <div className="mb-2 text-xs font-semibold uppercase tracking-wide">Hazmat</div>
+                      <div className="mb-2 text-xs font-semibold uppercase tracking-wide">Matières dangereuses (ADR)</div>
                       <Table>
                         <TableHeader>
                           <TableRow>
@@ -1036,7 +1020,7 @@ export default function VNextOrderDetail() {
 
                   {order.lineItems.some((li) => li.tempMinC != null || li.tempMaxC != null) && (
                     <div className="m-4 rounded-md border border-info/40 bg-info/10 p-3">
-                      <div className="mb-2 text-xs font-semibold uppercase tracking-wide">Temperature</div>
+                      <div className="mb-2 text-xs font-semibold uppercase tracking-wide">Température</div>
                       <Table>
                         <TableHeader>
                           <TableRow>
@@ -1072,7 +1056,7 @@ export default function VNextOrderDetail() {
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>Unités de manutention</CardTitle>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">{order.trackableUnits?.length ?? 0} units</span>
+                <span className="text-sm text-muted-foreground">{pluralFr(order.trackableUnits?.length ?? 0, 'unité')}</span>
                 <Button variant="outline" size="sm" onClick={() => setEditingUnits(s => !s)}>
                   <Boxes className="h-4 w-4" />
                   {editingUnits ? 'Terminer la modification' : 'Modifier les unités de manutention'}
@@ -1140,8 +1124,8 @@ export default function VNextOrderDetail() {
         <TabsContent value="shipments" className="mt-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Expéditions</CardTitle>
-              <span className="text-sm text-muted-foreground">{order.orderShipments?.length || 0} expéditions</span>
+              <CardTitle>Voyages</CardTitle>
+              <span className="text-sm text-muted-foreground">{pluralFr(order.orderShipments?.length || 0, 'voyage')}</span>
             </CardHeader>
             <CardContent className="p-0">
               <Separator />
@@ -1149,7 +1133,7 @@ export default function VNextOrderDetail() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>éférence</TableHead>
+                      <TableHead>Référence</TableHead>
                       <TableHead>Statut</TableHead>
                       <TableHead className="w-[120px]"></TableHead>
                     </TableRow>
@@ -1159,7 +1143,7 @@ export default function VNextOrderDetail() {
                       <TableRow key={os.shipment.id}>
                         <TableCell className="font-mono text-sm font-semibold">{os.shipment.reference || os.shipment.id}</TableCell>
                         <TableCell>
-                          <Badge variant={statusVariant(os.shipment.status)}>{os.shipment.status || '-'}</Badge>
+                          <Badge variant={statusVariant(os.shipment.status)}>{shipmentStatusLabelFr(os.shipment.status)}</Badge>
                         </TableCell>
                         <TableCell>
                           <Button asChild variant="ghost" size="sm">
@@ -1175,7 +1159,7 @@ export default function VNextOrderDetail() {
                 </Table>
               ) : (
                 <div className="px-6 py-12 text-center text-sm text-muted-foreground">
-                  Aucune expédition liée
+                  Aucun voyage lié
                 </div>
               )}
             </CardContent>
@@ -1192,12 +1176,12 @@ export default function VNextOrderDetail() {
                   className="block rounded-md border border-border p-4 text-sm hover:bg-muted/40"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant={issuePriorityVariant(issue.priority)} className="capitalize">{issue.priority}</Badge>
-                    <span className="text-xs capitalize text-muted-foreground">{issue.status.replace(/_/g, ' ')}</span>
+                    <Badge variant={issuePriorityVariant(issue.priority)}>{issuePriorityLabelFr(issue.priority)}</Badge>
+                    <span className="text-xs text-muted-foreground">{issueStatusLabelFr(issue.status)}</span>
                   </div>
                   <div className="mt-2 font-medium">{issue.title}</div>
                   {issue.category && (
-                    <div className="mt-1 text-xs capitalize text-muted-foreground">{issue.category}</div>
+                    <div className="mt-1 text-xs text-muted-foreground">{issueCategoryLabelFr(issue.category)}</div>
                   )}
                 </Link>
               ))}
@@ -1206,7 +1190,7 @@ export default function VNextOrderDetail() {
             <Card>
               <CardContent className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
                 <CircleAlert className="h-10 w-10 opacity-40" />
-                <p className="text-sm">Aucun problème sur cette commande.</p>
+                <p className="text-sm">Aucun incident sur cette commande.</p>
               </CardContent>
             </Card>
           )}
@@ -1215,7 +1199,7 @@ export default function VNextOrderDetail() {
         <TabsContent value="activity" className="mt-4">
           <Card>
             <CardHeader>
-              <CardTitle>Audit log</CardTitle>
+              <CardTitle>Journal d’audit</CardTitle>
             </CardHeader>
             <CardContent>
               {order.auditLogs && order.auditLogs.length > 0 ? (

@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { EMPTY_VALUE } from '@/lib/fr';
 
 type ReportView = 'customer' | 'carrier' | 'lane' | 'time';
 
@@ -84,9 +85,9 @@ export default function VNextMarginReports() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Margin Reports</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Rapports de marge</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Analyze profitability by customer, carrier, lane, or time period
+            Analyser la rentabilité par client, transporteur, ligne ou période
           </p>
         </div>
       </div>
@@ -94,19 +95,19 @@ export default function VNextMarginReports() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Card>
           <CardContent className="p-5">
-            <div className="text-sm text-muted-foreground">Total Revenue</div>
+            <div className="text-sm text-muted-foreground">Chiffre d'affaires total</div>
             <div className="mt-1 text-2xl font-bold tracking-tight font-mono tabular-nums">{formatCents(totals.revenue)}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-5">
-            <div className="text-sm text-muted-foreground">Total Cost</div>
+            <div className="text-sm text-muted-foreground">Coût total</div>
             <div className="mt-1 text-2xl font-bold tracking-tight font-mono tabular-nums">{formatCents(totals.cost)}</div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-5">
-            <div className="text-sm text-muted-foreground">Total Margin</div>
+            <div className="text-sm text-muted-foreground">Marge totale</div>
             <div className={cn('mt-1 text-2xl font-bold tracking-tight font-mono tabular-nums', marginColorClass(totalMarginPct))}>
               {formatCents(totals.margin)}
             </div>
@@ -114,7 +115,7 @@ export default function VNextMarginReports() {
         </Card>
         <Card>
           <CardContent className="p-5">
-            <div className="text-sm text-muted-foreground">Margin %</div>
+            <div className="text-sm text-muted-foreground">Marge %</div>
             <div className={cn('mt-1 text-2xl font-bold tracking-tight font-mono tabular-nums', marginColorClass(totalMarginPct))}>
               {totalMarginPct.toFixed(1)}%
             </div>
@@ -122,7 +123,7 @@ export default function VNextMarginReports() {
         </Card>
         <Card>
           <CardContent className="p-5">
-            <div className="text-sm text-muted-foreground">Shipments</div>
+            <div className="text-sm text-muted-foreground">Voyages</div>
             <div className="mt-1 text-2xl font-bold tracking-tight font-mono tabular-nums">{totals.count}</div>
           </CardContent>
         </Card>
@@ -132,10 +133,10 @@ export default function VNextMarginReports() {
         <div className="flex flex-wrap items-center gap-3 p-4">
           <Tabs value={view} onValueChange={v => setView(v as ReportView)} className="flex-1">
             <TabsList>
-              <TabsTrigger value="customer">By Customer</TabsTrigger>
-              <TabsTrigger value="carrier">By Carrier</TabsTrigger>
-              <TabsTrigger value="lane">By Lane</TabsTrigger>
-              <TabsTrigger value="time">Over Time</TabsTrigger>
+              <TabsTrigger value="customer">Par client</TabsTrigger>
+              <TabsTrigger value="carrier">Par transporteur</TabsTrigger>
+              <TabsTrigger value="lane">Par ligne</TabsTrigger>
+              <TabsTrigger value="time">Dans le temps</TabsTrigger>
             </TabsList>
           </Tabs>
           <DatePicker
@@ -144,7 +145,7 @@ export default function VNextMarginReports() {
             onChange={e => setDateFrom(e.target.value)}
             className="w-[170px]"
           />
-          <span className="text-sm text-muted-foreground">to</span>
+          <span className="text-sm text-muted-foreground">à</span>
           <DatePicker
             type="date"
             value={dateTo}
@@ -158,29 +159,29 @@ export default function VNextMarginReports() {
         {loading ? (
           <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
             <Loader2 className="h-8 w-8 animate-spin" />
-            <h3 className="text-base font-medium">Loading...</h3>
+            <h3 className="text-base font-medium">Chargement…</h3>
           </div>
         ) : data.length === 0 ? (
           <div className="py-12 text-center text-sm text-muted-foreground">
-            No data for the selected period
+            Aucune donnée pour la période sélectionnée
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{view === 'customer' ? 'Customer' : view === 'carrier' ? 'Carrier' : view === 'lane' ? 'Lane' : 'Period'}</TableHead>
-                <TableHead className="text-right">Shipments</TableHead>
-                <TableHead className="text-right">Revenue</TableHead>
-                <TableHead className="text-right">Cost</TableHead>
-                <TableHead className="text-right">Margin</TableHead>
-                <TableHead className="text-right">Margin %</TableHead>
-                {view === 'customer' && <TableHead className="text-right">Target</TableHead>}
-                {view === 'customer' && <TableHead className="text-right">Variance</TableHead>}
+                <TableHead>{view === 'customer' ? 'Client' : view === 'carrier' ? 'Transporteur' : view === 'lane' ? 'Ligne' : 'Période'}</TableHead>
+                <TableHead className="text-right">Voyages</TableHead>
+                <TableHead className="text-right">Chiffre d'affaires</TableHead>
+                <TableHead className="text-right">Coût</TableHead>
+                <TableHead className="text-right">Marge</TableHead>
+                <TableHead className="text-right">Marge %</TableHead>
+                {view === 'customer' && <TableHead className="text-right">Cible</TableHead>}
+                {view === 'customer' && <TableHead className="text-right">Écart</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.map((r, i) => {
-                const name = r.customerName || r.carrierName || r.laneName || r.period || '-';
+                const name = r.customerName || r.carrierName || r.laneName || r.period || EMPTY_VALUE;
                 const revenue = r.totalRevenueCents || r.revenueCents || 0;
                 const cost = r.totalCostCents || r.costCents || 0;
                 const margin = r.totalMarginCents || r.marginCents || 0;
@@ -195,7 +196,7 @@ export default function VNextMarginReports() {
                     <TableCell className={cn('text-right font-mono tabular-nums font-semibold', marginColorClass(pct))}>{pct.toFixed(1)}%</TableCell>
                     {view === 'customer' && (
                       <TableCell className="text-right font-mono tabular-nums">
-                        {r.targetMarginPercent != null ? `${r.targetMarginPercent}%` : '-'}
+                        {r.targetMarginPercent != null ? `${r.targetMarginPercent}%` : EMPTY_VALUE}
                       </TableCell>
                     )}
                     {view === 'customer' && (
@@ -207,7 +208,7 @@ export default function VNextMarginReports() {
                             : 'text-muted-foreground',
                         )}
                       >
-                        {r.varianceFromTarget != null ? `${r.varianceFromTarget > 0 ? '+' : ''}${r.varianceFromTarget.toFixed(1)}%` : '-'}
+                        {r.varianceFromTarget != null ? `${r.varianceFromTarget > 0 ? '+' : ''}${r.varianceFromTarget.toFixed(1)}%` : EMPTY_VALUE}
                       </TableCell>
                     )}
                   </TableRow>

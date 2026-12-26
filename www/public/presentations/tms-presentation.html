@@ -157,20 +157,272 @@ slides.push(`
   </div>
 `);
 
-// 3. Problems
+// 3. Why a TMS exists
 slides.push(`
-  <div class="glow-orb a" style="bottom:-180px;left:-120px;"></div>
+  <div class="glow-orb a" style="top:20%;left:-200px;"></div>
   <div class="content">
-    <div class="pill accent" style="margin-bottom:18px;">Le constat</div>
-    <h2 class="section">Les problèmes que l'on <span class="gradient-text">élimine</span>.</h2>
-    <p class="subtitle">Sans TMS, l'information transport est dispersée entre appels, Excel, WhatsApp, e-mails et portails transporteurs.</p>
-    <div class="grid g3" style="margin-top:34px;">
-      <div class="glass"><div class="card-icon r">${iconPin()}</div><div class="card-title">Manque de visibilité</div><div class="card-body">Où est le camion ? Quelle commande est en retard ? Qui est responsable ? L'information arrive trop tard.</div></div>
-      <div class="glass"><div class="card-icon y">${iconDoc()}</div><div class="card-title">Saisie manuelle</div><div class="card-body">Les mêmes données sont recopiées entre commandes, expéditions, documents, factures et messages.</div></div>
-      <div class="glass"><div class="card-icon a">${iconBolt()}</div><div class="card-title">Incidents non traités</div><div class="card-body">Retards, écarts de température, anomalies de livraison ou documents manquants restent invisibles.</div></div>
-      <div class="glass"><div class="card-icon c">${iconLink()}</div><div class="card-title">Échanges fragmentés</div><div class="card-body">Clients, transporteurs, entrepôt et finance travaillent chacun avec une version différente de la vérité.</div></div>
-      <div class="glass"><div class="card-icon g">${iconChart()}</div><div class="card-title">Marge mal suivie</div><div class="card-body">Coûts transporteur, facturation client, accessoires et litiges sont difficiles à rapprocher.</div></div>
-      <div class="glass"><div class="card-icon">${iconShield()}</div><div class="card-title">Peu de traçabilité</div><div class="card-body">En cas d'audit ou de réclamation, il faut reconstituer l'historique à la main.</div></div>
+    <div class="pill accent" style="margin-bottom:14px;">Le constat</div>
+    <h2 class="section">Pourquoi un TMS <span class="gradient-text">existe</span>.</h2>
+    <p class="subtitle" style="margin-top:6px; font-size:18px;">Déplacer une seule palette mobilise plusieurs entreprises, plusieurs systèmes et plusieurs juridictions. Sans orchestration, l'information se disperse et les problèmes arrivent trop tard.</p>
+    <div class="grid g2" style="margin-top:20px; gap:14px;">
+      <div class="glass hl" style="padding:18px;">
+        <div class="card-icon r" style="width:38px; height:38px; margin-bottom:10px;">${iconLink()}</div>
+        <div class="card-title" style="font-size:15.5px; margin-bottom:6px;">Aucune source de vérité unique</div>
+        <div class="card-body" style="font-size:12.5px;">Commandes dans l'ERP, expéditions dans Excel, GPS dans un portail, factures par e-mail. Personne ne s'accorde sur ce que "livré" veut dire.</div>
+      </div>
+      <div class="glass hl" style="padding:18px;">
+        <div class="card-icon y" style="width:38px; height:38px; margin-bottom:10px;">${iconPin()}</div>
+        <div class="card-title" style="font-size:15.5px; margin-bottom:6px;">Exceptions découvertes trop tard</div>
+        <div class="card-body" style="font-size:12.5px;">Un camion en retard, une chaîne du froid rompue ou un arrêt manqué sont souvent signalés par le client avant l'exploitation. Trop tard pour agir.</div>
+      </div>
+      <div class="glass hl" style="padding:18px;">
+        <div class="card-icon c" style="width:38px; height:38px; margin-bottom:10px;">${iconBolt()}</div>
+        <div class="card-title" style="font-size:15.5px; margin-bottom:6px;">Chacun parle un dialecte différent</div>
+        <div class="card-body" style="font-size:12.5px;">EDI, REST, CSV, fichiers plats, PDF par e-mail. Chaque chargeur, transporteur et courtier a sa propre intégration.</div>
+      </div>
+      <div class="glass hl" style="padding:18px;">
+        <div class="card-icon a" style="width:38px; height:38px; margin-bottom:10px;">${iconDoc()}</div>
+        <div class="card-title" style="font-size:15.5px; margin-bottom:6px;">La conformité est une trace écrite</div>
+        <div class="card-body" style="font-size:12.5px;">Chaîne du froid, douane, manifestes, preuves de livraison. Un auditeur veut pouvoir reconstituer chaque décision, des mois plus tard.</div>
+      </div>
+    </div>
+  </div>
+`);
+
+// 4. Who is involved
+slides.push(`
+  <div class="glow-orb p" style="top:-150px;right:15%;"></div>
+  <div class="content">
+    <div class="pill" style="margin-bottom:18px;">Les acteurs du transport</div>
+    <h2 class="section">Qui est <span class="gradient-text">impliqué</span> ?</h2>
+    <p class="subtitle" style="margin-top:8px; font-size:18px;">Un TMS relie des organisations et des personnes qui ont chacune leurs objectifs, leurs données et leurs outils. Fleetexia est le lien entre elles.</p>
+    <div class="grid g4" style="margin-top:16px; gap:12px;">
+      <div class="glass sm" style="padding:14px;"><div class="avatar" style="width:42px; height:42px; border-radius:12px; font-size:14px; background:rgba(37,99,235,0.2); color:var(--p300);">CH</div><div class="card-title" style="margin-top:8px; margin-bottom:4px;">Chargeur</div><div class="card-body" style="font-size:12.5px;">Propriétaire de la marchandise : industriel, distributeur ou exportateur.</div></div>
+      <div class="glass sm" style="padding:14px;"><div class="avatar" style="width:42px; height:42px; border-radius:12px; font-size:14px; background:rgba(139,92,246,0.2); color:var(--a400);">TR</div><div class="card-title" style="margin-top:8px; margin-bottom:4px;">Transporteur</div><div class="card-body" style="font-size:12.5px;">Camions, remorques, chauffeurs, messagerie, rail, maritime ou aérien.</div></div>
+      <div class="glass sm" style="padding:14px;"><div class="avatar" style="width:42px; height:42px; border-radius:12px; font-size:14px; background:rgba(6,182,212,0.2); color:var(--cyan);">3P</div><div class="card-title" style="margin-top:8px; margin-bottom:4px;">Courtier / 3PL</div><div class="card-body" style="font-size:12.5px;">Intermédiaire sans camions, qui vit de sa marge et de son réseau.</div></div>
+      <div class="glass sm" style="padding:14px;"><div class="avatar" style="width:42px; height:42px; border-radius:12px; font-size:14px; background:rgba(34,197,94,0.2); color:#86efac;">DE</div><div class="card-title" style="margin-top:8px; margin-bottom:4px;">Destinataire</div><div class="card-body" style="font-size:12.5px;">Le réceptionnaire qui signe la preuve de livraison.</div></div>
+      <div class="glass sm" style="padding:14px;"><div class="avatar" style="width:42px; height:42px; border-radius:12px; font-size:14px; background:rgba(234,179,8,0.2); color:#fde047;">RE</div><div class="card-title" style="margin-top:8px; margin-bottom:4px;">Chauffeur</div><div class="card-body" style="font-size:12.5px;">Seule personne qui touche la marchandise : enlèvements, arrêts, POD.</div></div>
+      <div class="glass sm" style="padding:14px;"><div class="avatar" style="width:42px; height:42px; border-radius:12px; font-size:14px; background:rgba(239,68,68,0.2); color:#fca5a5;">OP</div><div class="card-title" style="margin-top:8px; margin-bottom:4px;">Exploitation</div><div class="card-body" style="font-size:12.5px;">Planifie les chargements, traite les exceptions et tient les promesses clients.</div></div>
+      <div class="glass sm" style="padding:14px;"><div class="avatar" style="width:42px; height:42px; border-radius:12px; font-size:14px; background:rgba(37,99,235,0.2); color:var(--p300);">EN</div><div class="card-title" style="margin-top:8px; margin-bottom:4px;">Entrepôt</div><div class="card-body" style="font-size:12.5px;">Réception, rangement, préparation, colisage et chargement des expéditions.</div></div>
+      <div class="glass sm" style="padding:14px;"><div class="avatar" style="width:42px; height:42px; border-radius:12px; font-size:14px; background:rgba(139,92,246,0.2); color:var(--a400);">FI</div><div class="card-title" style="margin-top:8px; margin-bottom:4px;">Finance</div><div class="card-body" style="font-size:12.5px;">Facturation client, contrôle des factures transporteurs, marge et litiges.</div></div>
+    </div>
+  </div>
+`);
+
+// 4. The Shipper
+slides.push(`
+  <div class="glow-orb p" style="bottom:-200px; right:-150px;"></div>
+  <div class="content">
+    <div style="display:flex; align-items:center; gap:20px; margin-bottom:8px;">
+      <div class="avatar" style="background:rgba(37,99,235,0.22); color:var(--p300); width:64px; height:64px; border-radius:16px; font-size:22px;">CH</div>
+      <div>
+        <div class="eyebrow">Profil acteur · 01</div>
+        <h2 class="section" style="margin:4px 0 0;">Le <span class="gradient-text">chargeur</span>.</h2>
+      </div>
+    </div>
+    <p class="subtitle" style="margin-top:10px;">Propriétaire de la marchandise, il a une promesse à tenir à son client. Il tient à la livraison à l'heure, au coût total et à ne jamais être la raison d'un rayon vide.</p>
+    <div class="grid g2" style="margin-top:22px; gap:26px;">
+      <div>
+        <div class="eyebrow" style="margin-bottom:8px;">Ce qu'il fait</div>
+        <ul class="list" style="margin-top:0;">
+          <li>Crée ses commandes depuis l'ERP, l'entrepôt ou le portail client.</li>
+          <li>Transforme ses commandes en expéditions et les affecte à une ligne.</li>
+          <li>Consulte les offres transporteurs et choisit selon le prix, le service et l'historique.</li>
+          <li>Suit le fret en transit et intervient dès qu'une exception survient.</li>
+          <li>Facture ses clients, contrôle les factures transporteurs et clôture les comptes.</li>
+        </ul>
+        <div class="eyebrow" style="margin-top:16px; margin-bottom:8px;">Ce qui l'empêche de dormir</div>
+        <ul class="list" style="margin-top:0;">
+          <li>Les appels « où est ma commande ? » du plus gros client.</li>
+          <li>Une chaîne du froid rompue sur un envoi sensible.</li>
+          <li>Une facture transporteur qui ne correspond pas à la commande.</li>
+          <li>Un audit qui exige la preuve de livraison et la trace température.</li>
+        </ul>
+      </div>
+      <div class="glass" style="padding:22px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="color:var(--s300); font-family:'JetBrains Mono',monospace; font-size:13px;">MA-2026-1007</span>
+          <span class="chip g">En transit</span>
+        </div>
+        <div style="height:1px; background:rgba(255,255,255,0.07); margin:14px 0;"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:12px;">
+          <div><span style="color:var(--s500);">Origine</span><br/><span style="color:var(--s200);">Kénitra</span></div>
+          <div><span style="color:var(--s500);">Destination</span><br/><span style="color:var(--s200);">Marseille</span></div>
+          <div><span style="color:var(--s500);">Passage douane</span><br/><span style="color:var(--s200);">Tanger Med</span></div>
+          <div><span style="color:var(--s500);">Transporteur</span><br/><span style="color:var(--s200);">Flotte Meridian</span></div>
+        </div>
+        <div style="height:1px; background:rgba(255,255,255,0.07); margin:14px 0;"></div>
+        <div style="font-size:11.5px; color:var(--s400); line-height:1.9;">
+          <div><span style="color:var(--p400);">&bull;</span> Départ plateforme Kénitra · 08:15</div>
+          <div><span style="color:var(--p400);">&bull;</span> Arrivée Tanger Med, passage douane · 13:40</div>
+          <div><span style="color:var(--yellow);">&bull;</span> ETA Marseille recalibrée · 14:05</div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; font-size:11px;">
+          <div style="background:var(--s800); padding:10px; border-radius:8px; text-align:center;"><div style="color:var(--s500);">Temp.</div><div style="color:#60a5fa; font-weight:700;">2,4&deg;C</div></div>
+          <div style="background:var(--s800); padding:10px; border-radius:8px; text-align:center;"><div style="color:var(--s500);">Palettes</div><div style="color:#fff; font-weight:700;">10/10</div></div>
+          <div style="background:var(--s800); padding:10px; border-radius:8px; text-align:center;"><div style="color:var(--s500);">Distance</div><div style="color:#fff; font-weight:700;">2 100 km</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+`);
+
+// 5. The Carrier
+slides.push(`
+  <div class="glow-orb a" style="top:-150px;left:-200px;"></div>
+  <div class="content">
+    <div style="display:flex; align-items:center; gap:20px; margin-bottom:8px;">
+      <div class="avatar" style="background:rgba(139,92,246,0.22); color:var(--a400); width:64px; height:64px; border-radius:16px; font-size:22px;">TR</div>
+      <div>
+        <div class="eyebrow" style="color:var(--a400);">Profil acteur · 02</div>
+        <h2 class="section" style="margin:4px 0 0;">Le <span class="gradient-text">transporteur</span>.</h2>
+      </div>
+    </div>
+    <p class="subtitle" style="margin-top:10px;">Il possède les camions, remorques et chauffeurs. Gagne des charges, les exécute efficacement et se fait payer vite. Chaque kilomètre à vide est une perte, chaque litige ronge la marge.</p>
+    <div class="grid g2" style="margin-top:22px; gap:26px;">
+      <div class="glass" style="padding:18px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+          <span style="width:9px; height:9px; border-radius:50%; background:var(--red); display:inline-block;"></span>
+          <span style="width:9px; height:9px; border-radius:50%; background:var(--yellow); display:inline-block;"></span>
+          <span style="width:9px; height:9px; border-radius:50%; background:var(--green); display:inline-block;"></span>
+          <span style="color:var(--s400); font-size:11px; margin-left:6px; font-family:'JetBrains Mono',monospace;">Portail transporteur · Appels d'offres actifs</span>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,0.07); border-radius:10px; padding:12px 14px; margin-bottom:10px; background:rgba(30,41,59,0.5);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--p400); font-size:12px; font-family:'JetBrains Mono',monospace;">TND-1042</span><span style="color:var(--yellow); font-size:11px;">2 h 15 restantes</span></div>
+          <div style="color:var(--s200); font-size:13px; font-weight:600; margin-bottom:6px;">Tanger Med &rarr; Marseille</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;"><span style="color:var(--s400); font-size:11px;">Reefer 13,6 m &middot; Cible 38 000 MAD</span><span style="background:rgba(37,99,235,0.2); color:var(--p300); padding:3px 9px; border-radius:6px; font-size:11px; font-weight:600;">Déposer une offre</span></div>
+        </div>
+        <div style="border:1px solid rgba(255,255,255,0.07); border-radius:10px; padding:12px 14px; margin-bottom:10px; background:rgba(30,41,59,0.5);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--p400); font-size:12px; font-family:'JetBrains Mono',monospace;">TND-1045</span><span style="color:var(--yellow); font-size:11px;">5 h 30 restantes</span></div>
+          <div style="color:var(--s200); font-size:13px; font-weight:600; margin-bottom:6px;">Casablanca &rarr; Barcelone</div>
+          <div style="display:flex; justify-content:space-between; align-items:center;"><span style="color:var(--s400); font-size:11px;">Fourgon &middot; Cible 26 500 MAD</span><span style="background:rgba(37,99,235,0.2); color:var(--p300); padding:3px 9px; border-radius:6px; font-size:11px; font-weight:600;">Déposer une offre</span></div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding-top:8px;">
+          <div style="text-align:center;"><div style="font-size:20px; font-weight:700;">73 %</div><div style="color:var(--s500); font-size:10px;">Taux de succès</div></div>
+          <div style="text-align:center;"><div style="font-size:20px; font-weight:700;">12</div><div style="color:var(--s500); font-size:10px;">Offres actives</div></div>
+          <div style="text-align:center;"><div style="font-size:20px; font-weight:700; color:var(--green);">47</div><div style="color:var(--s500); font-size:10px;">Charges gagnées</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow" style="color:var(--a400); margin-bottom:8px;">Ce qu'il fait</div>
+        <ul class="list" style="margin-top:0;">
+          <li>Reçoit les appels d'offres des chargeurs et des courtiers.</li>
+          <li>Répond par le portail ou par EDI : proposition de prix ou refus.</li>
+          <li>Exécute enlèvements, arrêts et livraisons avec ses chauffeurs.</li>
+          <li>Remonte les statuts vers l'amont : EDI 214, API, webhooks.</li>
+          <li>Facture le chargeur ou le courtier et suit le règlement.</li>
+        </ul>
+        <div class="eyebrow" style="color:var(--a400); margin-top:16px; margin-bottom:8px;">Ce qui l'empêche de dormir</div>
+        <ul class="list" style="margin-top:0;">
+          <li>Les kilomètres à vide entre deux charges : un coût sans revenu.</li>
+          <li>Les attentes aux quais qui grignotent les temps de conduite.</li>
+          <li>Les litiges de facturation qui allongent les délais de paiement.</li>
+          <li>Aligner exploitation, chauffeurs et finance sur la même information.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+`);
+
+// 6. Broker / 3PL
+slides.push(`
+  <div class="glow-orb p" style="top:10%; right:-180px;"></div>
+  <div class="content">
+    <div style="display:flex; align-items:center; gap:20px; margin-bottom:8px;">
+      <div class="avatar" style="background:rgba(6,182,212,0.22); color:var(--cyan); width:64px; height:64px; border-radius:16px; font-size:22px;">3P</div>
+      <div>
+        <div class="eyebrow" style="color:var(--cyan);">Profil acteur · 03</div>
+        <h2 class="section" style="margin:4px 0 0;">Le <span class="gradient-text">courtier</span> &amp; 3PL.</h2>
+      </div>
+    </div>
+    <p class="subtitle" style="margin-top:10px;">L'intermédiaire. Ne possède pas de camions et vit de sa marge, de son réseau de transporteurs et de sa vitesse de réponse. Un 3PL fait la même chose en ajoutant entrepôts, service client et logistique à valeur ajoutée.</p>
+    <div class="grid g3" style="margin-top:10px;">
+      <div class="glass">
+        <div class="card-icon c">${iconLink()}</div>
+        <div class="card-title">Affecter les charges aux transporteurs</div>
+        <div class="card-body">Tableau de charges interne. Affectation par historique de ligne, type d'équipement, tarif contrat et score transporteur, avec aperçu de marge en direct.</div>
+      </div>
+      <div class="glass">
+        <div class="card-icon c">${iconChart()}</div>
+        <div class="card-title">Protéger la marge</div>
+        <div class="card-body">Écart achat / vente visible sur chaque expédition. Des alertes configurables créent un incident dès que la marge passe sous la cible, avant le départ du camion.</div>
+      </div>
+      <div class="glass">
+        <div class="card-icon c">${iconBolt()}</div>
+        <div class="card-title">Du devis à la réservation</div>
+        <div class="card-body">Le client demande un tarif en 10 minutes : tarifs par ligne et par transporteur, marge, confirmation de tarif, puis devis accepté converti en expédition.</div>
+      </div>
+    </div>
+    <div class="glass hl" style="margin-top:10px; display:flex; align-items:center; gap:22px;">
+      <div class="card-icon a" style="margin:0; flex-shrink:0;">${iconShield()}</div>
+      <div>
+        <div class="card-title" style="margin-bottom:4px;">Le TMS d'un courtier est différent</div>
+        <div class="card-body" style="font-size:14.5px;">Confirmation de tarif qui masque le prix client, paiement rapide transporteur, suivi des commissions. Fleetexia gère ces besoins comme un type d'organisation à part entière, avec les rôles <span class="chip a" style="display:inline-flex;">broker_admin</span> et <span class="chip a" style="display:inline-flex;">broker_agent</span>.</div>
+      </div>
+    </div>
+  </div>
+`);
+
+// 7. Operations team
+slides.push(`
+  <div class="glow-orb a" style="bottom:-200px; left:10%;"></div>
+  <div class="content">
+    <div class="pill" style="margin-bottom:18px;">Les personnes qui font tourner le système</div>
+    <h2 class="section">L'équipe <span class="gradient-text">exploitation</span>.</h2>
+    <p class="subtitle" style="margin-top:10px;">Derrière chaque expédition, une petite équipe prend des décisions au quotidien. Ce sont ces personnes qui se connectent chaque jour à Fleetexia.</p>
+    <div class="grid g3" style="margin-top:22px; gap:14px;">
+      <div class="glass sm"><div class="card-title">Répartiteur / planificateur</div><div class="card-body">Construit les expéditions depuis les commandes, choisit les transporteurs, suit les départs et traite les exceptions. Vit dans la carte et le kanban des incidents.</div></div>
+      <div class="glass sm"><div class="card-title">Agent entrepôt</div><div class="card-body">Réceptionne, range, prépare et charge les palettes, puis remet la marchandise au transporteur avec les documents.</div></div>
+      <div class="glass sm"><div class="card-title">Service client</div><div class="card-body">Répond à « où est ma commande ? » avec un écran unique : expédition, ETA, exceptions et historique, sans rappeler le transporteur.</div></div>
+      <div class="glass sm"><div class="card-title">Finance / facturation</div><div class="card-body">Émet les factures clients, contrôle les factures transporteurs par rapprochement, consolide et suit la marge.</div></div>
+      <div class="glass sm"><div class="card-title">Qualité / conformité</div><div class="card-body">Suit la chaîne du froid, les dommages et les audits. Gère les CAPA, les écarts et les preuves de conformité pour les régulateurs.</div></div>
+      <div class="glass sm"><div class="card-title">Admin / IT</div><div class="card-body">Configure les partenaires EDI, les règles SLA, les modèles de documents, les rôles et les intégrations. Et garde tout cela opérationnel.</div></div>
+    </div>
+  </div>
+`);
+
+// 8. Who runs a TMS
+slides.push(`
+  <div class="glow-orb a" style="top:-150px; right:10%;"></div>
+  <div class="content">
+    <div class="pill accent" style="margin-bottom:18px;">Les profils utilisateurs</div>
+    <h2 class="section">Qui pilote réellement <span class="gradient-text">un TMS</span> ?</h2>
+    <p class="subtitle" style="margin-top:10px;">Ce n'est rarement qu'un seul métier. La propriété d'un TMS se partage entre exploitation, IT et finance, mais le profil de l'acheteur détermine les fonctions qui comptent le plus.</p>
+    <div class="grid g2" style="margin-top:24px; gap:18px;">
+      <div class="glass hl">
+        <div class="card-title">PME et ETI industrielles</div>
+        <div class="card-body">Transportent leur propre fret. Attendent visibilité, performance transporteur, coût total et respect des SLA. Souvent en sortie d'Excel ou d'un système sur site.</div>
+      </div>
+      <div class="glass hl">
+        <div class="card-title">3PL et courtiers</div>
+        <div class="card-body">Gèrent le fret pour leurs clients. Ont besoin d'isolation multi-clients, de marge visible, de confirmations de tarif, de paiement transporteur et d'onboarding rapide.</div>
+      </div>
+      <div class="glass hl">
+        <div class="card-title">Agroalimentaire, pharma et secteurs régulés</div>
+        <div class="card-body">Chaîne du froid, traçabilité, quarantaine, CAPA, preuves d'audit. La conformité n'est pas négociable : le TMS devient un instrument de conformité.</div>
+      </div>
+      <div class="glass hl">
+        <div class="card-title">Distribution et e-commerce</div>
+        <div class="card-body">Flux colis et transporteurs multiples. Attend un suivi normalisé, une cotation automatique et une visibilité jusqu'au client final.</div>
+      </div>
+    </div>
+  </div>
+`);
+
+// 9. What keeps them up at night
+slides.push(`
+  <div class="glow-orb p" style="bottom:-200px; right:-100px;"></div>
+  <div class="content">
+    <div class="pill accent" style="margin-bottom:18px;">Le quotidien de l'exploitation</div>
+    <h2 class="section">Ce qui les empêche de <span class="gradient-text">dormir</span>.</h2>
+    <p class="subtitle" style="margin-top:8px; font-size:18px;">Chaque équipe exploitation éteint les mêmes feux chaque semaine. Un bon TMS les transforme en routines.</p>
+    <div class="grid g3" style="margin-top:16px; gap:14px;">
+      <div class="glass" style="padding:18px;"><div class="card-icon r" style="width:38px; height:38px; margin-bottom:10px;">${iconPin()}</div><div class="card-title" style="font-size:15.5px; margin-bottom:6px;">Exceptions découvertes trop tard</div><div class="card-body" style="font-size:12.5px;">Camions en retard, scellés brisés, écarts de température, déviations : découverts trop tard, par la mauvaise personne.</div></div>
+      <div class="glass" style="padding:18px;"><div class="card-icon y" style="width:38px; height:38px; margin-bottom:10px;">${iconDoc()}</div><div class="card-title" style="font-size:15.5px; margin-bottom:6px;">Tâches manuelles</div><div class="card-body" style="font-size:12.5px;">Appels pour lancer les transporteurs, factures par e-mail, statuts recopiés : des heures par jour qui devraient prendre quelques minutes.</div></div>
+      <div class="glass" style="padding:18px;"><div class="card-icon a" style="width:38px; height:38px; margin-bottom:10px;">${iconBolt()}</div><div class="card-title" style="font-size:15.5px; margin-bottom:6px;">Fatigue décisionnelle</div><div class="card-body" style="font-size:12.5px;">Des centaines d'arbitrages quotidiens : dévier ou attendre ? Accepter l'offre ou relancer ? Escalader ou surveiller ?</div></div>
+      <div class="glass" style="padding:18px;"><div class="card-icon c" style="width:38px; height:38px; margin-bottom:10px;">${iconShield()}</div><div class="card-title" style="font-size:15.5px; margin-bottom:6px;">Exposition conformité</div><div class="card-body" style="font-size:12.5px;">Un auditeur demande la trace d'une expédition passée. Pouvez-vous la produire avec signatures, événements et historique complet ?</div></div>
+      <div class="glass" style="padding:18px;"><div class="card-icon g" style="width:38px; height:38px; margin-bottom:10px;">${iconChart()}</div><div class="card-title" style="font-size:15.5px; margin-bottom:6px;">Fuite de marge</div><div class="card-body" style="font-size:12.5px;">Prestations annexes jamais facturées, surcoûts transporteurs non détectés, surcharges mal calculées : la marge s'évapore chaque mois.</div></div>
+      <div class="glass" style="padding:18px;"><div class="card-icon" style="width:38px; height:38px; margin-bottom:10px;">${iconLink()}</div><div class="card-title" style="font-size:15.5px; margin-bottom:6px;">Intégrations éparpillées</div><div class="card-body" style="font-size:12.5px;">ERP, entrepôt, API transporteurs, EDI, capteurs IoT, outils BI. Chaque nouvelle intégration devient un projet de trois mois, sauf si le TMS parle déjà la même langue.</div></div>
     </div>
   </div>
 `);
@@ -204,7 +456,7 @@ slides.push(`
   <div class="content">
     <div class="pill accent" style="margin-bottom:18px;">Fonctionnalités clés</div>
     <h2 class="section">Une plateforme <span class="gradient-text">complète</span>.</h2>
-    <div class="grid g3" style="margin-top:30px;">
+    <div class="grid g3" style="margin-top:22px;">
       <div class="glass sm"><div class="card-title">Commandes et expéditions</div><div class="card-body">Création, regroupement, découpage, statuts, arrêts, documents, affectation transporteur.</div></div>
       <div class="glass sm"><div class="card-title">Suivi et carte</div><div class="card-body">Carte opérationnelle, positions GPS, jalons, ETA, écarts de route et historique du voyage.</div></div>
       <div class="glass sm"><div class="card-title">Portails client / transporteur</div><div class="card-body">Consultation des expéditions, documents, factures, incidents, appels d'offres et accès sécurisé.</div></div>
@@ -212,7 +464,7 @@ slides.push(`
       <div class="glass sm"><div class="card-title">Finance transport</div><div class="card-body">Devis, facturation client, factures transporteurs, rapprochement, notes de crédit, marges.</div></div>
       <div class="glass sm"><div class="card-title">EDI et API</div><div class="card-body">Import/export EDI, API client, webhooks, clés API et intégrations transporteurs.</div></div>
     </div>
-    <div class="glass hl" style="margin-top:22px;">
+    <div class="glass hl" style="margin-top:16px;">
       <div class="card-title">Nouveautés mises en avant dans cette démo</div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
         <span class="chip g">Licence par instance</span>
@@ -232,13 +484,13 @@ slides.push(`
   <div class="content">
     <div class="pill" style="margin-bottom:18px;">Qui utilise Fleetexia</div>
     <h2 class="section">Des rôles clairs, une <span class="gradient-text">seule source de vérité</span>.</h2>
-    <div class="grid g2" style="margin-top:32px; gap:22px;">
+    <div class="grid g2" style="margin-top:24px; gap:18px;">
       <div class="glass"><div style="display:flex; gap:14px;"><div class="avatar" style="background:rgba(37,99,235,0.2); color:var(--p300);">OP</div><div><div class="card-title">Exploitation / dispatch</div><div class="card-body">Planifie les tournées, assigne les transporteurs, suit les départs et traite les exceptions du quotidien.</div></div></div></div>
       <div class="glass"><div style="display:flex; gap:14px;"><div class="avatar" style="background:rgba(34,197,94,0.2); color:#86efac;">CS</div><div><div class="card-title">Service client</div><div class="card-body">Répond aux demandes "où est ma commande ?" avec un historique fiable, une ETA et les documents associés.</div></div></div></div>
       <div class="glass"><div style="display:flex; gap:14px;"><div class="avatar" style="background:rgba(234,179,8,0.2); color:#fde047;">FI</div><div><div class="card-title">Finance</div><div class="card-body">Contrôle les coûts, émet les factures, suit les paiements et sécurise la marge transport.</div></div></div></div>
       <div class="glass"><div style="display:flex; gap:14px;"><div class="avatar" style="background:rgba(139,92,246,0.2); color:var(--a400);">AD</div><div><div class="card-title">Administrateur</div><div class="card-body">Gère les utilisateurs, les rôles, les paramètres, les intégrations, la licence et la configuration de l'instance.</div></div></div></div>
     </div>
-    <div class="glass hl" style="margin-top:24px;">
+    <div class="glass hl" style="margin-top:18px;">
       <div class="card-title">Accès externes sécurisés</div>
       <div class="card-body" style="font-size:15px;">Les clients et transporteurs disposent de portails dédiés. Les liens de partage expédition permettent de donner une visibilité ciblée sans créer de compte complet.</div>
     </div>
@@ -404,13 +656,244 @@ slides.push(`
   </div>
 `);
 
-// 10. Tracking & quality
+// 10. A TMS never lives alone
+slides.push(`
+  <div class="glow-orb p" style="top:-150px;left:-150px;"></div>
+  <div class="glow-orb a" style="bottom:-200px;right:-150px;"></div>
+  <div class="content">
+    <div class="pill" style="margin-bottom:12px;">La surface d'intégration</div>
+    <h2 class="section">Un TMS ne vit jamais <span class="gradient-text">seul</span>.</h2>
+    <p class="subtitle" style="margin-top:6px; font-size:18px;">Fleetexia se trouve au milieu d'une conversation entre plusieurs systèmes. En amont il reçoit commandes, tarifs et données client. En aval il émet appels d'offres, factures, événements de suivi et documents.</p>
+    <div class="grid g4" style="margin-top:18px; gap:12px;">
+      <div class="glass hl" style="padding:16px; text-align:center;"><div class="eyebrow" style="margin-bottom:6px;">Amont</div><div class="card-title" style="justify-content:center; font-size:15px;">ERP / OMS</div><div class="card-body" style="font-size:12px;">Commandes et données de référence.</div></div>
+      <div class="glass hl" style="padding:16px; text-align:center;"><div class="eyebrow" style="margin-bottom:6px;">Pair</div><div class="card-title" style="justify-content:center; font-size:15px;">Autres TMS</div><div class="card-body" style="font-size:12px;">Appels d'offres et échanges EDI bidirectionnels.</div></div>
+      <div class="glass hl" style="padding:16px; text-align:center;"><div class="eyebrow" style="margin-bottom:6px;">Aval</div><div class="card-title" style="justify-content:center; font-size:15px;">Transporteurs</div><div class="card-body" style="font-size:12px;">TMS transporteur, chauffeurs, télématique, IoT.</div></div>
+      <div class="glass hl" style="padding:16px; text-align:center;"><div class="eyebrow" style="margin-bottom:6px;">Latéral</div><div class="card-title" style="justify-content:center; font-size:15px;">Finance / BI</div><div class="card-body" style="font-size:12px;">Comptabilité, rapprochement, entrepôt de données.</div></div>
+    </div>
+    <div style="margin-top:20px; text-align:center; font-size:15px; color:var(--s300);">
+      Les quatre langages qu'un TMS moderne doit parler :
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+        <span class="chip p">EDI X12</span>
+        <span class="chip a">REST &amp; webhooks</span>
+        <span class="chip g">Télémétrie IoT</span>
+        <span class="chip y">API transporteurs</span>
+      </div>
+    </div>
+  </div>
+`);
+
+// 11. EDI X12
+slides.push(`
+  <div class="glow-orb p" style="top:-100px;right:-150px;"></div>
+  <div class="content">
+    <div class="pill" style="margin-bottom:12px;">Langage d'intégration 01</div>
+    <h2 class="section">Le langage du fret : <span class="gradient-text">EDI X12</span>.</h2>
+    <p class="subtitle" style="margin-top:6px; font-size:18px;">L'Electronic Data Interchange est la langue commune de la logistique depuis cinquante ans. Il ressemble à du bruit, mais il fait tourner une grande partie du commerce mondial.</p>
+    <div class="grid g2" style="margin-top:16px; gap:20px; align-items:start;">
+      <div>
+        <div class="eyebrow" style="margin-bottom:8px;">Les dix transactions qui comptent</div>
+        <div class="grid g2" style="gap:8px;">
+          <div class="glass sm" style="padding:8px 10px; display:flex; align-items:center; gap:8px;"><span class="chip p" style="padding:2px 8px; font-size:10.5px;">850</span><span class="card-body" style="margin:0; font-size:11.5px;">Commande client</span></div>
+          <div class="glass sm" style="padding:8px 10px; display:flex; align-items:center; gap:8px;"><span class="chip p" style="padding:2px 8px; font-size:10.5px;">855</span><span class="card-body" style="margin:0; font-size:11.5px;">Accusé de commande</span></div>
+          <div class="glass sm" style="padding:8px 10px; display:flex; align-items:center; gap:8px;"><span class="chip a" style="padding:2px 8px; font-size:10.5px;">204</span><span class="card-body" style="margin:0; font-size:11.5px;">Appel de charge</span></div>
+          <div class="glass sm" style="padding:8px 10px; display:flex; align-items:center; gap:8px;"><span class="chip a" style="padding:2px 8px; font-size:10.5px;">990</span><span class="card-body" style="margin:0; font-size:11.5px;">Réponse à l'appel</span></div>
+          <div class="glass sm" style="padding:8px 10px; display:flex; align-items:center; gap:8px;"><span class="chip g" style="padding:2px 8px; font-size:10.5px;">214</span><span class="card-body" style="margin:0; font-size:11.5px;">Statut d'expédition</span></div>
+          <div class="glass sm" style="padding:8px 10px; display:flex; align-items:center; gap:8px;"><span class="chip g" style="padding:2px 8px; font-size:10.5px;">856</span><span class="card-body" style="margin:0; font-size:11.5px;">Avis d'expédition</span></div>
+          <div class="glass sm" style="padding:8px 10px; display:flex; align-items:center; gap:8px;"><span class="chip y" style="padding:2px 8px; font-size:10.5px;">210</span><span class="card-body" style="margin:0; font-size:11.5px;">Facture transporteur</span></div>
+          <div class="glass sm" style="padding:8px 10px; display:flex; align-items:center; gap:8px;"><span class="chip y" style="padding:2px 8px; font-size:10.5px;">810</span><span class="card-body" style="margin:0; font-size:11.5px;">Facture client</span></div>
+          <div class="glass sm" style="padding:8px 10px; display:flex; align-items:center; gap:8px;"><span class="chip y" style="padding:2px 8px; font-size:10.5px;">820</span><span class="card-body" style="margin:0; font-size:11.5px;">Avis de paiement</span></div>
+          <div class="glass sm" style="padding:8px 10px; display:flex; align-items:center; gap:8px;"><span class="chip p" style="padding:2px 8px; font-size:10.5px;">997</span><span class="card-body" style="margin:0; font-size:11.5px;">Accusé fonctionnel</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow" style="margin-bottom:8px;">Exemple d'un appel de charge EDI 204</div>
+        <div class="glass sm" style="padding:14px 16px; font-family:'JetBrains Mono',monospace; font-size:10.5px; line-height:1.7; color:var(--s300);">
+          <div style="color:var(--s500);">ISA*00*          *00*          *02*CHARGEUR      *02*FLEETEXIA</div>
+          <div style="color:var(--s500);">GS*SM*CHARGEUR*FLEETEXIA*20261226*1147*1*X*004010</div>
+          <div><span style="color:var(--p400);">ST</span>*<span style="color:#fde047;">204</span>*0001</div>
+          <div><span style="color:var(--p400);">B2</span>**CHARGEUR**<span style="color:#6ee7b7;">SHP2026</span>*<span style="color:#6ee7b7;">0847</span>*<span style="color:#6ee7b7;">PP</span></div>
+          <div><span style="color:var(--p400);">L11</span>*<span style="color:#6ee7b7;">REF-2026-0847</span>*CR</div>
+          <div><span style="color:var(--p400);">N1</span>*SH*<span style="color:#6ee7b7;">Atlas Distribution</span>*93*ATLAS</div>
+          <div><span style="color:var(--p400);">N4</span>*<span style="color:#6ee7b7;">Kénitra</span>*MA</div>
+          <div><span style="color:var(--p400);">S5</span>*1*LD*<span style="color:#fde047;">2400</span>*LB</div>
+          <div><span style="color:var(--p400);">N4</span>*<span style="color:#6ee7b7;">Tanger Med</span>*MA</div>
+          <div><span style="color:var(--p400);">SE</span>*10*0001</div>
+          <div style="color:var(--s500);">GE*1*1 / IEA*1*000000001</div>
+        </div>
+        <div class="card-body" style="font-size:11.5px; margin-top:8px; line-height:1.5;">Fleetexia fournit un point d'entrée universel, la détection automatique du type, l'accusé 997, la livraison SFTP ou HTTP et un modèle de partenaire unifié pour les dix types.</div>
+      </div>
+    </div>
+  </div>
+`);
+
+// 12. REST APIs & webhooks
+slides.push(`
+  <div class="glow-orb a" style="bottom:-150px;left:-150px;"></div>
+  <div class="content">
+    <div class="pill accent" style="margin-bottom:12px;">Langage d'intégration 02</div>
+    <h2 class="section">API REST &amp; <span class="gradient-text">webhooks</span>.</h2>
+    <p class="subtitle" style="margin-top:6px; font-size:18px;">La réponse moderne à l'EDI. Du JSON sur HTTPS, des webhooks signés pour les événements, des clés API pour l'authentification. Plus rapide à intégrer et plus simple à diagnostiquer.</p>
+    <div class="grid g2" style="margin-top:16px; gap:18px; align-items:start;">
+      <div class="glass sm" style="padding:14px 16px; font-family:'JetBrains Mono',monospace; font-size:11px; line-height:1.65; color:var(--s300);">
+        <div style="display:flex; gap:6px; margin-bottom:8px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--yellow);"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--green);"></span><span style="color:var(--s500); font-size:10px; margin-left:4px;">POST /api/v1/customer-api/orders</span></div>
+        <div style="color:var(--s500);">// Le client crée une commande par API</div>
+        <div>{</div>
+        <div style="padding-left:14px;"><span style="color:var(--p300);">"reference"</span>: <span style="color:#6ee7b7;">"PO-8847"</span>,</div>
+        <div style="padding-left:14px;"><span style="color:var(--p300);">"origin"</span>: { <span style="color:var(--p300);">"city"</span>: <span style="color:#6ee7b7;">"Kénitra"</span> },</div>
+        <div style="padding-left:14px;"><span style="color:var(--p300);">"destination"</span>: { <span style="color:var(--p300);">"city"</span>: <span style="color:#6ee7b7;">"Marseille"</span> },</div>
+        <div style="padding-left:14px;"><span style="color:var(--p300);">"lineItems"</span>: [{ <span style="color:var(--p300);">"qty"</span>: <span style="color:#fde047;">12</span>, <span style="color:var(--p300);">"unit"</span>: <span style="color:#6ee7b7;">"palettes"</span> }],</div>
+        <div style="padding-left:14px;"><span style="color:var(--p300);">"requestedPickup"</span>: <span style="color:#6ee7b7;">"2026-12-28T08:00Z"</span></div>
+        <div>}</div>
+      </div>
+      <div class="glass sm" style="padding:14px 16px; font-family:'JetBrains Mono',monospace; font-size:11px; line-height:1.65; color:var(--s300);">
+        <div style="display:flex; gap:6px; margin-bottom:8px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--yellow);"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--green);"></span><span style="color:var(--s500); font-size:10px; margin-left:4px;">Webhook / shipment.delivered</span></div>
+        <div style="color:var(--s500);">// Fleetexia signe et pousse les événements</div>
+        <div style="color:var(--s500);">// Header: X-Signature: sha256=...</div>
+        <div>{</div>
+        <div style="padding-left:14px;"><span style="color:var(--p300);">"event"</span>: <span style="color:#6ee7b7;">"shipment.delivered"</span>,</div>
+        <div style="padding-left:14px;"><span style="color:var(--p300);">"shipmentId"</span>: <span style="color:#6ee7b7;">"MA-2026-1007"</span>,</div>
+        <div style="padding-left:14px;"><span style="color:var(--p300);">"payload"</span>: {</div>
+        <div style="padding-left:28px;"><span style="color:var(--p300);">"pod"</span>: <span style="color:#6ee7b7;">"signée"</span>,</div>
+        <div style="padding-left:28px;"><span style="color:var(--p300);">"etat"</span>: <span style="color:#6ee7b7;">"respectée"</span>,</div>
+        <div style="padding-left:28px;"><span style="color:var(--p300);">"onTime"</span>: <span style="color:#fde047;">true</span></div>
+        <div style="padding-left:14px;">}</div>
+        <div>}</div>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-top:14px; gap:12px;">
+      <div class="glass sm" style="padding:14px;"><div class="card-title" style="font-size:14px;">Payloads signés</div><div class="card-body" style="font-size:12px;">HMAC-SHA256 sur chaque webhook, protection contre les rejeux et clés d'idempotence.</div></div>
+      <div class="glass sm" style="padding:14px;"><div class="card-title" style="font-size:14px;">Pagination par curseur</div><div class="card-body" style="font-size:12px;">Journal d'événements interrogeable, filtres génériques et curseurs stables.</div></div>
+      <div class="glass sm" style="padding:14px;"><div class="card-title" style="font-size:14px;">Documentation OpenAPI</div><div class="card-body" style="font-size:12px;">Chaque endpoint dispose d'un schéma et d'une documentation interactive sur /docs.</div></div>
+    </div>
+  </div>
+`);
+
+// 13. IoT telemetry
+slides.push(`
+  <div class="glow-orb p" style="top:10%;right:-200px;"></div>
+  <div class="content">
+    <div class="pill" style="margin-bottom:12px;">Langage d'intégration 03</div>
+    <h2 class="section">IoT &amp; <span class="gradient-text">télémétrie temps réel</span>.</h2>
+    <p class="subtitle" style="margin-top:6px; font-size:18px;">Traceurs GPS, enregistreurs de température, capteurs de porte, détecteurs de chocs, balises BLE. Chaque remorque a désormais une adresse, et chaque mesure est un événement.</p>
+    <div class="grid g2" style="margin-top:16px; gap:20px; align-items:start;">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="glass sm" style="padding:10px 14px; display:flex; gap:12px; align-items:flex-start;">
+          <div class="card-icon" style="margin:0; width:34px; height:34px; flex-shrink:0;">${iconPin()}</div>
+          <div><div class="card-title" style="font-size:13.5px; margin-bottom:2px;">Arrivées et geofences</div><div class="card-body" style="font-size:11.5px;">Entrée et sortie de zone à l'origine, aux arrêts et à destination. Avancement automatique du statut, avec WiFi et BLE en secours.</div></div>
+        </div>
+        <div class="glass sm" style="padding:10px 14px; display:flex; gap:12px; align-items:flex-start;">
+          <div class="card-icon g" style="margin:0; width:34px; height:34px; flex-shrink:0;">${iconShield()}</div>
+          <div><div class="card-title" style="font-size:13.5px; margin-bottom:2px;">Excursions chaîne du froid</div><div class="card-body" style="font-size:11.5px;">Température hors plage pendant N minutes : mise en quarantaine, piste d'audit hachée et rapport de conformité.</div></div>
+        </div>
+        <div class="glass sm" style="padding:10px 14px; display:flex; gap:12px; align-items:flex-start;">
+          <div class="card-icon a" style="margin:0; width:34px; height:34px; flex-shrink:0;">${iconChart()}</div>
+          <div><div class="card-title" style="font-size:13.5px; margin-bottom:2px;">ETA sensibles au trafic</div><div class="card-body" style="font-size:11.5px;">GPS et routage temps réel pour une heure de livraison prédite, avec interrogation adaptative pour maîtriser les coûts.</div></div>
+        </div>
+        <div class="glass sm" style="padding:10px 14px; display:flex; gap:12px; align-items:flex-start;">
+          <div class="card-icon y" style="margin:0; width:34px; height:34px; flex-shrink:0;">${iconBolt()}</div>
+          <div><div class="card-title" style="font-size:13.5px; margin-bottom:2px;">Détection d'écart d'itinéraire</div><div class="card-body" style="font-size:11.5px;">Distance du point à la trace planifiée. Hors corridor : alerte. Deux fois le corridor : exception.</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="glass sm" style="padding:14px 16px; font-family:'JetBrains Mono',monospace; font-size:11px; line-height:1.65; color:var(--s300);">
+          <div style="display:flex; gap:6px; margin-bottom:8px;"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--yellow);"></span><span style="width:8px;height:8px;border-radius:50%;background:var(--green);"></span><span style="color:var(--s500); font-size:10px; margin-left:4px;">POST /api/v1/webhooks/telemetry</span></div>
+          <div>{</div>
+          <div style="padding-left:14px;"><span style="color:var(--p300);">"deviceId"</span>: <span style="color:#6ee7b7;">"TRK-2041"</span>,</div>
+          <div style="padding-left:14px;"><span style="color:var(--p300);">"timestamp"</span>: <span style="color:#6ee7b7;">"2026-12-26T11:02:14Z"</span>,</div>
+          <div style="padding-left:14px;"><span style="color:var(--p300);">"location"</span>: { <span style="color:var(--p300);">"lat"</span>: <span style="color:#fde047;">34.0209</span>, <span style="color:var(--p300);">"lng"</span>: <span style="color:#fde047;">-6.8416</span>, <span style="color:var(--p300);">"speedKph"</span>: <span style="color:#fde047;">82.4</span> },</div>
+          <div style="padding-left:14px;"><span style="color:var(--p300);">"sensors"</span>: {</div>
+          <div style="padding-left:28px;"><span style="color:var(--p300);">"tempC"</span>: <span style="color:#fde047;">2.4</span>, <span style="color:var(--p300);">"humidity"</span>: <span style="color:#fde047;">58</span>,</div>
+          <div style="padding-left:28px;"><span style="color:var(--p300);">"door"</span>: <span style="color:#6ee7b7;">"closed"</span>, <span style="color:var(--p300);">"shockG"</span>: <span style="color:#fde047;">0.4</span></div>
+          <div style="padding-left:14px;">}</div>
+          <div>}</div>
+        </div>
+        <div class="glass hl" style="margin-top:12px; padding:14px 16px;">
+          <div class="card-title" style="font-size:14px; margin-bottom:4px;">Intégration matériel</div>
+          <div class="card-body" style="font-size:12px;">Compatible avec les traceurs GPS, capteurs de température, porte et BLE du marché. Les critères d'arrivée WiFi et BLE alimentent le statut de chaque arrêt.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+`);
+
+// 14. Carrier APIs
+slides.push(`
+  <div class="glow-orb a" style="top:-150px;right:-150px;"></div>
+  <div class="content">
+    <div class="pill accent" style="margin-bottom:12px;">Langage d'intégration 04</div>
+    <h2 class="section">API de suivi <span class="gradient-text">transporteurs</span>.</h2>
+    <p class="subtitle" style="margin-top:6px; font-size:18px;">Pour le colis et la messagerie, le transporteur est souvent la seule source de vérité du statut en transit. Fleetexia se connecte à ses API et normalise des codes très différents en un flux d'événements unique.</p>
+    <div class="grid g4" style="margin-top:16px; gap:12px;">
+      <div class="glass" style="padding:16px;"><div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;"><div style="width:36px; height:36px; border-radius:10px; background:rgba(234,179,8,0.18); color:#fde047; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px;">DHL</div><div class="card-title" style="margin:0; font-size:15px;">DHL</div></div><div class="card-body" style="font-size:12px;"><strong style="color:var(--s200);">Auth :</strong> clé API<br/><strong style="color:var(--s200);">Suivi :</strong> unitaire<br/><strong style="color:var(--s200);">Webhooks :</strong> oui<br/><strong style="color:var(--s200);">Statuts :</strong> normalisés</div></div>
+      <div class="glass" style="padding:16px;"><div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;"><div style="width:36px; height:36px; border-radius:10px; background:rgba(139,92,246,0.18); color:var(--a400); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px;">FDX</div><div class="card-title" style="margin:0; font-size:15px;">FedEx</div></div><div class="card-body" style="font-size:12px;"><strong style="color:var(--s200);">Auth :</strong> OAuth 2.0<br/><strong style="color:var(--s200);">Suivi :</strong> par lots<br/><strong style="color:var(--s200);">Webhooks :</strong> oui<br/><strong style="color:var(--s200);">Statuts :</strong> normalisés</div></div>
+      <div class="glass" style="padding:16px;"><div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;"><div style="width:36px; height:36px; border-radius:10px; background:rgba(239,68,68,0.18); color:#fca5a5; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px;">UPS</div><div class="card-title" style="margin:0; font-size:15px;">UPS</div></div><div class="card-body" style="font-size:12px;"><strong style="color:var(--s200);">Auth :</strong> OAuth 2.0<br/><strong style="color:var(--s200);">Suivi :</strong> unitaire<br/><strong style="color:var(--s200);">Webhooks :</strong> Track Alert<br/><strong style="color:var(--s200);">Statuts :</strong> normalisés</div></div>
+      <div class="glass" style="padding:16px;"><div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;"><div style="width:36px; height:36px; border-radius:10px; background:rgba(6,182,212,0.18); color:var(--cyan); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px;">MA</div><div class="card-title" style="margin:0; font-size:15px;">Régionaux</div></div><div class="card-body" style="font-size:12px;"><strong style="color:var(--s200);">Auth :</strong> API ou EDI<br/><strong style="color:var(--s200);">Suivi :</strong> statuts 214<br/><strong style="color:var(--s200);">Webhooks :</strong> oui<br/><strong style="color:var(--s200);">Statuts :</strong> normalisés</div></div>
+    </div>
+    <div class="glass hl" style="margin-top:16px; padding:18px;"><div class="eyebrow" style="margin-bottom:8px;">Normalisation et passerelle de statuts</div>
+      <div class="flow">
+        <div class="flow-step"><div class="step-num">BRUT</div><div class="step-title" style="font-size:12px;">"DL" / "Delivered" / "Zugestellt"</div><div class="step-desc">Chaque transporteur a ses chaînes, ses codes et sa langue.</div></div>
+        <div class="flow-step"><div class="step-num">NORMALISER</div><div class="step-title" style="font-size:13px;">livré</div><div class="step-desc">Statut canonique, indépendant du transporteur.</div></div>
+        <div class="flow-step"><div class="step-num">PASSERELLE</div><div class="step-title" style="font-size:13px;">shipment.delivered</div><div class="step-desc">Événement métier : facturation, notification, contrôle SLA, clôture.</div></div>
+        <div class="flow-step"><div class="step-num">RÉGLER</div><div class="step-title" style="font-size:13px;">Facture + POD</div><div class="step-desc">Le client reçoit sa facture et le transporteur ouvre son contrôle.</div></div>
+      </div>
+    </div>
+  </div>
+`);
+
+// 15. Ecosystem
+slides.push(`
+  <div class="glow-orb p" style="top:-200px;left:-150px;"></div>
+  <div class="glow-orb a" style="bottom:-200px;right:-150px;"></div>
+  <div class="content">
+    <div class="pill" style="margin-bottom:10px;">Vue d'ensemble</div>
+    <h2 class="section" style="margin:12px 0 8px; font-size:44px;">L'<span class="gradient-text">écosystème</span>.</h2>
+    <p class="subtitle" style="margin-top:4px; font-size:17px;">Un TMS se trouve au centre du fret. Chaque flèche est un langage que le système doit parler.</p>
+    <div style="flex:1; display:flex; align-items:center; justify-content:center; margin-top:8px;">
+      <div style="position:relative; width:100%; max-width:1050px; height:330px;">
+        <div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:5;">
+          <div class="glass hl" style="padding:16px 26px; border-radius:20px; border-width:2px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="logo-badge" style="width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg, var(--p600), var(--a600)); display:flex; align-items:center; justify-content:center;">
+                <svg style="width:18px; height:18px; color:#fff;" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg>
+              </div>
+              <div><div class="eyebrow">Fleetexia</div><div style="font-size:18px; font-weight:800; letter-spacing:-0.02em;">Transport OS</div></div>
+            </div>
+          </div>
+        </div>
+        <svg style="position:absolute; inset:0; width:100%; height:100%; z-index:1;" viewBox="0 0 1050 330" preserveAspectRatio="none">
+          <defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6" stop-opacity="0.6"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0.2"/></linearGradient></defs>
+          <g stroke="url(#lg1)" stroke-width="1.5" fill="none" stroke-dasharray="4 4">
+            <path d="M125 50 L525 165"/><path d="M375 42 L525 165"/><path d="M675 42 L525 165"/><path d="M925 50 L525 165"/>
+            <path d="M125 285 L525 165"/><path d="M375 290 L525 165"/><path d="M675 290 L525 165"/><path d="M925 285 L525 165"/>
+          </g>
+        </svg>
+        <div style="position:absolute; left:4%; top:6%;"><div class="node p" style="min-width:118px; padding:10px 14px; font-size:11.5px;">ERP / OMS<br/><span style="font-size:9.5px; opacity:0.7;">SAP &middot; NetSuite</span></div></div>
+        <div style="position:absolute; left:30%; top:3%;"><div class="node p" style="min-width:118px; padding:10px 14px; font-size:11.5px;">TMS client<br/><span style="font-size:9.5px; opacity:0.7;">EDI 850/856</span></div></div>
+        <div style="position:absolute; right:30%; top:3%;"><div class="node a" style="min-width:118px; padding:10px 14px; font-size:11.5px;">TMS transporteur<br/><span style="font-size:9.5px; opacity:0.7;">EDI 204/990/214</span></div></div>
+        <div style="position:absolute; right:4%; top:6%;"><div class="node a" style="min-width:118px; padding:10px 14px; font-size:11.5px;">Courtiers &amp; 3PL<br/><span style="font-size:9.5px; opacity:0.7;">Appels d'offres</span></div></div>
+        <div style="position:absolute; left:4%; bottom:6%;"><div class="node g" style="min-width:118px; padding:10px 14px; font-size:11.5px;">IoT &amp; GPS<br/><span style="font-size:9.5px; opacity:0.7;">Capteurs &middot; geofences</span></div></div>
+        <div style="position:absolute; left:30%; bottom:3%;"><div class="node a" style="min-width:118px; padding:10px 14px; font-size:11.5px;">API transporteurs<br/><span style="font-size:9.5px; opacity:0.7;">DHL &middot; FedEx &middot; UPS</span></div></div>
+        <div style="position:absolute; right:30%; bottom:3%;"><div class="node p" style="min-width:118px; padding:10px 14px; font-size:11.5px;">WMS / Entrepôt<br/><span style="font-size:9.5px; opacity:0.7;">Préparer &middot; charger</span></div></div>
+        <div style="position:absolute; right:4%; bottom:6%;"><div class="node g" style="min-width:118px; padding:10px 14px; font-size:11.5px;">Finance &amp; BI<br/><span style="font-size:9.5px; opacity:0.7;">EDI 810/820</span></div></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:center; gap:12px; margin-top:4px; flex-wrap:wrap;">
+      <span class="chip p">EDI X12 &middot; 10 types</span>
+      <span class="chip a">REST + webhooks signés</span>
+      <span class="chip g">Télémétrie IoT</span>
+      <span class="chip y">API transporteurs</span>
+      <span class="chip p">SFTP &middot; HTTP &middot; CSV</span>
+    </div>
+  </div>
+`);
+
+// 16. Tracking & quality
 slides.push(`
   <div class="glow-orb a" style="top:10%;right:-140px;"></div>
   <div class="content">
     <div class="pill accent" style="margin-bottom:18px;">Suivi et qualité</div>
     <h2 class="section">Voir les problèmes <span class="gradient-text">avant le client</span>.</h2>
-    <div class="grid g2" style="margin-top:30px; gap:24px;">
+    <div class="grid g2" style="margin-top:24px; gap:24px;">
       <div class="glass">
         <div class="card-icon">${iconPin()}</div>
         <div class="card-title">Suivi opérationnel</div>
@@ -432,7 +915,7 @@ slides.push(`
         </ul>
       </div>
     </div>
-    <div class="glass hl" style="margin-top:22px;">
+    <div class="glass hl" style="margin-top:18px;">
       <div class="card-title">Bénéfice</div>
       <div class="card-body" style="font-size:15px;">Moins d'appels "où est mon camion ?", moins de litiges non documentés, et une équipe exploitation qui traite les exceptions au lieu de chercher l'information.</div>
     </div>

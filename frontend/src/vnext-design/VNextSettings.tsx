@@ -106,7 +106,7 @@ function Banner({
       <span>{message}</span>
       {onClose && (
         <button onClick={onClose} className="text-xs underline opacity-70 hover:opacity-100">
-          Dismiss
+          Fermer
         </button>
       )}
     </div>
@@ -164,10 +164,10 @@ function GeneralTab() {
           defaultGeofenceRadiusMeters: defaultGeofenceRadius,
         }),
       });
-      if (res.ok) setSaveMessage({ text: 'Settings saved', variant: 'success' });
-      else setSaveMessage({ text: 'Failed to save settings', variant: 'error' });
+      if (res.ok) setSaveMessage({ text: 'Paramètres enregistrés', variant: 'success' });
+      else setSaveMessage({ text: "Échec de l'enregistrement", variant: 'error' });
     } catch {
-      setSaveMessage({ text: 'Failed to save settings', variant: 'error' });
+      setSaveMessage({ text: "Échec de l'enregistrement", variant: 'error' });
     } finally {
       setSaving(false);
     }
@@ -191,7 +191,7 @@ function GeneralTab() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Building2 className="h-4 w-4 text-primary" />
-            Organization
+            Organisation
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
@@ -527,10 +527,10 @@ function BrokerageTab() {
           minMarginPercent: minMarginPercent ? parseFloat(minMarginPercent) : null,
         }),
       });
-      if (res.ok) setSaveMessage({ text: 'Brokerage settings saved', variant: 'success' });
-      else setSaveMessage({ text: 'Failed to save settings', variant: 'error' });
+      if (res.ok) setSaveMessage({ text: 'Paramètres de courtage enregistrés', variant: 'success' });
+      else setSaveMessage({ text: "Échec de l'enregistrement", variant: 'error' });
     } catch {
-      setSaveMessage({ text: 'Failed to save settings', variant: 'error' });
+      setSaveMessage({ text: "Échec de l'enregistrement", variant: 'error' });
     } finally {
       setSaving(false);
     }
@@ -560,9 +560,9 @@ function BrokerageTab() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="shipper">Shipper</SelectItem>
-                <SelectItem value="broker">Broker</SelectItem>
-                <SelectItem value="carrier">Carrier</SelectItem>
+                <SelectItem value="shipper">Expéditeur</SelectItem>
+                <SelectItem value="broker">Courtier</SelectItem>
+                <SelectItem value="carrier">Transporteur</SelectItem>
                 <SelectItem value="3pl">3PL</SelectItem>
               </SelectContent>
             </Select>
@@ -627,7 +627,7 @@ function BrokerageTab() {
                     max="100"
                     value={minMarginPercent}
                     onChange={e => setMinMarginPercent(e.target.value)}
-                    placeholder="e.g. 10"
+                    placeholder="ex. 10"
                   />
                 </div>
               )}

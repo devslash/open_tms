@@ -9,7 +9,17 @@ model Customer {
   // nullable to NOT NULL after backfill verification.
   orgId            String
   name             String
+  // Free-form client code (e.g. CTM-M-26122026, ORANGE-EU-26122026) and
+  // optional commercial zone (Maroc / Europe) used for search and display.
+  referenceCode    String?
+  zone             String?
   contactEmail     String?
+  // Commercial profile captured on the customer form.
+  industry         String?
+  contactName      String?
+  phone            String?
+  defaultMode      String?           @default("FTL")
+  notes            String?
   archived         Boolean           @default(false)
   archivedAt       DateTime?
   createdAt        DateTime          @default(now())
@@ -64,6 +74,7 @@ model Customer {
   customerUsers CustomerUser[]
 
   @@index([orgId])
+  @@index([orgId, referenceCode])
 }
 
 model CustomerUser {

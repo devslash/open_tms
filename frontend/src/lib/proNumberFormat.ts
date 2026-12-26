@@ -9,17 +9,17 @@ export interface ProFormatCarrier {
 // Describes the carrier's known PRO number shape for helper text under the field.
 export function describeProFormat(carrier: ProFormatCarrier): string | null {
   const parts: string[] = [];
-  if (carrier.proNumberPrefix) parts.push(`start with "${carrier.proNumberPrefix}"`);
+  if (carrier.proNumberPrefix) parts.push(`commencent par « ${carrier.proNumberPrefix} »`);
   if (carrier.proNumberMinLength && carrier.proNumberMaxLength) {
-    parts.push(`run ${carrier.proNumberMinLength}-${carrier.proNumberMaxLength} characters`);
+    parts.push(`comptent ${carrier.proNumberMinLength} à ${carrier.proNumberMaxLength} caractères`);
   } else if (carrier.proNumberMaxLength) {
-    parts.push(`run up to ${carrier.proNumberMaxLength} characters`);
+    parts.push(`comptent au plus ${carrier.proNumberMaxLength} caractères`);
   } else if (carrier.proNumberMinLength) {
-    parts.push(`run at least ${carrier.proNumberMinLength} characters`);
+    parts.push(`comptent au moins ${carrier.proNumberMinLength} caractères`);
   }
-  if (carrier.proNumberNumericOnly) parts.push('contain digits only');
+  if (carrier.proNumberNumericOnly) parts.push('ne contiennent que des chiffres');
   if (parts.length === 0) return null;
-  return `${carrier.name} PRO numbers ${parts.join(' and ')}.`;
+  return `${carrier.name} : les numéros PRO ${parts.join(' et ')}.`;
 }
 
 // Non-blocking check — a stale/wrong hint must never prevent a real PRO number
@@ -27,13 +27,13 @@ export function describeProFormat(carrier: ProFormatCarrier): string | null {
 export function checkProFormat(proNumber: string, carrier: ProFormatCarrier): string | null {
   if (!proNumber) return null;
   if (carrier.proNumberMaxLength && proNumber.length > carrier.proNumberMaxLength) {
-    return `Longer than ${carrier.name}'s usual ${carrier.proNumberMaxLength} characters — double-check it.`;
+    return `Plus long que les ${carrier.proNumberMaxLength} caractères habituels de ${carrier.name} : vérifiez.`;
   }
   if (carrier.proNumberMinLength && proNumber.length < carrier.proNumberMinLength) {
-    return `Shorter than ${carrier.name}'s usual ${carrier.proNumberMinLength} characters — double-check it.`;
+    return `Plus court que les ${carrier.proNumberMinLength} caractères habituels de ${carrier.name} : vérifiez.`;
   }
   if (carrier.proNumberNumericOnly && !/^\d+$/.test(proNumber)) {
-    return `${carrier.name} PRO numbers are usually digits only — double-check it.`;
+    return `${carrier.name} : les numéros PRO ne contiennent généralement que des chiffres : vérifiez.`;
   }
   return null;
 }

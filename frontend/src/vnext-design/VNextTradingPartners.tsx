@@ -339,7 +339,7 @@ export default function VNextTradingPartners() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">Loading...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">Chargement..</TableCell></TableRow>
             ) : filtered.length === 0 ? (
               <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">No trading partners found</TableCell></TableRow>
             ) : filtered.map(p => (

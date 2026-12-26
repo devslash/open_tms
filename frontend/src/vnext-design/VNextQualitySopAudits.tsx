@@ -441,7 +441,7 @@ export default function VNextQualitySopAudits() {
                           ) : (
                             <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
                               <Upload className="h-4 w-4" />
-                              {uploadingItem === item.id ? 'Uploading...' : (item.evidenceRequired ? 'Upload evidence (required)' : 'Upload evidence')}
+                              {uploadingItem === item.id ? 'UpChargement..' : (item.evidenceRequired ? 'Upload evidence (required)' : 'Upload evidence')}
                               <input
                                 type="file"
                                 className="hidden"
@@ -520,7 +520,7 @@ export default function VNextQualitySopAudits() {
       ) : (
         <Card>
           {loading ? (
-            <div className="py-12 text-center text-muted-foreground">Loading...</div>
+            <div className="py-12 text-center text-muted-foreground">Chargement..</div>
           ) : audits.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
               <ClipboardCheck className="h-10 w-10 opacity-40" />

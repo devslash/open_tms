@@ -14,18 +14,18 @@ describe('describeProFormat', () => {
         proNumberMaxLength: 10,
         proNumberNumericOnly: true,
       }),
-    ).toBe('Old Dominion Freight Line PRO numbers start with "OD-" and run 7-10 characters and contain digits only.');
+    ).toBe('Old Dominion Freight Line : les numéros PRO commencent par « OD- » et comptent 7 à 10 caractères et ne contiennent que des chiffres.');
   });
 
   it('falls back to "up to" when only a max length is set', () => {
     expect(describeProFormat({ name: 'Acme Freight', proNumberMaxLength: 9 })).toBe(
-      'Acme Freight PRO numbers run up to 9 characters.',
+      'Acme Freight : les numéros PRO comptent au plus 9 caractères.',
     );
   });
 
   it('falls back to "at least" when only a min length is set', () => {
     expect(describeProFormat({ name: 'Acme Freight', proNumberMinLength: 7 })).toBe(
-      'Acme Freight PRO numbers run at least 7 characters.',
+      'Acme Freight : les numéros PRO comptent au moins 7 caractères.',
     );
   });
 });
@@ -42,15 +42,15 @@ describe('checkProFormat', () => {
   });
 
   it('warns when too long', () => {
-    expect(checkProFormat('12345678901', carrier)).toMatch(/usual 10 characters/);
+    expect(checkProFormat('12345678901', carrier)).toMatch(/10 caractères habituels/);
   });
 
   it('warns when too short', () => {
-    expect(checkProFormat('123', carrier)).toMatch(/usual 7 characters/);
+    expect(checkProFormat('123', carrier)).toMatch(/7 caractères habituels/);
   });
 
   it('warns on non-digits for a numeric-only carrier', () => {
-    expect(checkProFormat('ABC1234', carrier)).toMatch(/digits only/);
+    expect(checkProFormat('ABC1234', carrier)).toMatch(/que des chiffres/);
   });
 
   it('never blocks — a wrong/stale hint still returns a warning string, not a thrown error', () => {

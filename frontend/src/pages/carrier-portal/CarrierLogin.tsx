@@ -6,6 +6,7 @@ import { BRAND } from '@open-tms/shared';
 import { API_URL } from '../../api';
 import { saveCarrierSession } from './carrierSession';
 import { Logo } from '@/components/brand/Logo';
+import { SolutionPresentationLink } from '@/components/SolutionPresentationLink';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -107,7 +108,11 @@ export default function CarrierLogin() {
             </Button>
           </form>
 
-          <div className="mt-6 border-t border-border pt-4 text-center text-xs text-muted-foreground">
+          <div className="mt-4 text-center">
+            <SolutionPresentationLink />
+          </div>
+
+          <div className="mt-4 border-t border-border pt-4 text-center text-xs text-muted-foreground">
             Mauvais portail ?{' '}
             <Link to="/customer-portal/login" className="font-medium text-primary hover:underline">
               Connexion client

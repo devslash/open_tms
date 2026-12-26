@@ -129,7 +129,7 @@ async function get<T>(path: string, params?: Record<string, unknown>): Promise<T
   const url = `${API_URL}/api/v1/triage${path}${qs.toString() ? `?${qs}` : ''}`;
   const res = await fetch(url);
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new TriageApiError(json?.error || `Request failed (${res.status})`);
+  if (!res.ok) throw new TriageApiError(json?.error || `Requête échouée (${res.status})`);
   return json.data as T;
 }
 
@@ -140,7 +140,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
     body: JSON.stringify(body),
   });
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new TriageApiError(json?.error || `Request failed (${res.status})`);
+  if (!res.ok) throw new TriageApiError(json?.error || `Requête échouée (${res.status})`);
   return json.data as T;
 }
 
@@ -173,7 +173,7 @@ export const triageApi = {
     }
     const res = await fetch(`${API_URL}/api/v1/triage/issues?${qs}`);
     const json = await res.json().catch(() => null);
-    if (!res.ok) throw new TriageApiError(json?.error || `Request failed (${res.status})`);
+    if (!res.ok) throw new TriageApiError(json?.error || `Requête échouée (${res.status})`);
     return {
       items: json.data as TriageIssue[],
       total: json.meta?.total ?? 0,
@@ -226,7 +226,7 @@ export const boardsApi = {
   async list(): Promise<SavedBoard[]> {
     const res = await fetch(`${API_URL}/api/v1/kanban-views`);
     const json = await res.json().catch(() => null);
-    if (!res.ok) throw new TriageApiError(json?.error || 'Could not load boards');
+    if (!res.ok) throw new TriageApiError(json?.error || 'Impossible de charger les tableaux');
     return (json.data ?? []) as SavedBoard[];
   },
   async create(board: Partial<SavedBoard>): Promise<SavedBoard> {
@@ -236,7 +236,7 @@ export const boardsApi = {
       body: JSON.stringify(board),
     });
     const json = await res.json().catch(() => null);
-    if (!res.ok) throw new TriageApiError(json?.error || 'Could not save board');
+    if (!res.ok) throw new TriageApiError(json?.error || 'Impossible d’enregistrer le tableau');
     return json.data as SavedBoard;
   },
   async update(id: string, board: Partial<SavedBoard>): Promise<SavedBoard> {
@@ -246,12 +246,12 @@ export const boardsApi = {
       body: JSON.stringify(board),
     });
     const json = await res.json().catch(() => null);
-    if (!res.ok) throw new TriageApiError(json?.error || 'Could not save board');
+    if (!res.ok) throw new TriageApiError(json?.error || 'Impossible d’enregistrer le tableau');
     return json.data as SavedBoard;
   },
   async remove(id: string): Promise<void> {
     const res = await fetch(`${API_URL}/api/v1/kanban-views/${id}`, { method: 'DELETE' });
-    if (!res.ok) throw new TriageApiError('Could not delete board');
+    if (!res.ok) throw new TriageApiError('Impossible de supprimer le tableau');
   },
 };
 
@@ -260,20 +260,20 @@ export const boardsApi = {
 export function fmtDuration(mins?: number | null): string {
   if (mins == null || Number.isNaN(mins)) return '-';
   const abs = Math.abs(mins);
-  if (abs < 60) return `${Math.round(mins)}m`;
+  if (abs < 60) return `${Math.round(mins)} min`;
   const h = Math.floor(abs / 60);
   const m = Math.round(abs % 60);
   const sign = mins < 0 ? '-' : '';
-  if (h < 24) return `${sign}${h}h${m ? ` ${m}m` : ''}`;
+  if (h < 24) return `${sign}${h} h${m ? ` ${m} min` : ''}`;
   const d = Math.floor(h / 24);
-  return `${sign}${d}d${h % 24 ? ` ${h % 24}h` : ''}`;
+  return `${sign}${d} j${h % 24 ? ` ${h % 24} h` : ''}`;
 }
 
 export function timeAgo(iso?: string | null): string {
   if (!iso) return '-';
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
-  if (mins < 1) return 'just now';
-  return `${fmtDuration(mins)} ago`;
+  if (mins < 1) return 'à l’instant';
+  return `il y a ${fmtDuration(mins)}`;
 }
 
 /**
@@ -294,10 +294,10 @@ export const PRIORITY_VARIANT: Record<string, string> = {
 };
 
 export const STATUS_LABEL: Record<string, string> = {
-  open: 'Open',
-  in_progress: 'In progress',
-  resolved: 'Resolved',
-  closed: 'Closed',
+  open: 'Ouvert',
+  in_progress: 'En cours',
+  resolved: 'Résolu',
+  closed: 'Clôturé',
 };
 
 export const BOARD_COLUMNS = ['open', 'in_progress', 'resolved', 'closed'] as const;
@@ -331,7 +331,7 @@ export async function createIssue(input: CreateIssueInput): Promise<{ id: string
   });
   const json = await res.json().catch(() => null);
   if (!res.ok || json?.error) {
-    throw new TriageApiError(json?.error || `Request failed (${res.status})`);
+    throw new TriageApiError(json?.error || `Requête échouée (${res.status})`);
   }
   return json.data as { id: string; title: string };
 }

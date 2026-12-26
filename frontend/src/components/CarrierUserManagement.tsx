@@ -183,7 +183,7 @@ export default function CarrierUserManagement({ carrierId, carrierName }: Props)
       {loading ? (
         <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
           <Loader2 className="h-6 w-6 animate-spin" />
-          <span className="text-sm">Loading...</span>
+          <span className="text-sm">Chargement..</span>
         </div>
       ) : users.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">

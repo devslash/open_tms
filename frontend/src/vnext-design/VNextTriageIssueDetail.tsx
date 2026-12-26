@@ -20,6 +20,12 @@ import {
   triageApi, TriageContext, fmtDuration, timeAgo, STATUS_LABEL, PRIORITY_VARIANT,
 } from './triage/api';
 import {
+  issueCategoryLabelFr,
+  issuePriorityLabelFr,
+  issueSourceTypeLabelFr,
+  pluralFr,
+} from '@/lib/fr';
+import {
   TriageLoading, TriageError, TriageEmpty, ConfidenceMeter, SlaPill, StatTile, StatGrid,
 } from './triage/components';
 
@@ -38,7 +44,7 @@ export default function VNextTriageIssueDetail() {
     try {
       setCtx(await triageApi.context(id));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Unknown error');
+      setError(e instanceof Error ? e.message : 'Erreur inconnue');
     } finally {
       setLoading(false);
     }
@@ -52,7 +58,7 @@ export default function VNextTriageIssueDetail() {
       await fn();
       await load();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Action failed');
+      setError(e instanceof Error ? e.message : 'Échec de l’action');
     } finally {
       setActing(false);
     }
@@ -72,34 +78,37 @@ export default function VNextTriageIssueDetail() {
     <div className="grid gap-4">
       <header className="flex flex-wrap items-center gap-3">
         <Button size="sm" variant="ghost" onClick={() => navigate('/triage/board')}>
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Board
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Tableau
         </Button>
-        <h1 className="m-0 flex-1 text-lg font-semibold">{issue?.title ?? 'Issue'}</h1>
+        <h1 className="m-0 flex-1 text-lg font-semibold">{issue?.title ?? 'Incident'}</h1>
         {issue && (
           <Button size="sm" variant="outline" onClick={() => navigate(`/issues/${issue.id}`)}>
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Full detail
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> Fiche complète
           </Button>
         )}
       </header>
 
-      {loading && <TriageLoading label="Loading issue" />}
+      {loading && <TriageLoading label="Chargement de l’incident" />}
       {error && !loading && <TriageError message={error} onRetry={load} />}
 
       {issue && !loading && !error && (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={(PRIORITY_VARIANT[issue.priority] ?? 'secondary') as never}>
-              {issue.priority}
+              {issuePriorityLabelFr(issue.priority)}
             </Badge>
-            <Badge variant="secondary">{STATUS_LABEL[issue.status] ?? issue.status}</Badge>
+            <Badge variant="secondary">{STATUS_LABEL[issue.status] ?? 'Inconnu'}</Badge>
+            {issue.category && (
+              <Badge variant="muted">{issueCategoryLabelFr(issue.category)}</Badge>
+            )}
             {issue.latched && (
               <Badge variant="outline" className="gap-1">
-                <Lock className="h-3 w-3" aria-hidden="true" /> latched
+                <Lock className="h-3 w-3" aria-hidden="true" /> verrouillé
               </Badge>
             )}
             {issue.isNoise && (
               <Badge variant="outline" className="gap-1">
-                <EyeOff className="h-3 w-3" aria-hidden="true" /> suppressed
+                <EyeOff className="h-3 w-3" aria-hidden="true" /> écarté
               </Badge>
             )}
             <SlaPill
@@ -107,8 +116,8 @@ export default function VNextTriageIssueDetail() {
               breached={!!issue.slaBreach}
             />
             <span className="text-sm text-muted-foreground">
-              raised {timeAgo(issue.createdAt)}
-              {issue.assigneeName ? ` · ${issue.assigneeName}` : ' · unassigned'}
+              ouvert {timeAgo(issue.createdAt)}
+              {issue.assigneeName && issue.assigneeName.trim().length > 1 ? ` · ${issue.assigneeName}` : ' · non assigné'}
             </span>
           </div>
 
@@ -118,33 +127,32 @@ export default function VNextTriageIssueDetail() {
 
           {issue.isNoise && issue.noiseReason && (
             <Card className="border-warning p-3 text-sm">
-              <strong>Suppressed as noise.</strong> {issue.noiseReason}
+              <strong>Écarté comme bruit.</strong> {issue.noiseReason}
             </Card>
           )}
 
           <StatGrid>
             <StatTile
-              label="Confidence"
+              label="Confiance"
               value={`${issue.signalScore ?? 0}/100`}
-              sub={`${issue.signalCount ?? 0} signal${issue.signalCount === 1 ? '' : 's'}`}
+              sub={pluralFr(issue.signalCount ?? 0, 'signal', 'signaux')}
             />
-            <StatTile label="First response" value={fmtDuration(issue.timeToFirstResponseMins)} />
-            <StatTile label="Time to resolve" value={fmtDuration(issue.timeToResolutionMins)} />
-            <StatTile label="Open siblings" value={ctx!.siblingIssues.length} />
+            <StatTile label="Première réponse" value={fmtDuration(issue.timeToFirstResponseMins)} />
+            <StatTile label="Temps de résolution" value={fmtDuration(issue.timeToResolutionMins)} />
+            <StatTile label="Incidents liés ouverts" value={ctx!.siblingIssues.length} />
           </StatGrid>
 
           {ctx!.issueTypeDef && (
             <Card className="p-4">
-              <h2 className="mb-2 mt-0 text-[15px] font-semibold">Why this was raised</h2>
+              <h2 className="mb-2 mt-0 text-[15px] font-semibold">Pourquoi cet incident a été déclenché</h2>
               <p className="mb-3 mt-0 text-sm text-muted-foreground">
-                <strong>{ctx!.issueTypeDef.name}</strong> starts at{' '}
-                {ctx!.issueTypeDef.baseConfidence}/100 confidence for a single signal, and gains
-                confidence as corroborating signals arrive.
+                <strong>{ctx!.issueTypeDef.name}</strong> démarre à {ctx!.issueTypeDef.baseConfidence}/100 de confiance
+                pour un seul signal, et gagne en confiance à mesure que des signaux corroborants arrivent.
                 {ctx!.issueTypeDef.latched
-                  ? ' It is latched: it describes something that already happened, so it never auto-resolves and cannot be dismissed as noise.'
-                  : ' It is unlatched: it auto-resolves when the underlying condition clears.'}
+                  ? ' Il est verrouillé : il décrit un fait déjà survenu, donc il ne se résout jamais automatiquement et ne peut pas être écarté comme bruit.'
+                  : ' Il est déverrouillé : il se résout automatiquement lorsque la condition sous-jacente disparaît.'}
                 {ctx!.issueTypeDef.slaMinutes
-                  ? ` Target resolution: ${fmtDuration(ctx!.issueTypeDef.slaMinutes)}.`
+                  ? ` Résolution cible : ${fmtDuration(ctx!.issueTypeDef.slaMinutes)}.`
                   : ''}
               </p>
               <div className="max-w-[260px]">
@@ -155,10 +163,10 @@ export default function VNextTriageIssueDetail() {
 
           <Card className="p-4">
             <h2 className="mb-3 mt-0 flex items-center gap-2 text-[15px] font-semibold">
-              <Radio className="h-4 w-4" aria-hidden="true" /> Contributing signals
+              <Radio className="h-4 w-4" aria-hidden="true" /> Signaux contributifs
             </h2>
             {ctx!.signals.length === 0
-              ? <TriageEmpty title="No signals attached" hint="This issue was created manually." />
+              ? <TriageEmpty title="Aucun signal attaché" hint="Cet incident a été créé manuellement." />
               : (
                 <div className="grid gap-1.5">
                   {ctx!.signals.map((s) => (
@@ -166,7 +174,7 @@ export default function VNextTriageIssueDetail() {
                       key={s.id}
                       className="flex items-center gap-2.5 rounded-md border border-border px-2.5 py-1.5 text-sm"
                     >
-                      <Badge variant="outline">{s.priority}</Badge>
+                      <Badge variant="outline">{issuePriorityLabelFr(s.priority)}</Badge>
                       <code className="flex-1 text-xs">{s.eventType}</code>
                       <span className="text-xs text-muted-foreground">{timeAgo(s.occurredAt)}</span>
                     </div>
@@ -177,13 +185,13 @@ export default function VNextTriageIssueDetail() {
 
           <Card className="p-4">
             <h2 className="mb-1 mt-0 text-[15px] font-semibold">
-              Other open issues on this {issue.sourceEntityType ?? 'entity'}
+              Autres incidents ouverts sur cette entité ({issueSourceTypeLabelFr(issue.sourceEntityType)})
             </h2>
             <p className="mb-3 mt-0 text-sm text-muted-foreground">
-              Is this the only thing wrong, or one of several?
+              Est-ce le seul problème, ou y en a-t-il plusieurs ?
             </p>
             {ctx!.siblingIssues.length === 0
-              ? <TriageEmpty title="Nothing else open" hint="This is the only open issue on this entity." />
+              ? <TriageEmpty title="Rien d’autre d’ouvert" hint="C’est le seul incident ouvert sur cette entité." />
               : (
                 <div className="grid gap-1.5">
                   {ctx!.siblingIssues.map((s) => (
@@ -194,7 +202,7 @@ export default function VNextTriageIssueDetail() {
                       className="flex cursor-pointer items-center gap-2.5 rounded-md border border-border bg-transparent px-2.5 py-2 text-left text-foreground hover:bg-primary/10"
                     >
                       <Badge variant={(PRIORITY_VARIANT[s.priority] ?? 'secondary') as never}>
-                        {s.priority}
+                        {issuePriorityLabelFr(s.priority)}
                       </Badge>
                       <span className="flex-1 text-sm">{s.title}</span>
                       <span className="text-xs text-muted-foreground">{timeAgo(s.createdAt)}</span>
@@ -209,21 +217,21 @@ export default function VNextTriageIssueDetail() {
               size="sm" disabled={acting || issue.status === 'in_progress'}
               onClick={() => act(() => triageApi.batchTransition([issue.id], 'in_progress'))}
             >
-              Start work
+              Prendre en charge
             </Button>
             <Button
               size="sm" variant="outline" disabled={acting || issue.status === 'resolved'}
-              onClick={() => act(() => triageApi.batchTransition([issue.id], 'resolved', 'Resolved from the triage detail view'))}
+              onClick={() => act(() => triageApi.batchTransition([issue.id], 'resolved', 'Résolu depuis la fiche de triage'))}
             >
-              Resolve
+              Résoudre
             </Button>
             <Button
               size="sm" variant="outline"
               disabled={acting || !!issue.latched}
-              title={issue.latched ? 'Latched safety issues cannot be dismissed as noise' : undefined}
+              title={issue.latched ? 'Les incidents de sécurité verrouillés ne peuvent pas être écartés comme bruit' : undefined}
               onClick={() => act(() => triageApi.batchDismissNoise([issue.id]))}
             >
-              Dismiss as noise
+              Écarter comme bruit
             </Button>
           </Card>
         </>

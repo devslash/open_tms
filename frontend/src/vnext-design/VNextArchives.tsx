@@ -55,7 +55,7 @@ interface ArchivedCarrier {
 
 function formatDateTime(d?: string): string {
   if (!d) return '-';
-  return new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return new Date(d).toLocaleString('fr-FR', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
 export default function VNextArchives() {
@@ -86,11 +86,11 @@ export default function VNextArchives() {
     try {
       const res = await fetch(`${API_URL}/api/v1/orders/archived`);
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || json.error) throw new Error(json.error || `Failed to load archived orders (${res.status})`);
+      if (!res.ok || json.error) throw new Error(json.error || `Échec du chargement des commandes archivées (${res.status})`);
       setOrders(json.data || []);
       setOrdersLoaded(true);
     } catch (err: any) {
-      setError(err.message || 'Failed to load archived orders');
+      setError(err.message || 'Échec du chargement des commandes archivées');
     } finally {
       setLoading(false);
     }
@@ -102,11 +102,11 @@ export default function VNextArchives() {
     try {
       const res = await fetch(`${API_URL}/api/v1/shipments/archived`);
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || json.error) throw new Error(json.error || `Failed to load archived shipments (${res.status})`);
+      if (!res.ok || json.error) throw new Error(json.error || `Échec du chargement des expéditions archivées (${res.status})`);
       setShipments(json.data || []);
       setShipmentsLoaded(true);
     } catch (err: any) {
-      setError(err.message || 'Failed to load archived shipments');
+      setError(err.message || 'Échec du chargement des expéditions archivées');
     } finally {
       setLoading(false);
     }
@@ -118,11 +118,11 @@ export default function VNextArchives() {
     try {
       const res = await fetch(`${API_URL}/api/v1/carriers/archived`);
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || json.error) throw new Error(json.error || `Failed to load archived carriers (${res.status})`);
+      if (!res.ok || json.error) throw new Error(json.error || `Échec du chargement des transporteurs archivés (${res.status})`);
       setCarriers(json.data || []);
       setCarriersLoaded(true);
     } catch (err: any) {
-      setError(err.message || 'Failed to load archived carriers');
+      setError(err.message || 'Échec du chargement des transporteurs archivés');
     } finally {
       setLoading(false);
     }
@@ -140,13 +140,13 @@ export default function VNextArchives() {
       const res = await fetch(`${API_URL}/api/v1/orders/${id}/unarchive`, { method: 'POST' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to unarchive order', { duration: 8000 });
+        toast.error(json.error || 'Échec de la restauration de la commande', { duration: 8000 });
         return;
       }
-      toast.success('Order restored');
+      toast.success('Commande restaurée');
       setOrders(prev => prev.filter(o => o.id !== id));
     } catch {
-      toast.error('Failed to unarchive order');
+      toast.error('Échec de la restauration de la commande');
     } finally {
       setRestoringId(null);
     }
@@ -158,13 +158,13 @@ export default function VNextArchives() {
       const res = await fetch(`${API_URL}/api/v1/shipments/${id}/unarchive`, { method: 'POST' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to unarchive shipment', { duration: 8000 });
+        toast.error(json.error || 'Échec de la restauration de l’expédition', { duration: 8000 });
         return;
       }
-      toast.success('Shipment restored');
+      toast.success('Expédition restaurée');
       setShipments(prev => prev.filter(s => s.id !== id));
     } catch {
-      toast.error('Failed to unarchive shipment');
+      toast.error('Échec de la restauration de l’expédition');
     } finally {
       setRestoringId(null);
     }
@@ -176,13 +176,13 @@ export default function VNextArchives() {
       const res = await fetch(`${API_URL}/api/v1/carriers/${id}/unarchive`, { method: 'POST' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to unarchive carrier', { duration: 8000 });
+        toast.error(json.error || 'Échec de la restauration du transporteur', { duration: 8000 });
         return;
       }
-      toast.success('Carrier restored');
+      toast.success('Transporteur restauré');
       setCarriers(prev => prev.filter(c => c.id !== id));
     } catch {
-      toast.error('Failed to unarchive carrier');
+      toast.error('Échec de la restauration du transporteur');
     } finally {
       setRestoringId(null);
     }
@@ -280,7 +280,7 @@ export default function VNextArchives() {
                           <TableCell>
                             <div className="text-sm">{o.origin ? `${o.origin.city}, ${o.origin.state}` : '-'}</div>
                             <div className="text-xs text-muted-foreground">
-                              to {o.destination ? `${o.destination.city}, ${o.destination.state}` : '-'}
+                              vers {o.destination ? `${o.destination.city}, ${o.destination.state}` : '-'}
                             </div>
                           </TableCell>
                           <TableCell className="text-sm">{o.statusBeforeArchive || '-'}</TableCell>
@@ -344,7 +344,7 @@ export default function VNextArchives() {
                           <TableCell>
                             <div className="text-sm">{s.origin ? `${s.origin.city}, ${s.origin.state}` : '-'}</div>
                             <div className="text-xs text-muted-foreground">
-                              to {s.destination ? `${s.destination.city}, ${s.destination.state}` : '-'}
+                              vers {s.destination ? `${s.destination.city}, ${s.destination.state}` : '-'}
                             </div>
                           </TableCell>
                           <TableCell className="text-sm">{s.carrier?.name || '-'}</TableCell>

@@ -192,7 +192,7 @@ export default function VNextFinanceCreateQuote() {
                       <Select value={li.chargeType} onValueChange={v => updateLineItem(idx, 'chargeType', v)}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="linehaul">Linehaul</SelectItem>
+                          <SelectItem value="linehaul">Transport principal</SelectItem>
                           <SelectItem value="fuel_surcharge">Fuel Surcharge</SelectItem>
                           <SelectItem value="accessorial">Accessorial</SelectItem>
                           <SelectItem value="discount">Discount</SelectItem>
@@ -204,7 +204,7 @@ export default function VNextFinanceCreateQuote() {
                       <Input
                         value={li.description}
                         onChange={e => updateLineItem(idx, 'description', e.target.value)}
-                        placeholder="e.g. Linehaul Chicago to Dallas"
+                        placeholder="ex. Transport principal Chicago vers Dallas"
                       />
                     </div>
                     <div className="space-y-1.5" style={{ flex: '0 0 130px' }}>

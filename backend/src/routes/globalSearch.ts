@@ -59,8 +59,8 @@ export async function globalSearchRoutes(server: FastifyInstance) {
         orderBy: { name: 'asc' },
       }),
       server.prisma.customer.findMany({
-        where: { orgId, name: contains },
-        select: { id: true, name: true, contactEmail: true, archived: true },
+        where: { orgId, OR: [{ name: contains }, { referenceCode: contains }] },
+        select: { id: true, name: true, contactEmail: true, archived: true, referenceCode: true, zone: true },
         take: RESULTS_PER_TYPE,
         orderBy: { name: 'asc' },
       }),

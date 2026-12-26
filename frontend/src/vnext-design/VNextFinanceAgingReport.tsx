@@ -37,7 +37,7 @@ interface AgingBucket {
   total: number;
 }
 
-interface CustomerAging {
+interface ClientAging {
   customerId: string;
   customerName: string;
   invoiceCount: number;
@@ -46,7 +46,7 @@ interface CustomerAging {
 
 interface AgingData {
   totals: AgingBucket;
-  customers: CustomerAging[];
+  customers: ClientAging[];
   generatedAt: string;
   asOfDate: string;
 }
@@ -104,7 +104,7 @@ export default function VNextFinanceAgingReport() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement..</h3>
       </div>
     );
   }
@@ -164,7 +164,7 @@ export default function VNextFinanceAgingReport() {
               <Wallet className="h-5 w-5" />
             </div>
             <div className="mt-3 text-2xl font-bold tracking-tight font-mono tabular-nums">{formatMoney(t.total)}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Total Outstanding</div>
+            <div className="mt-1 text-sm text-muted-foreground">Total impayé</div>
           </CardContent>
         </Card>
         <Card>
@@ -173,7 +173,7 @@ export default function VNextFinanceAgingReport() {
               <Clock className="h-5 w-5" />
             </div>
             <div className="mt-3 text-2xl font-bold tracking-tight font-mono tabular-nums">{formatMoney(t.current)}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Current (Not Due)</div>
+            <div className="mt-1 text-sm text-muted-foreground">À échéance (non échu)</div>
           </CardContent>
         </Card>
         <Card>
@@ -182,7 +182,7 @@ export default function VNextFinanceAgingReport() {
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div className="mt-3 text-2xl font-bold tracking-tight font-mono tabular-nums">{formatMoney(pastDueTotal)}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Past Due Total</div>
+            <div className="mt-1 text-sm text-muted-foreground">Total échu</div>
           </CardContent>
         </Card>
         <Card>
@@ -191,7 +191,7 @@ export default function VNextFinanceAgingReport() {
               <CircleAlert className="h-5 w-5" />
             </div>
             <div className="mt-3 text-2xl font-bold tracking-tight font-mono tabular-nums">{formatMoney(t.days90plus)}</div>
-            <div className="mt-1 text-sm text-muted-foreground">90+ Days</div>
+            <div className="mt-1 text-sm text-muted-foreground">90+ jours</div>
           </CardContent>
         </Card>
       </div>
@@ -205,16 +205,16 @@ export default function VNextFinanceAgingReport() {
                 <div
                   className="flex items-center justify-center bg-success text-xs font-semibold text-white"
                   style={{ width: `${(t.current / t.total) * 100}%` }}
-                  title={`Current: ${formatMoney(t.current)}`}
+                  title={`À échéance: ${formatMoney(t.current)}`}
                 >
-                  {(t.current / t.total * 100) > 10 ? 'Current' : ''}
+                  {(t.current / t.total * 100) > 10 ? 'À échéance' : ''}
                 </div>
               )}
               {t.days1to30 > 0 && (
                 <div
                   className="flex items-center justify-center bg-info text-xs font-semibold text-white"
                   style={{ width: `${(t.days1to30 / t.total) * 100}%` }}
-                  title={`1-30 Days: ${formatMoney(t.days1to30)}`}
+                  title={`1-30 jours: ${formatMoney(t.days1to30)}`}
                 >
                   {(t.days1to30 / t.total * 100) > 10 ? '1-30' : ''}
                 </div>
@@ -223,7 +223,7 @@ export default function VNextFinanceAgingReport() {
                 <div
                   className="flex items-center justify-center bg-warning text-xs font-semibold text-white"
                   style={{ width: `${(t.days31to60 / t.total) * 100}%` }}
-                  title={`31-60 Days: ${formatMoney(t.days31to60)}`}
+                  title={`31-60 jours: ${formatMoney(t.days31to60)}`}
                 >
                   {(t.days31to60 / t.total * 100) > 10 ? '31-60' : ''}
                 </div>
@@ -232,7 +232,7 @@ export default function VNextFinanceAgingReport() {
                 <div
                   className="flex items-center justify-center bg-accent text-xs font-semibold text-white"
                   style={{ width: `${(t.days61to90 / t.total) * 100}%` }}
-                  title={`61-90 Days: ${formatMoney(t.days61to90)}`}
+                  title={`61-90 jours: ${formatMoney(t.days61to90)}`}
                 >
                   {(t.days61to90 / t.total * 100) > 10 ? '61-90' : ''}
                 </div>
@@ -241,7 +241,7 @@ export default function VNextFinanceAgingReport() {
                 <div
                   className="flex items-center justify-center bg-destructive text-xs font-semibold text-white"
                   style={{ width: `${(t.days90plus / t.total) * 100}%` }}
-                  title={`90+ Days: ${formatMoney(t.days90plus)}`}
+                  title={`90+ jours: ${formatMoney(t.days90plus)}`}
                 >
                   {(t.days90plus / t.total * 100) > 10 ? '90+' : ''}
                 </div>
@@ -253,24 +253,24 @@ export default function VNextFinanceAgingReport() {
 
       <Card>
         <div className="p-5">
-          <h2 className="text-lg font-semibold">By Customer ({data.customers.length})</h2>
+          <h2 className="text-lg font-semibold">Par client ({data.customers.length})</h2>
         </div>
         {data.customers.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
             <CheckCircle2 className="h-8 w-8" />
-            <h3 className="text-base font-medium">No outstanding invoices</h3>
+            <h3 className="text-base font-medium">Aucune facture impayée</h3>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Customer</TableHead>
-                <TableHead className="text-right">Invoices</TableHead>
-                <TableHead className="text-right">Current</TableHead>
-                <TableHead className="text-right">1-30 Days</TableHead>
-                <TableHead className="text-right">31-60 Days</TableHead>
-                <TableHead className="text-right">61-90 Days</TableHead>
-                <TableHead className="text-right">90+ Days</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead className="text-right">Factures</TableHead>
+                <TableHead className="text-right">À échéance</TableHead>
+                <TableHead className="text-right">1-30 jours</TableHead>
+                <TableHead className="text-right">31-60 jours</TableHead>
+                <TableHead className="text-right">61-90 jours</TableHead>
+                <TableHead className="text-right">90+ jours</TableHead>
                 <TableHead className="text-right font-bold">Total</TableHead>
               </TableRow>
             </TableHeader>

@@ -307,7 +307,7 @@ export default function VNextQualityCapa() {
       <div className={cn('grid gap-6', selectedCapa ? 'lg:grid-cols-2' : 'grid-cols-1')}>
         <Card>
           {loading ? (
-            <div className="py-12 text-center text-muted-foreground">Loading...</div>
+            <div className="py-12 text-center text-muted-foreground">Chargement..</div>
           ) : filtered.length === 0 ? (
             <div className="py-12 text-center text-muted-foreground">No CAPA reports found</div>
           ) : (
@@ -373,7 +373,7 @@ export default function VNextQualityCapa() {
             <h4 className="mb-3 text-sm font-semibold">Follow-up timeline</h4>
 
             {loadingFollowUps ? (
-              <div className="py-6 text-center text-muted-foreground">Loading...</div>
+              <div className="py-6 text-center text-muted-foreground">Chargement..</div>
             ) : followUps.length === 0 ? (
               <div className="flex items-start gap-3 rounded-md border border-info/30 bg-info/10 p-3 text-sm text-info">
                 <Info className="mt-0.5 h-4 w-4" />

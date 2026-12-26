@@ -8,6 +8,13 @@ export default defineConfig(({ mode }) => {
   // itself (only for client-side import.meta.env) - load it explicitly so
   // frontend/.env's VITE_API_URL actually takes effect below.
   const env = loadEnv(mode, process.cwd(), '')
+  // BUILD_PROFILE is passed as a Docker build arg / environment variable. Source builds
+  // default to client (fail closed), while local dev defaults to demo for convenience.
+  const buildProfile = (
+    process.env.BUILD_PROFILE ||
+    env.BUILD_PROFILE ||
+    (mode === 'development' ? 'demo' : 'client')
+  ).trim()
 
   return {
     plugins: [
@@ -71,7 +78,8 @@ export default defineConfig(({ mode }) => {
       },
     },
     define: {
-      'import.meta.env.VITE_API_URL': JSON.stringify(env.VITE_API_URL || '')
+      'import.meta.env.VITE_API_URL': JSON.stringify(env.VITE_API_URL || ''),
+      'import.meta.env.VITE_BUILD_PROFILE': JSON.stringify(buildProfile)
     }
   }
 })

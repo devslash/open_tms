@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import ConsolidationShipmentPicker from './ConsolidationShipmentPicker';
 import ConsolidationRunMap from './ConsolidationRunMap';
 import { consolidationStatusVariant } from './consolidationStatus';
-import { stopTypeLabel } from '@open-tms/shared';
+import { stopTypeLabelFr } from '@/lib/fr';
 
 interface ConsolidationStop {
   id: string;
@@ -266,7 +266,7 @@ export default function VNextConsolidationDetail() {
                       <div className="flex flex-wrap items-center gap-2">
                         <MapPin className="h-4 w-4 text-muted-foreground" />
                         <span className="font-medium">{stop.location.name}</span>
-                        <Badge variant={stop.stopType === 'pickup' ? 'info' : stop.stopType === 'other' ? 'warning' : 'secondary'}>{stopTypeLabel(stop)}</Badge>
+                        <Badge variant={stop.stopType === 'pickup' ? 'info' : stop.stopType === 'other' ? 'warning' : 'secondary'}>{stopTypeLabelFr(stop)}</Badge>
                         <span className="text-xs capitalize text-muted-foreground">{stop.status}</span>
                       </div>
                       <div className="mt-1 text-xs text-muted-foreground">

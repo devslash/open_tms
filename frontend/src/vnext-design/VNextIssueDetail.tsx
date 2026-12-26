@@ -18,7 +18,6 @@ import {
   Loader2,
   MapPin,
   Package,
-  Pencil,
   Play,
   RefreshCw,
   Truck,
@@ -36,38 +35,52 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
-
-function timeAgo(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
-}
+import {
+  EMPTY_VALUE,
+  capaStatusLabelFr,
+  fmtDateTimeFr,
+  issueCategoryLabelFr,
+  issuePriorityLabelFr,
+  issueSourceTypeLabelFr,
+  issueStatusLabelFr,
+  orderStatusLabel,
+  shipmentStatusLabelFr,
+  slaStatusLabelFr,
+} from '@/lib/fr';
 
 function getInitials(name: string | null): string {
   if (!name) return '?';
   return name.split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
+/** Some legacy records store a placeholder single character as assignee name. */
+function displayAssignee(name?: string | null): string {
+  const cleaned = (name || '').trim();
+  if (!cleaned || cleaned.length < 2) return 'Non assigné';
+  return cleaned;
+}
+
 function eventDescription(evt: any): string {
   const t = evt.eventType || '';
   const p = evt.payload || {};
-  if (t === 'issue.created') return 'Issue created';
-  if (t === 'issue.status_changed') return `Status changed from ${p.previousStatus} to ${p.newStatus}`;
-  if (t === 'issue.assigned') return `Assigned to ${p.assigneeName || p.assigneeId || 'someone'}`;
-  if (t === 'issue.escalated') return `Escalated to ${p.escalatedTo || 'someone'}`;
-  if (t === 'issue.resolved') return 'Issue resolved';
-  if (t === 'issue.closed') return 'Issue closed';
-  if (t === 'issue.reopened') return 'Issue reopened';
-  if (t === 'issue.snoozed') return `Snoozed until ${p.snoozedUntil ? new Date(p.snoozedUntil).toLocaleString() : 'later'}`;
-  if (t === 'issue.unsnoozed') return 'Snooze cleared';
-  if (t === 'issue.needs_capa_marked') return p.needsCapa ? 'Marked as needs CAPA' : 'CAPA requirement cleared';
-  if (t === 'issue.label_added') return 'Label added';
-  if (t === 'issue.label_removed') return 'Label removed';
-  if (t === 'issue.updated') return `Updated: ${(p.changes || []).join(', ')}`;
-  return t.replace('issue.', '').replace(/_/g, ' ');
+  if (t === 'issue.created') return 'Incident créé';
+  if (t === 'issue.status_changed') {
+    return `Statut modifié : ${issueStatusLabelFr(p.previousStatus)} → ${issueStatusLabelFr(p.newStatus)}`;
+  }
+  if (t === 'issue.assigned') return `Affecté à ${displayAssignee(p.assigneeName || p.assigneeId)}`;
+  if (t === 'issue.escalated') return `Escaladé à ${p.escalatedTo || 'quelqu’un'}`;
+  if (t === 'issue.resolved') return 'Incident résolu';
+  if (t === 'issue.closed') return 'Incident clôturé';
+  if (t === 'issue.reopened') return 'Incident rouvert';
+  if (t === 'issue.snoozed') {
+    return `Mis en veille jusqu’au ${p.snoozedUntil ? fmtDateTimeFr(p.snoozedUntil) : 'plus tard'}`;
+  }
+  if (t === 'issue.unsnoozed') return 'Mise en veille levée';
+  if (t === 'issue.needs_capa_marked') return p.needsCapa ? 'Marqué comme CAPA requise' : 'Exigence CAPA levée';
+  if (t === 'issue.label_added') return 'Étiquette ajoutée';
+  if (t === 'issue.label_removed') return 'Étiquette retirée';
+  if (t === 'issue.updated') return `Mis à jour : ${(p.changes || []).join(', ')}`;
+  return 'Mise à jour de l’incident';
 }
 
 interface IssueDetail {
@@ -129,15 +142,15 @@ function SourceEntityCard({ entityType, entityId }: { entityType: string | null;
 
   if (!entityType || !entityId) {
     return (
-      <Card className="p-4 text-sm text-muted-foreground">No linked entity</Card>
+      <Card className="p-4 text-sm text-muted-foreground">Aucune entité liée</Card>
     );
   }
   // Only shipments and orders have a detail view. Anything else, such as a pack task from the
-  // warehouse module removed in #394, is named rather than reported as missing.
+  // warehouse module, is named rather than reported as missing.
   if (entityType !== 'shipment' && entityType !== 'order') {
     return (
       <Card className="p-4 text-sm text-muted-foreground">
-        Linked to a {entityType.replace(/_/g, ' ')} ({entityId.slice(0, 8)}), which has no detail view here
+        Lié à {issueSourceTypeLabelFr(entityType)} ({entityId.slice(0, 8)}), sans vue détaillée ici
       </Card>
     );
   }
@@ -149,7 +162,7 @@ function SourceEntityCard({ entityType, entityId }: { entityType: string | null;
     );
   }
   if (!data) {
-    return <Card className="p-4 text-sm text-muted-foreground">Entity not found</Card>;
+    return <Card className="p-4 text-sm text-muted-foreground">Entité introuvable</Card>;
   }
 
   if (entityType === 'shipment') {
@@ -159,14 +172,14 @@ function SourceEntityCard({ entityType, entityId }: { entityType: string | null;
         <CardHeader className="p-4 pb-2">
           <CardTitle className="flex items-center gap-2 text-sm">
             <Truck className="h-4 w-4" />
-            Shipment
+            Voyage
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 px-4 pb-4 text-sm">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="font-semibold">{data.reference || data.id?.slice(0, 8)}</span>
             <Badge variant={data.status === 'delivered' ? 'success' : data.status === 'in_transit' ? 'warning' : 'info'}>
-              {data.status}
+              {shipmentStatusLabelFr(data.status)}
             </Badge>
           </div>
           {data.origin && (
@@ -187,12 +200,12 @@ function SourceEntityCard({ entityType, entityId }: { entityType: string | null;
           ) : (
             <div className="flex items-center gap-2 text-xs text-warning">
               <CircleAlert className="h-3 w-3" />
-              No driver assigned
+              Aucun chauffeur affecté
             </div>
           )}
           <Button variant="link" size="sm" asChild className="h-auto p-0">
             <Link to={`/shipments/${entityId}`}>
-              View shipment
+              Voir le voyage
               <ExternalLink className="h-3 w-3" />
             </Link>
           </Button>
@@ -201,21 +214,27 @@ function SourceEntityCard({ entityType, entityId }: { entityType: string | null;
     );
   }
 
+  const orderLabel = data.orderNumber || data.reference || data.id?.slice(0, 8);
   return (
     <Card>
       <CardHeader className="p-4 pb-2">
         <CardTitle className="flex items-center gap-2 text-sm">
           <Package className="h-4 w-4" />
-          Order
+          Commande
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-2 px-4 pb-4 text-sm">
-        <div className="font-semibold">{data.reference || data.id?.slice(0, 8)}</div>
-        <div>Status: <Badge variant="info">{data.status}</Badge></div>
-        {data.customer && <div>Customer: {data.customer.name}</div>}
+        <div className="flex flex-wrap items-baseline gap-2">
+          <span className="font-semibold">{orderLabel}</span>
+          {data.id && (
+            <span className="font-mono text-xs text-muted-foreground">{data.id.slice(0, 8)}</span>
+          )}
+        </div>
+        <div>Statut : <Badge variant="info">{orderStatusLabel(data.status)}</Badge></div>
+        {data.customer && <div>Client : {data.customer.name}</div>}
         <Button variant="link" size="sm" asChild className="h-auto p-0">
           <Link to={`/orders/${entityId}`}>
-            View order
+            Voir la commande
             <ExternalLink className="h-3 w-3" />
           </Link>
         </Button>
@@ -259,12 +278,12 @@ function IssueReportSection({ issueId }: { issueId: string }) {
         <FileText className="h-8 w-8 text-destructive" />
         <div className="flex-1">
           <div className="text-sm font-semibold">{report.fileName}</div>
-          <div className="text-xs text-muted-foreground">Generated {new Date(report.createdAt).toLocaleString()}</div>
+          <div className="text-xs text-muted-foreground">Généré le {fmtDateTimeFr(report.createdAt)}</div>
         </div>
         <Button variant="gradient" size="sm" asChild>
           <a href={`${API_URL}/api/v1/documents/${report.id}/download`}>
             <Download className="h-4 w-4" />
-            Download
+            Télécharger
           </a>
         </Button>
       </div>
@@ -273,10 +292,10 @@ function IssueReportSection({ issueId }: { issueId: string }) {
 
   return (
     <div className="flex items-center gap-3">
-      <span className="text-sm text-muted-foreground">No closure report generated yet.</span>
+      <span className="text-sm text-muted-foreground">Aucun rapport de clôture généré pour le moment.</span>
       <Button variant="gradient" size="sm" onClick={handleGenerate} disabled={generating}>
         <FileText className="h-4 w-4" />
-        {generating ? 'Generating...' : 'Generate report'}
+        {generating ? 'Génération…' : 'Générer le rapport'}
       </Button>
     </div>
   );
@@ -311,13 +330,15 @@ export default function VNextIssueDetail() {
   const [showAssign, setShowAssign] = useState(false);
   const [assignName, setAssignName] = useState('');
 
+  const [showCapaInfo, setShowCapaInfo] = useState(false);
+
   const loadIssue = useCallback(async () => {
     try {
       const res = await fetch(`${API_URL}/api/v1/issues/${id}`);
       const json = await res.json();
       if (json.data) setIssue(json.data);
-      else setError('Issue not found');
-    } catch { setError('Failed to load issue'); }
+      else setError('Incident introuvable');
+    } catch { setError('Échec du chargement de l’incident'); }
     setLoading(false);
   }, [id]);
 
@@ -395,7 +416,7 @@ export default function VNextIssueDetail() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
@@ -403,19 +424,25 @@ export default function VNextIssueDetail() {
     return (
       <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
         <CircleAlert className="h-5 w-5" />
-        {error || 'Issue not found'}
+        {error || 'Incident introuvable'}
       </div>
     );
   }
 
   const labels = (issue.labelAssignments || []).map((a: any) => a.label);
   const isSnoozed = issue.snoozedUntil && new Date(issue.snoozedUntil) > new Date();
+  const priorityLabel = issuePriorityLabelFr(issue.priority);
+  const statusLabel = issueStatusLabelFr(issue.status);
+  const categoryLabel = issueCategoryLabelFr(issue.category);
+  const showCategoryBadge = categoryLabel !== priorityLabel && categoryLabel !== statusLabel;
+  const assigneeLabel = displayAssignee(issue.assigneeName);
+  const hasAssignee = assigneeLabel !== 'Non assigné';
 
   return (
     <div className="space-y-6">
       <Button variant="ghost" size="sm" onClick={() => navigate('/issues')} className="-ml-3 self-start">
         <ArrowLeft className="h-4 w-4" />
-        Back to issues
+        Retour aux incidents
       </Button>
 
       <div className="space-y-3">
@@ -435,14 +462,14 @@ export default function VNextIssueDetail() {
             </h1>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={priorityVariant(issue.priority)} className="capitalize">{issue.priority}</Badge>
-            <Badge variant={statusVariant(issue.status)} className="capitalize">{issue.status.replace('_', ' ')}</Badge>
-            <Badge variant="muted" className="capitalize">{issue.category}</Badge>
+            <Badge variant={priorityVariant(issue.priority)}>{priorityLabel}</Badge>
+            <Badge variant={statusVariant(issue.status)}>{statusLabel}</Badge>
+            {showCategoryBadge && <Badge variant="muted">{categoryLabel}</Badge>}
             {issue.needsCapa && (
-              <Badge variant="warning"><ClipboardList className="h-3 w-3" />Needs CAPA</Badge>
+              <Badge variant="warning"><ClipboardList className="h-3 w-3" />CAPA requise</Badge>
             )}
             {isSnoozed && (
-              <Badge variant="secondary"><AlarmClock className="h-3 w-3" />Snoozed</Badge>
+              <Badge variant="secondary"><AlarmClock className="h-3 w-3" />En veille</Badge>
             )}
           </div>
         </div>
@@ -455,11 +482,11 @@ export default function VNextIssueDetail() {
               style={{ background: l.color }}
             >
               {l.name}
-              <button onClick={() => handleRemoveLabel(l.id)} className="text-white/80 hover:text-white">&times;</button>
+              <button onClick={() => handleRemoveLabel(l.id)} className="text-white/80 hover:text-white" aria-label={`Retirer l’étiquette ${l.name}`}>&times;</button>
             </span>
           ))}
           <div className="relative">
-            <Button variant="outline" size="sm" onClick={() => setShowLabelPicker(!showLabelPicker)}>+ Label</Button>
+            <Button variant="outline" size="sm" onClick={() => setShowLabelPicker(!showLabelPicker)}>+ Étiquette</Button>
             {showLabelPicker && (
               <div className="absolute left-0 top-full z-10 mt-1 min-w-[160px] rounded-md border border-border bg-popover p-2 shadow-lg">
                 {allLabels.filter(l => !labels.find((el: any) => el.id === l.id)).map((l: any) => (
@@ -474,7 +501,7 @@ export default function VNextIssueDetail() {
                   </button>
                 ))}
                 {allLabels.filter(l => !labels.find((el: any) => el.id === l.id)).length === 0 && (
-                  <div className="p-2 text-xs text-muted-foreground">No more labels</div>
+                  <div className="p-2 text-xs text-muted-foreground">Aucune autre étiquette</div>
                 )}
               </div>
             )}
@@ -486,55 +513,55 @@ export default function VNextIssueDetail() {
         {issue.status === 'open' && (
           <Button onClick={() => doAction('/status', { status: 'in_progress' })}>
             <Play className="h-4 w-4" />
-            Start working
+            Prendre en charge
           </Button>
         )}
         {(issue.status === 'open' || issue.status === 'in_progress') && (
-          <Button variant="default" onClick={() => { const r = prompt('Resolution notes (optional):'); doAction('/status', { status: 'resolved', resolution: r || undefined }); }}>
+          <Button variant="default" onClick={() => { const r = prompt('Notes de résolution (facultatif) :'); doAction('/status', { status: 'resolved', resolution: r || undefined }); }}>
             <CheckCircle2 className="h-4 w-4" />
-            Resolve
+            Résoudre
           </Button>
         )}
         {(issue.status === 'open' || issue.status === 'in_progress' || issue.status === 'resolved') && (
           <Button variant="outline" onClick={() => doAction('/close')}>
             <XCircle className="h-4 w-4" />
-            Close
+            Clôturer
           </Button>
         )}
         {(issue.status === 'resolved' || issue.status === 'closed') && (
           <Button variant="outline" onClick={() => doAction('/reopen')}>
             <RefreshCw className="h-4 w-4" />
-            Reopen
+            Rouvrir
           </Button>
         )}
         <Button variant="outline" onClick={() => setShowAssign(!showAssign)}>
           <UserPlus className="h-4 w-4" />
-          Assign
+          Affecter
         </Button>
-        <Button variant="outline" onClick={() => { const to = prompt('Escalate to:'); const reason = prompt('Reason:'); if (to) doAction('/escalate', { escalatedTo: to, reason }); }}>
+        <Button variant="outline" onClick={() => { const to = prompt('Escalader vers :'); const reason = prompt('Motif :'); if (to) doAction('/escalate', { escalatedTo: to, reason }); }}>
           <ArrowUpFromLine className="h-4 w-4" />
-          Escalate
+          Escalader
         </Button>
         {!isSnoozed ? (
           <Button variant="outline" onClick={() => setShowSnooze(!showSnooze)}>
             <AlarmClock className="h-4 w-4" />
-            Snooze
+            Mettre en veille
           </Button>
         ) : (
           <Button variant="outline" onClick={() => doAction('/unsnooze')}>
             <AlarmClockOff className="h-4 w-4" />
-            Unsnooze
+            Lever la veille
           </Button>
         )}
         <Button variant={issue.needsCapa ? 'default' : 'outline'} onClick={() => doAction('/needs-capa', { needsCapa: !issue.needsCapa })}>
           <ClipboardList className="h-4 w-4" />
-          {issue.needsCapa ? 'Clear CAPA' : 'Needs CAPA'}
+          {issue.needsCapa ? 'Retirer CAPA' : 'CAPA requise'}
         </Button>
       </div>
 
       {showAssign && (
         <Card className="flex items-center gap-2 p-3">
-          <Input className="flex-1" placeholder="Assignee name" value={assignName} onChange={e => setAssignName(e.target.value)} />
+          <Input className="flex-1" placeholder="Nom de l’assigné" value={assignName} onChange={e => setAssignName(e.target.value)} />
           <Button variant="gradient" onClick={() => {
             if (assignName.trim()) {
               doAction('/assign', { assigneeId: assignName.toLowerCase().replace(/\s/g, '.'), assigneeName: assignName });
@@ -542,7 +569,7 @@ export default function VNextIssueDetail() {
               setAssignName('');
             }
           }}>
-            Assign
+            Affecter
           </Button>
           <Button variant="outline" onClick={() => setShowAssign(false)}>Annuler</Button>
         </Card>
@@ -558,7 +585,7 @@ export default function VNextIssueDetail() {
               setSnoozeDate('');
             }
           }}>
-            Snooze
+            Mettre en veille
           </Button>
           <Button variant="outline" onClick={() => setShowSnooze(false)}>Annuler</Button>
         </Card>
@@ -573,13 +600,13 @@ export default function VNextIssueDetail() {
                 type="button"
                 onClick={() => setActiveTab(tab as any)}
                 className={cn(
-                  '-mb-px border-b-2 px-3 py-2 text-sm font-medium capitalize transition-colors',
+                  '-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors',
                   activeTab === tab
                     ? 'border-primary text-primary'
                     : 'border-transparent text-muted-foreground hover:text-foreground',
                 )}
               >
-                {tab}
+                {tab === 'activity' ? 'Activité' : tab === 'details' ? 'Détails' : 'Résolution'}
               </button>
             ))}
           </div>
@@ -590,7 +617,7 @@ export default function VNextIssueDetail() {
                 {activityLoading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : activity.length === 0 ? (
-                  <div className="py-6 text-center text-sm text-muted-foreground">No activity yet</div>
+                  <div className="py-6 text-center text-sm text-muted-foreground">Aucune activité pour le moment</div>
                 ) : (
                   <div className="flex flex-col">
                     {activity.map((item, idx) => (
@@ -607,16 +634,16 @@ export default function VNextIssueDetail() {
                           </div>
                           <div className="flex-1">
                             <div className="mb-1 flex items-center justify-between gap-2">
-                              <span className="text-sm font-semibold">{item.authorName}</span>
+                              <span className="text-sm font-semibold">{item.authorName || 'Utilisateur inconnu'}</span>
                               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                 {item.authorType === 'customer' ? (
-                                  <Badge variant="info" className="gap-1"><UserIcon className="h-3 w-3" />Customer</Badge>
+                                  <Badge variant="info" className="gap-1"><UserIcon className="h-3 w-3" />Client</Badge>
                                 ) : item.visibleToCustomer ? (
-                                  <Badge variant="success" className="gap-1"><Eye className="h-3 w-3" />Shared with customer</Badge>
+                                  <Badge variant="success" className="gap-1"><Eye className="h-3 w-3" />Partagé avec le client</Badge>
                                 ) : (
-                                  <Badge variant="muted" className="gap-1"><EyeOff className="h-3 w-3" />Internal only</Badge>
+                                  <Badge variant="muted" className="gap-1"><EyeOff className="h-3 w-3" />Interne uniquement</Badge>
                                 )}
-                                <span>{new Date(item.timestamp).toLocaleString()}</span>
+                                <span>{fmtDateTimeFr(item.timestamp)}</span>
                               </div>
                             </div>
                             <p className="text-sm leading-relaxed">{item.body}</p>
@@ -632,7 +659,7 @@ export default function VNextIssueDetail() {
                         >
                           <Info className="h-4 w-4" />
                           <span>{eventDescription(item)}</span>
-                          <span className="ml-auto">{new Date(item.timestamp).toLocaleString()}</span>
+                          <span className="ml-auto">{fmtDateTimeFr(item.timestamp)}</span>
                         </div>
                       )
                     ))}
@@ -644,13 +671,13 @@ export default function VNextIssueDetail() {
                   <div className="flex gap-2">
                     <textarea
                       rows={2}
-                      placeholder="Add a comment..."
+                      placeholder="Ajouter un commentaire…"
                       value={newComment}
                       onChange={e => setNewComment(e.target.value)}
                       className="flex-1 resize-y rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     />
                     <Button variant="gradient" onClick={handleAddComment} disabled={submitting || !newComment.trim()} className="self-end">
-                      {submitting ? '...' : 'Post'}
+                      {submitting ? '…' : 'Publier'}
                     </Button>
                   </div>
                   <label className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -660,7 +687,7 @@ export default function VNextIssueDetail() {
                       onChange={e => setCommentVisibleToCustomer(e.target.checked)}
                       className="h-4 w-4 rounded border-input"
                     />
-                    Visible to customer in their portal
+                    Visible par le client dans son portail
                   </label>
                 </div>
               </CardContent>
@@ -681,7 +708,7 @@ export default function VNextIssueDetail() {
                         className="flex-1 resize-y rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       />
                       <div className="flex flex-col gap-2">
-                        <Button variant="gradient" onClick={() => { doUpdate({ description: descDraft }); setEditingDesc(false); }}>Save</Button>
+                        <Button variant="gradient" onClick={() => { doUpdate({ description: descDraft }); setEditingDesc(false); }}>Enregistrer</Button>
                         <Button variant="outline" onClick={() => setEditingDesc(false)}>Annuler</Button>
                       </div>
                     </div>
@@ -690,40 +717,40 @@ export default function VNextIssueDetail() {
                       onClick={() => { setDescDraft(issue.description || ''); setEditingDesc(true); }}
                       className="min-h-[40px] cursor-pointer rounded-md border border-input p-2 text-sm hover:border-primary/40"
                     >
-                      {issue.description || <span className="text-muted-foreground">Click to add description...</span>}
+                      {issue.description || <span className="text-muted-foreground">Cliquez pour ajouter une description…</span>}
                     </div>
                   )}
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-muted-foreground">Category</Label>
-                  <div className="text-sm">{issue.category}</div>
+                  <Label className="text-muted-foreground">Catégorie</Label>
+                  <div className="text-sm">{categoryLabel}</div>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-muted-foreground">Source type</Label>
-                  <div className="text-sm">{issue.sourceEntityType || '-'}</div>
+                  <Label className="text-muted-foreground">Type de source</Label>
+                  <div className="text-sm">{issueSourceTypeLabelFr(issue.sourceEntityType)}</div>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-muted-foreground">Source entity</Label>
-                  <div className="text-sm">{issue.sourceEntityId?.slice(0, 12) || '-'}</div>
+                  <Label className="text-muted-foreground">Entité source</Label>
+                  <div className="font-mono text-sm">{issue.sourceEntityId?.slice(0, 12) || EMPTY_VALUE}</div>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-muted-foreground">Created</Label>
-                  <div className="text-sm">{new Date(issue.createdAt).toLocaleString()}</div>
+                  <Label className="text-muted-foreground">Créé le</Label>
+                  <div className="text-sm">{fmtDateTimeFr(issue.createdAt)}</div>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-muted-foreground">Updated</Label>
-                  <div className="text-sm">{new Date(issue.updatedAt).toLocaleString()}</div>
+                  <Label className="text-muted-foreground">Mis à jour le</Label>
+                  <div className="text-sm">{fmtDateTimeFr(issue.updatedAt)}</div>
                 </div>
                 {issue.escalatedTo && (
                   <div className="space-y-1">
-                    <Label className="text-muted-foreground">Escalated to</Label>
+                    <Label className="text-muted-foreground">Escaladé à</Label>
                     <div className="text-sm">{issue.escalatedTo}</div>
                   </div>
                 )}
                 {issue.escalatedAt && (
                   <div className="space-y-1">
-                    <Label className="text-muted-foreground">Escalated at</Label>
-                    <div className="text-sm">{new Date(issue.escalatedAt).toLocaleString()}</div>
+                    <Label className="text-muted-foreground">Escaladé le</Label>
+                    <div className="text-sm">{fmtDateTimeFr(issue.escalatedAt)}</div>
                   </div>
                 )}
               </CardContent>
@@ -735,31 +762,31 @@ export default function VNextIssueDetail() {
               <CardContent className="space-y-4 p-4">
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="md:col-span-2 space-y-1">
-                    <Label className="text-muted-foreground">Resolution</Label>
-                    <div className="text-sm">{issue.resolution || <span className="text-muted-foreground">No resolution notes</span>}</div>
+                    <Label className="text-muted-foreground">Résolution</Label>
+                    <div className="text-sm">{issue.resolution || <span className="text-muted-foreground">Aucune note de résolution</span>}</div>
                   </div>
                   {issue.resolvedBy && (
                     <div className="space-y-1">
-                      <Label className="text-muted-foreground">Resolved by</Label>
+                      <Label className="text-muted-foreground">Résolu par</Label>
                       <div className="text-sm">{issue.resolvedBy}</div>
                     </div>
                   )}
                   {issue.resolvedAt && (
                     <div className="space-y-1">
-                      <Label className="text-muted-foreground">Resolved at</Label>
-                      <div className="text-sm">{new Date(issue.resolvedAt).toLocaleString()}</div>
+                      <Label className="text-muted-foreground">Résolu le</Label>
+                      <div className="text-sm">{fmtDateTimeFr(issue.resolvedAt)}</div>
                     </div>
                   )}
                   {issue.closedBy && (
                     <div className="space-y-1">
-                      <Label className="text-muted-foreground">Closed by</Label>
+                      <Label className="text-muted-foreground">Clôturé par</Label>
                       <div className="text-sm">{issue.closedBy}</div>
                     </div>
                   )}
                   {issue.closedAt && (
                     <div className="space-y-1">
-                      <Label className="text-muted-foreground">Closed at</Label>
-                      <div className="text-sm">{new Date(issue.closedAt).toLocaleString()}</div>
+                      <Label className="text-muted-foreground">Clôturé le</Label>
+                      <div className="text-sm">{fmtDateTimeFr(issue.closedAt)}</div>
                     </div>
                   )}
                 </div>
@@ -767,7 +794,7 @@ export default function VNextIssueDetail() {
                 <div>
                   <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
                     <FileText className="h-4 w-4" />
-                    Closure report
+                    Rapport de clôture
                   </h3>
                   <IssueReportSection issueId={id!} />
                 </div>
@@ -781,11 +808,11 @@ export default function VNextIssueDetail() {
 
           <Card>
             <CardHeader className="p-4 pb-2">
-              <CardTitle className="text-sm">SLA status</CardTitle>
+              <CardTitle className="text-sm">Statut SLA</CardTitle>
             </CardHeader>
             <CardContent className="px-4 pb-4 text-sm">
               {(issue.slaEvaluations || []).length === 0 ? (
-                <div className="text-muted-foreground">No SLA rules active</div>
+                <div className="text-muted-foreground">Aucune règle SLA active</div>
               ) : (
                 (issue.slaEvaluations || []).map((sla: any, idx: number) => (
                   <div
@@ -797,7 +824,7 @@ export default function VNextIssueDetail() {
                   >
                     <span className="text-xs">{sla.ruleName || sla.ruleType}</span>
                     <Badge variant={sla.status === 'breached' ? 'destructive' : sla.status === 'warning' ? 'warning' : 'info'}>
-                      {sla.status}
+                      {slaStatusLabelFr(sla.status)}
                     </Badge>
                   </div>
                 ))
@@ -807,42 +834,60 @@ export default function VNextIssueDetail() {
 
           <Card>
             <CardHeader className="p-4 pb-2">
-              <CardTitle className="text-sm">Assignment</CardTitle>
+              <CardTitle className="text-sm">Affectation</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 px-4 pb-4 text-sm">
               <div className="flex items-center gap-2">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
-                  {getInitials(issue.assigneeName)}
+                  {hasAssignee ? getInitials(assigneeLabel) : '—'}
                 </div>
-                <span>{issue.assigneeName || 'Unassigned'}</span>
+                <span className={hasAssignee ? undefined : 'text-muted-foreground'}>{assigneeLabel}</span>
               </div>
-              {issue.escalatedTo && <div className="text-xs text-destructive">Escalated to: {issue.escalatedTo}</div>}
+              {issue.escalatedTo && <div className="text-xs text-destructive">Escaladé à : {issue.escalatedTo}</div>}
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="p-4 pb-2">
-              <CardTitle className="text-sm">CAPA reports</CardTitle>
+              <CardTitle className="flex items-center gap-2 text-sm">
+                Rapports CAPA
+                <button
+                  type="button"
+                  onClick={() => setShowCapaInfo(v => !v)}
+                  aria-label="À propos des rapports CAPA"
+                  aria-expanded={showCapaInfo}
+                  aria-describedby="capa-info-text"
+                  title="Actions correctives et préventives : analyse de la cause racine et prévention de récidive"
+                  className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-current text-[11px] font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  i
+                </button>
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 px-4 pb-4 text-sm">
+              {showCapaInfo && (
+                <p id="capa-info-text" role="tooltip" className="rounded-md border border-border bg-muted/40 p-2 text-xs text-muted-foreground">
+                  Actions correctives et préventives : analyse de la cause racine et prévention de récidive.
+                </p>
+              )}
               {(issue.capaReports || []).length === 0 ? (
-                <div className="text-muted-foreground">No CAPA reports linked</div>
+                <div className="text-muted-foreground">Aucun rapport CAPA lié</div>
               ) : (
                 (issue.capaReports || []).map((capa: any) => (
                   <div key={capa.id} className="flex items-center justify-between">
                     <Link to="/quality/capa" className="text-xs text-primary hover:underline">{capa.reportNumber}</Link>
-                    <Badge variant="muted">{capa.status}</Badge>
+                    <Badge variant="muted">{capaStatusLabelFr(capa.status)}</Badge>
                   </div>
                 ))
               )}
               {issue.needsCapa && (
                 <div className="flex items-center gap-2 rounded-md border border-warning/30 bg-warning/10 p-2 text-xs text-warning">
                   <ClipboardList className="h-3 w-3" />
-                  CAPA required for this issue
+                  CAPA requise pour cet incident
                 </div>
               )}
               <Button variant="outline" size="sm" asChild className="w-full">
-                <Link to={`/quality/capa?createFromIssue=${id}`}>Create CAPA report</Link>
+                <Link to={`/quality/capa?createFromIssue=${id}`}>Créer un rapport CAPA</Link>
               </Button>
             </CardContent>
           </Card>

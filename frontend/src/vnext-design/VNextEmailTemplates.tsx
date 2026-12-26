@@ -357,7 +357,7 @@ export default function VNextEmailTemplates() {
           <DialogFooter>
             <Button variant="outline" onClick={handlePreview} disabled={previewing || !form.htmlBody}>
               <Eye className="h-4 w-4" />
-              {previewing ? 'Loading...' : 'Preview'}
+              {previewing ? 'Chargement..' : 'Preview'}
             </Button>
             <Button variant="outline" onClick={closeModal}>Annuler</Button>
             <Button variant="gradient" onClick={handleSave} disabled={saving}>

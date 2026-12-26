@@ -15,6 +15,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { issueCategoryLabelFr, issuePriorityLabelFr, pluralFr } from '@/lib/fr';
 
 import {
   TriageIssue, IssueTypeDef, TriageFilterState,
@@ -23,7 +24,7 @@ import {
 
 /* ── State surfaces ──────────────────────────────────────────────────── */
 
-export function TriageLoading({ label = 'Loading' }: { label?: string }) {
+export function TriageLoading({ label = 'Chargement' }: { label?: string }) {
   return (
     <div
       role="status"
@@ -42,11 +43,11 @@ export function TriageError({ message, onRetry }: { message: string; onRetry?: (
       <div className="flex items-start gap-3">
         <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
         <div className="flex-1">
-          <div className="mb-1 font-semibold">Could not load this view</div>
+          <div className="mb-1 font-semibold">Impossible de charger cette vue</div>
           <div className="text-sm text-muted-foreground">{message}</div>
           {onRetry && (
             <Button variant="outline" size="sm" onClick={onRetry} className="mt-3">
-              Try again
+              Réessayer
             </Button>
           )}
         </div>
@@ -86,7 +87,7 @@ export function ConfidenceMeter({
   score, signalCount, compact,
 }: { score: number; signalCount?: number; compact?: boolean }) {
   const tone = scoreTone(score);
-  const label = `Confidence ${score} of 100${signalCount ? `, from ${signalCount} signal${signalCount === 1 ? '' : 's'}` : ''}`;
+  const label = `Confiance ${score} sur 100${signalCount ? `, à partir de ${pluralFr(signalCount, 'signal', 'signaux')}` : ''}`;
 
   return (
     <div
@@ -114,7 +115,7 @@ export function SlaPill({
   if (breached) {
     return (
       <Badge variant="destructive" className="gap-1">
-        <Clock className="h-3 w-3" aria-hidden="true" />SLA breached
+        <Clock className="h-3 w-3" aria-hidden="true" />SLA dépassé
       </Badge>
     );
   }
@@ -124,14 +125,14 @@ export function SlaPill({
   if (mins < 0) {
     return (
       <Badge variant="destructive" className="gap-1">
-        <Clock className="h-3 w-3" aria-hidden="true" />Overdue {fmtDuration(-mins)}
+        <Clock className="h-3 w-3" aria-hidden="true" />En retard de {fmtDuration(-mins)}
       </Badge>
     );
   }
   // Under an hour left is worth flagging visually.
   return (
     <Badge variant={mins <= 60 ? 'destructive' : 'secondary'} className="gap-1">
-      <Clock className="h-3 w-3" aria-hidden="true" />{fmtDuration(mins)} left
+      <Clock className="h-3 w-3" aria-hidden="true" />{fmtDuration(mins)} restantes
     </Badge>
   );
 }
@@ -169,7 +170,7 @@ export function IssueCard({
           <input
             type="checkbox"
             checked={!!selected}
-            aria-label={`Select ${issue.title}`}
+            aria-label={`Sélectionner ${issue.title}`}
             onClick={(e) => e.stopPropagation()}
             onChange={() => onToggleSelect(issue.id)}
             className="mt-1"
@@ -178,20 +179,20 @@ export function IssueCard({
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
             <Badge variant={(PRIORITY_VARIANT[issue.priority] ?? 'secondary') as never}>
-              {issue.priority}
+              {issuePriorityLabelFr(issue.priority)}
             </Badge>
             {issue.latched && (
               <Badge
                 variant="outline"
                 className="gap-1"
-                title="Latched: cannot be auto-resolved or dismissed as noise"
+                title="Verrouillé : ne peut pas être résolu automatiquement ni écarté comme bruit"
               >
-                <Lock className="h-2.5 w-2.5" aria-hidden="true" />latched
+                <Lock className="h-2.5 w-2.5" aria-hidden="true" />verrouillé
               </Badge>
             )}
             {issue.isNoise && (
-              <Badge variant="outline" className="gap-1" title={issue.noiseReason ?? 'Suppressed as noise'}>
-                <EyeOff className="h-2.5 w-2.5" aria-hidden="true" />noise
+              <Badge variant="outline" className="gap-1" title={issue.noiseReason ?? 'Écarté comme bruit'}>
+                <EyeOff className="h-2.5 w-2.5" aria-hidden="true" />bruit
               </Badge>
             )}
             <SlaPill
@@ -210,8 +211,8 @@ export function IssueCard({
           </button>
 
           <div className="mb-2 text-xs text-muted-foreground">
-            {typeName ?? issue.issueType ?? issue.category} · {timeAgo(issue.createdAt)}
-            {issue.assigneeName ? ` · ${issue.assigneeName}` : ' · unassigned'}
+            {typeName ?? issue.issueType ?? issueCategoryLabelFr(issue.category)} · {timeAgo(issue.createdAt)}
+            {issue.assigneeName && issue.assigneeName.trim().length > 1 ? ` · ${issue.assigneeName}` : ' · non assigné'}
           </div>
 
           <ConfidenceMeter score={issue.signalScore} signalCount={issue.signalCount} />
@@ -225,6 +226,12 @@ export function IssueCard({
 
 const PRIORITIES = ['critical', 'high', 'medium', 'low'];
 const STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
+const PRIORITY_LABELS: Record<string, string> = {
+  critical: 'Critique',
+  high: 'Haute',
+  medium: 'Moyenne',
+  low: 'Basse',
+};
 
 function Chips({
   options, selected, onChange, labels,
@@ -299,15 +306,15 @@ export function TriageFilterBar({
     <Card className="grid gap-2.5 p-3">
       {showQuery && (
         <Input
-          placeholder="Search titles and descriptions…"
+          placeholder="Rechercher dans les titres et descriptions…"
           value={filters.query ?? ''}
-          aria-label="Search issues"
+          aria-label="Rechercher des incidents"
           onChange={(e) => set({ query: e.target.value || undefined })}
         />
       )}
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="text-xs text-muted-foreground">Status</span>
+        <span className="text-xs text-muted-foreground">Statut</span>
         <Chips
           options={STATUSES}
           selected={filters.status}
@@ -317,8 +324,8 @@ export function TriageFilterBar({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="text-xs text-muted-foreground">Priority</span>
-        <Chips options={PRIORITIES} selected={filters.priority} onChange={(v) => set({ priority: v })} />
+        <span className="text-xs text-muted-foreground">Priorité</span>
+        <Chips options={PRIORITIES} selected={filters.priority} onChange={(v) => set({ priority: v })} labels={PRIORITY_LABELS} />
       </div>
 
       {issueTypes.length > 0 && (
@@ -340,7 +347,7 @@ export function TriageFilterBar({
             checked={!!filters.showNoise}
             onChange={(e) => set({ showNoise: e.target.checked || undefined })}
           />
-          Show suppressed (noise)
+          Afficher les éléments écartés (bruit)
         </label>
 
         <label className="flex cursor-pointer items-center gap-1.5">
@@ -349,17 +356,17 @@ export function TriageFilterBar({
             checked={filters.slaBreach === true}
             onChange={(e) => set({ slaBreach: e.target.checked ? true : undefined })}
           />
-          SLA breached only
+          SLA dépassé uniquement
         </label>
 
         <label className="flex items-center gap-1.5">
-          Min confidence
+          Confiance minimale
           <Input
             type="number"
             min={0}
             max={100}
             value={filters.signalScoreMin ?? ''}
-            aria-label="Minimum confidence score"
+            aria-label="Score de confiance minimal"
             onChange={(e) => set({
               signalScoreMin: e.target.value ? Number(e.target.value) : undefined,
             })}
@@ -368,17 +375,17 @@ export function TriageFilterBar({
         </label>
 
         <label className="flex items-center gap-1.5">
-          Window
+          Fenêtre
           <PlainSelect
-            label="Date range"
+            label="Période"
             value={filters.dateRange ?? ''}
             onChange={(v) => set({ dateRange: v || undefined })}
           >
-            <option value="">All time</option>
-            <option value="24h">Last 24h</option>
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-            <option value="90d">Last 90 days</option>
+            <option value="">Tout l’historique</option>
+            <option value="24h">Dernières 24 h</option>
+            <option value="7d">7 derniers jours</option>
+            <option value="30d">30 derniers jours</option>
+            <option value="90d">90 derniers jours</option>
           </PlainSelect>
         </label>
       </div>

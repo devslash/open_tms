@@ -16,7 +16,8 @@ import { toast } from 'sonner';
 import { API_URL } from '../api';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { BRAND, stopTypeLabel } from '@open-tms/shared';
+import { BRAND } from '@open-tms/shared';
+import { stopTypeLabelFr } from '@/lib/fr';
 
 /**
  * Online Bill of Lading view.
@@ -143,7 +144,7 @@ export default function VNextBolView() {
           </Button>
           <Button variant="gradient" size="sm" onClick={handleDownload} disabled={downloading}>
             {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-            {downloading ? 'Downloading...' : 'Download PDF'}
+            {downloading ? 'DownChargement..' : 'Download PDF'}
           </Button>
         </div>
       </div>
@@ -268,7 +269,7 @@ export default function VNextBolView() {
                 {stops.map((s: any, i: number) => (
                   <tr key={i} className="border-b border-border">
                     <td className="px-2 py-1">{s.sequenceNumber}</td>
-                    <td className="px-2 py-1">{stopTypeLabel(s)}</td>
+                    <td className="px-2 py-1">{stopTypeLabelFr(s)}</td>
                     <td className="px-2 py-1">{s.location?.name}</td>
                     <td className="px-2 py-1">{s.location?.city}, {s.location?.state}</td>
                     <td className="px-2 py-1">{s.estimatedArrival || '-'}</td>

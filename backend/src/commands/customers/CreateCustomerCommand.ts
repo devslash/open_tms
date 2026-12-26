@@ -9,6 +9,13 @@ export const CREATE_CUSTOMER = 'customer.create';
 
 export interface CreateCustomerPayload {
   name: string;
+  referenceCode?: string | null;
+  zone?: string | null;
+  industry?: string | null;
+  contactName?: string | null;
+  phone?: string | null;
+  defaultMode?: string;
+  notes?: string | null;
   contactEmail?: string;
   billingEmail?: string;
   currency?: string;
@@ -40,6 +47,7 @@ export class CreateCustomerCommandHandler extends BaseCommandHandler<CreateCusto
     emit: EmitFn
   ): Promise<{ id: string; name: string }> {
     const { name, contactEmail, orgId, ...extra } = command.payload;
+    const normalizedEmail = contactEmail || undefined;
     // Prefer the explicit payload value over command.orgId so callers can
     // override (e.g. system actor creating on behalf of a tenant); fall
     // through to command.orgId for the standard JWT path. Customer.orgId
@@ -52,9 +60,16 @@ export class CreateCustomerCommandHandler extends BaseCommandHandler<CreateCusto
     const customer = await tx.customer.create({
       data: {
         name,
-        contactEmail,
+        referenceCode: extra.referenceCode ?? null,
+        zone: extra.zone ?? null,
+        industry: extra.industry ?? null,
+        contactName: extra.contactName ?? null,
+        phone: extra.phone ?? null,
+        defaultMode: extra.defaultMode ?? 'FTL',
+        notes: extra.notes ?? null,
+        contactEmail: normalizedEmail,
         orgId: resolvedOrgId,
-        billingEmail: extra.billingEmail,
+        billingEmail: extra.billingEmail || undefined,
         currency: extra.currency,
         paymentTermsDays: extra.paymentTermsDays !== undefined
           ? clampPaymentTermsDays(extra.paymentTermsDays)

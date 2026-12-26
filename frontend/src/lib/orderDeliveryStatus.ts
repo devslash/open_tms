@@ -4,13 +4,13 @@
 export type DeliveryStatusVariant = 'success' | 'info' | 'destructive' | 'muted';
 
 const DELIVERY_STATUS_LABEL: Record<string, string> = {
-  in_transit: 'In transit',
-  delivered: 'Delivered',
+  in_transit: 'En transit',
+  delivered: 'Livrée',
   exception: 'Exception',
 };
 
 export function deliveryStatusLabel(status?: string | null): string {
-  if (!status) return 'Not moving yet';
+  if (!status) return 'En attente de départ';
   return DELIVERY_STATUS_LABEL[status] || status;
 }
 

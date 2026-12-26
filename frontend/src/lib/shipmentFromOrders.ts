@@ -116,21 +116,21 @@ export function orderConflicts(form: RouteForm, orders: OrderForShipment[]): str
   const problems: string[] = [];
 
   const customers = new Set(orders.map((o) => o.customerId));
-  if (customers.size > 1) problems.push("The orders belong to different customers, and a shipment has one customer.");
-  else if (form.customerId && !customers.has(form.customerId)) problems.push("The shipment's customer isn't the orders' customer.");
+  if (customers.size > 1) problems.push("Les commandes appartiennent à des clients différents, et un voyage ne peut avoir qu’un seul client.");
+  else if (form.customerId && !customers.has(form.customerId)) problems.push("Le client du voyage n’est pas celui des commandes.");
 
   const levels = new Set(orders.map((o) => o.serviceLevel));
-  if (levels.size > 1) problems.push("FTL and LTL orders can't share a shipment.");
-  else if (form.mode && !levels.has(form.mode)) problems.push(`The orders are ${[...levels][0]}, but the shipment's mode is ${form.mode}.`);
-  if (levels.has('FTL') && orders.length > 1) problems.push('An FTL shipment carries one order.');
+  if (levels.size > 1) problems.push("Des commandes FTL et LTL ne peuvent pas partager le même voyage.");
+  else if (form.mode && !levels.has(form.mode)) problems.push(`Les commandes sont en ${[...levels][0]}, mais le mode du voyage est ${form.mode}.`);
+  if (levels.has('FTL') && orders.length > 1) problems.push('Un voyage FTL ne transporte qu’une seule commande.');
 
   // Orders from different origins are fine: each origin is a pickup on the route (#329).
   const pickups = pickupStops(form);
   const drops = dropStops(form);
   if (pickups.length + drops.length > 0) {
     for (const o of orders) {
-      if (o.originId && !pickups.includes(o.originId)) problems.push(`${o.orderNumber}'s pickup isn't a stop on this route.`);
-      if (o.destinationId && !drops.includes(o.destinationId)) problems.push(`${o.orderNumber}'s drop isn't a stop on this route.`);
+      if (o.originId && !pickups.includes(o.originId)) problems.push(`Le chargement de ${o.orderNumber} n’est pas un arrêt de cet itinéraire.`);
+      if (o.destinationId && !drops.includes(o.destinationId)) problems.push(`Le déchargement de ${o.orderNumber} n’est pas un arrêt de cet itinéraire.`);
     }
   }
   return problems;
@@ -154,9 +154,9 @@ type ShippableOrder = { status?: string | null; serviceLevel?: string | null; cu
  * different customers are fine too: each gets its own shipment on one consolidation (#329).
  */
 export function shipTogetherProblem(orders: ShippableOrder[]): string | null {
-  if (orders.length < 2) return 'Select two or more orders to ship together.';
-  if (orders.some((o) => o.status?.toLowerCase() !== 'verified')) return 'Only available orders can be shipped.';
-  if (orders.some((o) => o.serviceLevel === 'FTL')) return 'FTL orders ship on their own shipment.';
+  if (orders.length < 2) return 'Sélectionnez au moins deux commandes à regrouper dans un même voyage.';
+  if (orders.some((o) => o.status?.toLowerCase() !== 'verified')) return 'Seules les commandes disponibles peuvent être expédiées.';
+  if (orders.some((o) => o.serviceLevel === 'FTL')) return 'Les commandes FTL voyagent sur leur propre voyage.';
   return null;
 }
 

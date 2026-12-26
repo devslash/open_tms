@@ -29,7 +29,7 @@ import {
   OrderForShipment, OtherStopDetail, RouteForm, RouteStopRow, RouteStopType, RouteStops,
   applyOrders, canJoin, canSwap, fromRows, orderConflicts, orderDrops, orderPickups, setStopType, toRows, waypointsForApi,
 } from '../lib/shipmentFromOrders';
-import { OTHER_STOP_PURPOSES, OTHER_STOP_PURPOSE_LABELS, isOtherStopPurpose, laneStopOtherPurpose } from '@open-tms/shared';
+import { OTHER_STOP_PURPOSES, isOtherStopPurpose, laneStopOtherPurpose } from '@open-tms/shared';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -54,6 +54,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { QuickLocationForm } from './QuickLocationForm';
 import { cn } from '@/lib/utils';
+import { STOP_PURPOSE_LABELS_FR, deviceStatusLabelFr } from '@/lib/fr';
 
 export const NOTE_TAGS: {
   key: string;
@@ -86,20 +87,20 @@ const RESTRICTION_KEYS = [
 ];
 
 const EQUIPMENT_TYPES = [
-  { key: 'dryVan', label: 'Dry van' },
-  { key: 'reefer', label: 'Reefer' },
-  { key: 'flatbed', label: 'Flatbed' },
-  { key: 'tanker', label: 'Tanker' },
+  { key: 'dryVan', label: 'Fourgon' },
+  { key: 'reefer', label: 'Frigorifique' },
+  { key: 'flatbed', label: 'Plateau' },
+  { key: 'tanker', label: 'Citerne' },
   { key: 'intermodal', label: 'Intermodal' },
 ];
 
 // Informational only — doesn't change alerting/compliance logic, just labels
 // why a device is on the shipment when there's more than one attached.
 const DEVICE_PURPOSES = [
-  { key: 'general', label: 'General' },
-  { key: 'cargo_condition', label: 'Cargo condition' },
-  { key: 'security', label: 'Security & tamper' },
-  { key: 'location', label: 'Location tracking' },
+  { key: 'general', label: 'Général' },
+  { key: 'cargo_condition', label: 'État de la marchandise' },
+  { key: 'security', label: 'Sécurité et inviolabilité' },
+  { key: 'location', label: 'Suivi de position' },
 ];
 
 interface RestrictionPreset {
@@ -155,7 +156,7 @@ async function findMatchingLane(orders: OrderForShipment[]): Promise<{ id: strin
   }
 }
 
-const STOP_TYPE_LABELS: Record<RouteStopType, string> = { pickup: 'Pickup', drop: 'Drop', ...OTHER_STOP_PURPOSE_LABELS };
+const STOP_TYPE_LABELS: Record<RouteStopType, string> = { pickup: 'Chargement', drop: 'Déchargement', ...STOP_PURPOSE_LABELS_FR } as Record<RouteStopType, string>;
 const STOP_TYPES: RouteStopType[] = ['pickup', 'drop', ...OTHER_STOP_PURPOSES];
 
 /**
@@ -179,16 +180,16 @@ function RouteStopList({ rows, onChange, locations }: {
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
-        In visiting order, between the origin and the destination. Pickups come before drops; fuel, rest, customs and the other stop types (where nothing is loaded or unloaded) can go anywhere.
+        Dans l’ordre de visite, entre l’origine et la destination. Les chargements précèdent les déchargements ; carburant, repos, douane et les autres types d’arrêt (où rien n’est chargé ni déchargé) peuvent se placer n’importe où.
       </p>
-      {rows.length === 0 && <p className="text-sm text-muted-foreground">No stops between the origin and the destination.</p>}
+      {rows.length === 0 && <p className="text-sm text-muted-foreground">Aucun arrêt entre l’origine et la destination.</p>}
       {rows.map((row, idx) => (
         <div key={idx} className="space-y-2">
           <div className="flex items-center gap-2">
             <span className="w-5 text-xs text-muted-foreground">{idx + 1}</span>
             <Select value={row.locationId} onValueChange={(v) => update(idx, { locationId: v })}>
               <SelectTrigger>
-                <SelectValue placeholder="Select stop location..." />
+                <SelectValue placeholder="Choisir le lieu de l’arrêt..." />
               </SelectTrigger>
               <SelectContent>
                 {locations.map((l: any) => (
@@ -197,7 +198,7 @@ function RouteStopList({ rows, onChange, locations }: {
               </SelectContent>
             </Select>
             <Select value={row.type} onValueChange={(v) => onChange(setStopType(rows, idx, v as RouteStopType))}>
-              <SelectTrigger className="w-[150px] shrink-0" aria-label={`Stop ${idx + 1} type`}>
+              <SelectTrigger className="w-[150px] shrink-0" aria-label={`Type de l’arrêt ${idx + 1}`}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -206,24 +207,24 @@ function RouteStopList({ rows, onChange, locations }: {
                 ))}
               </SelectContent>
             </Select>
-            <Button type="button" variant="ghost" size="icon" disabled={!canSwap(rows[idx - 1], row)} onClick={() => move(idx, -1)} aria-label={`Move stop ${idx + 1} earlier`}>
+            <Button type="button" variant="ghost" size="icon" disabled={!canSwap(rows[idx - 1], row)} onClick={() => move(idx, -1)} aria-label={`Monter l’arrêt ${idx + 1}`}>
               <ArrowUp className="h-4 w-4" />
             </Button>
-            <Button type="button" variant="ghost" size="icon" disabled={!canSwap(row, rows[idx + 1])} onClick={() => move(idx, 1)} aria-label={`Move stop ${idx + 1} later`}>
+            <Button type="button" variant="ghost" size="icon" disabled={!canSwap(row, rows[idx + 1])} onClick={() => move(idx, 1)} aria-label={`Descendre l’arrêt ${idx + 1}`}>
               <ArrowDown className="h-4 w-4" />
             </Button>
-            <Button type="button" variant="ghost" size="icon" onClick={() => onChange(rows.filter((_, i) => i !== idx))} aria-label={`Remove stop ${idx + 1}`}>
+            <Button type="button" variant="ghost" size="icon" onClick={() => onChange(rows.filter((_, i) => i !== idx))} aria-label={`Supprimer l’arrêt ${idx + 1}`}>
               <Ban className="h-4 w-4" />
             </Button>
           </div>
           {row.type === 'other' && (
             <div className="ml-7">
               <Input
-                placeholder="Name this stop"
+                placeholder="Nommer cet arrêt"
                 maxLength={100}
                 value={row.label}
                 onChange={(e) => update(idx, { label: e.target.value })}
-                aria-label={`Stop ${idx + 1} name`}
+                aria-label={`Nom de l’arrêt ${idx + 1}`}
               />
             </div>
           )}
@@ -231,7 +232,7 @@ function RouteStopList({ rows, onChange, locations }: {
       ))}
       <Button type="button" variant="outline" size="sm" onClick={() => onChange([...rows, { locationId: '', type: 'drop', label: '' }])}>
         <Plus className="h-4 w-4" />
-        Add stop
+        Ajouter un arrêt
       </Button>
     </div>
   );
@@ -373,7 +374,7 @@ export default function VNextCreateShipment() {
 
   const locationName = (locationId: string) => {
     const l = locations.find((loc: any) => loc.id === locationId);
-    return l?.name ?? 'Unknown location';
+    return l?.name ?? 'Lieu inconnu';
   };
 
   const assignedLaneCarrier = useMemo(
@@ -603,10 +604,10 @@ export default function VNextCreateShipment() {
     const elsewhere = activeAssignmentElsewhere(device);
     if (elsewhere) {
       const label = elsewhere.shipment
-        ? `shipment ${elsewhere.shipment.reference}`
+        ? `le voyage ${elsewhere.shipment.reference}`
         : elsewhere.order
-          ? `order ${elsewhere.order.orderNumber}`
-          : 'another record';
+          ? `la commande ${elsewhere.order.orderNumber}`
+          : 'un autre élément';
       setConfirmStealDevice({ deviceId: device.id, name: device.name, label });
       return;
     }
@@ -707,7 +708,7 @@ export default function VNextCreateShipment() {
     setLoading(true);
     fetch(`${API_URL}/api/v1/shipments/${id}`)
       .then(r => {
-        if (!r.ok) throw new Error('Failed to load');
+        if (!r.ok) throw new Error('Échec du chargement du voyage');
         return r.json();
       })
       .then(json => {
@@ -768,7 +769,7 @@ export default function VNextCreateShipment() {
         if (Array.isArray(s.deviceAssignments)) {
           const initial = s.deviceAssignments.map((a: any) => ({
             deviceId: a.deviceId,
-            name: a.device?.name || 'Device',
+            name: a.device?.name || 'Appareil',
             purpose: a.purpose || 'general',
           }));
           setPendingDevices(initial);
@@ -782,13 +783,13 @@ export default function VNextCreateShipment() {
 
   const dateError = useMemo(() => {
     if (pickupDate && deliveryDate && deliveryDate < pickupDate) {
-      return 'Delivery date cannot be before pickup date.';
+      return 'La date de déchargement ne peut pas précéder la date de chargement.';
     }
     if (hasPickupWindow && pickupWindowStart && pickupWindowEnd && pickupWindowEnd < pickupWindowStart) {
-      return 'Pickup window end cannot be before window start.';
+      return 'La fin de la fenêtre de chargement ne peut pas précéder son début.';
     }
     if (hasDeliveryWindow && deliveryWindowStart && deliveryWindowEnd && deliveryWindowEnd < deliveryWindowStart) {
-      return 'Delivery window end cannot be before window start.';
+      return 'La fin de la fenêtre de déchargement ne peut pas précéder son début.';
     }
     return '';
   }, [
@@ -799,13 +800,13 @@ export default function VNextCreateShipment() {
 
   const restrictionError = useMemo(() => {
     if (!restrictionTypeId) {
-      return 'Please select a shipment type.';
+      return 'Veuillez choisir un type de voyage.';
     }
     if (tempControlled && tempMinC !== '' && tempMaxC !== '' && Number(tempMinC) > Number(tempMaxC)) {
-      return 'Temperature min cannot be greater than max.';
+      return 'La température minimale ne peut pas dépasser la température maximale.';
     }
     if (humidityControlled && humidityMinPct !== '' && humidityMaxPct !== '' && Number(humidityMinPct) > Number(humidityMaxPct)) {
-      return 'Humidity min cannot be greater than max.';
+      return 'L’humidité minimale ne peut pas dépasser l’humidité maximale.';
     }
     return '';
   }, [restrictionTypeId, tempControlled, tempMinC, tempMaxC, humidityControlled, humidityMinPct, humidityMaxPct]);
@@ -863,7 +864,7 @@ export default function VNextCreateShipment() {
         body: JSON.stringify(body),
       });
       const json = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
-      if (!res.ok || json.error) throw new Error(json.error || 'Failed to save shipment');
+      if (!res.ok || json.error) throw new Error(json.error || 'Échec de l’enregistrement du voyage');
       const newId = json.data?.id ?? id;
       const ref = json.data?.reference || newId?.slice(0, 8);
 
@@ -878,7 +879,7 @@ export default function VNextCreateShipment() {
         }));
         const failed = results.filter(r => r.status === 'rejected').length;
         if (failed > 0) {
-          toast.error(`Shipment saved, but ${failed} note${failed > 1 ? 's' : ''} failed to save.`);
+          toast.error(`Voyage enregistré, mais ${failed} note${failed > 1 ? 's' : ''} n’${failed > 1 ? 'ont' : 'a'} pas pu être enregistrée${failed > 1 ? 's' : ''}.`);
         }
       }
 
@@ -899,7 +900,7 @@ export default function VNextCreateShipment() {
         ]);
         const failed = results.filter(r => r.status === 'rejected').length;
         if (failed > 0) {
-          toast.error(`Shipment saved, but ${failed} device change${failed > 1 ? 's' : ''} failed.`);
+          toast.error(`Voyage enregistré, mais ${failed} modification${failed > 1 ? 's' : ''} d’appareil en échec.`);
         }
       }
 
@@ -915,14 +916,14 @@ export default function VNextCreateShipment() {
           }
           const assignRes = await fetch(`${API_URL}/api/v1/lanes/${laneId}/carriers/${carrierId}/assign`, { method: 'POST' });
           const assignJson = await assignRes.json().catch(() => ({}));
-          if (!assignRes.ok || assignJson.error) throw new Error(assignJson.error || 'Failed to set lane default carrier');
+          if (!assignRes.ok || assignJson.error) throw new Error(assignJson.error || 'Échec de la définition du transporteur par défaut');
         } catch (err: any) {
-          toast.error(`Shipment saved, but couldn't set the lane's default carrier: ${err.message}`);
+          toast.error(`Voyage enregistré, mais le transporteur par défaut de la ligne n’a pas pu être défini : ${err.message}`);
         }
       }
 
       if (isEdit) {
-        toast.success(`Shipment ${ref} updated`);
+        toast.success(`Voyage ${ref} mis à jour`);
         navigate(`/shipments/${id}`);
       } else if (attachedOrders.length > 0 && newId) {
         const addRes = await fetch(`${API_URL}/api/v1/shipments/${newId}/add-orders`, {
@@ -933,14 +934,14 @@ export default function VNextCreateShipment() {
         const addJson = await addRes.json().catch(() => ({}));
         const linkErrors: string[] = addJson.data?.errors || [];
         if (!addRes.ok || addJson.error || linkErrors.length > 0) {
-          toast.error(`Shipment ${ref} created, but not every order could be linked: ${addJson.error || linkErrors.join('; ') || 'unknown error'}. Use "Add order" on the shipment instead.`, { duration: 9000 });
+          toast.error(`Voyage ${ref} créé, mais toutes les commandes n’ont pas pu être rattachées : ${addJson.error || linkErrors.join('; ') || 'erreur inconnue'}. Utilisez « Ajouter une commande » sur le voyage.`, { duration: 9000 });
         } else {
-          toast.success(`Shipment ${ref} created with ${attachedOrders.length} order${attachedOrders.length > 1 ? 's' : ''}`);
+          toast.success(`Voyage ${ref} créé avec ${attachedOrders.length} commande${attachedOrders.length > 1 ? 's' : ''}`);
         }
         navigate(`/shipments/${newId}`);
       } else {
-        toast.success(`Shipment ${ref} created`, {
-          action: { label: 'View', onClick: () => navigate(`/shipments/${newId}`) },
+        toast.success(`Voyage ${ref} créé`, {
+          action: { label: 'Voir', onClick: () => navigate(`/shipments/${newId}`) },
         });
         navigate('/shipments');
       }
@@ -963,7 +964,7 @@ export default function VNextCreateShipment() {
     <div className="space-y-6">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Link to="/shipments" className="hover:text-foreground">
-          <ArrowLeft className="inline h-4 w-4" /> Shipments
+          <ArrowLeft className="inline h-4 w-4" /> Voyages
         </Link>
         <ChevronRight className="h-3 w-3" />
         <span>{isEdit ? 'Modifier le voyage' : 'Nouveau voyage'}</span>
@@ -1044,7 +1045,7 @@ export default function VNextCreateShipment() {
                         {o.originId ? locationName(o.originId) : '-'} → {o.destinationId ? locationName(o.destinationId) : '-'}
                       </div>
                     </div>
-                    <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveOrder(o.id)} aria-label={`Remove ${o.orderNumber}`}>
+                    <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveOrder(o.id)} aria-label={`Retirer ${o.orderNumber}`}>
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
@@ -1292,7 +1293,7 @@ export default function VNextCreateShipment() {
                       <span className={cn('line-clamp-1', !selectedLane && 'text-muted-foreground')}>
                         {selectedLane
                           ? `${selectedLane.name} (${selectedLane.originCity} → ${selectedLane.destinationCity})`
-                          : 'Select lane...'}
+                          : 'Choisir une ligne...'}
                       </span>
                       <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
                     </button>
@@ -1300,7 +1301,7 @@ export default function VNextCreateShipment() {
                   <PopoverContent className="w-[420px] p-1" align="start">
                     <Input
                       autoFocus
-                      placeholder="Search lanes by name or city..."
+                      placeholder="Rechercher une ligne par nom ou ville..."
                       value={laneSearch}
                       onChange={e => setLaneSearch(e.target.value)}
                       className="mb-1"
@@ -1308,7 +1309,7 @@ export default function VNextCreateShipment() {
                     <div className="max-h-64 overflow-y-auto">
                       {filteredLanes.length === 0 ? (
                         <div className="px-2 py-1.5 text-sm text-muted-foreground">
-                          No lanes match "{laneSearch}"
+                          Aucune ligne ne correspond à « {laneSearch} »
                         </div>
                       ) : (
                         filteredLanes.map((l: any) => (
@@ -1332,21 +1333,21 @@ export default function VNextCreateShipment() {
 
               {laneDetail && (
                 <div className="space-y-1 text-sm">
-                  <Label>Stops</Label>
+                  <Label>Arrêts</Label>
                   <ol className="space-y-1 text-muted-foreground">
                     {[laneDetail.originId, ...waypoints, laneDetail.destinationId].map((locId: string, idx: number) => (
                       <li key={`${locId}-${idx}`} className="flex items-center gap-2">
                         <span className="w-5 text-xs">{idx + 1}</span>
                         {locationName(locId)}
                         {otherStops[locId] && (
-                          <Badge variant="muted">{otherStops[locId].label.trim() || OTHER_STOP_PURPOSE_LABELS[otherStops[locId].purpose as keyof typeof OTHER_STOP_PURPOSE_LABELS] || 'Stop'}</Badge>
+                          <Badge variant="muted">{otherStops[locId].label.trim() || STOP_PURPOSE_LABELS_FR[otherStops[locId].purpose] || 'Arrêt'}</Badge>
                         )}
                       </li>
                     ))}
                   </ol>
                   {laneWaypoints(laneDetail, []).length < waypoints.length && (
                     <p className="text-xs text-warning">
-                      Some of the orders' drops aren't on this lane, so they're added as extra stops; the lane's planned route won't pass through them. Use a custom route to plan one that does.
+                      Certains déchargements des commandes ne figurent pas sur cette ligne ; ils sont ajoutés comme arrêts supplémentaires, mais l’itinéraire prévu de la ligne ne passera pas par eux. Utilisez un trajet personnalisé pour planifier un itinéraire qui les dessert.
                     </p>
                   )}
                 </div>
@@ -1357,17 +1358,17 @@ export default function VNextCreateShipment() {
                   {assignedLaneCarrier && (
                     <div className="flex items-center gap-2 rounded-md border border-info/30 bg-info/10 px-3 py-2 text-sm text-info">
                       <Info className="h-4 w-4 shrink-0" />
-                      This lane's assigned carrier is {assignedLaneCarrier.carrier?.name}.
+                      Le transporteur affecté à cette ligne est {assignedLaneCarrier.carrier?.name}.
                     </div>
                   )}
                   <div className="space-y-2">
-                    <Label>Carrier</Label>
+                    <Label>Transporteur</Label>
                     <Select
                       value={carrierId}
                       onValueChange={v => { setCarrierId(v); setSetAsLaneDefault(false); }}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select carrier..." />
+                        <SelectValue placeholder="Choisir un transporteur..." />
                       </SelectTrigger>
                       <SelectContent>
                         {carriers.map((c: any) => (
@@ -1384,7 +1385,7 @@ export default function VNextCreateShipment() {
                         onChange={e => handleSetAsDefaultChange(e.target.checked)}
                         className="h-4 w-4 rounded border border-input bg-background accent-primary"
                       />
-                      Set as this lane's default carrier
+                      Définir comme transporteur par défaut de cette ligne
                     </label>
                   )}
                 </div>
@@ -1420,7 +1421,7 @@ export default function VNextCreateShipment() {
                   }}
                   className="h-4 w-4 rounded border border-input bg-background accent-primary"
                 />
-                Specify pickup window
+                Préciser la fenêtre de chargement
               </label>
             </div>
             <div>
@@ -1437,7 +1438,7 @@ export default function VNextCreateShipment() {
                   }}
                   className="h-4 w-4 rounded border border-input bg-background accent-primary"
                 />
-                Specify delivery window
+                Préciser la fenêtre de déchargement
               </label>
             </div>
             {hasPickupWindow && (
@@ -1511,10 +1512,10 @@ export default function VNextCreateShipment() {
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label>
-                  Shipment type <span className="text-destructive">*</span>
+                  Type de voyage <span className="text-destructive">*</span>
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  Pick exactly one base type. Hazmat is independent and can be combined with any of them.
+                  Choisissez exactement un type de base. Les marchandises dangereuses sont indépendantes et peuvent se combiner avec chacun d’eux.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {exclusiveTypes.map(t => (
@@ -1570,7 +1571,7 @@ export default function VNextCreateShipment() {
             <div className="space-y-4 rounded-md border border-border p-4">
               {!tempControlled && !hazmat && (
                 <p className="text-sm text-muted-foreground">
-                  No restrictions for this shipment type. Pick a different type above to add details.
+                  Aucune restriction pour ce type de voyage. Choisissez un autre type ci-dessus pour ajouter des détails.
                 </p>
               )}
               {tempControlled && (
@@ -1598,7 +1599,7 @@ export default function VNextCreateShipment() {
                       }}
                       className="h-4 w-4 rounded border border-input bg-background accent-primary"
                     />
-                    Humidity control
+                    Contrôle de l’humidité
                   </label>
                   {humidityControlled && (
                     <div className="grid grid-cols-2 gap-3">
@@ -1628,7 +1629,7 @@ export default function VNextCreateShipment() {
                     <Label>Groupe d’emballage</Label>
                     <Select value={packingGroup} onValueChange={setPackingGroup}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select..." />
+                        <SelectValue placeholder="Choisir..." />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="I">I</SelectItem>
@@ -1679,7 +1680,7 @@ export default function VNextCreateShipment() {
                       type="button"
                       onClick={() => handleRemoveDevice(d.deviceId)}
                       className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      title="Remove device"
+                      title="Retirer l’appareil"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -1693,13 +1694,13 @@ export default function VNextCreateShipment() {
             <PopoverTrigger asChild>
               <Button type="button" variant="outline">
                 <Plus className="h-4 w-4" />
-                Add device
+                Ajouter un appareil
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[380px] p-1" align="start">
               <Input
                 autoFocus
-                placeholder="Search devices by name or model..."
+                placeholder="Rechercher un appareil par nom ou modèle..."
                 value={deviceSearch}
                 onChange={e => setDeviceSearch(e.target.value)}
                 className="mb-1"
@@ -1707,7 +1708,7 @@ export default function VNextCreateShipment() {
               <div className="max-h-64 overflow-y-auto">
                 {filteredDevices.length === 0 ? (
                   <div className="px-2 py-1.5 text-sm text-muted-foreground">
-                    {devicesList.length === 0 ? 'No devices registered.' : 'No devices match.'}
+                    {devicesList.length === 0 ? 'Aucun appareil enregistré.' : 'Aucun appareil ne correspond.'}
                   </div>
                 ) : (
                   filteredDevices.map((d: any) => {
@@ -1721,11 +1722,11 @@ export default function VNextCreateShipment() {
                       >
                         <span className="font-medium">{d.name}{d.displayId ? ` (${d.displayId})` : ''}</span>
                         <span className="text-xs text-muted-foreground">
-                          {[d.model, d.status, d.batteryLevel != null ? `${d.batteryLevel}% battery` : null]
+                          {[d.model, d.status ? deviceStatusLabelFr(d.status) : null, d.batteryLevel != null ? `${d.batteryLevel} % de batterie` : null]
                             .filter(Boolean).join(' · ')}
                           {elsewhere && (
                             <span className="text-warning">
-                              {' '}· Currently on {elsewhere.shipment ? elsewhere.shipment.reference : elsewhere.order?.orderNumber}
+                              {' '}· Actuellement sur {elsewhere.shipment ? elsewhere.shipment.reference : elsewhere.order?.orderNumber}
                             </span>
                           )}
                         </span>
@@ -1749,7 +1750,7 @@ export default function VNextCreateShipment() {
         <CardContent className="space-y-4">
           {notes.length === 0 && !addingNote && (
             <p className="text-sm text-muted-foreground">
-              No notes added yet.
+              Aucune note ajoutée pour le moment.
             </p>
           )}
           {notes.length > 0 && (
@@ -1766,7 +1767,7 @@ export default function VNextCreateShipment() {
                       type="button"
                       onClick={() => handleRemoveNote(i)}
                       className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                      title="Remove note"
+                      title="Retirer la note"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -1810,7 +1811,7 @@ export default function VNextCreateShipment() {
               </div>
               <div className="flex justify-end gap-2">
                 <Button variant="outline" onClick={() => { setAddingNote(false); setNoteDraft(''); setNoteTag(NOTE_TAGS[0].key); }}>
-                  Cancel
+                  Annuler
                 </Button>
                 <Button variant="gradient" onClick={handleAddNote} disabled={!noteDraft.trim()}>
                   Ajouter la note
@@ -1850,11 +1851,11 @@ export default function VNextCreateShipment() {
       <Dialog open={confirmReassign} onOpenChange={setConfirmReassign}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Change this lane's default carrier?</DialogTitle>
+            <DialogTitle>Changer le transporteur par défaut de cette ligne ?</DialogTitle>
             <DialogDescription>
-              This lane is currently assigned to {assignedLaneCarrier?.carrier?.name || 'another carrier'}.
-              Setting {carriers.find(c => c.id === carrierId)?.name || 'this carrier'} as the default will apply
-              to every future shipment on this lane, not just this one.
+              Cette ligne est actuellement affectée à {assignedLaneCarrier?.carrier?.name || 'un autre transporteur'}.
+              Définir {carriers.find(c => c.id === carrierId)?.name || 'ce transporteur'} par défaut s’appliquera
+              à tous les futurs voyages de cette ligne, pas seulement à celui-ci.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -1863,7 +1864,7 @@ export default function VNextCreateShipment() {
               variant="default"
               onClick={() => { setSetAsLaneDefault(true); setConfirmReassign(false); }}
             >
-              Confirm
+              Confirmer
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1872,10 +1873,10 @@ export default function VNextCreateShipment() {
       <Dialog open={!!confirmStealDevice} onOpenChange={open => !open && setConfirmStealDevice(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reassign this device?</DialogTitle>
+            <DialogTitle>Réaffecter cet appareil ?</DialogTitle>
             <DialogDescription>
-              {confirmStealDevice?.name} is currently active on {confirmStealDevice?.label}. Attaching it here will
-              automatically remove it from there — a device can only track one thing at a time.
+              {confirmStealDevice?.name} est actuellement actif sur {confirmStealDevice?.label}. Le rattacher ici
+              le retirera automatiquement de là-bas — un appareil ne peut suivre qu’un seul élément à la fois.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -1888,7 +1889,7 @@ export default function VNextCreateShipment() {
                 setConfirmStealDevice(null);
               }}
             >
-              Confirm
+              Confirmer
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -86,29 +86,29 @@ interface Customer {
 }
 
 const RULE_TYPES: { value: string; label: string; Icon: LucideIcon; description: string }[] = [
-  { value: 'eta_delivery', label: 'ETA Delivery', Icon: Clock, description: 'Shipment must arrive within X minutes of pickup' },
-  { value: 'issue_response', label: 'Issue Response', Icon: Reply, description: 'Issue must be acknowledged within X minutes' },
-  { value: 'issue_resolution', label: 'Issue Resolution', Icon: CheckCircle2, description: 'Issue must be resolved within X minutes' },
-  { value: 'dwell_time', label: 'Dwell Time', Icon: Hourglass, description: 'Max time a shipment can be stationary at a location' },
-  { value: 'dock_turnaround', label: 'Dock Turnaround', Icon: ArrowLeftRight, description: 'Max time from arrival to departure at a dock' },
-  { value: 'sort_to_dispatch', label: 'Sort to Dispatch', Icon: Sparkles, description: 'Max time from inbound arrival to outbound dispatch at cross-docks' },
-  { value: 'facility_dwell', label: 'Facility Dwell', Icon: Building2, description: 'Max time at a specific facility type' },
-  { value: 'light_event', label: 'Light Sensor Event', Icon: Sun, description: 'Light detection outside known locations (tampering)' },
-  { value: 'seal_event', label: 'Security Seal Event', Icon: Lock, description: 'Seal break detected outside known locations' },
-  { value: 'temperature_excursion', label: 'Temperature Excursion', Icon: Thermometer, description: 'Single excursion duration limit' },
-  { value: 'temperature_out_of_range', label: 'Cumulative Out-of-Range', Icon: Activity, description: 'Total time out of acceptable temperature range' },
+  { value: 'eta_delivery', label: 'Livraison ETA', Icon: Clock, description: 'Le voyage doit arriver dans les X minutes suivant le chargement' },
+  { value: 'issue_response', label: 'Réponse à l’incident', Icon: Reply, description: 'L’incident doit être accusé de réception dans les X minutes' },
+  { value: 'issue_resolution', label: 'Résolution de l’incident', Icon: CheckCircle2, description: 'L’incident doit être résolu dans les X minutes' },
+  { value: 'dwell_time', label: 'Temps d’immobilisation', Icon: Hourglass, description: 'Temps maximal d’immobilisation d’un voyage sur un lieu' },
+  { value: 'dock_turnaround', label: 'Rotation quai', Icon: ArrowLeftRight, description: 'Temps maximal entre l’arrivée et le départ au quai' },
+  { value: 'sort_to_dispatch', label: 'Tri vers expédition', Icon: Sparkles, description: 'Temps maximal entre l’arrivée entrante et l’expédition sortante aux cross-docks' },
+  { value: 'facility_dwell', label: 'Immobilisation site', Icon: Building2, description: 'Temps maximal sur un type de site donné' },
+  { value: 'light_event', label: 'Événement capteur de lumière', Icon: Sun, description: 'Détection de lumière hors des lieux connus (effraction)' },
+  { value: 'seal_event', label: 'Événement de scellé', Icon: Lock, description: 'Rupture de scellé détectée hors des lieux connus' },
+  { value: 'temperature_excursion', label: 'Excursion de température', Icon: Thermometer, description: 'Limite de durée d’une excursion unique' },
+  { value: 'temperature_out_of_range', label: 'Cumul hors plage', Icon: Activity, description: 'Temps total hors de la plage de température acceptable' },
 ];
 
 const LOCATION_TYPES = [
-  { value: 'warehouse', label: 'Warehouse' },
-  { value: 'distribution_centre', label: 'Distribution Centre' },
-  { value: 'cross_dock', label: 'Cross Dock' },
+  { value: 'warehouse', label: 'Entrepôt' },
+  { value: 'distribution_centre', label: 'Centre de distribution' },
+  { value: 'cross_dock', label: 'Cross-dock' },
   { value: 'terminal', label: 'Terminal' },
   { value: 'port', label: 'Port' },
-  { value: 'rail_yard', label: 'Rail Yard' },
-  { value: 'customer', label: 'Customer' },
-  { value: 'store', label: 'Store' },
-  { value: 'manufacturing', label: 'Manufacturing' },
+  { value: 'rail_yard', label: 'Gare de triage' },
+  { value: 'customer', label: 'Client' },
+  { value: 'store', label: 'Magasin' },
+  { value: 'manufacturing', label: 'Fabrication' },
 ];
 
 const PRIORITIES = ['low', 'medium', 'high', 'critical'];
@@ -222,7 +222,7 @@ function RuleEditor({ rule, onChange, onRemove }: { rule: SlaRule; onChange: (r:
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All location types</SelectItem>
+                  <SelectItem value="all">Tous les types de lieu</SelectItem>
                   {LOCATION_TYPES.map(lt => (
                     <SelectItem key={lt.value} value={lt.value}>{lt.label}</SelectItem>
                   ))}
@@ -247,7 +247,7 @@ function RuleEditor({ rule, onChange, onRemove }: { rule: SlaRule; onChange: (r:
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All priorities</SelectItem>
+                    <SelectItem value="all">Toutes les priorités</SelectItem>
                     {PRIORITIES.map(p => (
                       <SelectItem key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</SelectItem>
                     ))}

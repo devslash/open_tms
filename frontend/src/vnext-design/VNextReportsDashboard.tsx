@@ -193,7 +193,7 @@ export default function VNextReportsDashboard() {
   if (error || !data) {
     return (
       <div className="rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-        {error || 'Failed to load dashboard'}
+        {error || 'Échec du chargement du tableau de bord'}
       </div>
     );
   }
@@ -209,16 +209,16 @@ export default function VNextReportsDashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Executive Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Tableau de bord</h1>
           <p className="mt-1 text-sm text-muted-foreground">{data.periodLabel}</p>
         </div>
         <Tabs value={period} onValueChange={v => setPeriod(v as Period)}>
           <TabsList>
-            <TabsTrigger value="7d">7 Days</TabsTrigger>
-            <TabsTrigger value="30d">30 Days</TabsTrigger>
-            <TabsTrigger value="mtd">MTD</TabsTrigger>
-            <TabsTrigger value="qtd">QTD</TabsTrigger>
-            <TabsTrigger value="ytd">YTD</TabsTrigger>
+            <TabsTrigger value="7d">7 jours</TabsTrigger>
+            <TabsTrigger value="30d">30 jours</TabsTrigger>
+            <TabsTrigger value="mtd">Mois</TabsTrigger>
+            <TabsTrigger value="qtd">Trimestre</TabsTrigger>
+            <TabsTrigger value="ytd">Année</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -229,26 +229,26 @@ export default function VNextReportsDashboard() {
           Icon={Truck}
           iconClass="bg-primary/10 text-primary"
           value={shipments.total}
-          label="Total Shipments"
+          label="Total voyages"
           trend={shipTrend}
         />
         <StatCard
           Icon={Plane}
           iconClass="bg-info/15 text-info"
           value={shipments.inTransit}
-          label="In Transit"
+          label="En transit"
         />
         <StatCard
           Icon={Warehouse}
           iconClass="bg-warning/15 text-warning"
           value={shipments.atLocations}
-          label="Ready to Dispatch"
+          label="Prêts au départ"
         />
         <StatCard
           Icon={CheckCircle2}
           iconClass="bg-success/15 text-success"
           value={shipments.complete}
-          label="Delivered"
+          label="Livrés"
         />
       </div>
 
@@ -258,21 +258,21 @@ export default function VNextReportsDashboard() {
           Icon={ScrollText}
           iconClass="bg-primary/10 text-primary"
           value={orders.total}
-          label="Total Orders"
+          label="Total commandes"
           trend={orderTrend}
         />
         <StatCard
           Icon={TrendingUp}
           iconClass="bg-success/15 text-success"
           value={formatCents(financial.totalRevenueCents)}
-          label="Revenue"
+          label="Chiffre d’affaires"
           trend={revTrend}
         />
         <StatCard
           Icon={CreditCard}
           iconClass="bg-destructive/10 text-destructive"
           value={formatCents(financial.totalCostCents)}
-          label="Cost Spent"
+          label="Coûts engagés"
         />
         <StatCard
           Icon={TrendingUp}
@@ -285,7 +285,7 @@ export default function VNextReportsDashboard() {
               <span className="text-sm font-normal">({financial.marginPercent}%)</span>
             </>
           }
-          label="Margin"
+          label="Marge"
           trend={marginTrend}
         />
       </div>
@@ -296,22 +296,22 @@ export default function VNextReportsDashboard() {
           Icon={Receipt}
           iconClass="bg-info/15 text-info"
           value={invoices.outstanding}
-          label="Outstanding Invoices"
+          label="Factures impayées"
           subtext={formatCents(invoices.totalBalanceCents)}
         />
         <StatCard
           Icon={Clock}
           iconClass="bg-destructive/10 text-destructive"
           value={invoices.overdueCount}
-          label="Overdue"
+          label="En retard"
           subtext={<span className="text-destructive">{formatCents(invoices.overdueBalanceCents)}</span>}
         />
         <StatCard
           Icon={Bug}
           iconClass="bg-warning/15 text-warning"
           value={issues.open + issues.inProgress}
-          label="Active Issues"
-          subtext={`${issues.open} open, ${issues.inProgress} in progress`}
+          label="Incidents actifs"
+          subtext={`${issues.open} ouvert${issues.open > 1 ? 's' : ''}, ${issues.inProgress} en cours`}
         />
         <StatCard
           Icon={issues.critical > 0 ? AlertTriangle : ShieldCheck}
@@ -319,7 +319,7 @@ export default function VNextReportsDashboard() {
             issues.critical > 0 ? 'bg-destructive/10 text-destructive' : 'bg-success/15 text-success',
           )}
           value={issues.critical}
-          label="Critical Issues"
+          label="Incidents critiques"
         />
       </div>
 
@@ -327,26 +327,26 @@ export default function VNextReportsDashboard() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Shipment Status</CardTitle>
+            <CardTitle className="text-base">Statut des voyages</CardTitle>
           </CardHeader>
           <CardContent>
-            <StatusBar label="Draft" count={shipments.byStatus['draft'] || 0} total={shipments.total} colorClass="bg-muted-foreground" />
-            <StatusBar label="Ready" count={shipments.byStatus['ready'] || 0} total={shipments.total} colorClass="bg-warning" />
-            <StatusBar label="In Progress" count={shipments.byStatus['in_progress'] || 0} total={shipments.total} colorClass="bg-primary" />
-            <StatusBar label="Complete" count={shipments.byStatus['complete'] || 0} total={shipments.total} colorClass="bg-success" />
+            <StatusBar label="Brouillon" count={shipments.byStatus['draft'] || 0} total={shipments.total} colorClass="bg-muted-foreground" />
+            <StatusBar label="Prêt" count={shipments.byStatus['ready'] || 0} total={shipments.total} colorClass="bg-warning" />
+            <StatusBar label="En cours" count={shipments.byStatus['in_progress'] || 0} total={shipments.total} colorClass="bg-primary" />
+            <StatusBar label="Terminé" count={shipments.byStatus['complete'] || 0} total={shipments.total} colorClass="bg-success" />
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Order Delivery Status</CardTitle>
+            <CardTitle className="text-base">Statut de livraison des commandes</CardTitle>
           </CardHeader>
           <CardContent>
-            <StatusBar label="Not Moving" count={orders.byDeliveryStatus['not_moving'] || 0} total={orders.total} colorClass="bg-muted-foreground" />
-            <StatusBar label="In Transit" count={orders.byDeliveryStatus['in_transit'] || 0} total={orders.total} colorClass="bg-primary" />
-            <StatusBar label="Delivered" count={orders.byDeliveryStatus['delivered'] || 0} total={orders.total} colorClass="bg-success" />
+            <StatusBar label="Pas encore parti" count={orders.byDeliveryStatus['not_moving'] || 0} total={orders.total} colorClass="bg-muted-foreground" />
+            <StatusBar label="En transit" count={orders.byDeliveryStatus['in_transit'] || 0} total={orders.total} colorClass="bg-primary" />
+            <StatusBar label="Livrée" count={orders.byDeliveryStatus['delivered'] || 0} total={orders.total} colorClass="bg-success" />
             <StatusBar label="Exception" count={orders.byDeliveryStatus['exception'] || 0} total={orders.total} colorClass="bg-destructive" />
-            <StatusBar label="Cancelled" count={orders.byDeliveryStatus['cancelled'] || 0} total={orders.total} colorClass="bg-warning" />
+            <StatusBar label="Annulée" count={orders.byDeliveryStatus['cancelled'] || 0} total={orders.total} colorClass="bg-warning" />
           </CardContent>
         </Card>
       </div>
@@ -354,21 +354,21 @@ export default function VNextReportsDashboard() {
       {/* Billing Pipeline */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Billing Pipeline</CardTitle>
+          <CardTitle className="text-base">Cycle de facturation</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-3 gap-4">
             <div className="rounded-md bg-muted/30 p-4 text-center">
               <div className="text-3xl font-bold tracking-tight text-warning">{financial.notInvoiced}</div>
-              <div className="mt-1 text-sm text-muted-foreground">Not Invoiced</div>
+              <div className="mt-1 text-sm text-muted-foreground">Non facturé</div>
             </div>
             <div className="rounded-md bg-muted/30 p-4 text-center">
               <div className="text-3xl font-bold tracking-tight text-info">{financial.invoiced}</div>
-              <div className="mt-1 text-sm text-muted-foreground">Invoiced</div>
+              <div className="mt-1 text-sm text-muted-foreground">Facturé</div>
             </div>
             <div className="rounded-md bg-muted/30 p-4 text-center">
               <div className="text-3xl font-bold tracking-tight text-success">{financial.paid}</div>
-              <div className="mt-1 text-sm text-muted-foreground">Paid</div>
+              <div className="mt-1 text-sm text-muted-foreground">Payé</div>
             </div>
           </div>
         </CardContent>

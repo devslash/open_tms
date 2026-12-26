@@ -55,17 +55,17 @@ describe('orderConflicts', () => {
   });
 
   it('flags edits that no longer fit the orders', () => {
-    expect(orderConflicts({ ...filled, customerId: 'cust-2' }, [order()])).toEqual(["The shipment's customer isn't the orders' customer."]);
-    expect(orderConflicts({ ...filled, mode: 'FTL' }, [order()])).toEqual(["The orders are LTL, but the shipment's mode is FTL."]);
-    expect(orderConflicts({ ...filled, originId: 'elsewhere' }, [order()])).toEqual(["ORD-1's pickup isn't a stop on this route."]);
-    expect(orderConflicts({ ...filled, destinationId: 'elsewhere' }, [order()])).toEqual(["ORD-1's drop isn't a stop on this route."]);
+    expect(orderConflicts({ ...filled, customerId: 'cust-2' }, [order()])).toEqual(["Le client du voyage n’est pas celui des commandes."]);
+    expect(orderConflicts({ ...filled, mode: 'FTL' }, [order()])).toEqual(["Les commandes sont en LTL, mais le mode du voyage est FTL."]);
+    expect(orderConflicts({ ...filled, originId: 'elsewhere' }, [order()])).toEqual(["Le chargement de ORD-1 n’est pas un arrêt de cet itinéraire."]);
+    expect(orderConflicts({ ...filled, destinationId: 'elsewhere' }, [order()])).toEqual(["Le déchargement de ORD-1 n’est pas un arrêt de cet itinéraire."]);
   });
 
   it('flags orders that cannot share a shipment', () => {
     const problems = orderConflicts(emptyForm, [order({ serviceLevel: 'FTL' }), order({ id: 'o2', serviceLevel: 'FTL', customerId: 'cust-2' })]);
     expect(problems).toEqual(expect.arrayContaining([
-      'The orders belong to different customers, and a shipment has one customer.',
-      'An FTL shipment carries one order.',
+      "Les commandes appartiennent à des clients différents, et un voyage ne peut avoir qu’un seul client.",
+      'Un voyage FTL ne transporte qu’une seule commande.',
     ]));
   });
 });
@@ -90,9 +90,9 @@ describe('shipTogetherProblem', () => {
   });
 
   it('explains why a selection cannot be shipped together', () => {
-    expect(shipTogetherProblem([available()])).toBe('Select two or more orders to ship together.');
-    expect(shipTogetherProblem([available(), { ...available({ id: 'o2' }), status: 'assigned' }])).toBe('Only available orders can be shipped.');
-    expect(shipTogetherProblem([available(), available({ id: 'o2', serviceLevel: 'FTL' })])).toBe('FTL orders ship on their own shipment.');
+    expect(shipTogetherProblem([available()])).toBe('Sélectionnez au moins deux commandes à regrouper dans un même voyage.');
+    expect(shipTogetherProblem([available(), { ...available({ id: 'o2' }), status: 'assigned' }])).toBe('Seules les commandes disponibles peuvent être expédiées.');
+    expect(shipTogetherProblem([available(), available({ id: 'o2', serviceLevel: 'FTL' })])).toBe('Les commandes FTL voyagent sur leur propre voyage.');
     expect(shipTogetherProblem([available(), available({ id: 'o2', customerId: 'cust-2' })])).toBeNull();
     expect(shipTogetherProblem([available(), available({ id: 'o2', originId: 'other' })])).toBeNull();
   });
@@ -111,7 +111,7 @@ describe('other stops (#345)', () => {
   it('never counts a fuel or rest stop as somewhere an order can drop', () => {
     const form = { ...emptyForm, originId: 'origin', destinationId: 'drop-b', waypoints: ['fuel-1', 'drop-a'], otherStops: { 'fuel-1': { purpose: 'fuel', label: '' } } };
     expect(dropStops(form)).toEqual(['drop-a', 'drop-b']);
-    expect(orderConflicts(form, [order({ destinationId: 'fuel-1' })])).toEqual(["ORD-1's drop isn't a stop on this route."]);
+    expect(orderConflicts(form, [order({ destinationId: 'fuel-1' })])).toEqual(["Le déchargement de ORD-1 n’est pas un arrêt de cet itinéraire."]);
   });
 
   it('sends other stops to the API with their purpose and name', () => {

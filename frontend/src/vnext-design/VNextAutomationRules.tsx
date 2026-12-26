@@ -66,28 +66,28 @@ const OPERATORS = [
   { value: 'lessThan', label: '<' },
   { value: 'greaterThanOrEqual', label: '>=' },
   { value: 'lessThanOrEqual', label: '<=' },
-  { value: 'contains', label: 'contains' },
-  { value: 'in', label: 'in' },
-  { value: 'exists', label: 'exists' },
-  { value: 'notExists', label: 'not exists' },
+  { value: 'contains', label: 'contient' },
+  { value: 'in', label: 'dans' },
+  { value: 'exists', label: 'existe' },
+  { value: 'notExists', label: 'n’existe pas' },
 ];
 
 const EVENT_PATTERNS = [
-  { value: 'shipment.exception', label: 'Shipment Exception' },
-  { value: 'shipment.status_changed', label: 'Shipment Status Changed' },
-  { value: 'shipment.delivered', label: 'Shipment Delivered' },
-  { value: 'shipment.*', label: 'All Shipment Events' },
-  { value: 'sla.breached', label: 'SLA Breached' },
-  { value: 'sla.warning', label: 'SLA Warning' },
-  { value: 'sla.*', label: 'All SLA Events' },
-  { value: 'cargo.misdrop_detected', label: 'Cargo Misdrop' },
-  { value: 'cargo.missing_at_stop', label: 'Cargo Missing' },
-  { value: 'cargo.left_on_vehicle', label: 'Cargo Left on Vehicle' },
-  { value: 'cold_chain.excursion_detected', label: 'Cold Chain Excursion' },
+  { value: 'shipment.exception', label: 'Exception de voyage' },
+  { value: 'shipment.status_changed', label: 'Statut de voyage modifié' },
+  { value: 'shipment.delivered', label: 'Voyage livré' },
+  { value: 'shipment.*', label: 'Tous les événements de voyage' },
+  { value: 'sla.breached', label: 'SLA dépassé' },
+  { value: 'sla.warning', label: 'Alerte SLA' },
+  { value: 'sla.*', label: 'Tous les événements SLA' },
+  { value: 'cargo.misdrop_detected', label: 'Erreur de dépôt de cargo' },
+  { value: 'cargo.missing_at_stop', label: 'Cargo manquant' },
+  { value: 'cargo.left_on_vehicle', label: 'Cargo laissé sur véhicule' },
+  { value: 'cold_chain.excursion_detected', label: 'Excursion de chaîne du froid' },
 ];
 
 function timeAgo(dateStr: string | null): string {
-  if (!dateStr) return 'Never';
+  if (!dateStr) return 'Jamais';
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
   if (mins < 1) return 'just now';
@@ -153,10 +153,10 @@ export default function VNextAutomationRules() {
   }
 
   async function deleteRule(id: string) {
-    if (!confirm('Delete this automation rule?')) return;
+    if (!confirm("Supprimer cette règle d'automatisation ?")) return;
     await fetch(`${API_URL}/api/v1/automation-rules/${id}`, { method: 'DELETE' });
     await loadRules();
-    setSuccessMsg('Rule deleted');
+    setSuccessMsg('Règle supprimée');
     setTimeout(() => setSuccessMsg(''), 3000);
   }
 
@@ -198,7 +198,7 @@ export default function VNextAutomationRules() {
       setFormName('');
       setFormConditions([{ field: 'payload.exceptionType', operator: 'equals', value: '' }]);
       await loadRules();
-      setSuccessMsg('Rule created');
+      setSuccessMsg('Règle créée');
       setTimeout(() => setSuccessMsg(''), 3000);
     } catch (err: any) {
       setError(err.message);
@@ -215,22 +215,22 @@ export default function VNextAutomationRules() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading rules...</h3>
+        <h3 className="text-lg font-medium">Chargement des règles…</h3>
       </div>
     );
   }
 
   const stats = [
-    { label: 'Total rules', value: rules.length, icon: Zap, tone: 'bg-primary/10 text-primary' },
-    { label: 'Active', value: rules.filter(r => r.enabled).length, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
-    { label: 'Total executions', value: rules.reduce((sum, r) => sum + r.executionCount, 0), icon: PlayCircle, tone: 'bg-info/15 text-info' },
+    { label: 'Total des règles', value: rules.length, icon: Zap, tone: 'bg-primary/10 text-primary' },
+    { label: 'Actives', value: rules.filter(r => r.enabled).length, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
+    { label: 'Exécutions totales', value: rules.reduce((sum, r) => sum + r.executionCount, 0), icon: PlayCircle, tone: 'bg-info/15 text-info' },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Automation rules</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Règles d'automatisation</h1>
           <p className="mt-1 text-sm text-muted-foreground">{rules.length} rules</p>
         </div>
         <Button variant="gradient" onClick={() => setShowCreate(true)}>
@@ -276,7 +276,7 @@ export default function VNextAutomationRules() {
           <div className="relative min-w-[240px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search rules..."
+              placeholder="Rechercher des règles…"
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="pl-9"

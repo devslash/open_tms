@@ -62,6 +62,7 @@ import {
 import { cn } from '@/lib/utils';
 import { deliveryStatusLabel, deliveryStatusVariant } from '@/lib/orderDeliveryStatus';
 import { shipTogetherMode, shipTogetherProblem } from '@/lib/shipmentFromOrders';
+import { EMPTY_VALUE, fmtDateShortFr, orderStatusLabel, pluralFr } from '@/lib/fr';
 
 interface Order {
   id: string;
@@ -99,25 +100,8 @@ function orderStatusVariant(status: string): StatusVariant {
   return 'muted';
 }
 
-// 'verified' and 'assigned' read as "Available" / "Assigned" rather than
-// the raw enum — "assigned" only means booked onto a shipment, not that it
-// has physically departed (that's deliveryStatus's job).
-const ORDER_STATUS_LABEL: Record<string, string> = {
-  pending: 'Pending approval',
-  verified: 'Available',
-  assigned: 'Assigned',
-  issue: 'Needs attention',
-  cancelled: 'Cancelled',
-  archived: 'Archived',
-};
-function orderStatusLabel(status: string): string {
-  const s = status?.toLowerCase().replace(/[_ ]/g, '');
-  return ORDER_STATUS_LABEL[s] || status;
-}
-
 function formatDate(d?: string): string {
-  if (!d) return '-';
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return fmtDateShortFr(d);
 }
 
 // The create-shipment page loads these orders and fills the form in from them (#328).
@@ -166,14 +150,14 @@ export default function VNextOrders() {
         // orders:delete permission. Restoring it still requires that
         // permission (gated in VNextOrderDetail's Unarchive button).
         const res = await fetch(`${API_URL}/api/v1/orders?includeArchived=true`);
-        if (!res.ok) throw new Error(`Failed to load orders (${res.status})`);
+        if (!res.ok) throw new Error(`Échec du chargement des commandes (${res.status})`);
         const json = await res.json();
         if (!cancelled) {
           setOrders(json.data || []);
           setError('');
         }
       } catch (err: any) {
-        if (!cancelled) setError(err.message || 'Failed to load orders');
+        if (!cancelled) setError(err.message || 'Échec du chargement des commandes');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -240,7 +224,7 @@ export default function VNextOrders() {
 
   // Several customers' orders: one shipment each, on a new consolidation, built in one step (#329).
   async function shipAsConsolidation(customers: number) {
-    const ok = window.confirm(`These orders are for ${customers} customers. Create one shipment per customer, all on one consolidation?`);
+    const ok = window.confirm(`Ces commandes concernent ${customers} clients. Créer un voyage par client, tous sur une même consolidation ?`);
     if (!ok) return;
     setShippingTogether(true);
     try {
@@ -251,10 +235,10 @@ export default function VNextOrders() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Could not ship these orders together', { duration: 8000 });
+        toast.error(json.error || 'Impossible de regrouper ces commandes en un voyage', { duration: 8000 });
         return;
       }
-      toast.success(`Consolidation ${json.data.reference} created with ${json.data.shipmentIds.length} shipments`);
+      toast.success(`Consolidation ${json.data.reference} créée avec ${pluralFr(json.data.shipmentIds.length, 'voyage')}`);
       navigate(`/consolidations/${json.data.consolidationId}`);
     } finally {
       setShippingTogether(false);
@@ -312,22 +296,22 @@ export default function VNextOrders() {
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Bulk archive failed', { duration: 8000 });
+        toast.error(json.error || 'Échec de l’archivage groupé', { duration: 8000 });
         return;
       }
       const results: Array<{ id: string; success: boolean; error: string | null }> = json.data?.results ?? [];
       const ok = results.filter(r => r.success);
       const failed = results.filter(r => !r.success);
       if (failed.length === 0) {
-        toast.success(`${ok.length} order${ok.length === 1 ? '' : 's'} archived`);
+        toast.success(`${pluralFr(ok.length, 'commande')} archivée${ok.length > 1 ? 's' : ''}`);
       } else {
-        const reason = failed[0]?.error ?? 'blocked';
-        toast.warning(`${ok.length} archived, ${failed.length} skipped. e.g. ${reason}`, { duration: 9000 });
+        const reason = failed[0]?.error ?? 'bloquée';
+        toast.warning(`${ok.length} archivée${ok.length > 1 ? 's' : ''}, ${failed.length} ignorée${failed.length > 1 ? 's' : ''}. Ex. : ${reason}`, { duration: 9000 });
       }
       clearSelection();
       setRefreshKey(k => k + 1);
     } catch {
-      toast.error('Bulk archive failed');
+      toast.error('Échec de l’archivage groupé');
     } finally {
       setBulkArchiving(false);
     }
@@ -345,22 +329,22 @@ export default function VNextOrders() {
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Bulk delete failed', { duration: 8000 });
+        toast.error(json.error || 'Échec de la suppression groupée', { duration: 8000 });
         return;
       }
       const results: Array<{ id: string; success: boolean; error: string | null }> = json.data?.results ?? [];
       const ok = results.filter(r => r.success);
       const failed = results.filter(r => !r.success);
       if (failed.length === 0) {
-        toast.success(`${ok.length} order${ok.length === 1 ? '' : 's'} deleted`);
+        toast.success(`${pluralFr(ok.length, 'commande')} supprimée${ok.length > 1 ? 's' : ''}`);
       } else {
-        const reason = failed[0]?.error ?? 'blocked';
-        toast.warning(`${ok.length} deleted, ${failed.length} skipped. e.g. ${reason}`, { duration: 9000 });
+        const reason = failed[0]?.error ?? 'bloquée';
+        toast.warning(`${ok.length} supprimée${ok.length > 1 ? 's' : ''}, ${failed.length} ignorée${failed.length > 1 ? 's' : ''}. Ex. : ${reason}`, { duration: 9000 });
       }
       clearSelection();
       setRefreshKey(k => k + 1);
     } catch {
-      toast.error('Bulk delete failed');
+      toast.error('Échec de la suppression groupée');
     } finally {
       setBulkDeleting(false);
       setConfirmBulkDelete(false);
@@ -395,19 +379,19 @@ export default function VNextOrders() {
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to add order to shipment', { duration: 8000 });
+        toast.error(json.error || 'Impossible d’ajouter la commande au voyage', { duration: 8000 });
         return;
       }
       const errors: string[] = json.data?.errors || [];
       if (errors.length > 0) {
         toast.warning(json.data.message, { duration: 9000 });
       } else {
-        toast.success(json.data.message || 'Order added to shipment');
+        toast.success(json.data.message || 'Commande ajoutée au voyage');
       }
       setShipOrder(null);
       setRefreshKey(k => k + 1);
     } catch {
-      toast.error('Failed to add order to shipment');
+      toast.error('Impossible d’ajouter la commande au voyage');
     } finally {
       setAssigningToShipment(false);
     }
@@ -428,13 +412,13 @@ export default function VNextOrders() {
       const res = await fetch(`${API_URL}/api/v1/orders/${o.id}/approve`, { method: 'POST' });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to approve order', { duration: 8000 });
+        toast.error(json.error || 'Échec de l’approbation de la commande', { duration: 8000 });
         return;
       }
-      toast.success(`${o.orderNumber || 'Order'} approved`);
+      toast.success(`${o.orderNumber || 'Commande'} approuvée`);
       setRefreshKey(k => k + 1);
     } catch {
-      toast.error('Failed to approve order');
+      toast.error('Échec de l’approbation de la commande');
     } finally {
       setApprovingId(null);
     }
@@ -487,15 +471,15 @@ export default function VNextOrders() {
 
   const statusOptions = [
     { value: 'all', label: 'Tous les statuts' },
-    { value: 'pending', label: `${ORDER_STATUS_LABEL.pending} (${counts.pending})` },
-    { value: 'verified', label: `${ORDER_STATUS_LABEL.verified} (${counts.available})` },
-    { value: 'assigned', label: `${ORDER_STATUS_LABEL.assigned} (${counts.inShipment})` },
-    { value: 'issue', label: `${ORDER_STATUS_LABEL.issue} (${counts.needsAttention})` },
-    { value: 'cancelled', label: `${ORDER_STATUS_LABEL.cancelled} (${counts.cancelled})` },
+    { value: 'pending', label: `${orderStatusLabel('pending')} (${counts.pending})` },
+    { value: 'verified', label: `${orderStatusLabel('verified')} (${counts.available})` },
+    { value: 'assigned', label: `${orderStatusLabel('assigned')} (${counts.inShipment})` },
+    { value: 'issue', label: `${orderStatusLabel('issue')} (${counts.needsAttention})` },
+    { value: 'cancelled', label: `${orderStatusLabel('cancelled')} (${counts.cancelled})` },
     // Lookup-only for anyone without orders:delete — the Unarchive action
     // itself stays gated to admins on the order detail page, so selecting
     // this just lets ops find an order to point an admin at.
-    { value: 'archived', label: `${ORDER_STATUS_LABEL.archived} (${counts.archived})` },
+    { value: 'archived', label: `${orderStatusLabel('archived')} (${counts.archived})` },
   ];
 
   return (
@@ -503,7 +487,7 @@ export default function VNextOrders() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Commandes</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{orders.length - counts.archived} commandes</p>
+          <p className="mt-1 text-sm text-muted-foreground">{pluralFr(orders.length - counts.archived, 'commande')}</p>
         </div>
         <div className="flex gap-2">
           <DropdownMenu>
@@ -606,7 +590,7 @@ export default function VNextOrders() {
 
         {selectedInView.length > 0 && (
           <div className="flex flex-wrap items-center gap-3 border-b border-border bg-muted/40 px-4 py-3 md:px-6">
-            <span className="text-sm font-medium">{selectedInView.length} sélectionnée(s)</span>
+            <span className="text-sm font-medium">{pluralFr(selectedInView.length, 'commande sélectionnée', 'commandes sélectionnées')}</span>
             <Button variant="ghost" size="sm" onClick={clearSelection}>
               <X className="h-4 w-4" />
               Effacer
@@ -619,7 +603,7 @@ export default function VNextOrders() {
                   )}
                   {!shipTogetherBlocker && shipTogetherPlan.kind === 'consolidation' && (
                     <span className="text-xs text-muted-foreground">
-                      {shipTogetherPlan.customers} customers: one shipment each, on one consolidation
+                      {shipTogetherPlan.customers} clients : un voyage par client, sur une même consolidation
                     </span>
                   )}
                   <Button
@@ -664,7 +648,7 @@ export default function VNextOrders() {
               <TableHead className="w-10">
                 <input
                   type="checkbox"
-                  aria-label="Select all orders"
+                  aria-label="Sélectionner toutes les commandes"
                   className="h-4 w-4 cursor-pointer accent-primary"
                   checked={allSelected}
                   ref={el => { if (el) el.indeterminate = selectedInView.length > 0 && !allSelected; }}
@@ -677,7 +661,7 @@ export default function VNextOrders() {
                 <TableHead>Service</TableHead>
                 <TableHead>Dates</TableHead>
                 <TableHead>Statut livraison</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>Statut</TableHead>
               <TableHead className="w-[120px]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -693,7 +677,7 @@ export default function VNextOrders() {
                   <TableCell onClick={e => e.stopPropagation()}>
                     <input
                       type="checkbox"
-                      aria-label={`Select ${o.orderNumber || o.id}`}
+                      aria-label={`Sélectionner ${o.orderNumber || o.id}`}
                       className="h-4 w-4 cursor-pointer accent-primary"
                       checked={selected.has(o.id)}
                       onChange={() => toggleOne(o.id)}
@@ -703,38 +687,38 @@ export default function VNextOrders() {
                     <div className="flex items-center gap-1.5">
                       <span className="font-mono text-sm font-semibold">{o.orderNumber || o.id}</span>
                       {openIssueOrderIds.has(o.id) && (
-                        <span title="Has an open issue">
+                        <span title="Incident ouvert">
                           <AlertTriangle
                             className="h-3.5 w-3.5 shrink-0 text-destructive"
-                            aria-label="Has open issue"
+                            aria-label="Incident ouvert"
                           />
                         </span>
                       )}
                     </div>
-                    {o.poNumber && <div className="text-xs text-muted-foreground">PO# {o.poNumber}</div>}
+                    {o.poNumber && <div className="text-xs text-muted-foreground">N° BC {o.poNumber}</div>}
                   </TableCell>
-                  <TableCell>{o.customer?.name || '-'}</TableCell>
+                  <TableCell>{o.customer?.name || EMPTY_VALUE}</TableCell>
                   <TableCell>
-                    <div className="text-sm">{o.origin ? `${o.origin.city}, ${o.origin.state}` : '-'}</div>
+                    <div className="text-sm">{o.origin ? `${o.origin.city}, ${o.origin.state}` : EMPTY_VALUE}</div>
                     <div className="text-xs text-muted-foreground">
-                      to {o.destination ? `${o.destination.city}, ${o.destination.state}` : '-'}
+                      vers {o.destination ? `${o.destination.city}, ${o.destination.state}` : EMPTY_VALUE}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap items-center gap-1">
-                      <span className="text-sm">{o.serviceLevel || '-'}</span>
-                      {o.temperatureControl && o.temperatureControl !== 'ambient' && <Badge variant="muted">Temp ctrl</Badge>}
-                      {o.requiresHazmat && <Badge variant="warning">Hazmat</Badge>}
+                      <span className="text-sm">{o.serviceLevel || EMPTY_VALUE}</span>
+                      {o.temperatureControl && o.temperatureControl !== 'ambient' && <Badge variant="muted">Temp. contrôlée</Badge>}
+                      {o.requiresHazmat && <Badge variant="warning">ADR</Badge>}
                     </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">
                     <div className="text-sm">{formatDate(o.requestedPickupDate)}</div>
-                    <div className="text-xs text-muted-foreground">to {formatDate(o.requestedDeliveryDate)}</div>
+                    <div className="text-xs text-muted-foreground">vers {formatDate(o.requestedDeliveryDate)}</div>
                   </TableCell>
                   <TableCell>
                     {sNorm === 'assigned' ? (
                       <Badge variant={deliveryStatusVariant(o.deliveryStatus)}>{deliveryStatusLabel(o.deliveryStatus)}</Badge>
-                    ) : '-'}
+                    ) : EMPTY_VALUE}
                   </TableCell>
                   <TableCell>
                     <Badge variant={orderStatusVariant(o.status)}>{orderStatusLabel(o.status)}</Badge>
@@ -744,13 +728,13 @@ export default function VNextOrders() {
                       {sNorm === 'verified' && (
                         <Button size="sm" onClick={() => handleShipClick(o)}>
                           <Truck className="h-4 w-4" />
-                          Ship
+                          Expédier
                         </Button>
                       )}
                       {sNorm === 'pending' && hasPermission('*') && (
                         <Button size="sm" variant="outline" disabled={approvingId === o.id} onClick={() => handleApprove(o)}>
                           {approvingId === o.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                          Approve
+                          Approuver
                         </Button>
                       )}
                       <DropdownMenu>
@@ -762,11 +746,11 @@ export default function VNextOrders() {
                         <DropdownMenuContent align="end" className="w-44">
                           <DropdownMenuItem onClick={() => navigate(`/orders/${o.id}`)}>
                             <Eye className="h-4 w-4" />
-                            View
+                            Voir
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => navigate(`/orders/${o.id}/edit`)}>
                             <Pencil className="h-4 w-4" />
-                            Edit
+                            Modifier
                           </DropdownMenuItem>
                           <DropdownMenuItem onClick={() => navigate(`/documents?orderId=${o.id}`)}>
                             <FileText className="h-4 w-4" />
@@ -787,17 +771,17 @@ export default function VNextOrders() {
       <Dialog open={confirmBulkDelete} onOpenChange={setConfirmBulkDelete}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete {selectedInView.length} order{selectedInView.length === 1 ? '' : 's'}?</DialogTitle>
+            <DialogTitle>Supprimer {pluralFr(selectedInView.length, 'commande')} ?</DialogTitle>
             <DialogDescription>
-              Selected orders will be removed from all views. Records are retained for audit
-              but cannot be restored from the UI. This is different from archiving.
+              Les commandes sélectionnées seront retirées de toutes les vues. Les enregistrements sont conservés
+              pour l’audit mais ne peuvent pas être restaurés depuis l’interface. C’est différent de l’archivage.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmBulkDelete(false)} disabled={bulkDeleting}>Annuler</Button>
             <Button variant="destructive" onClick={handleBulkDelete} disabled={bulkDeleting}>
               {bulkDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-              Delete {selectedInView.length} order{selectedInView.length === 1 ? '' : 's'}
+              Supprimer {pluralFr(selectedInView.length, 'commande')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -807,17 +791,17 @@ export default function VNextOrders() {
       <Dialog open={!!shipOrder} onOpenChange={open => { if (!open) setShipOrder(null); }}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Ship {shipOrder?.orderNumber || 'this order'}</DialogTitle>
+            <DialogTitle>Expédier {shipOrder?.orderNumber || 'cette commande'}</DialogTitle>
             <DialogDescription>
-              LTL orders can consolidate onto an existing shipment for the same origin and customer.
-              Only shipments still in draft or ready are eligible.
+              Les commandes LTL peuvent être regroupées sur un voyage existant ayant la même origine et le même client.
+              Seuls les voyages encore en brouillon ou prêts sont éligibles.
             </DialogDescription>
           </DialogHeader>
           {eligibleShipments.length > 0 && (
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search eligible shipments..."
+                placeholder="Rechercher un voyage éligible..."
                 value={eligibleShipmentSearch}
                 onChange={e => setEligibleShipmentSearch(e.target.value)}
                 className="pl-9"
@@ -832,11 +816,11 @@ export default function VNextOrders() {
               </div>
             ) : eligibleShipments.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No eligible shipments yet for this origin and customer.
+                Aucun voyage éligible pour cette origine et ce client pour le moment.
               </p>
             ) : filteredEligibleShipments.length === 0 ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                No eligible shipments match "{eligibleShipmentSearch}".
+                Aucun voyage éligible ne correspond à « {eligibleShipmentSearch} ».
               </p>
             ) : (
               <div className="space-y-1">
@@ -855,7 +839,7 @@ export default function VNextOrders() {
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">{s.reference || s.id.slice(0, 8)}</span>
                       <span className="block text-xs text-muted-foreground">
-                        {s.orderShipments?.length || 0} order{(s.orderShipments?.length || 0) === 1 ? '' : 's'} &middot; to {s.destination ? `${s.destination.city}, ${s.destination.state || ''}` : 'unknown destination'}
+                        {pluralFr(s.orderShipments?.length || 0, 'commande')} &middot; vers {s.destination ? `${s.destination.city}, ${s.destination.state || ''}` : 'destination inconnue'}
                       </span>
                     </span>
                   </label>
@@ -870,11 +854,11 @@ export default function VNextOrders() {
               onClick={() => shipOrder && navigate(`/shipments/create?${buildShipQueryString(shipOrder)}`)}
             >
               <Plus className="h-4 w-4" />
-              Create new shipment instead
+              Créer plutôt un nouveau voyage
             </Button>
             <Button onClick={handleAssignToShipment} disabled={assigningToShipment || !selectedShipmentId}>
               {assigningToShipment ? <Loader2 className="h-4 w-4 animate-spin" /> : <Truck className="h-4 w-4" />}
-              Assign to shipment
+              Affecter au voyage
             </Button>
           </DialogFooter>
         </DialogContent>

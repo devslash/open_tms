@@ -31,12 +31,19 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
+const ZONE_CURRENCY: Record<string, string> = {
+  Maroc: 'MAD',
+  Europe: 'EUR',
+};
+
 export default function VNextCreateCustomer() {
   const { id } = useParams();
   const navigate = useNavigate();
   const isEdit = Boolean(id);
 
   const [companyName, setCompanyName] = useState('');
+  const [referenceCode, setReferenceCode] = useState('');
+  const [zone, setZone] = useState('');
   const [industry, setIndustry] = useState('');
   const [contactName, setContactName] = useState('');
   const [email, setEmail] = useState('');
@@ -73,9 +80,14 @@ export default function VNextCreateCustomer() {
         const c = json.data;
         if (!c) return;
         setCompanyName(c.name || '');
+        setReferenceCode(c.referenceCode || '');
+        setZone(c.zone || '');
+        setIndustry(c.industry || '');
+        setContactName(c.contactName || '');
+        setPhone(c.phone || '');
         setEmail(c.contactEmail || '');
         setBillingEmail(c.billingEmail || '');
-        setCurrency(c.currency || 'USD');
+        setCurrency(c.currency || 'MAD');
         setCreditLimit(c.creditLimitCents ? String(c.creditLimitCents / 100) : '');
         setInvoiceConsolidation(c.invoiceConsolidation || 'per_shipment');
         setAutoInvoice(c.autoInvoice || false);
@@ -85,10 +97,18 @@ export default function VNextCreateCustomer() {
         setAnnualRevenue(c.annualRevenueMad ? String(c.annualRevenueMad) : '');
         setTaxCertificateValidUntil(c.taxCertificateValidUntil ? c.taxCertificateValidUntil.slice(0, 10) : '');
         setPaymentTerms(String(typeof c.paymentTermsDays === 'number' ? c.paymentTermsDays : 30));
+        setDefaultMode(c.defaultMode || 'FTL');
+        setNotes(c.notes || '');
       })
       .catch(err => setSubmitError(getErrorMessage(err, 'Impossible de charger le client.')))
       .finally(() => setLoading(false));
   }, [id]);
+
+  const handleZoneChange = (value: string) => {
+    setZone(value);
+    const suggested = ZONE_CURRENCY[value];
+    if (suggested) setCurrency(suggested);
+  };
 
   const archiveCustomer = async () => {
     if (!id) return;
@@ -119,7 +139,12 @@ export default function VNextCreateCustomer() {
       const paymentTermsDays = Number.isFinite(parsedTerms) ? Math.min(60, Math.max(0, parsedTerms)) : 30;
       const body: any = {
         name: companyName,
-        contactEmail: email,
+        referenceCode: referenceCode.trim() || null,
+        zone: zone || null,
+        industry: industry || null,
+        contactName: contactName.trim() || null,
+        phone: phone.trim() || null,
+        contactEmail: email || undefined,
         billingEmail: billingEmail || undefined,
         currency,
         paymentTermsDays,
@@ -131,6 +156,8 @@ export default function VNextCreateCustomer() {
         withholdsVat,
         annualRevenueMad: annualRevenue ? Math.round(parseFloat(annualRevenue)) : undefined,
         taxCertificateValidUntil: taxCertificateValidUntil || null,
+        defaultMode,
+        notes: notes.trim() || null,
       };
       const url = isEdit ? `${API_URL}/api/v1/customers/${id}` : `${API_URL}/api/v1/customers`;
       const res = await fetch(url, {
@@ -175,38 +202,72 @@ export default function VNextCreateCustomer() {
     <div className="space-y-6">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Link to="/customers" className="hover:text-foreground">
-          <ArrowLeft className="inline h-4 w-4" /> Customers
+          <ArrowLeft className="inline h-4 w-4" /> Clients
         </Link>
         <ChevronRight className="h-3 w-3" />
-        <span>{isEdit ? 'Edit customer' : 'New customer'}</span>
+        <span>{isEdit ? 'Modifier le client' : 'Nouveau client'}</span>
       </div>
 
-      <h1 className="text-3xl font-bold tracking-tight">{isEdit ? 'Edit customer' : 'New customer'}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{isEdit ? 'Modifier le client' : 'Nouveau client'}</h1>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Building2 className="h-4 w-4 text-primary" />
-            Company information
+            Informations sur l’entreprise
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Company name</Label>
-            <Input type="text" placeholder="Company name" value={companyName} onChange={e => setCompanyName(e.target.value)} />
+            <Label>Raison sociale</Label>
+            <Input
+              type="text"
+              placeholder="ex. CTM-M-26122026 ou ORANGE-EU-26122026"
+              value={companyName}
+              onChange={e => setCompanyName(e.target.value)}
+            />
           </div>
           <div className="space-y-2">
-            <Label>Industry</Label>
-            <Select value={industry} onValueChange={setIndustry}>
+            <Label>Code client</Label>
+            <Input
+              type="text"
+              placeholder="ex. CTM-M-26122026"
+              value={referenceCode}
+              onChange={e => setReferenceCode(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              Code libre utilisé pour la recherche et l’affichage (lettres, chiffres, tirets).
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label>Zone commerciale</Label>
+            <Select value={zone || 'none'} onValueChange={v => handleZoneChange(v === 'none' ? '' : v)}>
               <SelectTrigger>
-                <SelectValue placeholder="Select industry..." />
+                <SelectValue placeholder="Aucune zone" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Manufacturing">Manufacturing</SelectItem>
-                <SelectItem value="Retail">Retail</SelectItem>
-                <SelectItem value="Logistics">Logistics</SelectItem>
-                <SelectItem value="Food &amp; Beverage">Food &amp; Beverage</SelectItem>
-                <SelectItem value="Other">Other</SelectItem>
+                <SelectItem value="none">Aucune zone</SelectItem>
+                <SelectItem value="Maroc">Maroc</SelectItem>
+                <SelectItem value="Europe">Europe</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Zone Maroc : devise MAD recommandée. Zone Europe : devise EUR recommandée.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label>Secteur d’activité</Label>
+            <Select value={industry || 'none'} onValueChange={v => setIndustry(v === 'none' ? '' : v)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Choisir un secteur..." />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Non renseigné</SelectItem>
+                <SelectItem value="Manufacturing">Industrie</SelectItem>
+                <SelectItem value="Retail">Commerce de détail</SelectItem>
+                <SelectItem value="Logistics">Logistique</SelectItem>
+                <SelectItem value="Food & Beverage">Agroalimentaire</SelectItem>
+                <SelectItem value="Other">Autre</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -217,21 +278,21 @@ export default function VNextCreateCustomer() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <User className="h-4 w-4 text-primary" />
-            Primary contact
+            Contact principal
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-3">
           <div className="space-y-2">
-            <Label>Contact name</Label>
-            <Input type="text" placeholder="Full name" value={contactName} onChange={e => setContactName(e.target.value)} />
+            <Label>Nom du contact</Label>
+            <Input type="text" placeholder="Nom complet" value={contactName} onChange={e => setContactName(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label>Email</Label>
-            <Input type="email" placeholder="email@example.com" value={email} onChange={e => setEmail(e.target.value)} />
+            <Input type="email" placeholder="email@exemple.com" value={email} onChange={e => setEmail(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Phone</Label>
-            <Input type="tel" placeholder="(555) 000-0000" value={phone} onChange={e => setPhone(e.target.value)} />
+            <Label>Téléphone</Label>
+            <Input type="tel" placeholder="+212 5 22 00 00 00" value={phone} onChange={e => setPhone(e.target.value)} />
           </div>
         </CardContent>
       </Card>
@@ -240,7 +301,7 @@ export default function VNextCreateCustomer() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CreditCard className="h-4 w-4 text-primary" />
-            Billing
+            Facturation
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
@@ -252,10 +313,10 @@ export default function VNextCreateCustomer() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="0">Comptant (0 jour)</SelectItem>
-                <SelectItem value="15">Net 15</SelectItem>
-                <SelectItem value="30">Net 30</SelectItem>
-                <SelectItem value="45">Net 45</SelectItem>
-                <SelectItem value="60">Net 60 (plafond légal)</SelectItem>
+                <SelectItem value="15">15 jours</SelectItem>
+                <SelectItem value="30">30 jours</SelectItem>
+                <SelectItem value="45">45 jours</SelectItem>
+                <SelectItem value="60">60 jours (plafond légal)</SelectItem>
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
@@ -263,11 +324,11 @@ export default function VNextCreateCustomer() {
             </p>
           </div>
           <div className="space-y-2">
-            <Label>Billing email</Label>
-            <Input type="email" placeholder="billing@example.com" value={billingEmail} onChange={e => setBillingEmail(e.target.value)} />
+            <Label>Email de facturation</Label>
+            <Input type="email" placeholder="facturation@exemple.com" value={billingEmail} onChange={e => setBillingEmail(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Currency</Label>
+            <Label>Devise</Label>
             <Select value={currency} onValueChange={setCurrency}>
               <SelectTrigger>
                 <SelectValue />
@@ -279,24 +340,24 @@ export default function VNextCreateCustomer() {
                 <SelectItem value="GBP">GBP (livre)</SelectItem>
                 <SelectItem value="XOF">XOF (franc CFA)</SelectItem>
                 <SelectItem value="MRU">MRU (ouguiya)</SelectItem>
-                <SelectItem value="CAD">CAD</SelectItem>
+                <SelectItem value="CAD">CAD (dollar canadien)</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
             <Label>Plafond de crédit</Label>
-            <Input type="number" min="0" step="100" placeholder="No limit" value={creditLimit} onChange={e => setCreditLimit(e.target.value)} />
+            <Input type="number" min="0" step="100" placeholder="Aucune limite" value={creditLimit} onChange={e => setCreditLimit(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Invoice consolidation</Label>
+            <Label>Regroupement des factures</Label>
             <Select value={invoiceConsolidation} onValueChange={setInvoiceConsolidation}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="per_shipment">Per shipment</SelectItem>
-                <SelectItem value="weekly">Weekly</SelectItem>
-                <SelectItem value="monthly">Monthly</SelectItem>
+                <SelectItem value="per_shipment">Par voyage</SelectItem>
+                <SelectItem value="weekly">Hebdomadaire</SelectItem>
+                <SelectItem value="monthly">Mensuelle</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -370,19 +431,19 @@ export default function VNextCreateCustomer() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Settings2 className="h-4 w-4 text-primary" />
-            Preferences
+            Préférences
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Default mode</Label>
+            <Label>Mode par défaut</Label>
             <Select value={defaultMode} onValueChange={setDefaultMode}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="FTL">FTL</SelectItem>
-                <SelectItem value="LTL">LTL</SelectItem>
+                <SelectItem value="FTL">FTL (chargement complet)</SelectItem>
+                <SelectItem value="LTL">LTL (groupage)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -390,7 +451,7 @@ export default function VNextCreateCustomer() {
             <Label>Notes</Label>
             <textarea
               rows={3}
-              placeholder="Additional notes about this customer..."
+              placeholder="Notes complémentaires sur ce client..."
               value={notes}
               onChange={e => setNotes(e.target.value)}
               className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"

@@ -6,6 +6,7 @@ import { BRAND } from '@open-tms/shared';
 import { API_URL } from '../api';
 import { useTheme } from '../ThemeProvider';
 import { Logo } from '@/components/brand/Logo';
+import { SolutionPresentationLink } from '@/components/SolutionPresentationLink';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -125,6 +126,10 @@ export default function Login() {
             >
 Mot de passe oublié ?
             </Link>
+          </div>
+
+          <div className="mt-4 border-t border-border pt-4 text-center">
+            <SolutionPresentationLink />
           </div>
         </CardContent>
       </Card>

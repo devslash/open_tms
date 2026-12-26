@@ -90,7 +90,7 @@ export function PrintFooter({ note }: PrintFooterProps) {
         {systemName}
         {note ? ` · ${note}` : ''}
       </span>
-      <span>Imprimé le {printedAt}</span>
+      <span>IMPRIMÉ LE {printedAt}</span>
     </div>
   );
 }

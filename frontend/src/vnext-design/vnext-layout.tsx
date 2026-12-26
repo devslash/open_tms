@@ -90,6 +90,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { orderStatusLabel, shipmentStatusLabelFr } from '@/lib/fr';
 
 /* ── Theme mode ─────────────────────────────────────── */
 function useThemeMode() {
@@ -112,7 +113,7 @@ function useThemeMode() {
     setMode(prev => (prev === 'light' ? 'dark' : prev === 'dark' ? 'system' : 'light'));
 
   const Icon = mode === 'light' ? Sun : mode === 'dark' ? Moon : SunMoon;
-  const label = mode === 'light' ? 'Light' : mode === 'dark' ? 'Dark' : 'System';
+  const label = mode === 'light' ? 'Clair' : mode === 'dark' ? 'Sombre' : 'Système';
 
   return { cycle, Icon, label };
 }
@@ -302,7 +303,7 @@ interface SearchResults {
   shipments: { id: string; reference: string; status: string; customerName: string }[];
   orders: { id: string; orderNumber: string; poNumber: string | null; status: string; customerName: string }[];
   carriers: { id: string; name: string; mcNumber: string | null; archived: boolean }[];
-  customers: { id: string; name: string; contactEmail: string | null; archived: boolean }[];
+  customers: { id: string; name: string; contactEmail: string | null; archived: boolean; referenceCode?: string | null; zone?: string | null }[];
 }
 
 const EMPTY_RESULTS: SearchResults = { shipments: [], orders: [], carriers: [], customers: [] };
@@ -363,11 +364,12 @@ function GlobalSearch() {
   const count = resultCount(results);
 
   return (
-    <div ref={containerRef} className="relative max-w-md flex-1">
+    <div ref={containerRef} className="relative min-w-0 max-w-lg flex-1">
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="search"
-        placeholder="Rechercher un voyage, une commande, un transporteur..."
+        placeholder="Rechercher un voyage, une commande, un client…"
+        aria-label="Recherche globale"
         className="pl-9 pr-9"
         value={query}
         onChange={e => setQuery(e.target.value)}
@@ -383,7 +385,7 @@ function GlobalSearch() {
           type="button"
           onClick={() => setQuery('')}
           className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-          aria-label="Clear search"
+          aria-label="Effacer la recherche"
         >
           <X className="h-4 w-4" />
         </button>
@@ -405,7 +407,7 @@ function GlobalSearch() {
                   onClick={() => go(`/shipments/${s.id}`)}
                   primary={s.reference}
                   secondary={s.customerName}
-                  meta={s.status}
+                  meta={shipmentStatusLabelFr(s.status)}
                 />
               ))}
             </SearchGroup>
@@ -419,7 +421,7 @@ function GlobalSearch() {
                   onClick={() => go(`/orders/${o.id}`)}
                   primary={o.orderNumber}
                   secondary={o.customerName}
-                  meta={o.status}
+                  meta={orderStatusLabel(o.status)}
                 />
               ))}
             </SearchGroup>
@@ -433,7 +435,7 @@ function GlobalSearch() {
                   onClick={() => go(`/carriers/${c.id}/edit`)}
                   primary={c.name}
                   secondary={c.mcNumber ? `MC ${c.mcNumber}` : undefined}
-                  meta={c.archived ? 'archivé' : undefined}
+                  meta={c.archived ? 'Archivé' : undefined}
                 />
               ))}
             </SearchGroup>
@@ -446,8 +448,8 @@ function GlobalSearch() {
                   key={c.id}
                   onClick={() => go(`/customers/${c.id}/edit`)}
                   primary={c.name}
-                  secondary={c.contactEmail || undefined}
-                  meta={c.archived ? 'archivé' : undefined}
+                  secondary={c.referenceCode ? `${c.referenceCode}${c.contactEmail ? ` · ${c.contactEmail}` : ''}` : (c.contactEmail || undefined)}
+                  meta={c.archived ? 'Archivé' : undefined}
                 />
               ))}
             </SearchGroup>
@@ -492,7 +494,7 @@ function SearchResultRow({
         {secondary && <span className="ml-2 text-muted-foreground">{secondary}</span>}
       </span>
       {meta && (
-        <span className="shrink-0 text-xs capitalize text-muted-foreground">{meta}</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{meta}</span>
       )}
     </button>
   );
@@ -636,8 +638,8 @@ export default function VNextLayout() {
               type="button"
               onClick={theme.cycle}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground"
-              title={`Theme: ${theme.label}`}
-              aria-label={`Theme: ${theme.label}`}
+              title={`Thème : ${theme.label}`}
+              aria-label={`Thème : ${theme.label}`}
             >
               <ThemeIcon className="h-4 w-4" />
             </button>

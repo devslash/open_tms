@@ -209,7 +209,7 @@ export default function VNextEdiTransactionLog() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">Loading...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">Chargement..</TableCell></TableRow>
             ) : logs.length === 0 ? (
               <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">No transactions found</TableCell></TableRow>
             ) : logs.map(log => (

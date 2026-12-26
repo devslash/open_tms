@@ -120,9 +120,8 @@ import {
   validateShipmentReadiness,
   SHIPMENT_FIELD_LABELS,
   SHIPMENT_EVENT_TYPES,
-  shipmentEventLabel,
-  stopTypeLabel,
 } from '@open-tms/shared';
+import { shipmentEventLabelFr, stopTypeLabelFr } from '@/lib/fr';
 
 const EQUIPMENT_TYPE_LABELS: Record<string, string> = {
   dryVan: 'Fourgon',
@@ -510,10 +509,10 @@ function TelemetryTab({ shipmentId, deviceAssignments }: { shipmentId: string; d
   const tempsWithValues = readings.filter((r: any) => r.temperature != null);
   const avgTemp = tempsWithValues.length > 0
     ? (tempsWithValues.reduce((sum: number, r: any) => sum + r.temperature, 0) / tempsWithValues.length).toFixed(1)
-    : '-';
+    : EMPTY_VALUE;
   const latestBattery = readings.length > 0 && readings[0].batteryLevel != null
     ? `${readings[0].batteryLevel}%`
-    : '-';
+    : EMPTY_VALUE;
 
   const deviceMap = new Map<string, any>();
   readings.forEach((r: any) => {
@@ -1008,7 +1007,7 @@ function CargoTab({ shipmentId }: { shipmentId: string }) {
                   Arrêt {stop.sequenceNumber} — {stop.locationName}
                 </CardTitle>
                 <div className="mt-1 text-xs text-muted-foreground">
-                  {stopTypeLabel(stop)} · {CARGO_STATUS_LABELS[stop.status] || stop.status}
+                  {stopTypeLabelFr(stop)} · {CARGO_STATUS_LABELS[stop.status] || stop.status}
                   {stop.expectedUnits.length > 0 && ` · ${stop.expectedUnits.length} unité${stop.expectedUnits.length !== 1 ? 's' : ''} attendue${stop.expectedUnits.length !== 1 ? 's' : ''}`}
                 </div>
               </div>
@@ -1946,48 +1945,6 @@ function CarrierTrackingTab({ shipmentId }: { shipmentId: string }) {
 }
 
 // ─── Events Tab (read-only, platform-generated timeline) ───────────────
-const EVENT_TYPE_LABELS_FR: Record<string, string> = {
-  created: 'Créé',
-  updated: 'Mis à jour',
-  status_changed: 'Statut modifié',
-  carrier_assigned: 'Transporteur affecté',
-  arrives_origin: 'Arrivée à l’origine',
-  leaves_origin: 'Départ de l’origine',
-  entered_waypoint: 'Point de passage atteint',
-  exited_waypoint: 'Point de passage terminé',
-  enters_destination: 'Arrivée à destination',
-  journey_checkpoint: 'Point de contrôle du trajet',
-  delivered: 'Livré',
-  exception: 'Exception',
-  archived: 'Archivé',
-  unarchived: 'Désarchivé',
-  deleted: 'Supprimé',
-  globalLocation: 'Mise à jour de position',
-  siteLocation: 'Mise à jour de site',
-  onSite: 'Arrivé sur site',
-  zoneChange: 'Changement de zone',
-  firmware: 'Événement micrologiciel',
-  securitySwitch: 'Interrupteur de sécurité',
-  charging: 'État de charge',
-  sterilisation: 'Stérilisation',
-  missing: 'Appareil manquant',
-  tamper: 'Inviolabilité détectée',
-  dataDownload: 'Téléchargement des données',
-  coldChain: 'Événement chaîne du froid',
-  temperature: 'Relevé de température',
-  temperatureNormal: 'Température normale',
-  light: 'Relevé de luminosité',
-  lightInTransit: 'Luminosité détectée en transit',
-  impact: 'Impact détecté',
-  drop: 'Chute détectée',
-  tip: 'Basculement détecté',
-  shocked: 'Choc détecté',
-  tilted: 'Inclinaison détectée',
-  battery: 'Relevé de batterie',
-  batteryLow: 'Batterie faible',
-  report: 'Rapport d’appareil',
-};
-
 const EVENT_DESCRIPTION_FR: Record<string, string> = {
   'Shipment created': 'Voyage créé',
   'Shipment updated': 'Voyage mis à jour',
@@ -1996,10 +1953,6 @@ const EVENT_DESCRIPTION_FR: Record<string, string> = {
   'Shipment archived': 'Voyage archivé',
   'Shipment deleted': 'Voyage supprimé',
 };
-
-function shipmentEventLabelFr(type: string): string {
-  return EVENT_TYPE_LABELS_FR[type] || shipmentEventLabel(type);
-}
 
 function eventTone(eventType: string): string {
   switch (eventType) {
@@ -2658,7 +2611,7 @@ export default function VNextShipmentDetail() {
   if (notFound || (!error && !shipment)) {
     return (
       <div className="flex flex-col items-center justify-center gap-5 px-6 py-24 text-center">
-        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-muted text-6xl" role="img" aria-label="Magnifying glass">
+        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-muted text-6xl" role="img" aria-label="Loupe">
           🔍
         </div>
         <div className="space-y-1">
@@ -2731,7 +2684,7 @@ export default function VNextShipmentDetail() {
   ];
 
   const printDate = (value: any) => (
-    value ? new Date(value).toLocaleDateString('fr-FR') : '-'
+    value ? new Date(value).toLocaleDateString('fr-FR') : EMPTY_VALUE
   );
 
   return (
@@ -2743,9 +2696,9 @@ export default function VNextShipmentDetail() {
           reference={shipment.reference || id}
           meta={[
             { label: 'Statut', value: shipmentStatusLabel(shipment.status || 'draft') },
-            { label: 'Client', value: shipment.customer?.name || '-' },
-            { label: 'Transporteur', value: shipment.carrier?.name || '-' },
-            { label: 'Mode', value: shipment.serviceLevel || '-' },
+            { label: 'Client', value: shipment.customer?.name || EMPTY_VALUE },
+            { label: 'Transporteur', value: shipment.carrier?.name || EMPTY_VALUE },
+            { label: 'Mode', value: shipment.serviceLevel || EMPTY_VALUE },
             { label: 'Départ prévu', value: printDate(shipment.pickupDate) },
             { label: 'Livraison prévue', value: printDate(shipment.deliveryDate) },
           ]}
@@ -2757,8 +2710,8 @@ export default function VNextShipmentDetail() {
             <div className="grid grid-cols-2 gap-5">
               <div className="space-y-2 rounded-md border border-border p-4">
                 <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Origine</div>
-                <div className="font-semibold">{origin.name || '-'}</div>
-                <div>{[origin.address1, origin.city, origin.state, origin.country].filter(Boolean).join(', ') || '-'}</div>
+                <div className="font-semibold">{origin.name || EMPTY_VALUE}</div>
+                <div>{[origin.address1, origin.city, origin.state, origin.country].filter(Boolean).join(', ') || EMPTY_VALUE}</div>
                 {shipment.pickupWindowStart && (
                   <div className="text-xs text-muted-foreground">
                     Fenêtre d’enlèvement : {new Date(shipment.pickupWindowStart).toLocaleString('fr-FR')}
@@ -2768,8 +2721,8 @@ export default function VNextShipmentDetail() {
               </div>
               <div className="space-y-2 rounded-md border border-border p-4">
                 <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Destination</div>
-                <div className="font-semibold">{destination.name || '-'}</div>
-                <div>{[destination.address1, destination.city, destination.state, destination.country].filter(Boolean).join(', ') || '-'}</div>
+                <div className="font-semibold">{destination.name || EMPTY_VALUE}</div>
+                <div>{[destination.address1, destination.city, destination.state, destination.country].filter(Boolean).join(', ') || EMPTY_VALUE}</div>
                 {shipment.deliveryWindowStart && (
                   <div className="text-xs text-muted-foreground">
                     Fenêtre de livraison : {new Date(shipment.deliveryWindowStart).toLocaleString('fr-FR')}
@@ -2806,26 +2759,26 @@ export default function VNextShipmentDetail() {
           <section className="print-avoid-break">
             <h2 className="mb-3 text-base font-semibold uppercase tracking-wide">Détails du transport</h2>
             <div className="grid grid-cols-3 gap-4">
-              <Detail label="N° PRO" value={shipment.proNumber || '-'} />
-              <Detail label="N° CMR" value={shipment.cmrNumber || '-'} />
-              <Detail label="Devise" value={shipment.currency || '-'} />
+              <Detail label="N° PRO" value={shipment.proNumber || EMPTY_VALUE} />
+              <Detail label="N° CMR" value={shipment.cmrNumber || EMPTY_VALUE} />
+              <Detail label="Devise" value={shipment.currency || EMPTY_VALUE} />
               <Detail
                 label="Camion"
                 value={shipment.loads?.[0]?.vehicle
                   ? `${shipment.loads[0].vehicle.plate} (${shipment.loads[0].vehicle.type})`
-                  : '-'}
+                  : EMPTY_VALUE}
               />
-              <Detail label="Remorque" value={shipment.loads?.[0]?.trailer?.plate || '-'} />
-              <Detail label="Chauffeur" value={shipment.loads?.[0]?.driver?.name || '-'} />
+              <Detail label="Remorque" value={shipment.loads?.[0]?.trailer?.plate || EMPTY_VALUE} />
+              <Detail label="Chauffeur" value={shipment.loads?.[0]?.driver?.name || EMPTY_VALUE} />
               <Detail
                 label="Équipement requis"
                 value={shipment.requiredEquipmentType
                   ? EQUIPMENT_TYPE_LABELS[shipment.requiredEquipmentType] || shipment.requiredEquipmentType
-                  : '-'}
+                  : EMPTY_VALUE}
               />
               <Detail
                 label="Facture"
-                value={shipment.invoice?.invoiceNumber || '-'}
+                value={shipment.invoice?.invoiceNumber || EMPTY_VALUE}
               />
               <Detail
                 label="Frais de déplacement"
@@ -2962,8 +2915,8 @@ export default function VNextShipmentDetail() {
             {shipmentType && <Badge variant="muted">{shipmentType.name}</Badge>}
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
-            {shipment.proNumber && <span>PRO# {shipment.proNumber}</span>}
-            {shipment.cmrNumber && <span>CMR {shipment.cmrNumber}</span>}
+            {shipment.proNumber && <span>N° PRO {shipment.proNumber}</span>}
+            {shipment.cmrNumber && <span>N° CMR {shipment.cmrNumber}</span>}
             {shipment.customer?.name && <span>{shipment.customer.name}</span>}
             {shipment.carrier?.name && <span>· {shipment.carrier.name}</span>}
             {shipment.consolidationShipment?.consolidation && (

@@ -144,7 +144,7 @@ export default function VNextCommissions() {
       {loading ? (
         <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
           <Loader2 className="h-8 w-8 animate-spin" />
-          <h3 className="text-base font-medium">Loading...</h3>
+          <h3 className="text-base font-medium">Chargement..</h3>
         </div>
       ) : tab === 'summary' ? (
         <Card>

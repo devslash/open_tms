@@ -133,7 +133,7 @@ function exportShipmentsCsv(rows: Shipment[]): void {
   for (const s of rows) {
     const row = [
       s.reference || s.id,
-      s.status,
+      statusLabel(s.status),
       s.customer?.name || '',
       s.origin ? `${s.origin.city}, ${s.origin.state}` : '',
       s.destination ? `${s.destination.city}, ${s.destination.state}` : '',
@@ -152,7 +152,7 @@ function exportShipmentsCsv(rows: Shipment[]): void {
   const stamp = new Date().toISOString().slice(0, 10);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `shipments-${stamp}.csv`;
+  a.download = `voyages-${stamp}.csv`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -250,7 +250,7 @@ export default function VNextShipments() {
         // territory, surfaced on /settings/archives instead.
         const qs = params.toString();
         const res = await fetch(`${API_URL}/api/v1/shipments${qs ? `?${qs}` : ''}`);
-        if (!res.ok) throw new Error(`Failed to load shipments (${res.status})`);
+        if (!res.ok) throw new Error(`Échec du chargement des voyages (${res.status})`);
         const json = await res.json();
         if (!cancelled) {
           setShipments(json.data || []);
@@ -447,7 +447,7 @@ export default function VNextShipments() {
       if (routeCoords && routeCoords.length >= 2) {
         L.polyline(routeCoords, { color: COLOR_ROUTE, weight: 4, opacity: 0.9 })
           .addTo(layer)
-          .bindPopup(`<strong>${laneName}</strong><br/><em>Planned route</em>`);
+          .bindPopup(`<strong>${laneName}</strong><br/><em>Itinéraire prévu</em>`);
       } else {
         L.polyline(straightCoords, { color: MARKER_COLORS.info, weight: 3 })
           .addTo(layer)
@@ -459,7 +459,7 @@ export default function VNextShipments() {
         html: `<div style="width:12px;height:12px;border-radius:50%;background:${MARKER_COLORS.info};border:2px solid white;box-shadow:0 1px 4px rgba(0,0,0,0.3);"></div>`,
         iconSize: [12, 12], iconAnchor: [6, 6],
       });
-      L.marker(geo.origin, { icon: originIcon }).addTo(layer).bindPopup(`<strong>${laneName}</strong><br/>Origin`);
+      L.marker(geo.origin, { icon: originIcon }).addTo(layer).bindPopup(`<strong>${laneName}</strong><br/>Origine`);
 
       const destIcon = L.divIcon({
         className: '',
@@ -1059,7 +1059,7 @@ export default function VNextShipments() {
                     </TableCell>
                     <TableCell className="text-sm">
                       <div>{s.carrier?.name || '-'}</div>
-                      {s.proNumber && <div className="text-xs text-muted-foreground">PRO# {s.proNumber}</div>}
+                      {s.proNumber && <div className="text-xs text-muted-foreground">N° PRO {s.proNumber}</div>}
                     </TableCell>
                     <TableCell>
                       {s.lane ? <Badge variant="muted">{s.lane.name}</Badge> : '-'}

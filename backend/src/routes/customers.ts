@@ -11,8 +11,16 @@ import { registerOrgScope } from '../auth/orgScopeMiddleware.js';
 import { guardWrites } from '../auth/guardWrites.js';
 
 const customerOptionalFields = {
-  contactEmail: z.string().email().optional(),
-  billingEmail: z.string().email().optional(),
+  // Free-form client code (e.g. CTM-M-26122026) and optional zone (Maroc / Europe).
+  referenceCode: z.string().trim().max(120).nullable().optional(),
+  zone: z.string().trim().max(40).nullable().optional(),
+  industry: z.string().trim().max(120).nullable().optional(),
+  contactName: z.string().trim().max(200).nullable().optional(),
+  phone: z.string().trim().max(60).nullable().optional(),
+  defaultMode: z.enum(['FTL', 'LTL']).optional(),
+  notes: z.string().max(4000).nullable().optional(),
+  contactEmail: z.union([z.string().email(), z.literal('')]).optional(),
+  billingEmail: z.union([z.string().email(), z.literal('')]).optional(),
   currency: z.string().min(3).max(3).optional(),
   paymentTermsDays: z.number().int().min(0).max(60).optional(),
   creditLimitCents: z.number().int().nonnegative().nullable().optional(),
@@ -37,7 +45,8 @@ export async function customerRoutes(server: FastifyInstance) {
   // Get all customers — scoped to the requesting JWT's org.
   server.get('/api/v1/customers', async (req: FastifyRequest, _reply: FastifyReply) => {
     const orgId = req.orgId!;
-    const customers = await customersRepo.all(orgId);
+    const { includeArchived } = (req.query as { includeArchived?: string }) || {};
+    const customers = await customersRepo.all(orgId, { includeArchived: includeArchived === 'true' });
     return { data: customers, error: null };
   });
 
