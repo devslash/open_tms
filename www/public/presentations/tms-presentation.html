@@ -245,7 +245,77 @@ slides.push(`
   </div>
 `);
 
-// 7. New SaaS / instance model
+// 7. Demo accounts
+slides.push(`
+  <div class="glow-orb p" style="bottom:-190px;left:10%;"></div>
+  <div class="content">
+    <div class="pill demo" style="margin-bottom:18px;"><span class="dot"></span>Comptes de démonstration</div>
+    <h2 class="section">Chaque compte a son <span class="gradient-text">périmètre</span>.</h2>
+    <div class="grid g2" style="margin-top:16px; gap:10px;">
+      <div class="glass sm" style="padding:14px 18px;">
+        <div class="card-title" style="margin-bottom:4px;">TMS Admin <span class="chip p">admin@meridian-tms.demo</span></div>
+        <div class="card-body">Accès complet : opérations, finance, utilisateurs et rôles, paramètres et licence. Compte recommandé pour la visite complète.</div>
+      </div>
+      <div class="glass sm" style="padding:14px 18px;">
+        <div class="card-title" style="margin-bottom:4px;">TMS Dispatcher <span class="chip g">dispatch@meridian-tms.demo</span></div>
+        <div class="card-body">Crée et modifie voyages, commandes, flotte, incidents, documents et appels d'offres. Consulte factures et marge, sans accès aux paramètres ni aux utilisateurs.</div>
+      </div>
+      <div class="glass sm" style="padding:14px 18px;">
+        <div class="card-title" style="margin-bottom:4px;">TMS Ops Mgr <span class="chip a">ops-manager@meridian-tms.demo</span></div>
+        <div class="card-body">Supervision des SLA, des incidents et des cutoffs à risque. Dans la démo, ce compte dispose du profil administrateur.</div>
+      </div>
+      <div class="glass sm" style="padding:14px 18px;">
+        <div class="card-title" style="margin-bottom:4px;">TMS Finance <span class="chip y">finance@meridian-tms.demo</span></div>
+        <div class="card-body">Devis, charges, factures clients et transporteurs, rapports financiers et marge. Dans la démo, ce compte dispose du profil administrateur.</div>
+      </div>
+      <div class="glass sm" style="padding:14px 18px;">
+        <div class="card-title" style="margin-bottom:4px;">TMS Read-only <span class="chip p">viewer@meridian-tms.demo</span></div>
+        <div class="card-body">Consulte voyages, commandes, finance et incidents sans aucune modification possible. Idéal pour montrer la consultation sécurisée.</div>
+      </div>
+      <div class="glass hl" style="padding:14px 18px;">
+        <div class="card-title" style="margin-bottom:4px;">Connexion et confidentialité</div>
+        <div class="card-body">Les mots de passe sont communiqués séparément lors de la démonstration et ne figurent pas dans ce support.</div>
+      </div>
+    </div>
+    <div class="footnote" style="padding-top:10px;">Les adresses de connexion ci-dessus sont celles de l'instance de démonstration. Chaque compte est limité à son périmètre.</div>
+  </div>
+`);
+
+// 8. Portals
+slides.push(`
+  <div class="glow-orb a" style="top:-150px;right:-120px;"></div>
+  <div class="content">
+    <div class="pill accent" style="margin-bottom:18px;">Portails externes</div>
+    <h2 class="section">Client et transporteur, <span class="gradient-text">chacun chez soi</span>.</h2>
+    <div class="grid g2" style="margin-top:28px; gap:22px;">
+      <div class="glass">
+        <div class="card-icon g">${iconUsers()}</div>
+        <div class="card-title">Espace client</div>
+        <div class="card-body">Chaque client ne voit que ses propres commandes, expéditions, documents, factures et retours.</div>
+        <ul class="list">
+          <li><strong style="color:#fff;">Compte principal :</strong> admin@atlas-dist.demo (même modèle pour les autres clients).</li>
+          <li><strong style="color:#fff;">Lecture seule :</strong> viewer@atlas-dist.demo.</li>
+          <li><strong style="color:#fff;">Clients de démo :</strong> Atlas Distribution, Maroc Fresh Export, Sahara Mining, Medina Retail Group, Euromed Import.</li>
+        </ul>
+      </div>
+      <div class="glass">
+        <div class="card-icon a">${iconTruck()}</div>
+        <div class="card-title">Espace transporteur</div>
+        <div class="card-body">Chaque transporteur ne voit que les appels d'offres qui le concernent et suit ses réponses.</div>
+        <ul class="list">
+          <li><strong style="color:#fff;">Exploitation :</strong> dispatch@transatlas.demo (même modèle pour les autres transporteurs).</li>
+          <li><strong style="color:#fff;">Administration :</strong> admin@transatlas.demo.</li>
+          <li><strong style="color:#fff;">Transporteurs de démo :</strong> Trans Atlas Maroc, Sahara Logistics, Méditerranée Transit, Eurolines Cargo.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="glass sm" style="margin-top:20px;">
+      <div class="card-body" style="font-size:14px;"><strong style="color:#fff;">Accès :</strong> espace client sur /customer-portal/login, espace transporteur sur /carrier-portal/login. Les mots de passe sont remis séparément pour la démonstration.</div>
+    </div>
+  </div>
+`);
+
+// 9. New SaaS / instance model
 slides.push(`
   <div class="glow-orb p" style="top:-120px;right:-120px;"></div>
   <div class="content">
