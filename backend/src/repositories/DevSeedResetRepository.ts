@@ -45,7 +45,7 @@ export interface IDevSeedResetRepository {
   resetSeedTables(): Promise<void>;
 }
 
-const ROOT_MODELS = ['Customer', 'Carrier', 'Location', 'Shipment', 'Order'];
+const ROOT_MODELS = ['Customer', 'Carrier', 'Location', 'Shipment', 'Order', 'Issue'];
 
 /**
  * Models with a soft `<root>Id` reference that must NOT be swept up by the

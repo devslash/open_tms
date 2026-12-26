@@ -52,6 +52,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import { QuickLocationForm } from './QuickLocationForm';
 import { cn } from '@/lib/utils';
 
 export const NOTE_TAGS: {
@@ -322,6 +323,7 @@ export default function VNextCreateShipment() {
 
   const [customers, setCustomers] = useState<any[]>([]);
   const [locations, setLocations] = useState<any[]>([]);
+  const [quickLocationFor, setQuickLocationFor] = useState<'origin' | 'destination' | null>(null);
   const [lanes, setLanes] = useState<any[]>([]);
   const [laneSearch, setLaneSearch] = useState('');
   const [laneOpen, setLaneOpen] = useState(false);
@@ -1220,7 +1222,10 @@ export default function VNextCreateShipment() {
           {useCustomRoute ? (
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>Origine</Label>
+                <div className="flex items-center justify-between gap-2">
+                  <Label>Origine</Label>
+                  <button type="button" onClick={() => setQuickLocationFor('origin')} className="text-xs font-medium text-primary hover:underline">Saisir un nouveau lieu</button>
+                </div>
                 <Select value={originLocation} onValueChange={setOriginLocation}>
                   <SelectTrigger>
                     <SelectValue placeholder="Choisir l’origine..." />
@@ -1233,7 +1238,10 @@ export default function VNextCreateShipment() {
                 </Select>
               </div>
               <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
             <Label>Destination</Label>
+            <button type="button" onClick={() => setQuickLocationFor('destination')} className="text-xs font-medium text-primary hover:underline">Saisir un nouveau lieu</button>
+          </div>
             <Select value={destLocation} onValueChange={setDestLocation}>
               <SelectTrigger>
                 <SelectValue placeholder="Choisir la destination..." />
@@ -1245,6 +1253,18 @@ export default function VNextCreateShipment() {
                   </SelectContent>
                 </Select>
               </div>
+              {quickLocationFor && (
+                <QuickLocationForm
+                  target={quickLocationFor}
+                  onCancel={() => setQuickLocationFor(null)}
+                  onCreated={(location: any) => {
+                    setLocations(prev => (prev.some((l: any) => l.id === location.id) ? prev : [...prev, location]));
+                    if (quickLocationFor === 'origin') setOriginLocation(location.id);
+                    else setDestLocation(location.id);
+                    setQuickLocationFor(null);
+                  }}
+                />
+              )}
               <div className="space-y-2 md:col-span-2">
             <Label>Transporteur</Label>
             <Select value={carrierId} onValueChange={setCarrierId}>

@@ -257,7 +257,14 @@ If you started the development stack with Docker Compose instead (`docker compos
 ```bash
 curl -X POST http://localhost:3001/api/v1/seed
 ```
-> Warning: the seed wipes existing data unless you pass `--no-wipe` (or use `npm -w backend run seed:keep`). Never run it against a database whose data you want to keep.
+Or from the command line (same dataset):
+```bash
+npm -w backend run seed          # wipe + seed
+npm -w backend run seed:keep     # keep existing data
+npm -w backend run seed:morocco  # reload the 15-trip Morocco/Europe dataset into the existing organisation
+```
+The demo dataset is Morocco and Europe only: 15 trips (6 complete, 5 in progress, 2 ready, 2 draft), 15 linked orders, 5 customers, 5 carriers, 14 places (including Kenitra, Tanger Med and Marseille), 4 invoices and 3 active incidents. The source of truth is `backend/src/scripts/demo/moroccanDemoDataset.ts`, shared by the CLI seed and `POST /api/v1/seed`. The seed routes and the demo dataset are excluded from the `client` build profile.
+> Warning: the full seed wipes existing data unless you pass `--no-wipe` (or use `npm -w backend run seed:keep`). Never run it against a database whose data you want to keep.
 
 2. **Sign in with the demo account** (when the database contains the demo seed):
 - Email: `admin@meridian-tms.demo`
