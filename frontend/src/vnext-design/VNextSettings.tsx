@@ -214,7 +214,7 @@ function GeneralTab() {
           </div>
           <div className="space-y-2">
             <Label>Fuseau horaire</Label>
-            <Select defaultValue="America/New_York">
+            <Select defaultValue="Africa/Casablanca">
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -223,18 +223,19 @@ function GeneralTab() {
                 <SelectItem value="America/Chicago">Amérique / Chicago (CT)</SelectItem>
                 <SelectItem value="America/Denver">Amérique / Denver (MT)</SelectItem>
                 <SelectItem value="America/Los_Angeles">Amérique / Los Angeles (PT)</SelectItem>
-                <SelectItem value="Europe/London">Europe / Londres (GMT)</SelectItem>
+                <SelectItem value="Africa/Casablanca">Afrique / Casablanca (WET)</SelectItem>
                 <SelectItem value="Europe/Berlin">Europe / Berlin (CET)</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
             <Label>Devise par défaut</Label>
-            <Select defaultValue="USD">
+            <Select defaultValue="MAD">
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
+<SelectItem value="MAD">MAD (Dirham marocain)</SelectItem>
                 <SelectItem value="USD">USD</SelectItem>
                 <SelectItem value="EUR">EUR</SelectItem>
                 <SelectItem value="GBP">GBP</SelectItem>
