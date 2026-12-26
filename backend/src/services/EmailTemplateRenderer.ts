@@ -85,46 +85,131 @@ function wrapInBaseLayout(content: string, branding: OrgBranding): string {
 
 /** Default templates for event types when no custom template exists */
 const DEFAULT_TEMPLATES: Record<string, { subject: string; body: string }> = {
+  'shipment.created': {
+    subject: 'Nouveau voyage créé — {{shipmentReference}}',
+    body: `<h2 style="margin:0 0 16px;">Nouveau voyage</h2>
+<p>Un nouveau voyage <strong>{{shipmentReference}}</strong> a été créé avec le statut <strong>{{status}}</strong>.</p>`,
+  },
   'shipment.status_changed': {
-    subject: 'Shipment {{shipmentReference}} — Status: {{newStatus}}',
-    body: `<h2 style="margin:0 0 16px;">Shipment Status Update</h2>
-<p>Shipment <strong>{{shipmentReference}}</strong> has changed status:</p>
+    subject: 'Voyage {{shipmentReference}} — Statut : {{newStatus}}',
+    body: `<h2 style="margin:0 0 16px;">Mise à jour du statut du voyage</h2>
+<p>Le voyage <strong>{{shipmentReference}}</strong> a changé de statut :</p>
 <table style="width:100%;border-collapse:collapse;margin:16px 0;">
-  <tr><td style="padding:8px 12px;background:#f5f5f5;font-weight:600;width:120px;">Previous</td><td style="padding:8px 12px;">{{previousStatus}}</td></tr>
-  <tr><td style="padding:8px 12px;background:#f5f5f5;font-weight:600;">New Status</td><td style="padding:8px 12px;">{{newStatus}}</td></tr>
+  <tr><td style="padding:8px 12px;background:#f5f5f5;font-weight:600;width:120px;">Précédent</td><td style="padding:8px 12px;">{{previousStatus}}</td></tr>
+  <tr><td style="padding:8px 12px;background:#f5f5f5;font-weight:600;">Nouveau</td><td style="padding:8px 12px;">{{newStatus}}</td></tr>
 </table>`,
   },
-  'shipment.created': {
-    subject: 'New Shipment Created — {{shipmentReference}}',
-    body: `<h2 style="margin:0 0 16px;">New Shipment</h2>
-<p>A new shipment <strong>{{shipmentReference}}</strong> has been created with status <strong>{{status}}</strong>.</p>`,
+  'shipment.carrier_assigned': {
+    subject: 'Transporteur affecté au voyage {{shipmentReference}}',
+    body: `<h2 style="margin:0 0 16px;">Transporteur affecté</h2>
+<p>Le transporteur <strong>{{carrierName}}</strong> a été affecté au voyage <strong>{{shipmentReference}}</strong>.</p>`,
   },
   'shipment.delivered': {
-    subject: 'Shipment {{shipmentReference}} — Delivered',
-    body: `<h2 style="margin:0 0 16px;">Shipment Delivered</h2>
-<p>Shipment <strong>{{shipmentReference}}</strong> has been delivered at <strong>{{deliveredAt}}</strong>.</p>`,
+    subject: 'Voyage {{shipmentReference}} — Livré',
+    body: `<h2 style="margin:0 0 16px;">Voyage livré</h2>
+<p>Le voyage <strong>{{shipmentReference}}</strong> a été livré le <strong>{{deliveredAt}}</strong>.</p>`,
   },
   'shipment.exception': {
-    subject: '⚠ Shipment {{shipmentReference}} — Exception',
-    body: `<h2 style="margin:0 0 16px;color:#d32f2f;">Shipment Exception</h2>
-<p>An exception has occurred on shipment <strong>{{shipmentReference}}</strong>:</p>
+    subject: '⚠ Voyage {{shipmentReference}} — Exception',
+    body: `<h2 style="margin:0 0 16px;color:#d32f2f;">Exception sur le voyage</h2>
+<p>Une exception s'est produite sur le voyage <strong>{{shipmentReference}}</strong> :</p>
 <p style="padding:12px;background:#fff3f3;border-left:4px solid #d32f2f;border-radius:4px;">{{description}}</p>`,
+  },
+  'shipment.cutoff_at_risk': {
+    subject: '⚠ Voyage {{shipmentReference}} — Cutoff à risque',
+    body: `<h2 style="margin:0 0 16px;color:#d32f2f;">Cutoff à risque</h2>
+<p>Le voyage <strong>{{shipmentReference}}</strong> est à risque de manquer son cutoff.</p>`,
+  },
+  'order.created': {
+    subject: 'Nouvelle commande créée — {{orderReference}}',
+    body: `<h2 style="margin:0 0 16px;">Nouvelle commande</h2>
+<p>La commande <strong>{{orderReference}}</strong> a été créée avec le statut <strong>{{status}}</strong>.</p>`,
   },
   'order.status_changed': {
-    subject: 'Order {{orderReference}} — Status: {{newStatus}}',
-    body: `<h2 style="margin:0 0 16px;">Order Status Update</h2>
-<p>Order <strong>{{orderReference}}</strong> has changed status from <strong>{{previousStatus}}</strong> to <strong>{{newStatus}}</strong>.</p>`,
+    subject: 'Commande {{orderReference}} — Statut : {{newStatus}}',
+    body: `<h2 style="margin:0 0 16px;">Mise à jour du statut de la commande</h2>
+<p>La commande <strong>{{orderReference}}</strong> est passée de <strong>{{previousStatus}}</strong> à <strong>{{newStatus}}</strong>.</p>`,
   },
   'order.delivered': {
-    subject: 'Order {{orderReference}} — Delivered',
-    body: `<h2 style="margin:0 0 16px;">Order Delivered</h2>
-<p>Order <strong>{{orderReference}}</strong> has been delivered.</p>`,
+    subject: 'Commande {{orderReference}} — Livrée',
+    body: `<h2 style="margin:0 0 16px;">Commande livrée</h2>
+<p>La commande <strong>{{orderReference}}</strong> a été livrée.</p>`,
   },
   'order.exception': {
-    subject: '⚠ Order {{orderReference}} — Exception',
-    body: `<h2 style="margin:0 0 16px;color:#d32f2f;">Order Exception</h2>
-<p>An exception has occurred on order <strong>{{orderReference}}</strong>:</p>
+    subject: '⚠ Commande {{orderReference}} — Exception',
+    body: `<h2 style="margin:0 0 16px;color:#d32f2f;">Exception sur la commande</h2>
+<p>Une exception s'est produite sur la commande <strong>{{orderReference}}</strong> :</p>
 <p style="padding:12px;background:#fff3f3;border-left:4px solid #d32f2f;border-radius:4px;">{{description}}</p>`,
+  },
+  'invoice.created': {
+    subject: 'Nouvelle facture — {{invoiceNumber}}',
+    body: `<h2 style="margin:0 0 16px;">Nouvelle facture</h2>
+<p>La facture <strong>{{invoiceNumber}}</strong> a été créée pour un montant de <strong>{{totalAmount}}</strong>.</p>`,
+  },
+  'invoice.approved': {
+    subject: 'Facture {{invoiceNumber}} — Approuvée',
+    body: `<h2 style="margin:0 0 16px;">Facture approuvée</h2>
+<p>La facture <strong>{{invoiceNumber}}</strong> a été approuvée.</p>`,
+  },
+  'invoice.sent': {
+    subject: 'Facture {{invoiceNumber}} — Envoyée',
+    body: `<h2 style="margin:0 0 16px;">Facture envoyée</h2>
+<p>La facture <strong>{{invoiceNumber}}</strong> a été envoyée au client.</p>`,
+  },
+  'invoice.payment_received': {
+    subject: 'Paiement reçu — Facture {{invoiceNumber}}',
+    body: `<h2 style="margin:0 0 16px;">Paiement reçu</h2>
+<p>Un paiement a été reçu pour la facture <strong>{{invoiceNumber}}</strong>.</p>`,
+  },
+  'invoice.paid': {
+    subject: 'Facture {{invoiceNumber}} — Payée',
+    body: `<h2 style="margin:0 0 16px;">Facture payée</h2>
+<p>La facture <strong>{{invoiceNumber}}</strong> est intégralement payée.</p>`,
+  },
+  'invoice.overdue': {
+    subject: '⚠ Facture {{invoiceNumber}} — En retard',
+    body: `<h2 style="margin:0 0 16px;color:#d32f2f;">Facture en retard</h2>
+<p>La facture <strong>{{invoiceNumber}}</strong> est en retard de paiement.</p>`,
+  },
+  'invoice.voided': {
+    subject: 'Facture {{invoiceNumber}} — Annulée',
+    body: `<h2 style="margin:0 0 16px;">Facture annulée</h2>
+<p>La facture <strong>{{invoiceNumber}}</strong> a été annulée.</p>`,
+  },
+  'issue.created': {
+    subject: 'Nouvel incident — {{title}}',
+    body: `<h2 style="margin:0 0 16px;">Nouvel incident</h2>
+<p>Un nouvel incident <strong>{{title}}</strong> a été créé avec la priorité <strong>{{priority}}</strong>.</p>`,
+  },
+  'issue.assigned': {
+    subject: 'Incident affecté — {{title}}',
+    body: `<h2 style="margin:0 0 16px;">Incident affecté</h2>
+<p>L'incident <strong>{{title}}</strong> a été affecté à <strong>{{assigneeName}}</strong>.</p>`,
+  },
+  'issue.status_changed': {
+    subject: 'Incident {{title}} — Statut : {{newStatus}}',
+    body: `<h2 style="margin:0 0 16px;">Mise à jour de l'incident</h2>
+<p>L'incident <strong>{{title}}</strong> est passé de <strong>{{previousStatus}}</strong> à <strong>{{newStatus}}</strong>.</p>`,
+  },
+  'issue.escalated': {
+    subject: '⚠ Incident escaladé — {{title}}',
+    body: `<h2 style="margin:0 0 16px;color:#d32f2f;">Incident escaladé</h2>
+<p>L'incident <strong>{{title}}</strong> a été escaladé vers <strong>{{escalatedTo}}</strong>.</p>`,
+  },
+  'issue.resolved': {
+    subject: 'Incident résolu — {{title}}',
+    body: `<h2 style="margin:0 0 16px;">Incident résolu</h2>
+<p>L'incident <strong>{{title}}</strong> a été résolu.</p>`,
+  },
+  'issue.closed': {
+    subject: 'Incident clôturé — {{title}}',
+    body: `<h2 style="margin:0 0 16px;">Incident clôturé</h2>
+<p>L'incident <strong>{{title}}</strong> a été clôturé.</p>`,
+  },
+  'customer.created': {
+    subject: 'Nouveau client — {{customerName}}',
+    body: `<h2 style="margin:0 0 16px;">Nouveau client</h2>
+<p>Le client <strong>{{customerName}}</strong> a été créé.</p>`,
   },
 };
 

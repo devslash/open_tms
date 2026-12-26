@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+﻿import { Link } from 'react-router-dom'
 
 export default function Footer() {
   return (
@@ -15,54 +15,51 @@ export default function Footer() {
               />
             </Link>
             <p className="text-sm text-surface-400 leading-relaxed">
-              Enterprise-grade transportation management, open source and free forever.
+              Gestion du transport de bout en bout : voyages, commandes, facturation, incidents et portails clients/transporteurs. Licence unique par instance.
             </p>
           </div>
 
           {/* Product */}
           <div>
-            <h3 className="text-sm font-semibold text-white mb-4">Product</h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Produit</h3>
             <ul className="space-y-3">
-              <li><a href="/#features" className="text-sm text-surface-400 hover:text-white transition-colors">Features</a></li>
-              <li><a href="/#carriers" className="text-sm text-surface-400 hover:text-white transition-colors">For Carriers</a></li>
-              <li><a href="/#shippers" className="text-sm text-surface-400 hover:text-white transition-colors">For Shippers</a></li>
+              <li><a href="/#features" className="text-sm text-surface-400 hover:text-white transition-colors">FonctionnalitÃ©s</a></li>
+              <li><a href="/#carriers" className="text-sm text-surface-400 hover:text-white transition-colors">Pour les transporteurs</a></li>
+              <li><a href="/#shippers" className="text-sm text-surface-400 hover:text-white transition-colors">Pour les expÃ©diteurs</a></li>
               <li><Link to="/docs" className="text-sm text-surface-400 hover:text-white transition-colors">Documentation</Link></li>
             </ul>
           </div>
 
-          {/* Community */}
+          {/* Enterprise */}
           <div>
-            <h3 className="text-sm font-semibold text-white mb-4">Community</h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Entreprise</h3>
             <ul className="space-y-3">
-              <li><a href="https://github.com/dominicfinn/open_tms" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">GitHub</a></li>
-              <li><a href="https://github.com/dominicfinn/open_tms/issues" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">Issues</a></li>
-              <li><a href="https://github.com/dominicfinn/open_tms/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">Contributing</a></li>
-              <li><Link to="/blog" className="text-sm text-surface-400 hover:text-white transition-colors">Blog</Link></li>
-              <li><a href="https://www.linkedin.com/in/dominicfinn?utm_source=opentms" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">LinkedIn</a></li>
+              <li><Link to="/blog" className="text-sm text-surface-400 hover:text-white transition-colors">ActualitÃ©s</Link></li>
+              <li><a href="mailto:contact@fleetexia.com" className="text-sm text-surface-400 hover:text-white transition-colors">Contact</a></li>
+              <li><a href="mailto:support@fleetexia.com" className="text-sm text-surface-400 hover:text-white transition-colors">Support</a></li>
+              <li><Link to="/docs" className="text-sm text-surface-400 hover:text-white transition-colors">DÃ©monstration</Link></li>
             </ul>
           </div>
 
           {/* Resources */}
           <div>
-            <h3 className="text-sm font-semibold text-white mb-4">Resources</h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Ressources</h3>
             <ul className="space-y-3">
-              <li><a href="https://github.com/dominicfinn/open_tms#-quick-start" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">Quick Start</a></li>
-              <li><a href="https://github.com/dominicfinn/open_tms/blob/main/roadmap.md" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">Roadmap</a></li>
-              <li><a href="https://github.com/dominicfinn/open_tms/blob/main/LICENCE.md" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">MIT License</a></li>
+              <li><a href="https://demo.fleetexia.com" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">DÃ©mo en ligne</a></li>
+              <li><a href="/presentations/tms-presentation.html" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">PrÃ©sentation</a></li>
+              <li><span className="text-sm text-surface-400">Licence unique par instance</span></li>
             </ul>
           </div>
         </div>
 
         <div className="mt-12 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-surface-500">
-            &copy; {new Date().getFullYear()} Fleetexia. Released under the MIT License.
+            &copy; {new Date().getFullYear()} Fleetexia. Tous droits rÃ©servÃ©s. Licence unique par instance.
           </p>
           <div className="flex items-center gap-4 text-sm text-surface-500">
-            <span>Integrates with System Loco IoT hardware</span>
-            <span className="hidden sm:inline">·</span>
-            <a href="https://www.linkedin.com/in/dominicfinn?utm_source=opentms" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
-              Maintained by Dominic Finn
-            </a>
+            <span>IntÃ©gration IoT System Loco</span>
+            <span className="hidden sm:inline">Â·</span>
+            <span>Solution hÃ©bergÃ©e ou installÃ©e chez le client</span>
           </div>
         </div>
       </div>

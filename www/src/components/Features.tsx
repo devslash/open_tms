@@ -239,7 +239,7 @@ export default function Features() {
           </h2>
           <p className="text-lg text-surface-400 leading-relaxed">
             From order ingestion to final delivery, Fleetexia covers the entire logistics lifecycle
-            with enterprise-grade features  - all open source.
+            with enterprise-grade features  - sous licence unique par instance.
           </p>
         </div>
 
