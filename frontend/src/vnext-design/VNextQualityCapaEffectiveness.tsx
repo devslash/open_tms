@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+﻿import React, { useEffect, useState, useMemo } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -120,11 +120,11 @@ export default function VNextQualityCapaEffectiveness() {
         setLoading(true);
         setError('');
         const res = await fetch(`${API_URL}/api/v1/quality/reports/capa-effectiveness`);
-        if (!res.ok) throw new Error(`Failed to load CAPA effectiveness report (${res.status})`);
+        if (!res.ok) throw new Error(`Échec du chargement CAPA effectiveness report (${res.status})`);
         const json = await res.json();
         if (!cancelled) setData(json.data || []);
       } catch (err: any) {
-        if (!cancelled) setError(err.message || 'Failed to load data');
+        if (!cancelled) setError(err.message || 'Échec du chargement data');
       } finally {
         if (!cancelled) setLoading(false);
       }

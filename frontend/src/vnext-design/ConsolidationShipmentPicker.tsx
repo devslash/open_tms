@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Loader2, Search } from 'lucide-react';
 
 import { API_URL } from '../api';
@@ -44,7 +44,7 @@ export default function ConsolidationShipmentPicker({ open, title, confirmLabel,
         if (search.trim()) params.set('search', search.trim());
         const res = await fetch(`${API_URL}/api/v1/consolidations/candidates?${params}`);
         const json = await res.json();
-        if (!res.ok) throw new Error(json.error || `Failed to load shipments (${res.status})`);
+        if (!res.ok) throw new Error(json.error || `Échec du chargement shipments (${res.status})`);
         setCandidates(json.data || []);
       } catch (err: any) {
         setError(err.message);
@@ -105,8 +105,8 @@ export default function ConsolidationShipmentPicker({ open, title, confirmLabel,
                 </div>
                 <div className="text-muted-foreground">{c.customerName}</div>
                 <div className="truncate text-xs text-muted-foreground">
-                  {c.originName ?? '—'} → {c.destinationName ?? '—'}
-                  {c.pickupDate && ` · picks up ${new Date(c.pickupDate).toLocaleDateString()}`}
+                  {c.originName ?? 'â€”'} â†’ {c.destinationName ?? 'â€”'}
+                  {c.pickupDate && ` Â· picks up ${new Date(c.pickupDate).toLocaleDateString()}`}
                 </div>
               </div>
             </label>

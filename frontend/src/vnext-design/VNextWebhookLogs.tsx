@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   ListChecks,
   CheckCircle2,
@@ -83,7 +83,7 @@ export default function VNextWebhookLogs() {
       const params = new URLSearchParams({ page: String(page), limit: '50' });
       if (statusFilter !== 'all') params.set('status', statusFilter);
       const res = await fetch(`${API_URL}/api/v1/webhook-logs?${params}`);
-      if (!res.ok) throw new Error('Failed to load webhook logs');
+      if (!res.ok) throw new Error('Échec du chargement webhook logs');
       const json = await res.json();
       const data = json.data || [];
       setLogs(Array.isArray(data) ? data : data.items || []);
@@ -100,7 +100,7 @@ export default function VNextWebhookLogs() {
         });
       }
     } catch (e: any) {
-      setError(e.message || 'Failed to load webhook logs');
+      setError(e.message || 'Échec du chargement webhook logs');
     } finally {
       setLoading(false);
     }

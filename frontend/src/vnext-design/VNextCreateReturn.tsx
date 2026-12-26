@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CircleAlert } from 'lucide-react';
 
@@ -131,7 +131,7 @@ export default function VNextCreateReturn() {
       if (data.error) setError(data.error);
       else navigate(`/returns/${data.data.id}`);
     } catch {
-      setError('Failed to create RMA');
+      setError('Échec de la création RMA');
     } finally { setSaving(false); }
   };
 

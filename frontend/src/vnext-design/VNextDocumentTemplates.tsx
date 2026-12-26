@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { FileText, CheckCircle2, Star, Plus, Pencil, Trash2, Save, Loader2 } from 'lucide-react';
 
 import { API_URL } from '../api';
@@ -88,11 +88,11 @@ export default function VNextDocumentTemplates() {
     setError('');
     try {
       const res = await fetch(`${API_URL}/api/v1/document-templates`);
-      if (!res.ok) throw new Error('Failed to load document templates');
+      if (!res.ok) throw new Error('Échec du chargement document templates');
       const json = await res.json();
       setTemplates(json.data || []);
     } catch (e: any) {
-      setError(e.message || 'Failed to load document templates');
+      setError(e.message || 'Échec du chargement document templates');
     } finally {
       setLoading(false);
     }
@@ -159,13 +159,13 @@ export default function VNextDocumentTemplates() {
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        throw new Error(json.error || 'Failed to save template');
+        throw new Error(json.error || "Échec de l'enregistrement template");
       }
       setSuccess(editing ? 'Template updated successfully' : 'Template created successfully');
       cancelForm();
       await loadTemplates();
     } catch (e: any) {
-      setError(e.message || 'Failed to save template');
+      setError(e.message || "Échec de l'enregistrement template");
     } finally {
       setSaving(false);
     }
@@ -177,11 +177,11 @@ export default function VNextDocumentTemplates() {
     setSuccess('');
     try {
       const res = await fetch(`${API_URL}/api/v1/document-templates/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Failed to delete template');
+      if (!res.ok) throw new Error('Échec de la suppression template');
       setSuccess('Template deleted successfully');
       await loadTemplates();
     } catch (e: any) {
-      setError(e.message || 'Failed to delete template');
+      setError(e.message || 'Échec de la suppression template');
     }
   }
 

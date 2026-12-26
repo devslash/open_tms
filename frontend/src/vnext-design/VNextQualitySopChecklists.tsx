@@ -1,4 +1,4 @@
-/**
+﻿/**
  * VNextQualitySopChecklists - SOP/GDP checklist management page.
  */
 
@@ -258,7 +258,7 @@ function ChecklistFormModal({ open, onClose, onSaved, editChecklist }: Checklist
         body: JSON.stringify(payload),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to save checklist');
+      if (!res.ok) throw new Error(json.error || "Échec de l'enregistrement checklist");
 
       onSaved();
       onClose();
@@ -479,7 +479,7 @@ export default function VNextQualitySopChecklists() {
       const qs = params.toString();
       const res = await fetch(`${API_URL}/api/v1/quality/sop-checklists${qs ? `?${qs}` : ''}`);
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to load checklists');
+      if (!res.ok) throw new Error(json.error || 'Échec du chargement checklists');
       setChecklists(json.data || []);
     } catch (err: any) {
       setError(err.message);
@@ -499,7 +499,7 @@ export default function VNextQualitySopChecklists() {
     try {
       const res = await fetch(`${API_URL}/api/v1/quality/sop-checklists/${id}`);
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to load checklist');
+      if (!res.ok) throw new Error(json.error || 'Échec du chargement checklist');
       setEditChecklist(json.data);
       setShowModal(true);
     } catch (err: any) {

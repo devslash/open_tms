@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Loader2, Radio, KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -64,14 +64,14 @@ export default function VNextIotVendors() {
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to save secret', { duration: 8000 });
+        toast.error(json.error || "Échec de l'enregistrement secret", { duration: 8000 });
         return;
       }
       setVendors(vs => vs.map(v => v.vendorKey === vendor.vendorKey ? { ...v, hasWebhookSecret: !!value } : v));
       setSecretInput(s => ({ ...s, [vendor.vendorKey]: '' }));
       toast.success(value ? 'Webhook secret saved' : 'Webhook secret cleared');
     } catch {
-      toast.error('Failed to save secret');
+      toast.error("Échec de l'enregistrement secret");
     } finally {
       setSavingSecret(null);
     }
@@ -88,13 +88,13 @@ export default function VNextIotVendors() {
       });
       const json = await res.json();
       if (!res.ok || json.error) {
-        toast.error(json.error || 'Failed to update vendor', { duration: 8000 });
+        toast.error(json.error || 'Échec de la mise à jour vendor', { duration: 8000 });
         return;
       }
       setVendors(vs => vs.map(v => v.vendorKey === vendor.vendorKey ? { ...v, enabled: next } : v));
       toast.success(`${vendor.name} ${next ? 'enabled' : 'disabled'}`);
     } catch {
-      toast.error('Failed to update vendor');
+      toast.error('Échec de la mise à jour vendor');
     } finally {
       setSaving(null);
     }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -60,7 +60,7 @@ export default function VNextIntegrationsDashboard() {
       ]);
 
       if (!keysRes.ok || !tpRes.ok) {
-        setError('Failed to load some integration data');
+        setError('Échec du chargement some integration data');
       }
 
       const keysData = keysRes.ok ? await keysRes.json() : { data: [] };
@@ -80,7 +80,7 @@ export default function VNextIntegrationsDashboard() {
         // queue stats endpoint may not exist
       }
     } catch (e: any) {
-      setError(e.message || 'Failed to load data');
+      setError(e.message || 'Échec du chargement data');
     } finally {
       setLoading(false);
     }
@@ -95,11 +95,11 @@ export default function VNextIntegrationsDashboard() {
         method: 'POST',
       });
       const json = await res.json();
-      if (!res.ok || json.error) throw new Error(json.error || 'Échec de la relance des tâches');
-      toast.success(`${json.data?.retried ?? 0} tâche(s) relancée(s)`);
+      if (!res.ok || json.error) throw new Error(json.error || 'Ã‰chec de la relance des tÃ¢ches');
+      toast.success(`${json.data?.retried ?? 0} tÃ¢che(s) relancÃ©e(s)`);
       await loadData();
     } catch (e) {
-      toast.error(getErrorMessage(e, 'Échec de la relance des tâches'));
+      toast.error(getErrorMessage(e, 'Ã‰chec de la relance des tÃ¢ches'));
     } finally {
       setRetrying(null);
     }

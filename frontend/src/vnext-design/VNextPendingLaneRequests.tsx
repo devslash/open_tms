@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -78,7 +78,7 @@ export default function VNextPendingLaneRequests() {
       try {
         setLoading(true);
         const res = await fetch(`${API_URL}/api/v1/pending-lane-requests`);
-        if (!res.ok) throw new Error(`Failed to load pending lane requests (${res.status})`);
+        if (!res.ok) throw new Error(`Échec du chargement pending lane requests (${res.status})`);
         const json = await res.json();
         if (json.error) throw new Error(json.error);
         if (!cancelled) {
@@ -86,7 +86,7 @@ export default function VNextPendingLaneRequests() {
           setError('');
         }
       } catch (err: any) {
-        if (!cancelled) setError(err.message || 'Failed to load pending lane requests');
+        if (!cancelled) setError(err.message || 'Échec du chargement pending lane requests');
       } finally {
         if (!cancelled) setLoading(false);
       }

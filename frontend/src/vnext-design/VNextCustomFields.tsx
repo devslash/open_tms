@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import {
   Truck,
   ScrollText,
@@ -60,7 +60,7 @@ interface CustomFieldVersion {
 }
 
 const ENTITY_TYPES = [
-  { key: 'shipment', label: 'Expédition', Icon: Truck },
+  { key: 'shipment', label: 'ExpÃ©dition', Icon: Truck },
   { key: 'order', label: 'Commande', Icon: ScrollText },
   { key: 'carrier', label: 'Transporteur', Icon: Bus },
   { key: 'customer', label: 'Client', Icon: Users },
@@ -69,10 +69,10 @@ const ENTITY_TYPES = [
 
 const FIELD_TYPES = [
   { value: 'text', label: 'Texte' },
-  { value: 'decimal', label: 'Décimal' },
+  { value: 'decimal', label: 'DÃ©cimal' },
   { value: 'integer', label: 'Entier' },
   { value: 'date', label: 'Date' },
-  { value: 'boolean', label: 'Booléen' },
+  { value: 'boolean', label: 'BoolÃ©en' },
   { value: 'list', label: 'Liste' },
   { value: 'multi_list', label: 'Multi-Liste' },
 ];
@@ -127,7 +127,7 @@ export default function VNextCustomFields() {
         fetch(`${API_URL}/api/v1/custom-fields/${entityType}`),
         fetch(`${API_URL}/api/v1/custom-fields/${entityType}/versions`),
       ]);
-      if (!fieldsRes.ok) throw new Error('Failed to load custom fields');
+      if (!fieldsRes.ok) throw new Error('Échec du chargement custom fields');
       const fieldsJson = await fieldsRes.json();
       const current = fieldsJson.data || null;
       setCurrentVersion(current);
@@ -140,7 +140,7 @@ export default function VNextCustomFields() {
         setVersions([]);
       }
     } catch (e: any) {
-      setError(e.message || 'Failed to load custom fields');
+      setError(e.message || 'Échec du chargement custom fields');
     } finally {
       setLoading(false);
     }
@@ -194,12 +194,12 @@ export default function VNextCustomFields() {
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        throw new Error(json.error || 'Failed to save version');
+        throw new Error(json.error || "Échec de l'enregistrement version");
       }
-      setSuccess('Version des champs personnalisés enregistrée avec succès');
+      setSuccess('Version des champs personnalisÃ©s enregistrÃ©e avec succÃ¨s');
       await loadData(activeTab);
     } catch (e: any) {
-      setError(e.message || 'Échec de l\'enregistrement de la version');
+      setError(e.message || 'Ã‰chec de l\'enregistrement de la version');
     } finally {
       setSaving(false);
     }
@@ -209,8 +209,8 @@ export default function VNextCustomFields() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Champs personnalisés</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Définir des champs personnalisés pour chaque type d'entité</p>
+          <h1 className="text-3xl font-bold tracking-tight">Champs personnalisÃ©s</h1>
+          <p className="mt-1 text-sm text-muted-foreground">DÃ©finir des champs personnalisÃ©s pour chaque type d'entitÃ©</p>
         </div>
         <Button variant="gradient" onClick={saveVersion} disabled={saving}>
           <Save className="h-4 w-4" />
@@ -257,18 +257,18 @@ export default function VNextCustomFields() {
               {fields.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
                   <Box className="h-8 w-8" />
-                  <h3 className="text-base font-medium">Aucun champ personnalisé défini</h3>
-                  <p className="text-sm">Ajoutez des champs pour étendre ce type d'entité.</p>
+                  <h3 className="text-base font-medium">Aucun champ personnalisÃ© dÃ©fini</h3>
+                  <p className="text-sm">Ajoutez des champs pour Ã©tendre ce type d'entitÃ©.</p>
                 </div>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Clé de champ</TableHead>
-                      <TableHead>Étiquette</TableHead>
+                      <TableHead>ClÃ© de champ</TableHead>
+                      <TableHead>Ã‰tiquette</TableHead>
                       <TableHead>Type</TableHead>
                       <TableHead>Requis</TableHead>
-                      <TableHead>Valeur par défaut</TableHead>
+                      <TableHead>Valeur par dÃ©faut</TableHead>
                       <TableHead>Ordre</TableHead>
                       <TableHead className="w-20">Actions</TableHead>
                     </TableRow>
@@ -311,11 +311,11 @@ export default function VNextCustomFields() {
               <CardContent className="space-y-4">
                 <div className="grid gap-4 md:grid-cols-3">
                   <div className="space-y-2">
-                    <Label>Clé de champ *</Label>
+                    <Label>ClÃ© de champ *</Label>
                     <Input value={newField.fieldKey} onChange={e => setNewField(f => ({ ...f, fieldKey: e.target.value }))} placeholder="ex. custom_weight" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Étiquette *</Label>
+                    <Label>Ã‰tiquette *</Label>
                     <Input value={newField.label} onChange={e => setNewField(f => ({ ...f, label: e.target.value }))} placeholder="ex. Custom Weight" />
                   </div>
                   <div className="space-y-2">
@@ -336,8 +336,8 @@ export default function VNextCustomFields() {
                     <Input value={newField.description} onChange={e => setNewField(f => ({ ...f, description: e.target.value }))} placeholder="Description du champ" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Valeur par défaut</Label>
-                    <Input value={newField.defaultValue} onChange={e => setNewField(f => ({ ...f, defaultValue: e.target.value }))} placeholder="Valeur par défaut" />
+                    <Label>Valeur par dÃ©faut</Label>
+                    <Input value={newField.defaultValue} onChange={e => setNewField(f => ({ ...f, defaultValue: e.target.value }))} placeholder="Valeur par dÃ©faut" />
                   </div>
                   <div className="space-y-2">
                     <Label>Ordre d'affichage</Label>
@@ -379,7 +379,7 @@ export default function VNextCustomFields() {
                 <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
                   <History className="h-8 w-8" />
                   <h3 className="text-base font-medium">Aucun historique des versions</h3>
-                  <p className="text-sm">Les versions apparaîtront ici après avoir enregistré les champs personnalisés.</p>
+                  <p className="text-sm">Les versions apparaÃ®tront ici aprÃ¨s avoir enregistrÃ© les champs personnalisÃ©s.</p>
                 </div>
               ) : (
                 <Table>
@@ -389,7 +389,7 @@ export default function VNextCustomFields() {
                       <TableHead>Statut</TableHead>
                       <TableHead>Champs</TableHead>
                       <TableHead>Description</TableHead>
-                      <TableHead>Créé</TableHead>
+                      <TableHead>CrÃ©Ã©</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -398,7 +398,7 @@ export default function VNextCustomFields() {
                         <TableCell className="font-medium">v{v.version}</TableCell>
                         <TableCell>
                           <Badge variant={v.active ? 'success' : 'secondary'}>
-                            {v.active ? 'Active' : 'Précédente'}
+                            {v.active ? 'Active' : 'PrÃ©cÃ©dente'}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">{v.fields?.length || 0} champs</TableCell>

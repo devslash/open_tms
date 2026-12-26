@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeft, Plus, Send, X } from 'lucide-react';
@@ -166,7 +166,7 @@ export default function CustomerCreateOrder() {
       customerFetch(`${API_URL}/api/v1/order-line-items/mode-rules?${params.toString()}`)
         .then(r => r.json())
         .then(json => json.data && setRules(json.data))
-        .catch(() => { /* ignore — UI degrades to all-optional */ });
+        .catch(() => { /* ignore â€” UI degrades to all-optional */ });
     }, 200);
     return () => clearTimeout(t);
   }, [mode, requiresHazmat, international, temperatureControl, anyLineHazmat]);
@@ -266,7 +266,7 @@ export default function CustomerCreateOrder() {
         destinationLng: destination.lng,
         requestedDeliveryDate: requestedDeliveryDate || undefined,
         specialInstructions: specialInstructions || undefined,
-        // When mode-rules hide a field (e.g. LTL → switching to FTL hides
+        // When mode-rules hide a field (e.g. LTL â†’ switching to FTL hides
         // freightClass/NMFC/stackable, parcel hides hazmat detail), strip the
         // stored value so we don't silently submit data the customer can no
         // longer see and edit. `undef` returns undefined when hidden, the
@@ -326,7 +326,7 @@ export default function CustomerCreateOrder() {
       navigate('/customer-portal/orders');
     } catch (err: any) {
       setError(err.message);
-      toast.error('Failed to create order', { description: err.message });
+      toast.error('Échec de la création order', { description: err.message });
     } finally {
       setSubmitting(false);
     }
@@ -596,14 +596,14 @@ export default function CustomerCreateOrder() {
 
                   {showField('tempMinC') && (
                     <div className="space-y-1">
-                      <Label className="text-xs">Temp min (°C) {isRequired('tempMinC') && '*'}</Label>
+                      <Label className="text-xs">Temp min (Â°C) {isRequired('tempMinC') && '*'}</Label>
                       <Input type="number" step="0.1" value={item.tempMinC} onChange={e => updateItem(i, { tempMinC: e.target.value })} />
                     </div>
                   )}
 
                   {showField('tempMaxC') && (
                     <div className="space-y-1">
-                      <Label className="text-xs">Temp max (°C) {isRequired('tempMaxC') && '*'}</Label>
+                      <Label className="text-xs">Temp max (Â°C) {isRequired('tempMaxC') && '*'}</Label>
                       <Input type="number" step="0.1" value={item.tempMaxC} onChange={e => updateItem(i, { tempMaxC: e.target.value })} />
                     </div>
                   )}
@@ -612,9 +612,9 @@ export default function CustomerCreateOrder() {
                 {carton?.lines?.[i] && (
                   <div className="mt-3 rounded-md border border-dashed border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                     Calculated:{' '}
-                    {carton.lines[i].totalWeightLbs > 0 && <span>{carton.lines[i].totalWeightLbs.toFixed(1)} lb total · </span>}
-                    {carton.lines[i].totalCubeFt > 0 && <span>{carton.lines[i].totalCubeFt.toFixed(2)} ft³ · </span>}
-                    {carton.lines[i].densityLbsPerCubeFt != null && <span>density {carton.lines[i].densityLbsPerCubeFt!.toFixed(1)} lb/ft³ · </span>}
+                    {carton.lines[i].totalWeightLbs > 0 && <span>{carton.lines[i].totalWeightLbs.toFixed(1)} lb total Â· </span>}
+                    {carton.lines[i].totalCubeFt > 0 && <span>{carton.lines[i].totalCubeFt.toFixed(2)} ftÂ³ Â· </span>}
+                    {carton.lines[i].densityLbsPerCubeFt != null && <span>density {carton.lines[i].densityLbsPerCubeFt!.toFixed(1)} lb/ftÂ³ Â· </span>}
                     {carton.lines[i].suggestedFreightClass && <span>suggested class {carton.lines[i].suggestedFreightClass}</span>}
                   </div>
                 )}
@@ -670,7 +670,7 @@ export default function CustomerCreateOrder() {
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground">Total cube</div>
-                  <div className="font-semibold">{summary.totalCubeFt.toFixed(2)} ft³</div>
+                  <div className="font-semibold">{summary.totalCubeFt.toFixed(2)} ftÂ³</div>
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground">Rolled-up class</div>

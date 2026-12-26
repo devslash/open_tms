@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -36,7 +36,7 @@ interface Stop {
   purpose: string;
 }
 
-// Informational only — doesn't affect routing/rating, just labels what a
+// Informational only â€” doesn't affect routing/rating, just labels what a
 // hub-and-spoke stop is for.
 const STOP_PURPOSES = [
   { key: 'pickup', label: 'Pickup' },
@@ -96,7 +96,7 @@ export default function VNextCreateLane() {
     if (!id) return;
     setLoading(true);
     fetch(`${API_URL}/api/v1/lanes/${id}`)
-      .then(r => { if (!r.ok) throw new Error('Failed to load'); return r.json(); })
+      .then(r => { if (!r.ok) throw new Error('Échec du chargement'); return r.json(); })
       .then(json => {
         const l = json.data;
         if (!l) return;
@@ -136,7 +136,7 @@ export default function VNextCreateLane() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      if (!res.ok) throw new Error('Failed to save lane');
+      if (!res.ok) throw new Error("Échec de l'enregistrement lane");
       const json = await res.json();
       if (json.error) throw new Error(json.error);
       const savedLaneId = json.data?.id || id;
@@ -158,7 +158,7 @@ export default function VNextCreateLane() {
             }),
           });
         } catch {
-          console.warn('Failed to save route data');
+          console.warn("Échec de l'enregistrement route data");
         }
         setSavingRoute(false);
       }

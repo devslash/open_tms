@@ -475,7 +475,7 @@ export default function VNextSlaPolicies() {
         body: JSON.stringify(data),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to save');
+      if (!res.ok) throw new Error(json.error || "Échec de l'enregistrement");
       setMessage({ type: 'success', text: orgPolicy?.id ? 'Policy updated' : 'Policy created' });
       await fetchPolicies();
     } catch (err) {
@@ -498,7 +498,7 @@ export default function VNextSlaPolicies() {
         body: JSON.stringify({ ...data, customerId }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to save');
+      if (!res.ok) throw new Error(json.error || "Échec de l'enregistrement");
       setMessage({ type: 'success', text: 'Customer SLA policy saved' });
       await fetchPolicies();
     } catch (err) {

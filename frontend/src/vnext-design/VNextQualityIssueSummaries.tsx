@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+﻿import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowDown,
@@ -119,13 +119,13 @@ export default function VNextQualityIssueSummaries() {
           limit: '50',
         });
         const res = await fetch(`${API_URL}/api/v1/quality/summaries?${params}`);
-        if (!res.ok) throw new Error(`Failed to load summaries (${res.status})`);
+        if (!res.ok) throw new Error(`Échec du chargement summaries (${res.status})`);
         const json = await res.json();
         if (!cancelled) {
           setSummaries(json.data || []);
         }
       } catch (err: any) {
-        if (!cancelled) setError(err.message || 'Failed to load quality summaries');
+        if (!cancelled) setError(err.message || 'Échec du chargement quality summaries');
       } finally {
         if (!cancelled) setLoading(false);
       }

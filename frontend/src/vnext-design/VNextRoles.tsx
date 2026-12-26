@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import { ShieldCheck, RefreshCw, Loader2, Plus, Pencil, Trash2, Lock } from 'lucide-react';
 
 import { API_URL } from '../api';
@@ -187,7 +187,7 @@ export default function VNextRoles() {
       ]);
       const rolesJson = await rolesRes.json();
       const catJson = await catRes.json();
-      if (!rolesRes.ok) throw new Error(rolesJson.error || 'Failed to load roles');
+      if (!rolesRes.ok) throw new Error(rolesJson.error || 'Échec du chargement roles');
       setRoles(rolesJson.data || []);
       setCatalogue(Object.values(catJson.data || {}) as string[]);
     } catch (err: any) {
@@ -260,7 +260,7 @@ export default function VNextRoles() {
         },
       );
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to save role');
+      if (!res.ok) throw new Error(json.error || "Échec de l'enregistrement role");
       setBanner({ variant: 'success', message: editor.mode === 'create' ? `Role "${editor.name}" created` : 'Role updated' });
       setEditor(null);
       loadRoles();
@@ -277,7 +277,7 @@ export default function VNextRoles() {
     try {
       const res = await fetch(`${API_URL}/api/v1/roles/${deleting.id}`, { method: 'DELETE' });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to delete role');
+      if (!res.ok) throw new Error(json.error || 'Échec de la suppression role');
       setBanner({ variant: 'success', message: `Role "${deleting.name}" deleted` });
       setDeleting(null);
       loadRoles();
@@ -293,17 +293,17 @@ export default function VNextRoles() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Rôles et autorisations</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Gérer les rôles des utilisateurs et leurs autorisations associées</p>
+          <h1 className="text-3xl font-bold tracking-tight">RÃ´les et autorisations</h1>
+          <p className="mt-1 text-sm text-muted-foreground">GÃ©rer les rÃ´les des utilisateurs et leurs autorisations associÃ©es</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleSeedRoles} disabled={seeding}>
             {seeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-            {seeding ? 'Génération...' : 'Générer les rôles système'}
+            {seeding ? 'GÃ©nÃ©ration...' : 'GÃ©nÃ©rer les rÃ´les systÃ¨me'}
           </Button>
           <Button variant="gradient" onClick={openCreate}>
             <Plus className="h-4 w-4" />
-            Nouveau rôle
+            Nouveau rÃ´le
           </Button>
         </div>
       </div>
@@ -319,11 +319,11 @@ export default function VNextRoles() {
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
             <ShieldCheck className="h-10 w-10 text-muted-foreground" />
-            <h3 className="text-lg font-medium">Aucun rôle défini</h3>
-            <p className="text-sm text-muted-foreground">Générez les rôles système ou créez un rôle personnalisé à partir de zéro.</p>
+            <h3 className="text-lg font-medium">Aucun rÃ´le dÃ©fini</h3>
+            <p className="text-sm text-muted-foreground">GÃ©nÃ©rez les rÃ´les systÃ¨me ou crÃ©ez un rÃ´le personnalisÃ© Ã  partir de zÃ©ro.</p>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={handleSeedRoles} disabled={seeding}>Générer les rôles système</Button>
-              <Button variant="gradient" onClick={openCreate}>Nouveau rôle</Button>
+              <Button variant="outline" onClick={handleSeedRoles} disabled={seeding}>GÃ©nÃ©rer les rÃ´les systÃ¨me</Button>
+              <Button variant="gradient" onClick={openCreate}>Nouveau rÃ´le</Button>
             </div>
           </CardContent>
         </Card>
@@ -336,7 +336,7 @@ export default function VNextRoles() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-base font-semibold">{role.name}</span>
-                      <Badge variant={roleBadgeVariant(role.name)}>{role.isSystem ? 'Système' : 'Personnalisé'}</Badge>
+                      <Badge variant={roleBadgeVariant(role.name)}>{role.isSystem ? 'SystÃ¨me' : 'PersonnalisÃ©'}</Badge>
                     </div>
                     <p className="mt-1 text-sm text-muted-foreground">{role.description || 'No description'}</p>
                   </div>
@@ -381,11 +381,11 @@ export default function VNextRoles() {
       <Dialog open={editor !== null} onOpenChange={(open) => { if (!open) setEditor(null); }}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{editor?.mode === 'create' ? 'Nouveau rôle' : `Modifier ${editor?.name}`}</DialogTitle>
+            <DialogTitle>{editor?.mode === 'create' ? 'Nouveau rÃ´le' : `Modifier ${editor?.name}`}</DialogTitle>
             <DialogDescription>
               {editor?.mode === 'create'
-                ? 'Nommez le rôle et choisissez ses autorisations. Les jokers couvrent chaque action sur une ressource.'
-                : 'Modifiez la description ou les autorisations. Le nom est fixe une fois créé.'}
+                ? 'Nommez le rÃ´le et choisissez ses autorisations. Les jokers couvrent chaque action sur une ressource.'
+                : 'Modifiez la description ou les autorisations. Le nom est fixe une fois crÃ©Ã©.'}
             </DialogDescription>
           </DialogHeader>
           {editor && (
@@ -397,7 +397,7 @@ export default function VNextRoles() {
                     id="role-name"
                     value={editor.name}
                     onChange={(e) => setEditor({ ...editor, name: e.target.value })}
-                    placeholder="ex. superviseur-expédition"
+                    placeholder="ex. superviseur-expÃ©dition"
                     maxLength={50}
                   />
                 </div>
@@ -408,7 +408,7 @@ export default function VNextRoles() {
                   id="role-description"
                   value={editor.description}
                   onChange={(e) => setEditor({ ...editor, description: e.target.value })}
-                  placeholder="À quoi sert ce rôle"
+                  placeholder="Ã€ quoi sert ce rÃ´le"
                 />
               </div>
               <div className="space-y-1.5">
@@ -426,7 +426,7 @@ export default function VNextRoles() {
             <Button variant="outline" onClick={() => setEditor(null)} disabled={saving}>Annuler</Button>
             <Button variant="gradient" onClick={handleSave} disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-              {editor?.mode === 'create' ? 'Créer un rôle' : 'Enregistrer les modifications'}
+              {editor?.mode === 'create' ? 'CrÃ©er un rÃ´le' : 'Enregistrer les modifications'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -439,15 +439,15 @@ export default function VNextRoles() {
             <DialogTitle>Supprimer {deleting?.name} ?</DialogTitle>
             <DialogDescription>
               {deleting?._count?.users
-                ? `${deleting._count.users} utilisateur${deleting._count.users !== 1 ? 's' : ''} possède actuellement ce rôle et perdra ses autorisations.`
-                : 'Aucun utilisateur ne possède actuellement ce rôle.'}
+                ? `${deleting._count.users} utilisateur${deleting._count.users !== 1 ? 's' : ''} possÃ¨de actuellement ce rÃ´le et perdra ses autorisations.`
+                : 'Aucun utilisateur ne possÃ¨de actuellement ce rÃ´le.'}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleting(null)} disabled={saving}>Annuler</Button>
             <Button variant="destructive" onClick={handleDelete} disabled={saving}>
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-              Supprimer le rôle
+              Supprimer le rÃ´le
             </Button>
           </DialogFooter>
         </DialogContent>

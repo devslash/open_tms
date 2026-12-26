@@ -1,4 +1,4 @@
-/**
+﻿/**
  * VNextLocationOps - Per-location operations dashboard.
  *
  * Shows incoming, at-location, and outgoing shipments/units for a single location.
@@ -109,7 +109,7 @@ export default function VNextLocationOps() {
   if (error || !data) {
     return (
       <div className="rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-        {error || 'Failed to load location'}
+        {error || 'Échec du chargement location'}
       </div>
     );
   }

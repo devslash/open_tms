@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+﻿import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { API_URL } from './api';
 import { capabilitiesFor, type MapCapabilities, type MapMode } from './maps/capabilities';
 
@@ -38,7 +38,7 @@ function loadGoogleMapsScript(apiKey: string): Promise<void> {
     script.onload = () => resolve();
     script.onerror = () => {
       googleMapsLoadPromise = null;
-      reject(new Error('Failed to load Google Maps API'));
+      reject(new Error('Échec du chargement Google Maps API'));
     };
     document.head.appendChild(script);
   });
@@ -79,7 +79,7 @@ export function MapProvider({ children }: { children: ReactNode }) {
               setIsLoaded(true);
             }
           } catch {
-            // Google Maps failed to load — fallback to OSM
+            // Google Maps Échec du chargement â€” fallback to OSM
             if (!cancelled) {
               setProvider('osm');
               setIsLoaded(true);
@@ -90,7 +90,7 @@ export function MapProvider({ children }: { children: ReactNode }) {
           setIsLoaded(true);
         }
       } catch {
-        // API call failed — fallback to OSM
+        // API call failed â€” fallback to OSM
         if (!cancelled) {
           setProvider('osm');
           setIsLoaded(true);

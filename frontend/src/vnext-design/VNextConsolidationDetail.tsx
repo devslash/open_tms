@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Archive, ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, CircleAlert, Loader2, MapPin, PackagePlus, Radio, Undo2, X } from 'lucide-react';
 
@@ -72,7 +72,7 @@ function canSwap(a?: { stopType: string }, b?: { stopType: string }): boolean {
   const types = new Set([a.stopType, b.stopType]);
   return !(types.has('pickup') && types.has('delivery'));
 }
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : '—');
+const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : 'â€”');
 const money = (cents: number, currency: string) =>
   new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(cents / 100);
 const centsToInput = (cents: number | null) => (cents == null ? '' : (cents / 100).toFixed(2));
@@ -104,7 +104,7 @@ export default function VNextConsolidationDetail() {
     try {
       const res = await fetch(`${API_URL}/api/v1/consolidations/${id}`);
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || `Failed to load consolidation (${res.status})`);
+      if (!res.ok) throw new Error(json.error || `Échec du chargement consolidation (${res.status})`);
       setConsolidation(json.data);
       setCarrierId(json.data.carrier?.id ?? NO_CARRIER);
       setNotes(json.data.notes ?? '');
@@ -202,7 +202,7 @@ export default function VNextConsolidationDetail() {
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            {shipments.length} shipment{shipments.length === 1 ? '' : 's'} for {customers} customer{customers === 1 ? '' : 's'} · {consolidation.stops.length} stops
+            {shipments.length} shipment{shipments.length === 1 ? '' : 's'} for {customers} customer{customers === 1 ? '' : 's'} Â· {consolidation.stops.length} stops
           </p>
         </div>
         {canWrite && (
@@ -272,7 +272,7 @@ export default function VNextConsolidationDetail() {
                       <div className="mt-1 text-xs text-muted-foreground">
                         {[stop.location.city, stop.location.state].filter(Boolean).join(', ')}
                         {stop.shipmentStops.length > 0 && (
-                          <> · {stop.stopType === 'pickup' ? 'collects' : stop.stopType === 'other' ? 'on the way for' : 'drops'} {stop.shipmentStops.map((s) => referenceOf.get(s.shipmentId) ?? s.shipmentId).join(', ')}</>
+                          <> Â· {stop.stopType === 'pickup' ? 'collects' : stop.stopType === 'other' ? 'on the way for' : 'drops'} {stop.shipmentStops.map((s) => referenceOf.get(s.shipmentId) ?? s.shipmentId).join(', ')}</>
                         )}
                       </div>
                     </div>
@@ -439,23 +439,23 @@ export default function VNextConsolidationDetail() {
                       <Link to={`/shipments/${s.id}`} className="text-primary hover:underline">{s.reference}</Link>
                     </TableCell>
                     <TableCell>{s.customer.name}</TableCell>
-                    <TableCell>{s.serviceLevel ?? '—'}</TableCell>
+                    <TableCell>{s.serviceLevel ?? 'â€”'}</TableCell>
                     <TableCell>{day(s.pickupDate)}</TableCell>
                     <TableCell>{day(s.deliveryDate)}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {s.stops.map((st) => (st.consolidationStopId ? sequenceOf.get(st.consolidationStopId) : null)).filter(Boolean).join(', ') || '—'}
+                      {s.stops.map((st) => (st.consolidationStopId ? sequenceOf.get(st.consolidationStopId) : null)).filter(Boolean).join(', ') || 'â€”'}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-right text-sm">
-                      {costOf.get(s.id)?.weightKg ? `${costOf.get(s.id)!.weightKg.toLocaleString()} kg` : '—'}
+                      {costOf.get(s.id)?.weightKg ? `${costOf.get(s.id)!.weightKg.toLocaleString()} kg` : 'â€”'}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-right text-sm">
-                      {costOf.get(s.id)?.shareCents != null ? money(costOf.get(s.id)!.shareCents!, consolidation.currency) : '—'}
+                      {costOf.get(s.id)?.shareCents != null ? money(costOf.get(s.id)!.shareCents!, consolidation.currency) : 'â€”'}
                     </TableCell>
                     <TableCell
                       className={`whitespace-nowrap text-right text-sm ${(costOf.get(s.id)?.marginCents ?? 0) < 0 ? 'text-destructive' : ''}`}
                       title={costOf.get(s.id) ? `Revenue ${money(costOf.get(s.id)!.revenueCents, consolidation.currency)}, cost ${money(costOf.get(s.id)!.costCents, consolidation.currency)}` : undefined}
                     >
-                      {costOf.get(s.id) ? money(costOf.get(s.id)!.marginCents, consolidation.currency) : '—'}
+                      {costOf.get(s.id) ? money(costOf.get(s.id)!.marginCents, consolidation.currency) : 'â€”'}
                     </TableCell>
                     <TableCell className="capitalize">{s.status.replace('_', ' ')}</TableCell>
                     {editable && (

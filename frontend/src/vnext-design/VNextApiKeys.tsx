@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   KeyRound,
   CheckCircle2,
@@ -59,11 +59,11 @@ export default function VNextApiKeys() {
     setError('');
     try {
       const res = await fetch(`${API_URL}/api/v1/api-keys`);
-      if (!res.ok) throw new Error('Failed to load API keys');
+      if (!res.ok) throw new Error('Échec du chargement API keys');
       const json = await res.json();
       setKeys(json.data || []);
     } catch (e: any) {
-      setError(e.message || 'Failed to load API keys');
+      setError(e.message || 'Échec du chargement API keys');
     } finally {
       setLoading(false);
     }
@@ -79,7 +79,7 @@ export default function VNextApiKeys() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: newKeyName.trim() }),
       });
-      if (!res.ok) throw new Error('Failed to create API key');
+      if (!res.ok) throw new Error('Échec de la création API key');
       const json = await res.json();
       const created = json.data;
       if (created?.key) setCreatedKey(created.key);
@@ -87,7 +87,7 @@ export default function VNextApiKeys() {
       setShowCreate(false);
       await loadKeys();
     } catch (e: any) {
-      setError(e.message || 'Failed to create API key');
+      setError(e.message || 'Échec de la création API key');
     } finally {
       setCreating(false);
     }
@@ -101,10 +101,10 @@ export default function VNextApiKeys() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ active: !k.active }),
       });
-      if (!res.ok) throw new Error('Failed to update API key');
+      if (!res.ok) throw new Error('Échec de la mise à jour API key');
       await loadKeys();
     } catch (e: any) {
-      setError(e.message || 'Failed to update API key');
+      setError(e.message || 'Échec de la mise à jour API key');
     }
   }
 
@@ -113,10 +113,10 @@ export default function VNextApiKeys() {
     setError('');
     try {
       const res = await fetch(`${API_URL}/api/v1/api-keys/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Failed to delete API key');
+      if (!res.ok) throw new Error('Échec de la suppression API key');
       await loadKeys();
     } catch (e: any) {
-      setError(e.message || 'Failed to delete API key');
+      setError(e.message || 'Échec de la suppression API key');
     }
   }
 

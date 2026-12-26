@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Banknote, CheckCircle2, CircleAlert, Loader2, Receipt } from 'lucide-react';
 
@@ -56,7 +56,7 @@ export default function VNextRefundReview() {
     fetch(`${API_URL}/api/v1/rmas/refund-review/queue`)
       .then(r => r.json())
       .then(res => setRmas(res.data || []))
-      .catch(() => setError('Failed to load queue'))
+      .catch(() => setError('Échec du chargement queue'))
       .finally(() => setLoading(false));
   };
 

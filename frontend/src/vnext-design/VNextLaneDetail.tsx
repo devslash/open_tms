@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Archive,
@@ -52,7 +52,7 @@ export default function VNextLaneDetail() {
     setLoading(true);
     fetch(`${API_URL}/api/v1/lanes/${id}`)
       .then(res => {
-        if (!res.ok) throw new Error('Failed to load lane');
+        if (!res.ok) throw new Error('Échec du chargement lane');
         return res.json();
       })
       .then(json => {

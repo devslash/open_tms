@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -104,10 +104,10 @@ export default function VNextEdiDashboard() {
         const logsJson = await logsRes.json();
         setRecentLogs(logsJson.data || []);
       } else {
-        throw new Error('Failed to load recent EDI transactions');
+        throw new Error('Échec du chargement recent EDI transactions');
       }
     } catch (e: any) {
-      setError(e.message || 'Failed to load EDI dashboard data');
+      setError(e.message || 'Échec du chargement EDI dashboard data');
     } finally {
       setLoading(false);
     }

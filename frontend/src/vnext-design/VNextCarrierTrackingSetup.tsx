@@ -1,4 +1,4 @@
-/**
+﻿/**
  * VNextCarrierTrackingSetup - Multi-step wizard for setting up a new carrier tracking integration.
  *
  * Steps: Select Carrier -> Select Provider -> Configure -> Test Connection -> Done
@@ -197,7 +197,7 @@ export default function VNextCarrierTrackingSetup() {
       ]);
       const carriersJson = await carriersRes.json();
       const integrationsJson = await integrationsRes.json();
-      if (!carriersRes.ok) throw new Error(carriersJson.error || 'Failed to load carriers');
+      if (!carriersRes.ok) throw new Error(carriersJson.error || 'Échec du chargement carriers');
       // Defensive: the integrations endpoint historically returned an empty
       // object instead of an array when its Fastify response schema typed
       // `data` as object. Treat anything non-array as an empty list so the
@@ -235,7 +235,7 @@ export default function VNextCarrierTrackingSetup() {
         body: JSON.stringify(body),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to create integration');
+      if (!res.ok) throw new Error(json.error || 'Échec de la création integration');
       setCreatedId(json.data?.id || json.data?.integration?.id);
       setStep(3);
     } catch (err) {

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * VNextCarrierTracking - List page for carrier tracking integrations.
  * Shows all configured integrations with filtering by provider and status.
  */
@@ -112,7 +112,7 @@ export default function VNextCarrierTracking() {
     try {
       const res = await fetch(`${API_URL}/api/v1/carrier-tracking/integrations`);
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to load integrations');
+      if (!res.ok) throw new Error(json.error || 'Échec du chargement integrations');
       setIntegrations(Array.isArray(json.data) ? json.data : []);
     } catch (err) {
       setError((err as Error).message);
@@ -130,7 +130,7 @@ export default function VNextCarrierTracking() {
       const res = await fetch(`${API_URL}/api/v1/carrier-tracking/integrations/${id}`, { method: 'DELETE' });
       if (!res.ok) {
         const json = await res.json();
-        throw new Error(json.error || 'Failed to delete');
+        throw new Error(json.error || 'Échec de la suppression');
       }
       setIntegrations(prev => prev.filter(i => i.id !== id));
     } catch (err) {

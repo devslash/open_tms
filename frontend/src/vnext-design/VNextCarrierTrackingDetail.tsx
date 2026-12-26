@@ -1,4 +1,4 @@
-/**
+﻿/**
  * VNextCarrierTrackingDetail - Detail page for a single carrier tracking integration.
  *
  * Two-column layout: main (connection status, recent events) + sidebar (config, credentials, actions).
@@ -164,7 +164,7 @@ export default function VNextCarrierTrackingDetail() {
         fetch(`${API_URL}/api/v1/carrier-tracking/integrations/${id}/events?limit=20`),
       ]);
       const intJson = await intRes.json();
-      if (!intRes.ok) throw new Error(intJson.error || 'Failed to load integration');
+      if (!intRes.ok) throw new Error(intJson.error || 'Échec du chargement integration');
       setIntegration(intJson.data);
       setNotes(intJson.data?.notes || '');
 
@@ -226,7 +226,7 @@ export default function VNextCarrierTrackingDetail() {
         body: JSON.stringify({ status: newStatus }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to update');
+      if (!res.ok) throw new Error(json.error || 'Échec de la mise à jour');
       setMessage({ type: 'success', text: `Integration ${newStatus === 'active' ? 'enabled' : 'disabled'}` });
       fetchDetail();
     } catch (err) {
@@ -243,7 +243,7 @@ export default function VNextCarrierTrackingDetail() {
         body: JSON.stringify({ pollingEnabled: !integration.pollingEnabled }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to update');
+      if (!res.ok) throw new Error(json.error || 'Échec de la mise à jour');
       fetchDetail();
     } catch (err) {
       setMessage({ type: 'error', text: (err as Error).message });
@@ -258,7 +258,7 @@ export default function VNextCarrierTrackingDetail() {
         body: JSON.stringify({ notes }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Failed to save notes');
+      if (!res.ok) throw new Error(json.error || "Échec de l'enregistrement notes");
       setEditingNotes(false);
       fetchDetail();
     } catch (err) {
@@ -271,7 +271,7 @@ export default function VNextCarrierTrackingDetail() {
       const res = await fetch(`${API_URL}/api/v1/carrier-tracking/integrations/${id}`, { method: 'DELETE' });
       if (!res.ok) {
         const json = await res.json();
-        throw new Error(json.error || 'Failed to delete');
+        throw new Error(json.error || 'Échec de la suppression');
       }
       navigate('/integrations/carrier-tracking');
     } catch (err) {

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Building2, Loader2, Lock, Search, Truck, Users } from 'lucide-react';
 
@@ -103,7 +103,7 @@ export default function VNextPortalUsers() {
 
       setRows(enriched);
     } catch (err: any) {
-      setError(err.message || 'Failed to load');
+      setError(err.message || 'Échec du chargement');
     }
     setLoading(false);
   }

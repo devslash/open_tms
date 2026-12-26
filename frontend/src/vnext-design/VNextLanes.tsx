@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -70,7 +70,7 @@ export default function VNextLanes() {
         const json = await res.json();
         setLanes(json.data || []);
       } catch (err: any) {
-        setError(err.message || 'Failed to load lanes');
+        setError(err.message || 'Échec du chargement lanes');
       } finally {
         setLoading(false);
       }

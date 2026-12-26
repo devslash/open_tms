@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CircleAlert, Container, Loader2, Plus } from 'lucide-react';
 
@@ -31,7 +31,7 @@ interface ConsolidationRow {
 }
 
 const PER_PAGE = 25;
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : '—');
+const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : 'â€”');
 
 export default function VNextConsolidations() {
   const navigate = useNavigate();
@@ -52,7 +52,7 @@ export default function VNextConsolidations() {
         const params = new URLSearchParams({ page: String(page), perPage: String(PER_PAGE), archived: String(view === 'archived') });
         const res = await fetch(`${API_URL}/api/v1/consolidations?${params}`);
         const json = await res.json();
-        if (!res.ok) throw new Error(json.error || `Failed to load consolidations (${res.status})`);
+        if (!res.ok) throw new Error(json.error || `Échec du chargement consolidations (${res.status})`);
         if (cancelled) return;
         setRows(json.data || []);
         setTotal(json.meta?.total ?? 0);
@@ -142,17 +142,17 @@ export default function VNextConsolidations() {
               {rows.map((r) => (
                 <TableRow key={r.id} className="cursor-pointer" onClick={() => navigate(`/consolidations/${r.id}`)}>
                   <TableCell className="whitespace-nowrap font-medium">{r.reference}</TableCell>
-                  <TableCell className="max-w-[280px] truncate text-sm" title={`${r.firstStopName ?? ''} → ${r.lastStopName ?? ''}`}>
-                    {r.firstStopName ?? '—'} → {r.lastStopName ?? '—'}
+                  <TableCell className="max-w-[280px] truncate text-sm" title={`${r.firstStopName ?? ''} â†’ ${r.lastStopName ?? ''}`}>
+                    {r.firstStopName ?? 'â€”'} â†’ {r.lastStopName ?? 'â€”'}
                   </TableCell>
                   <TableCell className="max-w-[220px] truncate text-sm" title={r.customerNames.join(', ')}>
-                    {r.customerNames.join(', ') || '—'}
+                    {r.customerNames.join(', ') || 'â€”'}
                   </TableCell>
                   <TableCell className="text-right">{r.shipmentCount}</TableCell>
                   <TableCell className="text-right">{r.stopCount}</TableCell>
                   <TableCell className="whitespace-nowrap text-sm">{day(r.pickupDate)}</TableCell>
                   <TableCell className="whitespace-nowrap text-sm">{day(r.deliveryDate)}</TableCell>
-                  <TableCell className="text-sm">{r.carrierName ?? '—'}</TableCell>
+                  <TableCell className="text-sm">{r.carrierName ?? 'â€”'}</TableCell>
                   <TableCell>
                     <Badge variant={r.archived ? 'muted' : consolidationStatusVariant(r.status)} className="capitalize">
                       {r.archived ? 'archived' : r.status.replace('_', ' ')}

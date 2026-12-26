@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -126,7 +126,7 @@ export default function VNextDeviceDetail() {
       try {
         setLoading(true);
         const res = await fetch(`${API_URL}/api/v1/devices/${id}`);
-        if (!res.ok) throw new Error(`Failed to load device (${res.status})`);
+        if (!res.ok) throw new Error(`Échec du chargement device (${res.status})`);
         const json = await res.json();
         if (json.error) throw new Error(json.error);
         if (!cancelled) {
@@ -134,7 +134,7 @@ export default function VNextDeviceDetail() {
           setError('');
         }
       } catch (err: any) {
-        if (!cancelled) setError(err.message || 'Failed to load device');
+        if (!cancelled) setError(err.message || 'Échec du chargement device');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -212,7 +212,7 @@ export default function VNextDeviceDetail() {
             <CardContent>
               <TimeSeriesChart
                 points={readingsToSeries(readings, 'temperature')}
-                unit="°"
+                unit="Â°"
                 band={(() => {
                   const t = [...readings].find(r => r.tempMin != null || r.tempMax != null);
                   return t ? { min: t.tempMin ?? null, max: t.tempMax ?? null } : null;
@@ -238,7 +238,7 @@ export default function VNextDeviceDetail() {
                   {readings.slice(0, 20).map(r => (
                     <TableRow key={r.id}>
                       <TableCell className="text-sm">{new Date(r.eventTime).toLocaleString()}</TableCell>
-                      <TableCell>{r.temperature != null ? `${r.temperature}°` : '-'}</TableCell>
+                      <TableCell>{r.temperature != null ? `${r.temperature}Â°` : '-'}</TableCell>
                       <TableCell>{r.batteryLevel != null ? `${r.batteryLevel}%` : '-'}</TableCell>
                       <TableCell>{r.lightLevel != null ? r.lightLevel : '-'}</TableCell>
                       <TableCell>{r.impactG != null ? r.impactG : '-'}</TableCell>

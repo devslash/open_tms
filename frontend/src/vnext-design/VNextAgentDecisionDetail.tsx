@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -166,7 +166,7 @@ export default function VNextAgentDecisionDetail() {
       });
       if (!res.ok) {
         const json = await res.json();
-        throw new Error(json.error || 'Failed to promote');
+        throw new Error(json.error || 'Échec de la promotion');
       }
       const refreshRes = await fetch(`${API_URL}/api/v1/agent-decisions/${id}`);
       const refreshJson = await refreshRes.json();

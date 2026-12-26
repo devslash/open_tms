@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import {
   Map as MapIcon,
   Globe,
@@ -69,11 +69,11 @@ export default function VNextMapsSettings() {
     setError('');
     try {
       const res = await fetch(`${API_URL}/api/v1/maps/settings`);
-      if (!res.ok) throw new Error('Failed to load maps settings');
+      if (!res.ok) throw new Error('Échec du chargement maps settings');
       const json = await res.json();
       setSettings(json.data || EMPTY_SETTINGS);
     } catch (e: any) {
-      setError(e.message || 'Failed to load maps settings');
+      setError(e.message || 'Échec du chargement maps settings');
     } finally {
       setLoading(false);
     }
@@ -90,7 +90,7 @@ export default function VNextMapsSettings() {
     });
     if (!res.ok) {
       const json = await res.json().catch(() => ({}));
-      throw new Error(json.error || 'Failed to save the key');
+      throw new Error(json.error || "Échec de l'enregistrement the key");
     }
     setSuccess('Saved.');
     setTestResult(null);
@@ -276,7 +276,7 @@ function KeyCard({
       setValue('');
       setEditing(false);
     } catch (e: any) {
-      onError(e.message || 'Failed to save the key');
+      onError(e.message || "Échec de l'enregistrement the key");
     } finally {
       setSaving(false);
     }

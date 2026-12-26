@@ -3,7 +3,7 @@
  *
  * Les routes backend renvoient `{ data: null, error: '...' }` (souvent en anglais).
  * On traduit les erreurs métier connues et on fournit toujours un message français
- * de repli, au lieu d'afficher « Failed to save » ou le texte brut de l'API.
+ * de repli, au lieu d"afficher « Échec de l'enregistrement » ou le texte brut de l"API.
  */
 
 const KNOWN_ERRORS: Array<[RegExp, string]> = [

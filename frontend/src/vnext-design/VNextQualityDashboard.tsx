@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -132,7 +132,7 @@ export default function VNextQualityDashboard() {
           fetch(`${API_URL}/api/v1/quality/summaries?dimensionType=lane&sortBy=totalIssues&sortOrder=desc&limit=5`),
         ]);
 
-        if (!dashRes.ok) throw new Error('Failed to load quality dashboard');
+        if (!dashRes.ok) throw new Error('Échec du chargement quality dashboard');
 
         const dashJson = await dashRes.json();
         const carrierJson = await carrierRes.json();
@@ -144,7 +144,7 @@ export default function VNextQualityDashboard() {
           setTopLanes(laneJson.data || []);
         }
       } catch (e: any) {
-        if (!cancelled) setError(e.message || 'Failed to load data');
+        if (!cancelled) setError(e.message || 'Échec du chargement data');
       } finally {
         if (!cancelled) setLoading(false);
       }

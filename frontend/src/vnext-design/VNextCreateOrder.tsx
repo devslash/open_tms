@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -76,7 +76,7 @@ export default function VNextCreateOrder() {
     if (!id) return;
     fetch(`${API_URL}/api/v1/orders/${id}`)
       .then(r => {
-        if (!r.ok) throw new Error('Failed to load order');
+        if (!r.ok) throw new Error('Échec du chargement order');
         return r.json();
       })
       .then(json => {
@@ -131,7 +131,7 @@ export default function VNextCreateOrder() {
           body: JSON.stringify(body),
         });
         const json = await res.json().catch(() => ({}));
-        if (!res.ok || json.error) throw new Error(json.error || 'Failed to update order');
+        if (!res.ok || json.error) throw new Error(json.error || 'Échec de la mise à jour order');
         toast.success(`Order ${json.data?.orderNumber || id?.slice(0, 8)} updated`);
         navigate(`/orders/${id}`);
         return;
@@ -155,7 +155,7 @@ export default function VNextCreateOrder() {
         body: JSON.stringify(body),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || json.error) throw new Error(json.error || 'Failed to create order');
+      if (!res.ok || json.error) throw new Error(json.error || 'Échec de la création order');
       const newId = json.data?.id;
       const ref = json.data?.orderNumber || newId?.slice(0, 8);
       toast.success(`Order ${ref} created`, {

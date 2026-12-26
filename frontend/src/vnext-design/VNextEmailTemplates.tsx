@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Loader2, Plus, Mail, Pencil, Trash2, Eye, Save } from 'lucide-react';
 
 import { API_URL } from '../api';
@@ -114,12 +114,12 @@ export default function VNextEmailTemplates() {
     setLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/v1/email/templates`);
-      if (!res.ok) throw new Error('Failed to load email templates');
+      if (!res.ok) throw new Error('Échec du chargement email templates');
       const json = await res.json();
       setTemplates(json.data?.templates || []);
       setSupportedEventTypes(json.data?.supportedEventTypes || []);
     } catch (e: any) {
-      setAlert({ type: 'error', message: e.message || 'Failed to load templates' });
+      setAlert({ type: 'error', message: e.message || 'Échec du chargement templates' });
     } finally {
       setLoading(false);
     }
@@ -174,7 +174,7 @@ export default function VNextEmailTemplates() {
       closeModal();
       await loadTemplates();
     } catch (e: any) {
-      setAlert({ type: 'error', message: e.message || 'Failed to save template' });
+      setAlert({ type: 'error', message: e.message || "Échec de l'enregistrement template" });
     } finally {
       setSaving(false);
     }
@@ -185,11 +185,11 @@ export default function VNextEmailTemplates() {
     setAlert(null);
     try {
       const res = await fetch(`${API_URL}/api/v1/email/templates/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Failed to delete template');
+      if (!res.ok) throw new Error('Échec de la suppression template');
       setAlert({ type: 'success', message: 'Template deleted successfully.' });
       await loadTemplates();
     } catch (e: any) {
-      setAlert({ type: 'error', message: e.message || 'Failed to delete template' });
+      setAlert({ type: 'error', message: e.message || 'Échec de la suppression template' });
     }
   }
 

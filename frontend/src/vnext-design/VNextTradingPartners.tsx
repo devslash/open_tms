@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useState, useEffect, useCallback } from 'react';
 import { CheckCircle2, CircleAlert, Plus, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -150,13 +150,13 @@ export default function VNextTradingPartners() {
       const res = await fetch(`${API_URL}/api/v1/trading-partners/${p.id}`, { method: 'DELETE' });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json.error) {
-        toast.error(json.error || `Failed to delete partner (${res.status})`);
+        toast.error(json.error || `Échec de la suppression partner (${res.status})`);
         return;
       }
       toast.success(`"${p.name}" deleted`);
       fetchPartners();
     } catch (err) {
-      toast.error((err as Error).message || 'Failed to delete partner');
+      toast.error((err as Error).message || 'Échec de la suppression partner');
     }
   };
 

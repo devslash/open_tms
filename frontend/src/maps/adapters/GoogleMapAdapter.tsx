@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Google Maps implementation of the declarative map surface.
  *
  * Used when an organisation has configured a browser key. It renders through `google.maps.Map`,
@@ -7,7 +7,7 @@
  * a third-party library such as Leaflet.
  *
  * The Maps JS script is loaded by MapProvider before this ever mounts, so `window.google.maps` is
- * assumed present. It is still checked, because a script that failed to load leaves the app in
+ * assumed present. It is still checked, because a script that Échec du chargement leaves the app in
  * OSM mode and this component should never have been selected.
  *
  * Markers use AdvancedMarkerElement where the marker library is available, since it takes a DOM

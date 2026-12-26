@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -109,14 +109,14 @@ export default function VNextDevices() {
       try {
         setLoading(true);
         const res = await fetch(`${API_URL}/api/v1/devices`);
-        if (!res.ok) throw new Error(`Failed to load devices (${res.status})`);
+        if (!res.ok) throw new Error(`Échec du chargement devices (${res.status})`);
         const json = await res.json();
         if (!cancelled) {
           setDevices(json.data || []);
           setError('');
         }
       } catch (err: any) {
-        if (!cancelled) setError(err.message || 'Failed to load devices');
+        if (!cancelled) setError(err.message || 'Échec du chargement devices');
       } finally {
         if (!cancelled) setLoading(false);
       }

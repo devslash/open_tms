@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -231,11 +231,11 @@ export default function VNextCAPAReports() {
     setError('');
     try {
       const res = await fetch(`${API_URL}/api/v1/cold-chain/capa`);
-      if (!res.ok) throw new Error(`Failed to load CAPA reports (${res.status})`);
+      if (!res.ok) throw new Error(`Échec du chargement CAPA reports (${res.status})`);
       const json = await res.json();
       setReports(json.data || []);
     } catch (err: any) {
-      setError(err.message || 'Failed to load CAPA reports');
+      setError(err.message || 'Échec du chargement CAPA reports');
     } finally {
       setLoading(false);
     }
@@ -252,7 +252,7 @@ export default function VNextCAPAReports() {
     setSubmitError('');
     try {
       const res = await fetch(`${API_URL}/api/v1/cold-chain/capa/${id}`);
-      if (!res.ok) throw new Error('Failed to load report');
+      if (!res.ok) throw new Error('Échec du chargement report');
       const json = await res.json();
       const r: CAPAReport = json.data;
       setEditingReport(r);
@@ -280,7 +280,7 @@ export default function VNextCAPAReports() {
       });
       setShowModal(true);
     } catch (err: any) {
-      setError(err.message || 'Failed to load report for editing');
+      setError(err.message || 'Échec du chargement report for editing');
     }
   }
 
@@ -333,7 +333,7 @@ export default function VNextCAPAReports() {
       setForm(EMPTY_FORM);
       await loadReports();
     } catch (err: any) {
-      setSubmitError(err.message || 'Failed to save CAPA report');
+      setSubmitError(err.message || "Échec de l'enregistrement CAPA report");
     } finally {
       setSubmitting(false);
     }

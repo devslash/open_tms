@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRightLeft,
@@ -137,7 +137,7 @@ export default function VNextLocations() {
         const json = await res.json();
         setLocations(json.data || []);
       } catch (err: any) {
-        setError(err.message || 'Failed to load locations');
+        setError(err.message || 'Échec du chargement locations');
       } finally {
         setLoading(false);
       }
@@ -263,11 +263,11 @@ export default function VNextLocations() {
               <SelectItem value="MA">Maroc</SelectItem>
               <SelectItem value="ES">Espagne</SelectItem>
               <SelectItem value="FR">France</SelectItem>
-              <SelectItem value="SN">Sénégal</SelectItem>
-              <SelectItem value="CI">Côte d’Ivoire</SelectItem>
+              <SelectItem value="SN">SÃ©nÃ©gal</SelectItem>
+              <SelectItem value="CI">CÃ´te dâ€™Ivoire</SelectItem>
               <SelectItem value="MR">Mauritanie</SelectItem>
               <SelectItem value="TN">Tunisie</SelectItem>
-              <SelectItem value="DZ">Algérie</SelectItem>
+              <SelectItem value="DZ">AlgÃ©rie</SelectItem>
 
             </SelectContent>
           </Select>

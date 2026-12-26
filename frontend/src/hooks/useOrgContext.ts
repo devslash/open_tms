@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { API_URL } from '../api';
 
 export interface OrgContext {
@@ -20,7 +20,7 @@ export function useOrgContext() {
     (async () => {
       try {
         const res = await fetch(`${API_URL}/api/v1/organization/settings`);
-        if (!res.ok) throw new Error('Failed to load org settings');
+        if (!res.ok) throw new Error('Échec du chargement org settings');
         const json = await res.json();
         const data = json.data;
         const ctx: OrgContext = {
