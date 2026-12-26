@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 export default function Footer() {
   return (
@@ -23,9 +23,9 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-white mb-4">Produit</h3>
             <ul className="space-y-3">
-              <li><a href="/#features" className="text-sm text-surface-400 hover:text-white transition-colors">FonctionnalitÃ©s</a></li>
+              <li><a href="/#features" className="text-sm text-surface-400 hover:text-white transition-colors">Fonctionnalités</a></li>
               <li><a href="/#carriers" className="text-sm text-surface-400 hover:text-white transition-colors">Pour les transporteurs</a></li>
-              <li><a href="/#shippers" className="text-sm text-surface-400 hover:text-white transition-colors">Pour les expÃ©diteurs</a></li>
+              <li><a href="/#shippers" className="text-sm text-surface-400 hover:text-white transition-colors">Pour les expéditeurs</a></li>
               <li><Link to="/docs" className="text-sm text-surface-400 hover:text-white transition-colors">Documentation</Link></li>
             </ul>
           </div>
@@ -34,10 +34,10 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-white mb-4">Entreprise</h3>
             <ul className="space-y-3">
-              <li><Link to="/blog" className="text-sm text-surface-400 hover:text-white transition-colors">ActualitÃ©s</Link></li>
+              <li><Link to="/blog" className="text-sm text-surface-400 hover:text-white transition-colors">Actualités</Link></li>
               <li><a href="mailto:contact@fleetexia.com" className="text-sm text-surface-400 hover:text-white transition-colors">Contact</a></li>
               <li><a href="mailto:support@fleetexia.com" className="text-sm text-surface-400 hover:text-white transition-colors">Support</a></li>
-              <li><Link to="/docs" className="text-sm text-surface-400 hover:text-white transition-colors">DÃ©monstration</Link></li>
+              <li><Link to="/docs" className="text-sm text-surface-400 hover:text-white transition-colors">Démonstration</Link></li>
             </ul>
           </div>
 
@@ -45,8 +45,8 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-white mb-4">Ressources</h3>
             <ul className="space-y-3">
-              <li><a href="https://demo.fleetexia.com" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">DÃ©mo en ligne</a></li>
-              <li><a href="/presentations/tms-presentation.html" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">PrÃ©sentation</a></li>
+              <li><a href="https://demo.fleetexia.com" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">Démo en ligne</a></li>
+              <li><a href="/presentations/tms-presentation.html" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">Présentation</a></li>
               <li><span className="text-sm text-surface-400">Licence unique par instance</span></li>
             </ul>
           </div>
@@ -54,12 +54,12 @@ export default function Footer() {
 
         <div className="mt-12 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-surface-500">
-            &copy; {new Date().getFullYear()} Fleetexia. Tous droits rÃ©servÃ©s. Licence unique par instance.
+            &copy; {new Date().getFullYear()} Fleetexia. Tous droits réservés. Licence unique par instance.
           </p>
           <div className="flex items-center gap-4 text-sm text-surface-500">
-            <span>IntÃ©gration IoT System Loco</span>
-            <span className="hidden sm:inline">Â·</span>
-            <span>Solution hÃ©bergÃ©e ou installÃ©e chez le client</span>
+            <span>Intégration IoT System Loco</span>
+            <span className="hidden sm:inline">·</span>
+            <span>Solution hébergée ou installée chez le client</span>
           </div>
         </div>
       </div>

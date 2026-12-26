@@ -33,6 +33,7 @@ COPY --from=build /app/frontend/dist .
 RUN printf '%s\n' \
     'server {' \
     '    listen 8080;' \
+    '    charset utf-8;' \
     '    root /usr/share/nginx/html;' \
     '    index index.html;' \
     '    location / {' \

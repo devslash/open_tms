@@ -1,4 +1,4 @@
-﻿export default function CTA() {
+export default function CTA() {
   return (
     <section className="relative py-32 overflow-hidden">
       {/* Gradient background */}
@@ -7,12 +7,12 @@
 
       <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
         <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-          PrÃªt Ã  moderniser votre{' '}
-          <span className="gradient-text">chaÃ®ne logistique ?</span>
+          Prêt à moderniser votre{' '}
+          <span className="gradient-text">chaîne logistique ?</span>
         </h2>
         <p className="text-xl text-surface-300 leading-relaxed max-w-2xl mx-auto mb-10">
-          DÃ©ployez Fleetexia en quelques minutes avec Docker Compose. Cycle de vie complet des voyages,
-          appels d'offres transporteurs, suivi IoT et intÃ©gration EDI  - sous licence unique par instance.
+          Déployez Fleetexia en quelques minutes avec Docker Compose. Cycle de vie complet des voyages,
+          appels d'offres transporteurs, suivi IoT et intégration EDI  - sous licence unique par instance.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
@@ -22,7 +22,7 @@
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-500 hover:shadow-primary-500/30 hover:-translate-y-0.5"
           >
-            Voir la dÃ©mo
+            Voir la démo
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
@@ -37,7 +37,7 @@
 
         {/* Quick deploy options */}
         <div className="glass-card rounded-2xl p-8 max-w-xl mx-auto">
-          <p className="text-sm text-surface-500 mb-4">DÃ©marrage rapide avec Docker Compose</p>
+          <p className="text-sm text-surface-500 mb-4">Démarrage rapide avec Docker Compose</p>
           <div className="rounded-lg bg-surface-900 border border-white/5 p-4 font-mono text-sm text-left">
             <div className="text-surface-400">
               <span className="text-primary-400">$</span> docker compose -f docker-compose.prod.yml up -d --build
