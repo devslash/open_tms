@@ -6,9 +6,9 @@ import LiveActivityFeed from '../../components/previews/LiveActivityFeed'
 
 const sections = [
   {
-    problem: 'Half-finished shipments get pushed live with no carrier, no dates, and no one notices until it is too late',
-    solution: 'Guarded shipment lifecycle',
-    description: 'Every shipment moves through a clear lifecycle: draft, ready, in progress, complete. Drafts save freely while you gather details, but a shipment cannot leave draft until the essentials are in place: a customer, a route or lane, a carrier, pickup and delivery dates, a reference, and any fields your shipment type requires. Moves are one step at a time, every change records who did it and when, and operational exceptions are flagged separately so they never hide the real status. Promote one shipment from its detail page, or select many and bulk-update them from the list.',
+    problem: "Des expéditions incomplètes partent en production sans transporteur, sans dates, et personne ne le voit avant qu'il ne soit trop tard",
+    solution: "Cycle de vie sécurisé des expéditions",
+    description: "Chaque expédition suit un cycle clair : brouillon, prête, en cours, terminée. Les brouillons se sauvegardent librement, mais une expédition ne peut quitter le brouillon que si l'essentiel est en place : client, route ou lane, transporteur, dates d'enlèvement et de livraison, référence, et tout champ requis. Les transitions se font une par une, chaque changement enregistre qui et quand, et les exceptions opérationnelles sont signalées séparément.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <rect x="20" y="84" width="48" height="32" rx="8" fill="rgba(148,163,184,0.15)" stroke="rgba(148,163,184,0.35)" strokeWidth="1" />
@@ -28,9 +28,9 @@ const sections = [
     ),
   },
   {
-    problem: 'Several customers\' freight goes out on one truck, and nobody can say whose cost is whose or where each load is',
-    solution: 'Consolidated runs, kept separate per customer',
-    description: 'Select orders for several customers and ship them together: each customer gets their own shipment, and the shipments ride one consolidated run with every pickup before every drop. Reorder the stops, put the carrier and a tracking device on the run once, and each ping updates every shipment on it, so each customer\'s orders move and deliver only at their own stops and their portal shows only their own load. The carrier\'s rate for the run is split across the shipments by weight, so every customer shows a real margin.',
+    problem: "Le fret de plusieurs clients part sur le même camion, sans savoir quel coût appartient à qui ni où est chaque chargement",
+    solution: "Tournées consolidées, séparées par client",
+    description: "Sélectionnez les commandes de plusieurs clients et expédiez-les ensemble : chaque client obtient sa propre expédition, sur une tournée consolidée avec tous les enlèvements avant toutes les livraisons. Chaque client ne voit que ses propres arrêts et sa marchandise, et le tarif transporteur est ventilé au poids pour afficher une marge réelle.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <path d="M36 100 L104 100 L176 100 L244 100" stroke="rgba(168,85,247,0.5)" strokeWidth="2" strokeDasharray="6 5" />
@@ -46,9 +46,9 @@ const sections = [
     ),
   },
   {
-    problem: 'You\'re running shipments across spreadsheets, emails, and three different portals',
-    solution: 'Single pane of glass',
-    description: 'Every shipment, order, carrier assignment, and status update lives in one place. Search, filter, and act on your entire operation from a unified dashboard  - no more tab-switching between carrier portals.',
+    problem: "Vous gérez vos expéditions dans des tableurs, des e-mails et trois portails différents",
+    solution: "Un point de contrôle unique",
+    description: "Chaque expédition, commande, affectation transporteur et mise à jour de statut vit au même endroit. Recherchez, filtrez et agissez depuis un tableau de bord unifié, sans jongler entre les portails.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <rect x="20" y="20" width="240" height="160" rx="12" stroke="rgba(139,92,246,0.3)" strokeWidth="1.5" fill="rgba(139,92,246,0.05)" />
@@ -69,9 +69,9 @@ const sections = [
     ),
   },
   {
-    problem: 'Carrier selection is manual, slow, and based on whoever answers the phone first',
-    solution: 'Automated carrier tendering',
-    description: 'Create a tender in minutes, not hours. Choose broadcast (all carriers at once) or waterfall (sequential with auto-escalation on timeout). Carriers bid through their own portal or via EDI 204/990  - you compare rates and award with one click.',
+    problem: "La sélection transporteur est manuelle, lente, et dépend de celui qui décroche le premier",
+    solution: "Appels d'offres transporteurs automatisés",
+    description: "Créez un appel d'offres en quelques minutes. Choisissez diffusion (tous en même temps) ou cascade (séquentiel avec escalade automatique). Les transporteurs répondent via portail ou EDI 204/990, vous comparez et attribuez en un clic.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <circle cx="140" cy="60" r="24" stroke="rgba(99,102,241,0.4)" strokeWidth="1.5" fill="rgba(99,102,241,0.1)" />
@@ -90,9 +90,9 @@ const sections = [
     ),
   },
   {
-    problem: 'Customers keep ringing for an update, and giving them a login is overkill',
-    solution: 'Share a shipment with a link and an access code',
-    description: 'Send a consignee or customer a read-only view of one shipment. You tick what they see, from status and route through to the BOL, and everything commercial stays behind. The link expires on a date you pick, you can withdraw it at any time, and every person who opens it is recorded against the shipment.',
+    problem: "Les clients appellent sans cesse pour un suivi, et leur créer un accès complet est excessif",
+    solution: "Partagez une expédition par lien et code d'accès",
+    description: "Envoyez une vue en lecture seule d'une expédition. Vous choisissez ce qui est visible (statut, itinéraire, BL), le reste reste masqué. Le lien expire à la date choisie, révocable à tout moment, et chaque consultation est tracée.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <rect x="40" y="40" width="200" height="120" rx="10" stroke="rgba(99,102,241,0.3)" strokeWidth="1.5" fill="rgba(99,102,241,0.05)" />
@@ -112,9 +112,9 @@ const sections = [
     ),
   },
   {
-    problem: 'You don\'t know a shipment is late until the customer calls you',
-    solution: 'Traffic-aware ETA monitoring',
-    description: 'Real-time GPS tracking with adaptive polling  - checking more frequently as delivery approaches. Delay severity escalation (minor to warning to critical) triggers automatic alerts before your customers even notice. Supports TomTom, HERE, and self-hosted Valhalla routing.',
+    problem: "Vous apprenez qu'une expédition est en retard quand le client appelle",
+    solution: "Suivi ETA avec prise en compte du trafic",
+    description: "Suivi GPS en temps réel avec polling adaptatif. L'escalade de gravité du retard (mineur, avertissement, critique) déclenche des alertes automatiques avant vos clients. Compatible TomTom, HERE et Valhalla.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <path d="M30 160 Q80 140 120 100 Q160 60 200 80 Q240 100 260 50" stroke="rgba(99,102,241,0.4)" strokeWidth="2" fill="none" strokeLinecap="round" />
@@ -133,9 +133,9 @@ const sections = [
     ),
   },
   {
-    problem: 'EDI integration takes months and costs six figures with your current TMS',
-    solution: 'Built-in EDI suite',
-    description: 'Full X12 support out of the box: 850 (Purchase Orders), 856 (ASN), 204 (Load Tenders), 990 (Tender Responses), 214 (Status Updates), 997 (Acknowledgments). One unified trading partner model handles SFTP and HTTP delivery in both directions.',
+    problem: "L'intégration EDI prend des mois et coûte une fortune avec votre TMS actuel",
+    solution: "Suite EDI intégrée",
+    description: "Support X12 complet : 850 (commandes), 856 (ASN), 204 (appels d'offres), 990 (réponses), 214 (statuts), 997 (accusés). Un modèle partenaire unifié gère SFTP et HTTP dans les deux sens.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <rect x="30" y="40" width="80" height="120" rx="8" stroke="rgba(99,102,241,0.3)" strokeWidth="1.5" fill="rgba(99,102,241,0.05)" />
@@ -164,9 +164,9 @@ const sections = [
     ),
   },
   {
-    problem: 'A driver takes a wrong turn or skips a stop and nobody notices until the customer calls',
-    solution: 'Route deviation alerts',
-    description: 'Define planned routes per lane using Google Maps with drag-to-adjust editing and hub-and-spoke waypoints. The system continuously compares GPS positions against the planned path and alerts when shipments stray beyond a configurable corridor. Warning and critical severity levels trigger automatic exceptions and triage agent evaluation. No Google Maps key? The feature gracefully disables itself - no errors, no broken UI.',
+    problem: "Un chauffeur se trompe de route ou saute un arrêt, et personne ne le voit avant l'appel du client",
+    solution: "Alertes de déviation de route",
+    description: "Définissez des routes planifiées par lane avec Google Maps (glisser-déposer, points de passage). Le système compare en continu les positions GPS au trajet prévu et alerte en cas d'écart. Les niveaux avertissement/critique déclenchent des exceptions automatiques. Sans clé Google Maps, la fonction se désactive proprement.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         {/* Planned route */}
@@ -194,9 +194,9 @@ const sections = [
     ),
   },
   {
-    problem: 'Your IoT data is trapped in a vendor dashboard you can\'t query or act on',
-    solution: 'Integrated IoT & sensor telemetry',
-    description: 'GPS, temperature, shock, and light sensor data flows directly into your shipment records. Set thresholds, trigger automatic exceptions, and generate compliance breadcrumb reports  - all without leaving the TMS.',
+    problem: "Vos données IoT sont bloquées dans un tableau de bord fournisseur que vous ne pouvez ni interroger ni exploiter",
+    solution: "IoT et télémétrie capteurs intégrés",
+    description: "Les données GPS, température, choc et lumière remontent directement dans vos expéditions. Définissez des seuils, déclenchez des exceptions automatiques et générez des rapports de conformité, sans quitter le TMS.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <circle cx="140" cy="100" r="50" stroke="rgba(99,102,241,0.15)" strokeWidth="1" fill="none" />
@@ -222,9 +222,9 @@ const sections = [
     ),
   },
   {
-    problem: 'Customer order entry is a blob of free text and your team rekeys every line for rating',
-    solution: 'Smart, mode-driven order capture',
-    description: 'The portal asks for exactly the right fields based on the shipment mode and flags  - LTL gets dimensions and class, hazmat reveals UN / class / packing group / proper shipping name, international adds HS code and country of origin, temperature-controlled adds min and max degrees C. As customers fill the form, density, suggested freight class, pallet positions, and linear feet calculate live. Order-level packing summary auto-generates handling units (pallets, cartons, drums, totes) from a single packaging-type catalogue. Sophisticated shippers go further with a drag-and-drop handling-unit editor: build mixed-SKU pallets, override per-unit weight and dimensions, split and merge units inline. For high-volume customers, the bulk CSV upload runs the same mode-rules validation row by row and rejects only the orders with broken lines, with row-level error messages and a downloadable template. Nothing to rekey at your end.',
+    problem: "La saisie de commande client est un bloc de texte libre et votre équipe ressaisit chaque ligne pour la cotation",
+    solution: "Saisie de commande intelligente selon le mode",
+    description: "Le portail demande les bons champs selon le mode (LTL, matières dangereuses, international, température contrôlée). Densité, classe suggérée, positions palettes et pieds linéaires se calculent en direct. Le résumé d'emballage génère les unités de manutention depuis un catalogue unique. L'import CSV en masse applique les mêmes règles ligne par ligne avec erreurs détaillées. Aucune ressaisie.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <rect x="20" y="20" width="140" height="160" rx="10" stroke="rgba(99,102,241,0.3)" strokeWidth="1.5" fill="rgba(99,102,241,0.05)" />
@@ -251,9 +251,9 @@ const sections = [
     ),
   },
   {
-    problem: 'Documents are created manually and live in email threads nobody can find',
-    solution: 'Automated document generation',
-    description: 'Handlebars-based templates for BOLs, shipping labels, customs forms, and daily operations reports. Documents generate automatically at the right point in the shipment lifecycle and store in S3-compatible storage with 10-year retention.',
+    problem: "Les documents sont créés manuellement et se perdent dans des fils d'e-mails introuvables",
+    solution: "Génération automatique de documents",
+    description: "Modèles Handlebars pour BL, étiquettes, formulaires douaniers et rapports quotidiens. Les documents se génèrent automatiquement au bon moment et sont stockés en compatible S3 avec rétention 10 ans.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <rect x="80" y="20" width="120" height="160" rx="8" stroke="rgba(99,102,241,0.3)" strokeWidth="1.5" fill="rgba(99,102,241,0.05)" />
@@ -323,7 +323,7 @@ export default function Operations() {
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
-            Back to home
+            Retour à l'accueil
           </Link>
 
           {/* Hero text in a card for contrast against the background preview */}
@@ -336,9 +336,9 @@ export default function Operations() {
 
             <AnimateIn animation="fade-up" delay={100}>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
-                Stop managing logistics.
+                Ne gérez plus la logistique.
                 <br />
-                <span className="gradient-text">Start commanding them.</span>
+                <span className="gradient-text">Pilotez-la.</span>
               </h1>
             </AnimateIn>
 
@@ -453,8 +453,8 @@ export default function Operations() {
       <section className="pb-32">
         <AnimateIn animation="scale-up">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-3xl font-bold text-white mb-4">Ready to take control?</h2>
-            <p className="text-surface-400 mb-8 text-lg">Deploy Fleetexia in minutes with Docker. Your operations team will thank you.</p>
+            <h2 className="text-3xl font-bold text-white mb-4">Prêt à reprendre le contrôle ?</h2>
+            <p className="text-surface-400 mb-8 text-lg">Déployez Fleetexia en quelques minutes avec Docker. Votre équipe opérations vous remerciera.</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
                 href="https://github.com/dominicfinn/open_tms#-quick-start"
@@ -462,13 +462,13 @@ export default function Operations() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-500 hover:-translate-y-0.5"
               >
-                Deploy Now
+                Voir la démo
               </a>
               <Link
                 to="/features/triage"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-8 py-4 text-lg font-semibold text-white transition-all hover:bg-white/10 hover:-translate-y-0.5"
               >
-                Explore Triage Centre
+                Découvrir le centre de tri
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>

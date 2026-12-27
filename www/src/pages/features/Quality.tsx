@@ -5,39 +5,39 @@ import QualityPreview from '../../components/previews/QualityPreview'
 
 const problems = [
   {
-    problem: 'A temperature excursion happens and you have no structured way to investigate it',
-    solution: 'CAPA workflow engine with 30/60/90 follow-ups',
-    description: 'Corrective and Preventive Action (CAPA) reports follow a structured lifecycle from Draft through Investigation, Root Cause, Action Plan, Implementation, Verification, to Closed. Every step is documented and auditable. Automatic 30/60/90-day follow-up scheduling ensures corrective actions stick - with effectiveness tracking so you know if the fix actually worked.',
+    problem: "Une excursion de température survient et vous n'avez aucun moyen structuré d'enquêter",
+    solution: "Moteur CAPA avec suivis 30/60/90 jours",
+    description: "Les rapports CAPA suivent un cycle structuré : brouillon, investigation, cause racine, plan d'action, mise en œuvre, vérification, clôture. Chaque étape est documentée. Des suivis 30/60/90 jours mesurent l'efficacité des actions.",
     color: '#22c55e',
   },
   {
-    problem: 'You know there are problem carriers and lanes but you cannot prove it with data',
+    problem: "Vous savez que certains transporteurs et corridors posent problème, mais vous ne pouvez pas le prouver",
     solution: 'Quality Centre dashboard with issue analytics',
     description: 'A dedicated Quality Centre aggregates issues by carrier, lane, location, and customer. See which carriers have the highest exception rates, which lanes generate the most delays, and which locations have compliance problems. Drill down from the dashboard into carrier scorecards and lane analysis reports.',
     color: '#3b82f6',
   },
   {
-    problem: 'Cold chain compliance is a nightmare of spreadsheets and manual temperature logs',
-    solution: 'Automated cold chain compliance',
-    description: 'CFR 21 Part 11 compliant temperature logging with SHA-256 integrity hashes. The system continuously monitors temperature and other sensor data. When an excursion is detected, it automatically triggers quarantine workflows and creates investigation records. Compliance reports generate themselves.',
+    problem: "La conformité chaîne du froid est un cauchemar de tableurs et de relevés manuels",
+    solution: "Conformité chaîne du froid automatisée",
+    description: "Journalisation de température conforme CFR 21 Part 11 avec empreintes SHA-256. En cas d'excursion, le système déclenche automatiquement la quarantaine et crée l'investigation. Les rapports se génèrent d'eux-mêmes.",
     color: '#8b5cf6',
   },
   {
-    problem: 'GDP and SOP audits are paper-based and nobody knows if they are overdue',
-    solution: 'SOP checklists and GDP audit management',
+    problem: "Les audits GDP et SOP sont sur papier et personne ne sait s'ils sont en retard",
+    solution: "Checklists SOP et gestion des audits GDP",
     description: 'Create reusable SOP checklists for GDP, cold chain, warehouse, and transport processes. Schedule audits on monthly, quarterly, or annual cycles. Each audit walks the auditor through every item with pass/fail/N-A responses, evidence uploads, and automatic scoring. Critical items that fail automatically flag the entire audit. Overdue checklists surface on the Quality Centre dashboard.',
     color: '#f59e0b',
   },
   {
-    problem: 'The same types of failures keep happening and nobody is tracking root causes',
-    solution: 'Root cause analysis and CAPA effectiveness tracking',
-    description: 'CAPA reports separate the immediate corrective action from the long-term preventive action. Track root cause categories (equipment, process, personnel, environmental) across your operation. The CAPA effectiveness report shows follow-up completion rates and whether corrective actions were actually effective.',
+    problem: "Les mêmes défaillances se répètent et personne ne suit les causes racines",
+    solution: "Analyse des causes racines et suivi d'efficacité CAPA",
+    description: "Les rapports CAPA séparent l'action corrective immédiate de l'action préventive. Suivez les causes racines (équipement, processus, personnel, environnement) et mesurez l'efficacité réelle des actions.",
     color: '#a855f7',
   },
   {
-    problem: 'Audit time means weeks of frantic document gathering',
-    solution: 'Audit-ready by design',
-    description: 'Every event in the system is immutable and timestamped. CAPA reports, temperature logs, SOP audit results, exception timelines, and resolution actions are all queryable and exportable. When the auditor arrives, you pull the report - you do not scramble to reconstruct what happened.',
+    problem: "L'audit signifie des semaines de collecte frénétique de documents",
+    solution: "Prêt pour l'audit par conception",
+    description: "Chaque événement est immuable et horodaté. Rapports CAPA, journaux de température, audits SOP, chronologies et actions sont interrogeables et exportables. Le jour de l'audit, vous sortez le rapport.",
     color: '#ef4444',
   },
 ]
@@ -89,7 +89,7 @@ export default function Quality() {
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
                 </svg>
-                Back to home
+                Retour à l'accueil
               </Link>
 
               <AnimateIn animation="fade-in">
@@ -100,9 +100,9 @@ export default function Quality() {
 
               <AnimateIn animation="fade-up" delay={100}>
                 <h1 className="text-4xl sm:text-5xl lg:text-5xl font-bold tracking-tight leading-[1.1] mb-6">
-                  Quality isn&#39;t a department.
+                  La qualité n'est pas un service.
                   <br />
-                  <span className="gradient-text">It&#39;s built into the platform.</span>
+                  <span className="gradient-text">Elle est intégrée à la plateforme.</span>
                 </h1>
               </AnimateIn>
 
@@ -339,13 +339,13 @@ export default function Quality() {
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-500 hover:-translate-y-0.5"
             >
-              Deploy Now
+              Voir la démo
             </a>
             <Link
               to="/features/reports"
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-8 py-4 text-lg font-semibold text-white transition-all hover:bg-white/10 hover:-translate-y-0.5"
             >
-              Explore Reports
+              Découvrir les rapports
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>

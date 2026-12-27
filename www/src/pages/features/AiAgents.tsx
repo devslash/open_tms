@@ -4,9 +4,9 @@ import MissingFeature from '../../components/MissingFeature'
 
 const problems = [
   {
-    problem: 'Your team finds out about problems when the customer calls, not when the system detects them',
-    solution: 'AI-powered event triage',
-    description: 'The triage agent subscribes to shipment exceptions, SLA breaches, cargo issues, and cold chain excursions. When something goes wrong, it gathers context - shipment details, open issues, SLA status - calls Claude, and decides whether to create an issue, escalate an existing one, or take no action. All within seconds, not hours.',
+    problem: "Votre équipe découvre les problèmes quand le client appelle, pas quand le système les détecte",
+    solution: "Tri des événements par IA",
+    description: "L'agent de tri s'abonne aux exceptions, dépassements SLA, incidents cargo et excursions de chaîne du froid. Il rassemble le contexte, appelle Claude et décide : créer un incident, escalader ou ne rien faire. En quelques secondes.",
     icon: (
       <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456z" />
@@ -16,9 +16,9 @@ const problems = [
     accent: 'purple',
   },
   {
-    problem: 'Nobody can explain why an automated system did what it did',
-    solution: 'Full decision audit trail',
-    description: 'Every agent decision is logged with the complete reasoning chain, the context snapshot it had at decision time, and the raw LLM conversation. Human reviewers can mark decisions as correct, incorrect, or partially correct. Token usage and call duration are tracked for cost control.',
+    problem: "Personne ne peut expliquer pourquoi un système automatisé a fait ce qu'il a fait",
+    solution: "Piste d'audit complète des décisions",
+    description: "Chaque décision est journalisée avec raisonnement, contexte, conversation LLM brute, tokens et durée. Les relecteurs humains marquent la décision comme correcte, incorrecte ou partielle.",
     icon: (
       <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m5.231 13.481L15 17.25m-4.5-15H5.625c-.621 0-1.125.504-1.125 1.125v16.5c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9zm3.75 11.625a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
@@ -28,9 +28,9 @@ const problems = [
     accent: 'blue',
   },
   {
-    problem: 'AI costs can spiral without visibility into what is being spent',
-    solution: 'Built-in usage telemetry',
-    description: 'Every LLM call tracks input tokens, output tokens, and call duration. The Agent Decisions dashboard shows a 30-day usage chart, total token consumption, invocations per day, and average confidence scores. You always know what agents are costing and how well they are performing.',
+    problem: "Les coûts IA peuvent déraper sans visibilité sur ce qui est dépensé",
+    solution: "Télémétrie d'usage intégrée",
+    description: "Chaque appel LLM suit les tokens et la durée. Le tableau de bord affiche 30 jours d'usage, consommation totale, invocations par jour et score de confiance moyen.",
     icon: (
       <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
@@ -40,9 +40,9 @@ const problems = [
     accent: 'purple',
   },
   {
-    problem: 'You keep solving the same problems manually instead of automating them',
-    solution: 'Decision-to-automation pipeline',
-    description: 'When agents make the same correct decision repeatedly, you can promote that pattern into a deterministic automation rule - no AI needed. The decision log is your discovery mechanism. Agents handle the messy judgment calls today; automations handle the proven patterns tomorrow.',
+    problem: "Vous résolvez les mêmes problèmes manuellement au lieu de les automatiser",
+    solution: "Du décisionnel à l'automatisation",
+    description: "Quand un agent prend la même bonne décision de façon répétée, promouvez ce schéma en règle d'automatisation déterministe. Les agents gèrent les cas complexes aujourd'hui ; les automatisations prennent le relais demain.",
     icon: (
       <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -56,18 +56,18 @@ const problems = [
 const differentiators = [
   {
     number: '01',
-    title: 'Compliance-first AI',
-    description: 'Every decision has a paper trail. Full reasoning, context snapshot, LLM conversation log, and human review. Built for industries where you need to explain why automation did what it did.',
+    title: "IA orientée conformité",
+    description: "Chaque décision laisse une trace complète : raisonnement, contexte, journal LLM et revue humaine. Pour les secteurs où il faut expliquer l'automatisation.",
   },
   {
     number: '02',
-    title: 'Your key, your costs',
-    description: 'Bring your own Anthropic API key. Configure it in admin settings, monitor token usage on the dashboard, and disable agents with one toggle. No vendor lock-in, no hidden AI costs.',
+    title: "Votre clé, vos coûts",
+    description: "Apportez votre propre clé API Anthropic. Configurez-la, suivez l'usage et désactivez les agents en un clic. Pas de verrouillage, pas de coûts cachés.",
   },
   {
     number: '03',
-    title: 'Event-driven, not polling',
-    description: 'Agents subscribe to domain events through the same CQRS event bus that powers the rest of the system. They react in real time to exceptions, breaches, and anomalies - not on a polling schedule.',
+    title: "Piloté par événements, pas par polling",
+    description: "Les agents s'abonnent aux événements de domaine via le bus CQRS du système. Ils réagissent en temps réel aux exceptions et anomalies, pas sur un planning.",
   },
 ]
 
@@ -82,7 +82,7 @@ export default function AiAgents() {
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
-            Back to home
+            Retour à l'accueil
           </Link>
 
           <div>
@@ -94,9 +94,9 @@ export default function AiAgents() {
 
             <AnimateIn animation="fade-up" delay={100}>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-6 max-w-4xl">
-                AI that triages.
+                Une IA qui trie.
                 <br />
-                <span className="gradient-text">Humans that verify.</span>
+                <span className="gradient-text">Des humains qui valident.</span>
               </h1>
             </AnimateIn>
 
@@ -330,7 +330,7 @@ export default function AiAgents() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
               { step: '1', title: 'Event triggers', desc: 'A shipment exception, SLA breach, cargo misdrop, or cold chain excursion fires a domain event through pg-boss.' },
-              { step: '2', title: 'Context gathered', desc: 'The agent loads shipment details, open issues, SLA evaluations, and customer data from the database. It also checks for recent duplicate decisions.' },
+              { step: '2', title: "Contexte collecté", desc: 'The agent loads shipment details, open issues, SLA evaluations, and customer data from the database. It also checks for recent duplicate decisions.' },
               { step: '3', title: 'Claude reasons', desc: 'A structured prompt with system instructions and the full context is sent to Claude. The response is parsed as JSON with a summary, reasoning, action type, and confidence score.' },
               { step: '4', title: 'Action executed', desc: 'Based on the decision, the agent dispatches a CreateIssue or EscalateIssue command through the command bus. Or takes no action if none is needed.' },
               { step: '5', title: 'Decision logged', desc: 'The full decision is recorded - reasoning, context snapshot, LLM conversation, token counts, and wall-clock duration. This is the compliance audit trail.' },
@@ -410,7 +410,7 @@ export default function AiAgents() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-500 hover:-translate-y-0.5"
               >
-                Deploy Now
+                Voir la démo
               </a>
               <Link
                 to="/features/triage"

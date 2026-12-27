@@ -1,123 +1,137 @@
 const completed = [
-  'Order Management & CSV Import',
-  'Shipment Lifecycle & Tracking',
-  'Customer, Carrier & Lane Management',
+  'Gestion des commandes & import CSV',
+  'Cycle de vie des expéditions & suivi',
+  'Gestion clients, transporteurs & lanes',
   'EDI 850, 856, 204, 990, 214, 997',
-  'Trading Partner Hub',
-  'Carrier Tendering (Broadcast & Waterfall)',
-  'Carrier Portal with Bid Submission',
-  'Cold Chain Monitoring & Compliance',
-  'CQRS Event Architecture',
-  'IoT GPS & Sensor Telemetry',
-  'ETA Monitoring (TomTom/HERE/Valhalla)',
-  'Triage & Issue Management',
-  'Document Templates & PDF Generation',
-  'Custom Fields with Versioning',
-  'White-Label Theming',
-  'Email & In-App Notifications',
-  'CAPA Reports',
-  'Cargo Scan Reconciliation',
-  'OAuth SSO (Google/Microsoft)',
-  'Charges & Rating Engine',
-  'Quotes with Revision Tracking',
-  'Customer Invoicing (AR)',
-  'Carrier Invoices & Freight Audit (AP)',
-  'Financial Queries & Credit Notes',
-  'LTL Class-Based Rating',
-  'EDI 210, 810, 820 Financial Transactions',
-  'AR Aging & Financial Reports',
-  'CSV Exports for Accounting',
-  'Pallet Types & Palletization Planner',
-  'Cutoff-at-Risk Monitor with Auto-Triage',
-  'Returns / RMA with Carrier Labels & Refund Review',
-  'Customer Portal + Developer Area (API Keys, Signed Webhooks, EDI)',
-  'EDI 180 (Return Merchandise Authorization)',
+  'Hub partenaires commerciaux',
+  'Appels d\'offres transporteurs (broadcast & cascade)',
+  'Portail transporteur avec soumission d\'offres',
+  'Surveillance chaîne du froid & conformité',
+  'Architecture CQRS orientée événements',
+  'Télémétrie IoT GPS & capteurs',
+  'Surveillance ETA (TomTom/HERE/Valhalla)',
+  'Centre de tri & gestion des exceptions',
+  'Modèles de documents & génération PDF',
+  'Champs personnalisés avec versioning',
+  'Personnalisation de marque (white-label)',
+  'Notifications e-mail & in-app',
+  'Rapports CAPA',
+  'Réconciliation des scans cargo',
+  'SSO OAuth (Google/Microsoft)',
+  'Frais & moteur de tarification',
+  'Devis avec suivi des révisions',
+  'Facturation client (AR)',
+  'Factures transporteur & audit de fret (AP)',
+  'Requêtes financières & avoirs',
+  'Tarification LTL par classe',
+  'Transactions EDI financières 210, 810, 820',
+  'Vieillissement AR & rapports financiers',
+  'Exports CSV pour la comptabilité',
+  'Types de palettes & planificateur de palettisation',
+  'Moniteur de risque de coupure avec auto-tri',
+  'Retours / RMA avec étiquettes transporteur & revue remboursement',
+  'Portail client + espace développeur (clés API, webhooks signés, EDI)',
+  'EDI 180 (demande de retour) & cycle retour complet',
+  'Suivi des unités de manutention (palettes/colis)',
 ]
 
-const upcoming = [
-  { title: 'Driver Mobile App', description: 'Status updates, signature capture, photo POD, and offline GPS tracking' },
-  { title: 'N8N Workflow Integration', description: 'Custom automation nodes for event-driven logistics workflows' },
-  { title: 'Multi-Language Support', description: 'UI translations, RTL layouts, and localised content' },
-  { title: 'Advanced Reporting', description: 'Operational dashboards, carrier scorecards, and lane spend analysis' },
-  { title: 'Carrier Intelligence', description: 'Performance scoring, FMCSA integration, risk assessment, and onboarding workflows' },
-  { title: 'Route Optimization', description: 'Multi-stop TSP solver, traffic analysis, and carbon footprint calculation' },
-  { title: 'Live FedEx/UPS/DHL Return Label APIs', description: 'Real carrier API integrations for return label generation and pickup scheduling' },
+const inProgress = [
+  'Routage par paliers (fallback, timeout, score)',
+  'Exécution de chaînes d\'actions des agents',
+  'Consolidation & cross-docking',
+  'Planification des rendez-vous de quai',
+  'Améliorations reporting & analytique',
 ]
+
+const planned = [
+  'Rapprochement bancaire & facturation électronique',
+  'Application mobile conducteur',
+  'Prédiction ETA par apprentissage automatique',
+  'Portail self-service client avancé',
+  'Passerelle d\'intégration EDI cloud',
+  'Moteur d\'optimisation des tournées',
+  'Empreinte carbone & reporting ESG',
+]
+
+function StatusDot({ status }: { status: 'done' | 'active' | 'planned' }) {
+  const colors = {
+    done: 'bg-green-400',
+    active: 'bg-primary-400 animate-pulse',
+    planned: 'bg-surface-600',
+  }
+  return <div className={`h-2 w-2 rounded-full flex-shrink-0 mt-1.5 ${colors[status]}`} />
+}
 
 export default function Roadmap() {
   return (
-    <section className="relative py-32 bg-surface-950">
+    <section id="roadmap" className="relative py-32 gradient-bg">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-20">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary-500/20 bg-primary-500/10 px-4 py-1.5 mb-6">
-            <span className="text-sm font-medium text-primary-300">Roadmap</span>
-          </div>
+        <div className="max-w-3xl mb-20">
+          <p className="text-sm font-semibold text-primary-400 tracking-wide uppercase mb-4">Feuille de route</p>
           <h2 className="text-4xl sm:text-5xl font-bold tracking-tight mb-6">
-            Shipped & <span className="gradient-text">coming soon</span>
+            Déjà solide.
+            <br />
+            <span className="text-surface-400">Et ça ne fait que commencer.</span>
           </h2>
           <p className="text-lg text-surface-400 leading-relaxed">
-            Fleetexia is under active development with regular releases.
-            Here's what's already shipped and what's on the horizon.
+            Fleetexia évolue en continu avec des fonctionnalités concrètes pour les opérations de transport.
+            Voici ce qui est livré, en cours et à venir.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Completed */}
-          <div>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="h-8 w-8 rounded-lg bg-green-600/20 flex items-center justify-center">
-                <svg className="h-4 w-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-white">Shipped</h3>
-              <span className="text-sm text-surface-500">({completed.length} features)</span>
+          <div className="glass-card rounded-2xl p-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="h-3 w-3 rounded-full bg-green-400" />
+              <h3 className="text-lg font-semibold text-white">Livré</h3>
+              <span className="text-xs text-surface-500 ml-auto">{completed.length} fonctionnalités</span>
             </div>
-            <div className="space-y-3">
+            <ul className="space-y-3">
               {completed.map(item => (
-                <div key={item} className="flex items-center gap-3 text-sm">
-                  <svg className="h-4 w-4 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span className="text-surface-300">{item}</span>
-                </div>
+                <li key={item} className="flex items-start gap-3">
+                  <StatusDot status="done" />
+                  <span className="text-sm text-surface-300">{item}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
-          {/* Upcoming */}
-          <div>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="h-8 w-8 rounded-lg bg-primary-600/20 flex items-center justify-center">
-                <svg className="h-4 w-4 text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-white">Coming Soon</h3>
+          {/* In Progress */}
+          <div className="glass-card rounded-2xl p-8 ring-1 ring-primary-500/20">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="h-3 w-3 rounded-full bg-primary-400 animate-pulse" />
+              <h3 className="text-lg font-semibold text-white">En cours</h3>
+              <span className="text-xs text-surface-500 ml-auto">{inProgress.length} fonctionnalités</span>
             </div>
-            <div className="space-y-4">
-              {upcoming.map(item => (
-                <div key={item.title} className="glass-card rounded-xl p-4">
-                  <h4 className="text-sm font-semibold text-white mb-1">{item.title}</h4>
-                  <p className="text-xs text-surface-400 leading-relaxed">{item.description}</p>
-                </div>
+            <ul className="space-y-3">
+              {inProgress.map(item => (
+                <li key={item} className="flex items-start gap-3">
+                  <StatusDot status="active" />
+                  <span className="text-sm text-surface-300">{item}</span>
+                </li>
               ))}
+            </ul>
+          </div>
+
+          {/* Planned */}
+          <div className="glass-card rounded-2xl p-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="h-3 w-3 rounded-full bg-surface-600" />
+              <h3 className="text-lg font-semibold text-white">Planifié</h3>
+              <span className="text-xs text-surface-500 ml-auto">{planned.length} fonctionnalités</span>
             </div>
-            <div className="mt-6">
-              <a
-                href="https://github.com/dominicfinn/open_tms/blob/main/roadmap.md"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm text-primary-400 hover:text-primary-300 transition-colors"
-              >
-                View full roadmap on GitHub
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-                </svg>
-              </a>
-            </div>
+            <ul className="space-y-3">
+              {planned.map(item => (
+                <li key={item} className="flex items-start gap-3">
+                  <StatusDot status="planned" />
+                  <span className="text-sm text-surface-400">{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
+
       </div>
     </section>
   )

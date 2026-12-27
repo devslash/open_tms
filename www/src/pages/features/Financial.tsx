@@ -4,9 +4,9 @@ import MissingFeature from '../../components/MissingFeature'
 
 const sections = [
   {
-    problem: 'You\'re reconciling carrier invoices in spreadsheets and hoping the numbers match',
-    solution: 'Three-way freight audit',
-    description: 'Every carrier invoice is automatically matched against the tendered rate and expected charges. Variances are flagged instantly with per-line match results. Within a 2% tolerance, invoices auto-approve - outside that, they route to your team for review. EDI 210 inbound parsing feeds directly into the audit engine.',
+    problem: "Vous rapprochez les factures transporteurs dans des tableurs en espérant que les chiffres correspondent",
+    solution: "Audit fret en trois voies",
+    description: "Chaque facture transporteur est automatiquement rapprochée du tarif négocié et des frais attendus. Les écarts sont signalés ligne par ligne. Sous 2 % de tolérance, la facture est auto-approuvée ; au-delà, elle part en revue.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <rect x="20" y="30" width="72" height="140" rx="8" stroke="rgba(99,102,241,0.3)" strokeWidth="1.5" fill="rgba(99,102,241,0.05)" />
@@ -38,9 +38,9 @@ const sections = [
     ),
   },
   {
-    problem: 'Invoicing takes days because someone has to manually pull data from three different systems',
-    solution: 'Auto-invoice on delivery',
-    description: 'When a shipment is delivered, approved revenue charges are automatically marked ready to invoice. If the customer has auto-invoicing enabled, a draft invoice is created immediately. Consolidate by shipment, weekly (every Monday), or monthly (1st of each month). Full/partial payments, void and reissue, and overdue detection with reminder cadence.',
+    problem: "La facturation prend des jours car quelqu'un doit extraire les données de trois systèmes",
+    solution: "Facturation automatique à la livraison",
+    description: "À la livraison, les frais de revenu approuvés sont prêts à facturer. Si l'auto-facturation est activée, une facture brouillon est créée immédiatement. Consolidation par expédition, semaine ou mois. Paiements, annulation/réémission et relances inclus.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <rect x="40" y="20" width="200" height="160" rx="10" stroke="rgba(99,102,241,0.3)" strokeWidth="1.5" fill="rgba(99,102,241,0.04)" />
@@ -62,9 +62,9 @@ const sections = [
     ),
   },
   {
-    problem: 'Getting a quote out takes hours of back-and-forth, and you lose track of revisions',
-    solution: 'Quotes with revision tracking',
-    description: 'Create quotes with configurable markup percentages and validity periods. When a customer requests changes, revise the quote - the original is superseded and linked to the new version. Accept a quote and it auto-creates an order with pre-populated approved revenue charges. Expired quotes are caught by a cron job every 30 minutes.',
+    problem: "Établir un devis prend des heures d'allers-retours et vous perdez le fil des révisions",
+    solution: "Devis avec suivi des révisions",
+    description: "Créez des devis avec marge et validité configurables. Révisez sur demande : l'original est remplacé et lié. Acceptez un devis et la commande est créée automatiquement avec les frais préremplis.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <rect x="30" y="30" width="100" height="70" rx="8" stroke="rgba(139,92,246,0.2)" strokeWidth="1" fill="rgba(139,92,246,0.03)" strokeDasharray="4 4" />
@@ -90,9 +90,9 @@ const sections = [
     ),
   },
   {
-    problem: 'LTL rating is a black box and you never know if you\'re being overcharged',
-    solution: 'Class-based LTL rating engine',
-    description: 'Full LTL rating with NMFC freight class lookup, density-based class calculation, and weight break matrix pricing. Deficit weight optimization automatically selects the cheaper option when bumping to a higher weight break costs less. FAK overrides, minimum charge thresholds, and LTL accessorial codes (liftgate, residential, inside delivery). Re-weigh and re-class adjustments create audit-trailed cost and revenue corrections.',
+    problem: "La tarification LTL est une boîte noire et vous ne savez jamais si l'on vous surfacture",
+    solution: "Moteur de tarification LTL par classe",
+    description: "Tarification LTL complète : classe NMFC, densité, matrice de paliers de poids, optimisation du poids déficitaire, FAK, minimums et accessoires (hayon, résidentiel, livraison intérieure). Les ajustements de re-pesée/reclassement génèrent des corrections tracées.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <rect x="20" y="140" width="240" height="4" rx="2" fill="rgba(255,255,255,0.05)" />
@@ -116,9 +116,9 @@ const sections = [
     ),
   },
   {
-    problem: 'Cargo damage happens and nobody files a claim until the customer complains weeks later',
-    solution: 'Auto-raised financial queries',
-    description: 'When cargo goes missing at a stop, a misdrop is detected, or a cold chain shipment is quarantined, a financial query is automatically created with full context. Resolve disputes with optional credit note generation. Every query links back to the originating operational event for a complete audit trail.',
+    problem: "Un dommage cargo survient et personne ne déclare le sinistre avant la plainte client des semaines plus tard",
+    solution: "Requêtes financières créées automatiquement",
+    description: "Perte de marchandise, erreur de dépôt ou quarantaine chaîne du froid : une requête financière est créée automatiquement avec le contexte. Résolvez les litiges avec avoir optionnel, relié à l'événement d'origine.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <circle cx="80" cy="70" r="28" stroke="rgba(239,68,68,0.3)" strokeWidth="1.5" fill="rgba(239,68,68,0.06)" />
@@ -145,9 +145,9 @@ const sections = [
     ),
   },
   {
-    problem: 'Month-end financial reporting means exporting data from five systems into one spreadsheet',
-    solution: 'Built-in financial reports and CSV exports',
-    description: 'AR aging reports with distribution charts and customer breakdown. Carrier spend summaries showing total invoiced, approved, and paid per carrier. Margin analysis by customer with revenue, cost, and margin from shipment financial summaries. One-click CSV exports for invoice register, carrier invoice register, payment ledger, and charge detail - with date range and status filters.',
+    problem: "La clôture mensuelle signifie exporter les données de cinq systèmes dans un seul tableur",
+    solution: "Rapports financiers intégrés et exports CSV",
+    description: "Vieillissement AR, dépenses transporteurs, analyse de marge par client. Exports CSV en un clic (factures, transporteurs, paiements, frais) avec filtres période et statut.",
     illustration: (
       <svg viewBox="0 0 280 200" fill="none" className="w-full h-auto">
         <rect x="20" y="20" width="240" height="160" rx="10" stroke="rgba(99,102,241,0.2)" strokeWidth="1" fill="rgba(99,102,241,0.03)" />
@@ -278,7 +278,7 @@ export default function Financial() {
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
-            Back to home
+            Retour à l'accueil
           </Link>
 
           <div className="glass-card rounded-2xl p-8 lg:p-10 max-w-3xl" style={{ backdropFilter: 'blur(16px)' }}>
@@ -290,9 +290,9 @@ export default function Financial() {
 
             <AnimateIn animation="fade-up" delay={100}>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
-                Complete freight finance.
+                La finance fret, de bout en bout.
                 <br />
-                <span className="gradient-text">From first quote to final payment.</span>
+                <span className="gradient-text">Du premier devis au paiement final.</span>
               </h1>
             </AnimateIn>
 
@@ -411,9 +411,9 @@ export default function Financial() {
           </AnimateIn>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { code: '210', name: 'Freight Invoice', direction: 'Inbound', description: 'Parse carrier invoices automatically and trigger three-way freight audit matching.' },
-              { code: '810', name: 'Invoice', direction: 'Outbound', description: 'Generate customer invoices in X12 format with full ISA/GS/ST envelope and line item detail.' },
-              { code: '820', name: 'Payment/Remittance', direction: 'Inbound', description: 'Parse customer payment advice and auto-apply remittance to open invoices.' },
+              { code: '210', name: 'Freight Invoice', direction: 'Inbound', description: 'Analyse automatique des factures transporteurs et déclenchement du rapprochement en trois voies.' },
+              { code: '810', name: 'Invoice', direction: 'Outbound', description: 'Génération des factures client au format X12 avec enveloppe ISA/GS/ST complète et détail des lignes.' },
+              { code: '820', name: 'Payment/Remittance', direction: 'Inbound', description: 'Analyse des avis de paiement client et application automatique des règlements aux factures ouvertes.' },
             ].map((edi, i) => (
               <AnimateIn key={edi.code} animation="fade-up" delay={i * 100}>
                 <div className="glass-card rounded-xl p-6 h-full">
@@ -447,13 +447,13 @@ export default function Financial() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-500 hover:-translate-y-0.5"
               >
-                Deploy Now
+                Voir la démo
               </a>
               <Link
                 to="/features/operations"
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-8 py-4 text-lg font-semibold text-white transition-all hover:bg-white/10 hover:-translate-y-0.5"
               >
-                Explore Operations
+                Découvrir les opérations
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>

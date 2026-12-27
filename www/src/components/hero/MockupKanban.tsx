@@ -1,41 +1,41 @@
 const columns = [
   {
-    title: 'Open',
+    title: 'Ouvert',
     count: 4,
     cards: [
-      { title: 'Temp exceedance #4421', priority: 'critical', time: '12m ago', initials: 'JR' },
-      { title: 'Missing POD #5112', priority: 'medium', time: '34m ago', initials: 'AL' },
+      { title: 'Dépassement température #4421', priority: 'critical', time: 'il y a 12 min', initials: 'JR' },
+      { title: 'POD manquant #5112', priority: 'medium', time: 'il y a 34 min', initials: 'AL' },
     ],
   },
   {
-    title: 'In Progress',
+    title: 'En cours',
     count: 3,
     cards: [
-      { title: 'Late pickup #3307', priority: 'high', time: '1h ago', initials: 'KM' },
-      { title: 'Weight discrepancy #3651', priority: 'low', time: '2h ago', initials: 'TS' },
+      { title: 'Enlèvement retardé #3307', priority: 'high', time: 'il y a 1 h', initials: 'KM' },
+      { title: 'Écart de poids #3651', priority: 'low', time: 'il y a 2 h', initials: 'TS' },
     ],
   },
   {
-    title: 'Resolved',
+    title: 'Résolu',
     count: 6,
     cards: [
-      { title: 'Carrier no-show #4870', priority: 'high', time: '3h ago', initials: 'DP' },
+      { title: 'Transporteur absent #4870', priority: 'high', time: 'il y a 3 h', initials: 'DP' },
     ],
   },
   {
-    title: 'Closed',
+    title: 'Clôturé',
     count: 12,
     cards: [
-      { title: 'Damaged freight #2918', priority: 'medium', time: '5h ago', initials: 'MR' },
+      { title: 'Marchandise endommagée #2918', priority: 'medium', time: 'il y a 5 h', initials: 'MR' },
     ],
   },
 ]
 
-const priorityColors: Record<string, { bg: string; text: string }> = {
-  critical: { bg: 'rgba(239,68,68,0.25)', text: '#fca5a5' },
-  high: { bg: 'rgba(249,115,22,0.25)', text: '#fdba74' },
-  medium: { bg: 'rgba(234,179,8,0.25)', text: '#fde047' },
-  low: { bg: 'rgba(148,163,184,0.2)', text: '#cbd5e1' },
+const priorityColors: Record<string, { bg: string; text: string; label: string }> = {
+  critical: { bg: 'rgba(239,68,68,0.25)', text: '#fca5a5', label: 'critique' },
+  high: { bg: 'rgba(249,115,22,0.25)', text: '#fdba74', label: 'haute' },
+  medium: { bg: 'rgba(234,179,8,0.25)', text: '#fde047', label: 'moyenne' },
+  low: { bg: 'rgba(148,163,184,0.2)', text: '#cbd5e1', label: 'basse' },
 }
 
 export default function MockupKanban() {
@@ -51,8 +51,8 @@ export default function MockupKanban() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
         <div style={{ width: 8, height: 8, borderRadius: 2, background: '#3b82f6' }} />
-        <span style={{ fontSize: 9, fontWeight: 600, color: '#e2e8f0', letterSpacing: 0.3 }}>ISSUE TRIAGE</span>
-        <span style={{ fontSize: 8, color: '#64748b', marginLeft: 'auto' }}>13 open</span>
+        <span style={{ fontSize: 9, fontWeight: 600, color: '#e2e8f0', letterSpacing: 0.3 }}>TRI DES INCIDENTS</span>
+        <span style={{ fontSize: 8, color: '#64748b', marginLeft: 'auto' }}>13 ouverts</span>
       </div>
 
       {/* Columns */}
@@ -94,7 +94,7 @@ export default function MockupKanban() {
                       background: priorityColors[card.priority].bg,
                       color: priorityColors[card.priority].text,
                     }}>
-                      {card.priority}
+                      {priorityColors[card.priority].label}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
                       <span style={{ fontSize: 6, color: '#475569' }}>{card.time}</span>
@@ -131,16 +131,16 @@ export default function MockupKanban() {
             boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
           }}>
             <div style={{ fontSize: 7, fontWeight: 500, color: '#e2e8f0', lineHeight: 1.3, marginBottom: 3 }}>
-              Reefer alarm #6201
+              Alarme frigo #6201
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span style={{
                 fontSize: 6, fontWeight: 600, borderRadius: 6, padding: '1px 4px',
                 background: 'rgba(239,68,68,0.25)', color: '#fca5a5',
               }}>
-                critical
+                critique
               </span>
-              <span style={{ fontSize: 6, color: '#475569' }}>just now</span>
+              <span style={{ fontSize: 6, color: '#475569' }}>à l'instant</span>
             </div>
           </div>
         </div>

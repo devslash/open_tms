@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
 
 const shipments = [
-  { id: 'SHP-7842', customer: 'Acme Foods Inc.', origin: 'Chicago, IL', dest: 'Detroit, MI', carrier: 'Swift Transport', status: 'In Transit', statusColor: '#3b82f6', eta: 'Today 14:30' },
-  { id: 'SHP-7839', customer: 'FreshCo Logistics', origin: 'Dallas, TX', dest: 'Houston, TX', carrier: 'Werner Freight', status: 'Delivered', statusColor: '#22c55e', eta: 'Delivered 09:12' },
-  { id: 'SHP-7836', customer: 'Nordic Dairy Co.', origin: 'Minneapolis, MN', dest: 'Milwaukee, WI', carrier: 'Lineage Cool', status: 'In Transit', statusColor: '#3b82f6', eta: 'Today 16:45' },
-  { id: 'SHP-7833', customer: 'Harbor Seafood', origin: 'Seattle, WA', dest: 'Portland, OR', carrier: 'Marten Transport', status: 'Pending', statusColor: '#f59e0b', eta: 'Tomorrow 08:00' },
-  { id: 'SHP-7830', customer: 'Valley Produce', origin: 'Phoenix, AZ', dest: 'Las Vegas, NV', carrier: 'Prime Inc.', status: 'Delivered', statusColor: '#22c55e', eta: 'Delivered 11:47' },
+  { id: 'SHP-7842', customer: 'Acme Foods Inc.', origin: 'Chicago, IL', dest: 'Detroit, MI', carrier: 'Swift Transport', status: 'En transit', statusColor: '#3b82f6', eta: 'Today 14:30' },
+  { id: 'SHP-7839', customer: 'FreshCo Logistics', origin: 'Dallas, TX', dest: 'Houston, TX', carrier: 'Werner Freight', status: 'Livrée', statusColor: '#22c55e', eta: 'Delivered 09:12' },
+  { id: 'SHP-7836', customer: 'Nordic Dairy Co.', origin: 'Minneapolis, MN', dest: 'Milwaukee, WI', carrier: 'Lineage Cool', status: 'En transit', statusColor: '#3b82f6', eta: 'Today 16:45' },
+  { id: 'SHP-7833', customer: 'Harbor Seafood', origin: 'Seattle, WA', dest: 'Portland, OR', carrier: 'Marten Transport', status: 'En attente', statusColor: '#f59e0b', eta: 'Tomorrow 08:00' },
+  { id: 'SHP-7830', customer: 'Valley Produce', origin: 'Phoenix, AZ', dest: 'Las Vegas, NV', carrier: 'Prime Inc.', status: 'Livrée', statusColor: '#22c55e', eta: 'Delivered 11:47' },
 ]
 
 const stats = [
-  { label: 'Active Shipments', value: '142', color: '#3b82f6' },
-  { label: 'In Transit', value: '38', color: '#a78bfa' },
-  { label: 'Delivered Today', value: '24', color: '#22c55e' },
+  { label: 'Expéditions actives', value: '142', color: '#3b82f6' },
+  { label: 'En transit', value: '38', color: '#a78bfa' },
+  { label: 'Livrées aujourd\'hui', value: '24', color: '#22c55e' },
   { label: 'On-Time', value: '96.2%', color: '#22c55e' },
   { label: 'Issues', value: '3', color: '#ef4444' },
 ]

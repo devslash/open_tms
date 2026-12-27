@@ -1,11 +1,11 @@
-import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
-import MockupBackground from './hero/MockupBackground'
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import MockupBackground from './hero/MockupBackground';
 
 const killerFeatures = [
   {
-    title: 'AI Triage Agent',
-    description: 'Claude-powered automatic exception triage with full decision audit trail for compliance.',
+    title: 'Agent Triage IA',
+    description: 'Tri automatique des exceptions avec piste de décision complète pour la conformité.',
     link: '/features/ai-agents',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -14,8 +14,8 @@ const killerFeatures = [
     ),
   },
   {
-    title: 'Automation Rules',
-    description: 'Proven AI patterns promoted to deterministic rules - zero LLM cost, instant execution.',
+    title: 'Règles d\'automatisation',
+    description: 'Règles déterministes When/Given/Then issues de décisions IA éprouvées. Zéro coût LLM, exécution instantanée.',
     link: '/features/ai-agents',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -24,8 +24,8 @@ const killerFeatures = [
     ),
   },
   {
-    title: 'Agent Skills & Chains',
-    description: 'Composable action chains with branching - CreateIssue, SendEmail, CallWebhook, and more.',
+    title: 'Compétences et chaînes d\'agents',
+    description: 'Chaînes d\'action composables avec branchements. CréeIssue, EnvoieEmail, AppelleWebhook, et plus.',
     link: '/features/ai-agents',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -35,8 +35,8 @@ const killerFeatures = [
     ),
   },
   {
-    title: 'Triage & Quality Centre',
-    description: 'Kanban-style exception management with CAPA reports for regulatory compliance.',
+    title: 'Centre de tri et qualité',
+    description: 'Gestion des exceptions type Kanban avec rapports CAPA pour la conformité réglementaire.',
     link: '/features/triage',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -45,8 +45,8 @@ const killerFeatures = [
     ),
   },
   {
-    title: 'Carrier Tendering',
-    description: 'Broadcast or waterfall tenders with a dedicated carrier portal and EDI 204/990.',
+    title: 'Appels d\'offres transporteurs',
+    description: 'Diffusion ou appels d\'offres en cascade avec portail transporteur dédié et EDI 204/990.',
     link: '/features/operations',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -55,8 +55,8 @@ const killerFeatures = [
     ),
   },
   {
-    title: 'Cold Chain Compliance',
-    description: 'CFR 21 Part 11 temperature logging with excursion detection and auto-quarantine.',
+    title: 'Conformité chaîne du froid',
+    description: 'Journalisation de température CFR 21 Part 11 avec détection d\'excursions et mise en quarantaine automatique.',
     link: '/features/quality',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -65,8 +65,8 @@ const killerFeatures = [
     ),
   },
   {
-    title: 'IoT & GPS Tracking',
-    description: 'Real-time telemetry with traffic-aware ETA monitoring and delay alerts.',
+    title: 'Suivi IoT et GPS',
+    description: 'Télémétrie en temps réel avec suivi ETA intelligent et alertes de retard.',
     link: '/features/operations',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -76,8 +76,8 @@ const killerFeatures = [
     ),
   },
   {
-    title: 'Route Deviation Alerts',
-    description: 'Planned routes per lane with automatic off-route detection and exception escalation.',
+    title: 'Alertes de déviation de route',
+    description: 'Routes planifiées par lane avec détection automatique de sortie de route et escalade d\'exceptions.',
     link: '/features/operations',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -86,8 +86,8 @@ const killerFeatures = [
     ),
   },
   {
-    title: 'Full EDI Suite',
-    description: 'X12 850, 856, 204, 990, 214, 997 with unified trading partner management.',
+    title: 'Suite EDI complète',
+    description: 'X12 850, 856, 204, 990, 214, 997 avec gestion unifiée des partenaires commerciaux.',
     link: '/features/operations',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -96,18 +96,18 @@ const killerFeatures = [
     ),
   },
   {
-    title: 'Pallet & Unit Tracking',
-    description: 'Track cargo at the pallet, tote, and box level with barcode scanning and misdrop detection.',
+    title: 'Suivi palettes et unités',
+    description: 'Suivi du fret au niveau palette, boîte et colis avec scan de codes-barres et détection d\'erreur de dépôt.',
     link: '/features/operations',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504 1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
       </svg>
     ),
   },
   {
-    title: 'Auto Compliance Reports',
-    description: 'Automatic breadcrumb reports on shipment completion  - temperature, GPS, and event timelines.',
+    title: 'Rapports de conformité automatiques',
+    description: 'Rapports de traçabilité automatique à l\'achèvement du transport - température, GPS et chronologie des événements.',
     link: '/features/reports',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -116,8 +116,8 @@ const killerFeatures = [
     ),
   },
   {
-    title: 'Financial Operations',
-    description: 'Full AR/AP lifecycle with three-way freight audit, auto-invoicing, and LTL rating.',
+    title: 'Opérations financières',
+    description: 'Cycle complet AR/AP avec audit de fret en trois parties, facturation automatique et notation LTL.',
     link: '/features/financial',
     icon: (
       <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -125,15 +125,15 @@ const killerFeatures = [
       </svg>
     ),
   },
-]
+];
 
 function pickRandom<T>(arr: T[], count: number): T[] {
-  const shuffled = [...arr].sort(() => Math.random() - 0.5)
-  return shuffled.slice(0, count)
+  const shuffled = [...arr].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count);
 }
 
 export default function Hero() {
-  const featured = useMemo(() => pickRandom(killerFeatures, 4), [])
+  const featured = useMemo(() => pickRandom(killerFeatures, 4), []);
   return (
     <section className="relative min-h-screen flex items-center gradient-bg overflow-hidden">
       {/* Background grid pattern */}
@@ -149,52 +149,51 @@ export default function Hero() {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-32 pb-20">
         <div className="max-w-4xl">
-          {/* Badge */}
+          {/* Badge - Licence & Sécurité */}
           <div className="inline-flex items-center gap-2 rounded-full border border-primary-500/20 bg-primary-500/10 px-4 py-1.5 mb-8">
             <div className="h-2 w-2 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-sm font-medium text-primary-300">Open Source &middot; MIT Licensed &middot; Free Forever</span>
+            <span className="text-sm font-medium text-primary-300">Licence unique par instance · Données privées et chiffrées</span>
           </div>
 
           {/* Headline */}
           <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-4">
-            Enterprise logistics.
+            Transport Management System.
             <br />
-            <span className="gradient-text">Zero cost.</span>
+            <span className="gradient-text">Pour votre entreprise.</span>
           </h1>
 
           <p className="text-lg sm:text-xl font-semibold text-primary-300 mb-5">
             Pilotez votre flotte, du voyage à la facture
           </p>
 
-          <p className="text-xl sm:text-2xl text-surface-300 leading-relaxed max-w-3xl mb-10">
-            The open-source Transportation Management System built for modern supply chains.
-            Full shipment lifecycle, carrier tendering, IoT tracking, carrier API integration
-            (FedEx, UPS, DHL), cold chain compliance, and EDI integration - out of the box.
+          <p className="text-xl sm:text-2xl text-surface-300 leading-relaxed max-w-3xl mb-6">
+            Fleetexia est une solution marocaine de gestion du transport (TMS), pensée pour les réalités terrain de nos clients et fournisseurs.
+            Du cycle de vie des expéditions aux appels d'offres transporteurs, du suivi IoT à l'EDI, en passant par la conformité chaîne du froid,
+            elle couvre toute votre opération dans une plateforme unique, sous licence par instance.
+          </p>
+          <p className="text-base sm:text-lg text-surface-400 leading-relaxed max-w-3xl mb-10">
+            Plateforme internationale et multilingue : nous accompagnons vos marchés en français dès aujourd'hui, avec l'anglais et d'autres langues en déploiement progressif.
+            Fierté marocaine, exigences locales maîtrisées, standards internationaux.
           </p>
 
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row gap-4 mb-16">
             <a
-              href="https://github.com/dominicfinn/open_tms#-quick-start"
+              href="https://demo.fleetexia.com"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-500 hover:shadow-primary-500/30 hover:-translate-y-0.5"
             >
-              Deploy Now
+              Voir la démo
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
             </a>
             <a
-              href="https://github.com/dominicfinn/open_tms"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="mailto:contact@fleetexia.com"
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-8 py-4 text-lg font-semibold text-white transition-all hover:bg-white/10 hover:-translate-y-0.5"
             >
-              <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
-              </svg>
-              View on GitHub
+              Demander une licence
             </a>
           </div>
 
@@ -220,5 +219,5 @@ export default function Hero() {
       {/* Bottom fade */}
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-surface-950 to-transparent" />
     </section>
-  )
+  );
 }

@@ -1,129 +1,98 @@
 export default function ForShippers() {
   const capabilities = [
     {
-      title: 'Order to Delivery',
-      description: 'Ingest orders via CSV, EDI 850, REST API, or manual entry. Convert to shipments with intelligent lane matching and multi-stop routing.',
+      title: 'De la commande à la livraison',
+      description: 'Importez les commandes par CSV, EDI 850, API REST ou saisie manuelle. Convertissez en expéditions avec appariement de lane et routage multi-arrêts.',
     },
     {
-      title: 'Real-Time Visibility',
-      description: 'GPS tracking with geofence-based status updates. Traffic-aware ETA monitoring alerts you to delays before they become problems.',
+      title: 'Visibilité en temps réel',
+      description: 'Suivi GPS avec mises à jour de statut par géorepérage. La surveillance ETA détecte les retards avant qu\'ils ne deviennent des problèmes.',
     },
     {
-      title: 'Exception Management',
-      description: 'Auto-detect issues with the Triage Centre. Kanban-style workflow with priority escalation and CAPA reports for root cause analysis.',
+      title: 'Gestion des exceptions',
+      description: 'Détection automatique des anomalies avec le centre de tri. Workflow type Kanban avec escalade par priorité et rapports CAPA pour l\'analyse des causes racines.',
     },
     {
-      title: 'Compliance Ready',
-      description: 'CFR 21 Part 11 cold chain logging, immutable audit trails, and auto-generated compliance reports. Built for pharma and food logistics.',
+      title: 'Prêt pour la conformité',
+      description: 'Journalisation chaîne du froid CFR 21 Part 11, pistes d\'audit immuables et rapports de conformité générés automatiquement. Conçu pour la pharma et l\'agroalimentaire.',
     },
     {
-      title: 'Carrier Management',
-      description: 'Tendering with broadcast and waterfall strategies. Compare bids, track carrier performance, and manage contract rates across lanes.',
+      title: 'Gestion des transporteurs',
+      description: 'Appels d\'offres en broadcast ou cascade. Comparez les offres, suivez la performance des transporteurs et gérez les contrats tarifaires par lane.',
     },
     {
-      title: 'Financial Operations',
-      description: 'Auto-invoicing on delivery, three-way carrier freight audit, quotes with revision tracking, LTL rating, and AR aging reports with CSV exports.',
+      title: 'Opérations financières',
+      description: 'Facturation automatique à la livraison, audit de fret transporteur en trois parties, devis avec suivi des révisions et export CSV pour la comptabilité.',
     },
-  ]
+    {
+      title: 'Portail client & retours',
+      description: 'Offrez à vos clients un portail dédié pour suivre leurs commandes, consulter leurs factures, ouvrir des litiges et gérer les retours/RMA en toute autonomie.',
+    },
+    {
+      title: 'Intégrations & EDI',
+      description: 'Connectez FedEx, UPS, DHL et vos partenaires EDI. Webhooks signés, clés API et suivi des transactions pour une intégration fiable avec votre écosystème.',
+    },
+  ];
 
   return (
-    <section id="shippers" className="relative py-32 bg-surface-950">
+    <section id="shippers" className="relative py-32 gradient-bg">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
-          {/* Left: content */}
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary-500/20 bg-primary-500/10 px-4 py-1.5 mb-6">
-              <span className="text-sm font-medium text-primary-300">For Shippers & 3PLs</span>
-            </div>
-            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight mb-6">
-              Run your entire{' '}
-              <span className="gradient-text">logistics operation</span>
-            </h2>
-            <p className="text-lg text-surface-400 leading-relaxed mb-12">
-              From a single order to thousands of daily shipments, Fleetexia scales with your operation.
-              Dispatchers work in the operations app, and customers and carriers each get their own portal.
-            </p>
+        <div className="max-w-3xl mb-20">
+          <p className="text-sm font-semibold text-primary-400 tracking-wide uppercase mb-4">Pour les expéditeurs &amp; 3PL</p>
+          <h2 className="text-4xl sm:text-5xl font-bold tracking-tight mb-6">
+            Contrôle opérationnel.
+            <br />
+            <span className="text-surface-400">De la commande au règlement.</span>
+          </h2>
+          <p className="text-lg text-surface-400 leading-relaxed">
+            Que vous gériez une flotte privée, coordonniez des transporteurs tiers ou exploitiez une activité 3PL,
+            Fleetexia vous donne la visibilité et le contrôle pour livrer à chaque fois.
+          </p>
+        </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {capabilities.map(cap => (
-                <div key={cap.title} className="group">
-                  <h3 className="text-base font-semibold text-white mb-2 flex items-center gap-2">
-                    <div className="h-1.5 w-1.5 rounded-full bg-primary-500 group-hover:bg-primary-400 transition-colors" />
-                    {cap.title}
-                  </h3>
-                  <p className="text-sm text-surface-400 leading-relaxed">{cap.description}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {capabilities.map((cap, index) => (
+            <div key={cap.title} className="relative">
+              <div className="text-5xl font-bold text-white/[0.04] mb-4 font-mono">
+                {String(index + 1).padStart(2, '0')}
+              </div>
+              <h3 className="text-lg font-semibold text-white mb-3">{cap.title}</h3>
+              <p className="text-sm text-surface-400 leading-relaxed">{cap.description}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Integration callout */}
+        <div className="mt-20 glass-card rounded-2xl p-8 lg:p-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div>
+              <h3 className="text-2xl font-bold text-white mb-4">
+                Conçu pour l&apos;intégration
+              </h3>
+              <p className="text-surface-400 leading-relaxed mb-6">
+                Fleetexia s&apos;intègre à votre écosystème. EDI pour les partenaires commerciaux, API REST pour vos systèmes,
+                webhooks signés pour les événements, et un espace développeur pour vos clients.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {['API REST', 'X12 EDI', 'Webhooks', 'CSV Import/Export', 'IoT / GPS', 'SMTP'].map(tag => (
+                  <span key={tag} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-surface-300">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              {[
+                { label: 'Transactions EDI', value: '10+' },
+                { label: 'Modèles de données', value: '87+' },
+                { label: 'Événements de domaine', value: '66+' },
+                { label: 'Endpoints API', value: '50+' },
+              ].map(stat => (
+                <div key={stat.label} className="text-center p-6 rounded-xl bg-white/[0.02] border border-white/5">
+                  <p className="text-3xl font-bold gradient-text mb-1">{stat.value}</p>
+                  <p className="text-xs text-surface-400">{stat.label}</p>
                 </div>
               ))}
-            </div>
-          </div>
-
-          {/* Right: visual */}
-          <div className="relative">
-            <div className="glass-card rounded-2xl p-8 glow">
-              {/* Terminal-style UI mockup */}
-              <div className="rounded-xl bg-surface-900 border border-white/5 overflow-hidden">
-                <div className="flex items-center gap-2 px-4 py-3 border-b border-white/5 bg-surface-900">
-                  <div className="h-3 w-3 rounded-full bg-red-500/60" />
-                  <div className="h-3 w-3 rounded-full bg-yellow-500/60" />
-                  <div className="h-3 w-3 rounded-full bg-green-500/60" />
-                  <span className="ml-3 text-xs text-surface-500 font-mono">Fleetexia - Shipment Dashboard</span>
-                </div>
-                <div className="p-6 space-y-4 font-mono text-sm">
-                  <div className="flex items-center justify-between text-surface-300">
-                    <span>SHP-2024-0847</span>
-                    <span className="px-2 py-0.5 rounded bg-green-500/10 text-green-400 text-xs">In Transit</span>
-                  </div>
-                  <div className="h-px bg-white/5" />
-                  <div className="grid grid-cols-2 gap-4 text-xs">
-                    <div>
-                      <div className="text-surface-500 mb-1">Origin</div>
-                      <div className="text-surface-200">Chicago, IL</div>
-                    </div>
-                    <div>
-                      <div className="text-surface-500 mb-1">Destination</div>
-                      <div className="text-surface-200">Nashville, TN</div>
-                    </div>
-                    <div>
-                      <div className="text-surface-500 mb-1">Carrier</div>
-                      <div className="text-surface-200">Swift Transport</div>
-                    </div>
-                    <div>
-                      <div className="text-surface-500 mb-1">ETA</div>
-                      <div className="text-surface-200">Apr 12, 14:30</div>
-                    </div>
-                  </div>
-                  <div className="h-px bg-white/5" />
-                  <div className="text-xs text-surface-500">
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="h-2 w-2 rounded-full bg-primary-500" />
-                      <span>Geofence exit detected at origin - 08:15</span>
-                    </div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="h-2 w-2 rounded-full bg-primary-500" />
-                      <span>GPS update: I-65 S, Km 342 - 10:47</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="h-2 w-2 rounded-full bg-yellow-500" />
-                      <span>ETA updated: +12 min (traffic) - 11:02</span>
-                    </div>
-                  </div>
-                  <div className="h-px bg-white/5" />
-                  <div className="grid grid-cols-3 gap-3 text-xs">
-                    <div className="rounded-lg bg-surface-800 p-3 text-center">
-                      <div className="text-surface-500 mb-1">Temp</div>
-                      <div className="text-blue-400 font-semibold">2.4&deg;C</div>
-                    </div>
-                    <div className="rounded-lg bg-surface-800 p-3 text-center">
-                      <div className="text-surface-500 mb-1">Pallets</div>
-                      <div className="text-white font-semibold">24/24</div>
-                    </div>
-                    <div className="rounded-lg bg-surface-800 p-3 text-center">
-                      <div className="text-surface-500 mb-1">Distance</div>
-                      <div className="text-white font-semibold">287 mi</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>

@@ -10,9 +10,13 @@ export default function CTA() {
           Prêt à moderniser votre{' '}
           <span className="gradient-text">chaîne logistique ?</span>
         </h2>
-        <p className="text-xl text-surface-300 leading-relaxed max-w-2xl mx-auto mb-10">
-          Déployez Fleetexia en quelques minutes avec Docker Compose. Cycle de vie complet des voyages,
-          appels d'offres transporteurs, suivi IoT et intégration EDI  - sous licence unique par instance.
+        <p className="text-xl text-surface-300 leading-relaxed max-w-2xl mx-auto mb-4">
+          Déployez Fleetexia en quelques minutes avec Docker Compose. Cycle de vie complet des expéditions,
+          appels d&apos;offres transporteurs, suivi IoT et intégration EDI, sous licence unique par instance.
+        </p>
+        <p className="text-base text-surface-400 leading-relaxed max-w-2xl mx-auto mb-10">
+          Une solution marocaine, fière de ses racines, conçue avec les critères locaux de nos clients et fournisseurs.
+          Internationale et multilingue, avec l&apos;anglais et d&apos;autres langues en déploiement progressif.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
@@ -35,16 +39,25 @@ export default function CTA() {
           </a>
         </div>
 
-        {/* Quick deploy options */}
-        <div className="glass-card rounded-2xl p-8 max-w-xl mx-auto">
-          <p className="text-sm text-surface-500 mb-4">Démarrage rapide avec Docker Compose</p>
-          <div className="rounded-lg bg-surface-900 border border-white/5 p-4 font-mono text-sm text-left">
-            <div className="text-surface-400">
-              <span className="text-primary-400">$</span> docker compose -f docker-compose.prod.yml up -d --build
-            </div>
-            <div className="text-surface-400">
-              <span className="text-primary-400">$</span> # puis ouvrez https://votre-instance
-            </div>
+        {/* Trust badges */}
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-sm text-surface-400">
+          <div className="flex items-center gap-2">
+            <svg className="h-5 w-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Solution marocaine, portée internationale
+          </div>
+          <div className="flex items-center gap-2">
+            <svg className="h-5 w-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Multilingue (FR aujourd&apos;hui, EN à venir)
+          </div>
+          <div className="flex items-center gap-2">
+            <svg className="h-5 w-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Données privées et chiffrées
           </div>
         </div>
       </div>

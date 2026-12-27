@@ -11,49 +11,29 @@ export default function ForCarriers() {
                   <div className="h-3 w-3 rounded-full bg-red-500/60" />
                   <div className="h-3 w-3 rounded-full bg-yellow-500/60" />
                   <div className="h-3 w-3 rounded-full bg-green-500/60" />
-                  <span className="ml-3 text-xs text-surface-500 font-mono">Carrier Portal - Active Tenders</span>
+                  <span className="ml-3 text-xs text-surface-500 font-mono">Portail transporteur - Appels d&apos;offres actifs</span>
                 </div>
                 <div className="p-6 space-y-4">
                   {/* Tender cards */}
                   {[
-                    { id: 'TND-2891', route: 'Dallas, TX → Memphis, TN', rate: '$2,450', deadline: '2h 15m', equipment: '53\' Dry Van' },
-                    { id: 'TND-2893', route: 'Atlanta, GA → Miami, FL', rate: '$1,890', deadline: '5h 30m', equipment: '53\' Reefer' },
-                    { id: 'TND-2897', route: 'Chicago, IL → Detroit, MI', rate: '$1,150', deadline: '12h 45m', equipment: 'Flatbed' },
+                    { id: 'AOT-2891', route: 'Kénitra, MA → Poissy, FR', rate: '2 450 €', deadline: '2 h 15 min', equipment: 'Tautliner 13,6 m' },
+                    { id: 'AOT-2892', route: 'Lyon, FR → Stuttgart, DE', rate: '1 800 €', deadline: '4 h 30 min', equipment: 'Frigo' },
+                    { id: 'AOT-2893', route: 'Tanger, MA → Barcelone, ES', rate: '3 200 €', deadline: '6 h 00 min', equipment: 'Plateau' },
                   ].map(tender => (
-                    <div key={tender.id} className="rounded-lg border border-white/5 bg-surface-800/50 p-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="font-mono text-sm text-primary-400">{tender.id}</span>
-                        <span className="text-xs text-yellow-400">{tender.deadline} left</span>
-                      </div>
-                      <div className="text-sm text-surface-200 font-medium mb-2">{tender.route}</div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3 text-xs text-surface-400">
-                          <span>{tender.equipment}</span>
-                          <span className="text-surface-600">&middot;</span>
-                          <span>Target: {tender.rate}</span>
+                    <div key={tender.id} className="flex items-center justify-between rounded-lg border border-white/5 bg-white/[0.02] p-4 hover:bg-white/[0.04] transition-colors">
+                      <div>
+                        <div className="flex items-center gap-3 mb-1">
+                          <span className="text-xs font-mono text-primary-400">{tender.id}</span>
+                          <span className="text-xs text-surface-500">{tender.equipment}</span>
                         </div>
-                        <button className="px-3 py-1.5 rounded-lg bg-primary-600/20 text-primary-400 text-xs font-medium hover:bg-primary-600/30 transition-colors">
-                          Place Bid
-                        </button>
+                        <p className="text-sm font-medium text-white">{tender.route}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-semibold text-green-400">{tender.rate}</p>
+                        <p className="text-xs text-surface-500">{tender.deadline} restantes</p>
                       </div>
                     </div>
                   ))}
-
-                  {/* Stats bar */}
-                  <div className="grid grid-cols-3 gap-3 pt-2">
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-white">73%</div>
-                      <div className="text-xs text-surface-500">Win Rate</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-white">12</div>
-                      <div className="text-xs text-surface-500">Active Bids</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-green-400">47</div>
-                      <div className="text-xs text-surface-500">Loads Won</div>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -61,44 +41,43 @@ export default function ForCarriers() {
 
           {/* Right: content */}
           <div className="order-1 lg:order-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-accent-500/20 bg-accent-500/10 px-4 py-1.5 mb-6">
-              <span className="text-sm font-medium text-accent-400">For Carriers</span>
-            </div>
+            <p className="text-sm font-semibold text-accent-400 tracking-wide uppercase mb-4">Pour les transporteurs</p>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight mb-6">
-              Win more freight.{' '}
-              <span className="gradient-text">Move faster.</span>
+              Votre propre portail.
+              <br />
+              <span className="text-surface-400">Zéro friction.</span>
             </h2>
             <p className="text-lg text-surface-400 leading-relaxed mb-10">
-              The carrier portal gives your team direct access to tenders, bid submission,
-              and load tracking. No phone tag. No email chains. Respond to tenders in seconds.
+              Donnez à vos transporteurs un portail en libre-service pour consulter les appels d&apos;offres,
+              soumettre des offres et suivre leur performance. Fini les chaînes d&apos;e-mails et les appels téléphoniques.
             </p>
 
             <div className="space-y-6">
               {[
                 {
-                  title: 'Dedicated Carrier Portal',
-                  description: 'Separate login and dashboard for your team. View active tenders, submit bids with rate and transit time, and track your win rate over time.',
+                  title: 'Gestion des appels d\'offres',
+                  description: 'Consultez les appels d\'offres ouverts, soumettez des offres compétitives avec tarif et délai, et suivez les résultats en temps réel.',
                 },
                 {
-                  title: 'EDI 204/990 Integration',
-                  description: 'Receive load tenders via EDI 204 and respond with EDI 990  - automatically. No portal login needed for EDI-capable carriers.',
+                  title: 'Tableau de bord performance',
+                  description: 'Suivez le taux de réussite, le volume d\'offres, les tendances de revenus et les scores de performance sur 12 mois.',
                 },
                 {
-                  title: 'Waterfall & Broadcast Tenders',
-                  description: 'Participate in broadcast tenders where all carriers compete, or waterfall tenders where you get first right of refusal.',
+                  title: 'Outils en libre-service',
+                  description: 'Inscription autonome, gestion du profil, suivi des documents et préférences de notification.',
                 },
                 {
-                  title: 'Full Bid History',
-                  description: 'Track every bid you\'ve submitted  - won, lost, pending, or expired. Complete transparency on tender outcomes and historical rates.',
+                  title: 'Visibilité des règlements',
+                  description: 'Suivez le statut des paiements, consultez l\'historique des règlements et exportez les rapports pour votre comptabilité.',
+                },
+                {
+                  title: 'Notifications instantanées',
+                  description: 'Soyez alerté immédiatement des nouveaux appels d\'offres, des attributions et des mises à jour importantes.',
                 },
               ].map(item => (
                 <div key={item.title} className="flex gap-4">
-                  <div className="mt-1 flex-shrink-0">
-                    <div className="h-8 w-8 rounded-lg bg-accent-600/20 flex items-center justify-center">
-                      <svg className="h-4 w-4 text-accent-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    </div>
+                  <div className="flex-shrink-0 mt-1">
+                    <div className="h-2 w-2 rounded-full bg-accent-400" />
                   </div>
                   <div>
                     <h3 className="text-base font-semibold text-white mb-1">{item.title}</h3>

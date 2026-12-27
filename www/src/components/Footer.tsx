@@ -9,58 +9,55 @@ export default function Footer() {
           <div className="md:col-span-1">
             <Link to="/" className="flex items-center gap-3 mb-4">
               <img
-                src="/branding/fleetexia-logo-dark.svg"
+                src="/branding/fleetexia-logo-colored.png"
                 alt="Fleetexia"
                 className="h-9 w-auto"
               />
             </Link>
             <p className="text-sm text-surface-400 leading-relaxed">
-              Gestion du transport de bout en bout : voyages, commandes, facturation, incidents et portails clients/transporteurs. Licence unique par instance.
+              Solution marocaine de gestion du transport, pensée pour les réalités de nos clients et fournisseurs locaux.
+              Plateforme internationale et multilingue, sous licence unique par instance, avec données privées et chiffrées.
             </p>
           </div>
 
-          {/* Product */}
+          {/* Produit */}
           <div>
             <h3 className="text-sm font-semibold text-white mb-4">Produit</h3>
             <ul className="space-y-3">
               <li><a href="/#features" className="text-sm text-surface-400 hover:text-white transition-colors">Fonctionnalités</a></li>
               <li><a href="/#carriers" className="text-sm text-surface-400 hover:text-white transition-colors">Pour les transporteurs</a></li>
               <li><a href="/#shippers" className="text-sm text-surface-400 hover:text-white transition-colors">Pour les expéditeurs</a></li>
-              <li><Link to="/docs" className="text-sm text-surface-400 hover:text-white transition-colors">Documentation</Link></li>
+              <li><a href="/#securite" className="text-sm text-surface-400 hover:text-white transition-colors">Sécurité &amp; Licence</a></li>
             </ul>
           </div>
 
-          {/* Enterprise */}
-          <div>
-            <h3 className="text-sm font-semibold text-white mb-4">Entreprise</h3>
-            <ul className="space-y-3">
-              <li><Link to="/blog" className="text-sm text-surface-400 hover:text-white transition-colors">Actualités</Link></li>
-              <li><a href="mailto:contact@fleetexia.com" className="text-sm text-surface-400 hover:text-white transition-colors">Contact</a></li>
-              <li><a href="mailto:support@fleetexia.com" className="text-sm text-surface-400 hover:text-white transition-colors">Support</a></li>
-              <li><Link to="/docs" className="text-sm text-surface-400 hover:text-white transition-colors">Démonstration</Link></li>
-            </ul>
-          </div>
-
-          {/* Resources */}
+          {/* Ressources */}
           <div>
             <h3 className="text-sm font-semibold text-white mb-4">Ressources</h3>
             <ul className="space-y-3">
+              <li><Link to="/docs" className="text-sm text-surface-400 hover:text-white transition-colors">Documentation</Link></li>
+              <li><Link to="/blog" className="text-sm text-surface-400 hover:text-white transition-colors">Blog</Link></li>
               <li><a href="https://demo.fleetexia.com" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">Démo en ligne</a></li>
-              <li><a href="/presentations/tms-presentation.html" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">Présentation</a></li>
-              <li><span className="text-sm text-surface-400">Licence unique par instance</span></li>
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div>
+            <h3 className="text-sm font-semibold text-white mb-4">Contact</h3>
+            <ul className="space-y-3">
+              <li><a href="mailto:contact@fleetexia.com" className="text-sm text-surface-400 hover:text-white transition-colors">contact@fleetexia.com</a></li>
+              <li><a href="https://demo.fleetexia.com" target="_blank" rel="noopener noreferrer" className="text-sm text-surface-400 hover:text-white transition-colors">Demander une démo</a></li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-16 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-surface-500">
-            &copy; {new Date().getFullYear()} Fleetexia. Tous droits réservés. Licence unique par instance.
+            &copy; {new Date().getFullYear()} Fleetexia. Tous droits réservés.
           </p>
-          <div className="flex items-center gap-4 text-sm text-surface-500">
-            <span>Intégration IoT System Loco</span>
-            <span className="hidden sm:inline">·</span>
-            <span>Solution hébergée ou installée chez le client</span>
-          </div>
+          <p className="text-sm text-surface-500">
+            Licence unique par instance · Données privées et chiffrées
+          </p>
         </div>
       </div>
     </footer>

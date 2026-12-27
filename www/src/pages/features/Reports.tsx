@@ -5,38 +5,38 @@ import ReportsPreview from '../../components/previews/ReportsPreview'
 
 const problems = [
   {
-    problem: 'You spend Friday afternoons manually building the weekly ops report',
-    solution: 'Auto-generated compliance reports',
-    description: 'Telemetry breadcrumb reports generate automatically when shipments complete. Temperature logs, GPS trails, event timelines, and exception histories  - compiled and ready for your customer or regulator without anyone touching a spreadsheet.',
+    problem: "Vous passez vos vendredis après-midi à construire manuellement le rapport hebdomadaire",
+    solution: "Rapports de conformité générés automatiquement",
+    description: "Les rapports de traçabilité télémétrie se génèrent automatiquement à la fin d'une expédition. Température, GPS, chronologie, exceptions : prêt pour le client ou l'auditeur.",
     stripe: '#3b82f6',
   },
   {
-    problem: 'Your reporting data lives in three different systems and none of them agree',
-    solution: 'Single source of truth',
-    description: 'Every event in Fleetexia flows through a CQRS event architecture with dedicated read model projections for reporting. Shipment metrics, carrier performance, lane analysis, and exception counts all draw from the same immutable event store  - no reconciliation needed.',
+    problem: "Vos données de reporting vivent dans trois systèmes qui ne concordent jamais",
+    solution: "Une source de vérité unique",
+    description: "Chaque événement Fleetexia passe par une architecture CQRS avec projections dédiées au reporting. Métriques, performance transporteur, lanes et exceptions proviennent du même journal d'événements immuable.",
     stripe: '#22c55e',
   },
   {
     problem: 'You can\'t answer "which carrier is cheapest on this lane?" without a 2-hour data pull',
-    solution: 'Carrier & lane performance analytics',
-    description: 'Pre-built read models track carrier on-time rates, bid-to-win ratios, tender response times, and cost-per-mile by lane. The data is always current because projections update in real time as events flow through the system.',
+    solution: "Analytique performance transporteurs et lanes",
+    description: "Des modèles de lecture suivent ponctualité, taux d'attribution, temps de réponse et coût au mile par lane. Les données sont toujours à jour grâce aux projections temps réel.",
     stripe: '#a855f7',
   },
   {
-    problem: 'Your BI tool needs a data engineer to maintain the ETL pipeline',
-    solution: 'Queryable event export API',
-    description: 'The event store is directly queryable with cursor-based pagination at /api/v1/events. Feed events into your data warehouse, BI tool, or analytics platform without building custom ETL. Every event has a schema version for forward-compatible consumption.',
+    problem: "Votre outil BI a besoin d'un data engineer pour maintenir le pipeline ETL",
+    solution: "API d'export d'événements interrogeable",
+    description: "Le journal d'événements est interrogeable directement (/api/v1/events, pagination par curseur). Alimentez votre entrepôt de données ou outil BI sans ETL sur mesure.",
     stripe: '#f59e0b',
   },
 ]
 
 const reportTypes = [
-  { name: 'Telemetry Breadcrumb', description: 'Full sensor trail for each shipment  - auto-generated on completion', auto: true, tint: 'rgba(59,130,246,0.06)' },
-  { name: 'Daily Operations', description: 'Excel export with shipment counts, exceptions, and delivery metrics', auto: true, tint: 'rgba(34,197,94,0.06)' },
-  { name: 'Location Activity', description: 'Shipment volume and performance by facility over time', auto: false, tint: 'rgba(168,85,247,0.06)' },
-  { name: 'Carrier Performance', description: 'On-time rates, tender response times, and cost analysis per carrier', auto: false, tint: 'rgba(245,158,11,0.06)' },
-  { name: 'CAPA Investigation', description: 'Full corrective action lifecycle from detection to verification', auto: false, tint: 'rgba(239,68,68,0.06)' },
-  { name: 'Cold Chain Compliance', description: 'Temperature logs with integrity hashes for regulatory audit', auto: true, tint: 'rgba(6,182,212,0.06)' },
+  { name: 'Telemetry Breadcrumb', description: "Trace capteurs complète par expédition, générée automatiquement à la clôture", auto: true, tint: 'rgba(59,130,246,0.06)' },
+  { name: 'Daily Operations', description: "Export Excel avec volumes, exceptions et métriques de livraison", auto: true, tint: 'rgba(34,197,94,0.06)' },
+  { name: 'Location Activity', description: "Volume et performance des expéditions par site dans le temps", auto: false, tint: 'rgba(168,85,247,0.06)' },
+  { name: 'Carrier Performance', description: "Ponctualité, temps de réponse et analyse des coûts par transporteur", auto: false, tint: 'rgba(245,158,11,0.06)' },
+  { name: 'CAPA Investigation', description: "Cycle complet d'action corrective, de la détection à la vérification", auto: false, tint: 'rgba(239,68,68,0.06)' },
+  { name: 'Cold Chain Compliance', description: "Journaux de température avec empreintes d'intégrité pour audit réglementaire", auto: true, tint: 'rgba(6,182,212,0.06)' },
 ]
 
 const flowSteps = [
@@ -67,7 +67,7 @@ export default function Reports() {
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
-            Back to home
+            Retour à l'accueil
           </Link>
 
           <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -81,9 +81,9 @@ export default function Reports() {
 
               <AnimateIn animation="fade-up" delay={100}>
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
-                  Reports that write themselves.
+                  Des rapports qui s'écrivent seuls.
                   <br />
-                  <span className="gradient-text">Data that tells the truth.</span>
+                  <span className="gradient-text">Des données qui disent la vérité.</span>
                 </h1>
               </AnimateIn>
 
@@ -324,7 +324,7 @@ export default function Reports() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-primary-600/25 transition-all hover:bg-primary-500 hover:-translate-y-0.5"
               >
-                Deploy Now
+                Voir la démo
               </a>
               <Link
                 to="/features/financial"

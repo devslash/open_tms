@@ -2,7 +2,7 @@ import Hero from '../components/Hero'
 import Features from '../components/Features'
 import ForCarriers from '../components/ForCarriers'
 import ForShippers from '../components/ForShippers'
-import OpenSource from '../components/OpenSource'
+import SecurityLicense from '../components/SecurityLicense'
 import Platform from '../components/Platform'
 import Roadmap from '../components/Roadmap'
 import MissingFeature from '../components/MissingFeature'
@@ -16,7 +16,7 @@ export default function Home() {
       <ForShippers />
       <ForCarriers />
       <Platform />
-      <OpenSource />
+      <SecurityLicense />
       <Roadmap />
       <MissingFeature />
       <CTA />

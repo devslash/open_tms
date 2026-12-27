@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 const inboundDock = [
   { pro: 'PRO-884721', carrier: 'Swift Transport', origin: 'Chicago, IL', pallets: 24, eta: '2 min', status: 'arriving' },
   { pro: 'PRO-884718', carrier: 'Werner Logistics', origin: 'Memphis, TN', pallets: 18, eta: 'Now', status: 'docked' },
-  { pro: 'PRO-884715', carrier: 'JB Hunt', origin: 'Louisville, KY', pallets: 32, eta: 'Unloading', status: 'unloading' },
+  { pro: 'PRO-884715', carrier: 'JB Hunt', origin: 'Louisville, KY', pallets: 32, eta: 'Déchargement', status: 'unloading' },
   { pro: 'PRO-884709', carrier: 'XPO Freight', origin: 'Atlanta, GA', pallets: 12, eta: 'Complete', status: 'complete' },
 ]
 
@@ -14,14 +14,14 @@ const outboundDock = [
 ]
 
 const notifications = [
-  { type: 'shipment', text: 'New shipment SHP-9247 created', detail: 'Chicago → Dallas • 24 pallets', time: 'Just now' },
-  { type: 'arrival', text: 'PRO-884721 arriving at Dock 7', detail: 'Swift Transport • ETA 2 min', time: '30s ago' },
-  { type: 'complete', text: 'Order ORD-18842 shipped', detail: '32 units on SHP-9246 • Dallas, TX', time: '1m ago' },
-  { type: 'tender', text: 'Tender TND-402 awarded', detail: 'Schneider • $2,847 • Dallas route', time: '2m ago' },
-  { type: 'alert', text: 'Temp alert on SHP-9201', detail: '6.2°C exceeded threshold (6°C)', time: '3m ago' },
-  { type: 'shipment', text: 'SHP-9244 delivered on time', detail: 'Miami, FL • Signed by J. Rivera', time: '4m ago' },
-  { type: 'arrival', text: 'PRO-884718 docked at Bay 3', detail: 'Werner Logistics • 18 pallets', time: '5m ago' },
-  { type: 'complete', text: 'Order ORD-18839 complete', detail: 'All items verified & released', time: '6m ago' },
+  { type: 'shipment', text: 'Nouvelle expédition SHP-9247 créée', detail: 'Chicago → Dallas • 24 palettes', time: "À l'instant" },
+  { type: 'arrival', text: 'PRO-884721 arrive au quai 7', detail: 'Swift Transport • ETA 2 min', time: 'il y a 30 s' },
+  { type: 'complete', text: 'Commande ORD-18842 expédiée', detail: '32 units on SHP-9246 • Dallas, TX', time: 'il y a 1 min' },
+  { type: 'tender', text: "Appel d'offres TND-402 attribué", detail: 'Schneider • $2,847 • Dallas route', time: 'il y a 2 min' },
+  { type: 'alert', text: 'Alerte température sur SHP-9201', detail: '6.2°C exceeded threshold (6°C)', time: 'il y a 3 min' },
+  { type: 'shipment', text: "SHP-9244 livrée à l'heure", detail: 'Miami, FL • Signed by J. Rivera', time: 'il y a 4 min' },
+  { type: 'arrival', text: 'PRO-884718 à quai baie 3', detail: 'Werner Logistics • 18 palettes', time: 'il y a 5 min' },
+  { type: 'complete', text: 'Commande ORD-18839 terminée', detail: 'Tous les articles vérifiés et libérés', time: 'il y a 6 min' },
 ]
 
 const typeColors: Record<string, { bg: string; border: string; icon: string }> = {

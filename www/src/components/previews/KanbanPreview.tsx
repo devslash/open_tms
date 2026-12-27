@@ -2,7 +2,7 @@ import '../hero/mockup-animations.css'
 
 const columns = [
   {
-    title: 'Open',
+    title: 'Ouvert',
     color: '#3b82f6',
     count: 8,
     cards: [
@@ -12,17 +12,17 @@ const columns = [
     ],
   },
   {
-    title: 'In Progress',
+    title: 'En cours',
     color: '#f59e0b',
     count: 3,
     cards: [
       { title: 'Late delivery SHP-3307', priority: 'high', desc: 'ETA delay of 4 hours. Customer notified.', time: '2h ago', initials: 'TS' },
-      { title: 'Weight discrepancy SHP-3651', priority: 'low', desc: 'Actual weight 2,400 lbs vs manifest 2,200 lbs.', time: '3h ago', initials: 'DP' },
+      { title: 'Écart de poids SHP-3651', priority: 'low', desc: 'Actual weight 2,400 lbs vs manifest 2,200 lbs.', time: '3h ago', initials: 'DP' },
       { title: 'Damaged pallet SHP-4102', priority: 'medium', desc: 'One pallet damaged during loading. Assessing.', time: '4h ago', initials: 'MR' },
     ],
   },
   {
-    title: 'Resolved',
+    title: 'Résolu',
     color: '#22c55e',
     count: 12,
     cards: [
@@ -32,7 +32,7 @@ const columns = [
     ],
   },
   {
-    title: 'Closed',
+    title: 'Fermé',
     color: '#64748b',
     count: 47,
     cards: [
@@ -114,10 +114,10 @@ export default function KanbanPreview() {
         borderBottom: '1px solid rgba(255,255,255,0.06)',
       }}>
         {[
-          { label: 'Open', value: 8, color: '#3b82f6' },
-          { label: 'In Progress', value: 3, color: '#f59e0b' },
-          { label: 'Resolved', value: 12, color: '#22c55e' },
-          { label: 'Closed', value: 47, color: '#64748b' },
+          { label: 'Ouvert', value: 8, color: '#3b82f6' },
+          { label: 'En cours', value: 3, color: '#f59e0b' },
+          { label: 'Résolu', value: 12, color: '#22c55e' },
+          { label: 'Fermé', value: 47, color: '#64748b' },
         ].map(s => (
           <div key={s.label} style={{
             flex: 1, padding: '10px 12px', borderRadius: 8,

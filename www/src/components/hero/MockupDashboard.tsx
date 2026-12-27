@@ -1,13 +1,13 @@
 const stats = [
-  { value: '24', label: 'Active', color: '#3b82f6', iconBg: 'rgba(59,130,246,0.15)' },
-  { value: '7', label: 'In Transit', color: '#22c55e', iconBg: 'rgba(34,197,94,0.15)' },
-  { value: '96.2%', label: 'On-Time', color: '#a78bfa', iconBg: 'rgba(167,139,250,0.15)' },
+  { value: '24', label: 'Actives', color: '#3b82f6', iconBg: 'rgba(59,130,246,0.15)' },
+  { value: '7', label: 'En transit', color: '#22c55e', iconBg: 'rgba(34,197,94,0.15)' },
+  { value: '96,2 %', label: 'À l\'heure', color: '#a78bfa', iconBg: 'rgba(167,139,250,0.15)' },
 ]
 
 const shipments = [
-  { id: 'SHP-7842', origin: 'Chicago, IL', dest: 'Dallas, TX', status: 'In Transit', statusColor: '#3b82f6' },
-  { id: 'SHP-7838', origin: 'Atlanta, GA', dest: 'Miami, FL', status: 'Delivered', statusColor: '#22c55e' },
-  { id: 'SHP-7835', origin: 'Seattle, WA', dest: 'Denver, CO', status: 'Pending', statusColor: '#f59e0b' },
+  { id: 'EXP-7842', origin: 'Kénitra, MA', dest: 'Poissy, FR', status: 'En transit', statusColor: '#3b82f6' },
+  { id: 'EXP-7838', origin: 'Lyon, FR', dest: 'Stuttgart, DE', status: 'Livrée', statusColor: '#22c55e' },
+  { id: 'EXP-7835', origin: 'Tanger, MA', dest: 'Barcelone, ES', status: 'En attente', statusColor: '#f59e0b' },
 ]
 
 export default function MockupDashboard() {
@@ -23,7 +23,7 @@ export default function MockupDashboard() {
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
         <div style={{ width: 8, height: 8, borderRadius: 2, background: '#22c55e' }} />
-        <span style={{ fontSize: 9, fontWeight: 600, color: '#e2e8f0', letterSpacing: 0.3 }}>OPERATIONS</span>
+        <span style={{ fontSize: 9, fontWeight: 600, color: '#e2e8f0', letterSpacing: 0.3 }}>OPÉRATIONS</span>
       </div>
 
       {/* Stats row */}
@@ -64,7 +64,7 @@ export default function MockupDashboard() {
         border: '1px solid rgba(255,255,255,0.03)',
       }}>
         <div style={{ fontSize: 7, fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 4 }}>
-          Recent Shipments
+          Expéditions récentes
         </div>
         {shipments.map((s) => (
           <div key={s.id} style={{
@@ -87,8 +87,8 @@ export default function MockupDashboard() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 2 }}>
-            <span style={{ fontSize: 6, color: '#94a3b8' }}>Delivery Performance</span>
-            <span style={{ fontSize: 6, color: '#64748b' }}>72%</span>
+            <span style={{ fontSize: 6, color: '#94a3b8' }}>Performance de livraison</span>
+            <span style={{ fontSize: 6, color: '#64748b' }}>72 %</span>
           </div>
           <div style={{ height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.06)' }}>
             <div style={{
@@ -99,8 +99,8 @@ export default function MockupDashboard() {
         </div>
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 2 }}>
-            <span style={{ fontSize: 6, color: '#94a3b8' }}>On-Time Pickup</span>
-            <span style={{ fontSize: 6, color: '#64748b' }}>94%</span>
+            <span style={{ fontSize: 6, color: '#94a3b8' }}>Enlèvements à l'heure</span>
+            <span style={{ fontSize: 6, color: '#64748b' }}>94 %</span>
           </div>
           <div style={{ height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.06)' }}>
             <div style={{

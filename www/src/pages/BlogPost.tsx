@@ -10,9 +10,9 @@ export default function BlogPost() {
     return (
       <div className="min-h-screen bg-surface-950 pt-32 pb-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-bold mb-4">Article not found</h1>
+          <h1 className="text-4xl font-bold mb-4">Article introuvable</h1>
           <Link to="/blog" className="text-primary-400 hover:text-primary-300">
-            Back to blog
+            Retour au blog
           </Link>
         </div>
       </div>

@@ -1,4 +1,4 @@
-const steps = ['Draft', 'Investigation', 'Root Cause', 'Action Plan', 'Implementation', 'Verification', 'Closed']
+const steps = ['Brouillon', 'Investigation', 'Cause racine', 'Plan d\'action', 'Mise en œuvre', 'Vérification', 'Clôturé']
 const currentStep = 2 // Root Cause
 
 export default function QualityPreview() {

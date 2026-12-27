@@ -8,6 +8,13 @@ const categoryColors: Record<string, string> = {
   announcements: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
 }
 
+const categoryLabels: Record<string, string> = {
+  engineering: 'Ingénierie',
+  product: 'Produit',
+  guides: 'Guides',
+  announcements: 'Annonces',
+}
+
 export default function Blog() {
   return (
     <div className="min-h-screen bg-surface-950 pt-32 pb-20">
@@ -16,7 +23,7 @@ export default function Blog() {
         <div className="mb-16">
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-4">Blog</h1>
           <p className="text-lg text-surface-400">
-            Engineering insights, product updates, and guides for logistics teams.
+            Actualités produit, conseils opérationnels et guides pour les équipes logistiques.
           </p>
         </div>
 
@@ -31,7 +38,7 @@ export default function Blog() {
               <article className="glass-card rounded-2xl p-8 feature-card">
                 <div className="flex items-center gap-3 mb-4">
                   <span className={`inline-flex px-3 py-1 rounded-full text-xs font-medium border ${categoryColors[article.category]}`}>
-                    {article.category}
+                    {categoryLabels[article.category] ?? article.category}
                   </span>
                   <span className="text-sm text-surface-500">{article.date}</span>
                   <span className="text-sm text-surface-600">&middot;</span>
@@ -44,7 +51,7 @@ export default function Blog() {
                   {article.excerpt}
                 </p>
                 <div className="mt-4 flex items-center gap-2 text-sm text-primary-400 group-hover:text-primary-300 transition-colors">
-                  Read more
+                  Lire la suite
                   <svg className="h-4 w-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                   </svg>
