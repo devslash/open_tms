@@ -42,6 +42,35 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, './src'),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: (id) => {
+            if (id.includes('node_modules')) {
+              return 'vendor';
+            }
+            if (id.includes('/vnext-design/')) {
+              const name = id.match(/\/vnext-design\/([^/\\]+)/)?.[1];
+              if (name) return `page-${name}`;
+            }
+            if (id.includes('/components/')) {
+              return 'components';
+            }
+            if (id.includes('/lib/')) {
+              return 'lib';
+            }
+            if (id.includes('/hooks/')) {
+              return 'hooks';
+            }
+          },
+          chunkFileNames: (chunkInfo) => {
+            if (chunkInfo.name === 'vendor') return 'assets/vendor-[hash].js';
+            if (chunkInfo.name?.startsWith('page-')) return 'assets/[name]-[hash].js';
+            return 'assets/[name]-[hash].js';
+          },
+        },
+      },
+    },
     server: {
       host: '0.0.0.0',
       port: parseInt(env.VITE_PORT || '5173'),
