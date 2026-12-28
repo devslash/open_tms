@@ -4,8 +4,14 @@ import { IAuthService } from '../services/AuthService.js';
 import { authenticateJWT } from '../middleware/jwtAuth.js';
 import { container, TOKENS } from '../di/index.js';
 
+// Rate limiting — login / mot de passe oublié (anti bruteforce / credential stuffing).
+const LOGIN_RATE_LIMIT = { max: 10, timeWindow: '1 minute' };
+const FORGOT_PASSWORD_RATE_LIMIT = { max: 5, timeWindow: '1 minute' };
+
 export async function authRoutes(server: FastifyInstance) {
   const authService = container.resolve<IAuthService>(TOKENS.IAuthService);
+
+  // Plugin enregistré localement (non global) pour limiter uniquement ce plugin.
 
   // ── Public ──
 
@@ -22,6 +28,7 @@ export async function authRoutes(server: FastifyInstance) {
         },
       },
     },
+    config: { rateLimit: LOGIN_RATE_LIMIT },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const parsed = z.object({
       email: z.string().email(),
@@ -53,11 +60,13 @@ export async function authRoutes(server: FastifyInstance) {
         properties: { email: { type: 'string', format: 'email' } },
       },
     },
+    config: { rateLimit: FORGOT_PASSWORD_RATE_LIMIT },
   }, async (req: FastifyRequest, _reply: FastifyReply) => {
     const parsed = z.object({ email: z.string().email() }).safeParse((req as any).body);
     if (parsed.success) {
       // Intentionally no-op. Logged for audit only — never reveal whether the email exists.
-      server.log.info({ email: parsed.data.email }, 'Password reset requested (stub — email delivery not yet implemented)');
+      // L'email n'est pas loggué en clair pour éviter toute PII dans les logs.
+      server.log.info('Password reset requested (stub — email delivery not yet implemented)');
     }
     return {
       data: {

@@ -7,10 +7,14 @@ import { authenticateCarrierJWT } from '../middleware/jwtAuth.js';
 import { container, TOKENS } from '../di/index.js';
 import { attachOrgScopeFromCarrierUserHook } from '../auth/orgScopeMiddleware.js';
 
+const CARRIER_LOGIN_RATE_LIMIT = { max: 10, timeWindow: '1 minute' };
+
 export async function carrierPortalRoutes(server: FastifyInstance) {
   const authService = container.resolve<ICarrierAuthService>(TOKENS.ICarrierAuthService);
   const tenderService = container.resolve<ITenderService>(TOKENS.ITenderService);
   const tenderRepo = container.resolve<ITenderRepository>(TOKENS.ITenderRepository);
+
+  // Plugin enregistré localement (non global) pour limiter uniquement ce plugin.
 
   // Multi-tenancy: resolve req.orgId by walking carrierUser.carrierId →
   // Carrier.orgId.
@@ -41,6 +45,7 @@ export async function carrierPortalRoutes(server: FastifyInstance) {
         },
       },
     },
+    config: { rateLimit: CARRIER_LOGIN_RATE_LIMIT },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { email, password } = z.object({
       email: z.string().email(),

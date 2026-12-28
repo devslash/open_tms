@@ -1,0 +1,7 @@
+# Inventory example for one-shot multi-instance updates.
+# Format: ssh_target<TAB>remote_dir<TAB>mode_flag(optional: --pull)
+# Copy to deploy/instances.txt (do not commit) and use with:
+#   ./deploy/update-all.sh v1.2.3
+#
+# root@203.0.113.10	/opt/fleetexia-client-a	--pull
+# root@203.0.113.11	/opt/fleetexia-client-b	--pull

@@ -1,0 +1,5 @@
+# Example cron entry for daily Fleetexia DB backups (keeps last 14 by default).
+# Install with: crontab -e
+#
+# Adjust paths for your instance directory.
+30 3 * * * cd /opt/fleetexia && ./deploy/backup-db.sh /var/backups/fleetexia >> /var/log/fleetexia-backup.log 2>&1

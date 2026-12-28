@@ -479,15 +479,18 @@ model AuthProvider {
 }
 
 model Role {
-  id          String   @id @default(uuid())
-  name        String   @unique // admin, dispatcher, warehouse, readonly, customer
-  description String?
-  permissions Json // Array of permission strings e.g. ["shipments:read", "shipments:write", "orders:*"]
-  isSystem    Boolean  @default(false) // System roles can't be deleted
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             String   @id @default(uuid())
+  name           String   @unique // admin, dispatcher, warehouse, readonly, customer
+  description    String?
+  permissions    Json // Array of permission strings e.g. ["shipments:read", "shipments:write", "orders:*"]
+  isSystem       Boolean  @default(false) // System roles can't be deleted
+  createdByOrgId String?  // Tenant that created this custom role (null for system roles)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   users UserRole[]
+
+  @@index([createdByOrgId])
 }
 
 model UserRole {

@@ -142,10 +142,17 @@ export async function invoiceRoutes(server: FastifyInstance) {
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { id } = req.params as { id: string };
+    const orgId = req.orgId!;
+    // Tenant guard: refuse if the invoice does not belong to this org.
+    const existing = await invoiceRepo.findById(id, orgId);
+    if (!existing) {
+      reply.code(404);
+      return { data: null, error: 'Invoice not found' };
+    }
     try {
       const result = await commandBus.dispatch<ApproveInvoicePayload, { id: string }>({
         type: APPROVE_INVOICE,
-        orgId: req.orgId!,
+        orgId,
         actorId: (req as any).user?.sub ?? null,
         payload: { invoiceId: id },
         metadata: { correlationId: crypto.randomUUID(), source: 'api' },
@@ -169,10 +176,17 @@ export async function invoiceRoutes(server: FastifyInstance) {
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { id } = req.params as { id: string };
+    const orgId = req.orgId!;
+    // Tenant guard: refuse if the invoice does not belong to this org.
+    const existing = await invoiceRepo.findById(id, orgId);
+    if (!existing) {
+      reply.code(404);
+      return { data: null, error: 'Invoice not found' };
+    }
     try {
       const result = await commandBus.dispatch<SendInvoicePayload, { id: string }>({
         type: SEND_INVOICE,
-        orgId: req.orgId!,
+        orgId,
         actorId: (req as any).user?.sub ?? null,
         payload: { invoiceId: id },
         metadata: { correlationId: crypto.randomUUID(), source: 'api' },
@@ -207,6 +221,13 @@ export async function invoiceRoutes(server: FastifyInstance) {
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { id } = req.params as { id: string };
+    const orgId = req.orgId!;
+    // Tenant guard: refuse if the invoice does not belong to this org.
+    const existing = await invoiceRepo.findById(id, orgId);
+    if (!existing) {
+      reply.code(404);
+      return { data: null, error: 'Invoice not found' };
+    }
     const body = z.object({
       amountCents: z.number().int().positive(),
       paymentMethod: z.enum(['check', 'ach', 'wire', 'credit_card']).optional(),
@@ -218,7 +239,7 @@ export async function invoiceRoutes(server: FastifyInstance) {
     try {
       const result = await commandBus.dispatch<RecordPaymentPayload, { id: string; invoiceStatus: string }>({
         type: RECORD_PAYMENT,
-        orgId: req.orgId!,
+        orgId,
         actorId: (req as any).user?.sub ?? null,
         payload: { invoiceId: id, ...body },
         metadata: { correlationId: crypto.randomUUID(), source: 'api' },
@@ -254,6 +275,13 @@ export async function invoiceRoutes(server: FastifyInstance) {
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { id } = req.params as { id: string };
+    const orgId = req.orgId!;
+    // Tenant guard: refuse if the invoice does not belong to this org.
+    const existing = await invoiceRepo.findById(id, orgId);
+    if (!existing) {
+      reply.code(404);
+      return { data: null, error: 'Invoice not found' };
+    }
     const body = z.object({
       amountCents: z.number().int().nonnegative(),
       paymentMethod: z.string().optional(),
@@ -265,7 +293,7 @@ export async function invoiceRoutes(server: FastifyInstance) {
     try {
       const result = await commandBus.dispatch<ConfirmClientSettlementPayload, { id: string; invoiceStatus: string }>({
         type: CONFIRM_CLIENT_SETTLEMENT,
-        orgId: req.orgId!,
+        orgId,
         actorId: (req as any).user?.sub ?? null,
         payload: { invoiceId: id, ...body },
         metadata: { correlationId: crypto.randomUUID(), source: 'api' },
@@ -295,6 +323,13 @@ export async function invoiceRoutes(server: FastifyInstance) {
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { id } = req.params as { id: string };
+    const orgId = req.orgId!;
+    // Tenant guard: refuse if the invoice does not belong to this org.
+    const existing = await invoiceRepo.findById(id, orgId);
+    if (!existing) {
+      reply.code(404);
+      return { data: null, error: 'Invoice not found' };
+    }
     const body = z.object({
       reason: z.string().optional(),
     }).parse((req as any).body ?? {});
@@ -302,7 +337,7 @@ export async function invoiceRoutes(server: FastifyInstance) {
     try {
       const result = await commandBus.dispatch<VoidInvoicePayload, { id: string }>({
         type: VOID_INVOICE,
-        orgId: req.orgId!,
+        orgId,
         actorId: (req as any).user?.sub ?? null,
         payload: { invoiceId: id, ...body },
         metadata: { correlationId: crypto.randomUUID(), source: 'api' },

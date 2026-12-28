@@ -13,7 +13,7 @@ import Fastify from 'fastify';
 import { roleRoutes } from '../../routes/roles';
 
 const SYSTEM_ROLE = { id: 'r-sys', name: 'admin', isSystem: true, permissions: ['*'] };
-const CUSTOM_ROLE = { id: 'r-custom', name: 'wms-supervisor', isSystem: false, permissions: ['wms:*'] };
+const CUSTOM_ROLE = { id: 'r-custom', name: 'wms-supervisor', isSystem: false, permissions: ['wms:*'], createdByOrgId: 'org-a' };
 
 function buildPrisma() {
   return {
@@ -24,6 +24,7 @@ function buildPrisma() {
         if (where.id === 'r-custom' || where.name === 'wms-supervisor') return Promise.resolve(CUSTOM_ROLE);
         return Promise.resolve(null);
       }),
+      findFirst: jest.fn().mockResolvedValue(null),
       create: jest.fn().mockImplementation(({ data }: any) => Promise.resolve({ id: 'r-new', ...data })),
       update: jest.fn().mockImplementation(({ where, data }: any) => Promise.resolve({ ...CUSTOM_ROLE, ...data, id: where.id })),
       delete: jest.fn().mockResolvedValue({}),

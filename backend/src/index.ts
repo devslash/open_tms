@@ -1,9 +1,11 @@
 import Fastify from 'fastify';
 import { BRAND } from '@open-tms/shared';
 import cors from '@fastify/cors';
+import rateLimit from '@fastify/rate-limit';
 import multipart from '@fastify/multipart';
 import swagger from '@fastify/swagger';
 import swaggerUI from '@fastify/swagger-ui';
+import { validateProductionEnv } from './config/validateEnv.js';
 import prismaPlugin from './plugins/prisma.js';
 import errorHandlerPlugin from './plugins/errorHandler.js';
 import { registerDependencies } from './di/index.js';
@@ -58,9 +60,14 @@ import { registerFinancePublicRoutes, registerFinanceAuthenticatedRoutes } from 
 import { registerQualityPublicRoutes, registerQualityAuthenticatedRoutes } from './routes/modules/quality.js';
 import { registerTmsPublicRoutes, registerTmsAuthenticatedRoutes } from './routes/modules/tms.js';
 
-const server = Fastify({ logger: true });
+const server = Fastify({
+  logger: true,
+  trustProxy: process.env.TRUST_PROXY === 'true',
+});
 
 async function start() {
+  validateProductionEnv();
+
   // CORS: restrict origins in production, allow all in dev
   const allowedOrigins = process.env.CORS_ORIGINS
     ? process.env.CORS_ORIGINS.split(',').map(o => o.trim())
@@ -68,6 +75,32 @@ async function start() {
   await server.register(cors, {
     origin: process.env.NODE_ENV === 'production' ? allowedOrigins : true,
     credentials: true,
+  });
+
+  // Baseline API rate limit (security rule). Keyed by authenticated principal when available,
+  // otherwise by IP. Auth endpoints should use stricter per-route limits.
+  await server.register(rateLimit, {
+    global: true,
+    max: Number(process.env.RATE_LIMIT_MAX || 300),
+    timeWindow: process.env.RATE_LIMIT_WINDOW || '1 minute',
+    keyGenerator: (req) => {
+      const authUser = (req as any).user;
+      if (authUser?.id) return `user:${authUser.id}`;
+      const apiKey = req.headers['x-api-key'];
+      if (typeof apiKey === 'string' && apiKey.length > 0) return `apikey:${apiKey.slice(0, 16)}`;
+      return req.ip;
+    },
+  });
+
+  // Security headers for API responses (defense in depth; Caddy also sets them in TLS mode).
+  server.addHook('onSend', async (_req, reply) => {
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('X-Frame-Options', 'DENY');
+    reply.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+    reply.header('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+    if (process.env.NODE_ENV === 'production') {
+      reply.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
   });
   // After CORS, so forwarded responses still carry the CORS headers.
   await server.register(multipart, { limits: { fileSize: 50 * 1024 * 1024 } });
@@ -125,8 +158,18 @@ async function start() {
     server.log.warn(`[Bootstrap] Shipment type seed failed: ${(err as Error).message}`);
   }
 
-  // Health check
+  // Health check (liveness)
   server.get('/health', async () => ({ status: 'ok' }));
+
+  // Readiness check (DB reachable). Used by deploy/scripts; not a substitute for liveness.
+  server.get('/ready', async (_req, reply) => {
+    try {
+      await server.prisma.$queryRaw`SELECT 1`;
+      return { status: 'ready' };
+    } catch {
+      return reply.code(503).send({ status: 'not_ready' });
+    }
+  });
 
   // ── Public & self-authenticating routes ──────────────────────────────
   // These routes either need no auth or manage their own auth internally.

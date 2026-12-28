@@ -49,6 +49,7 @@ import { EscalateIssueSkill } from './services/skills/EscalateIssueSkill.js';
 import { SendEmailSkill } from './services/skills/SendEmailSkill.js';
 import { CallWebhookSkill } from './services/skills/CallWebhookSkill.js';
 import { resolveSoleOrganizationId } from './auth/orgScope.js';
+import { validateProductionEnv } from './config/validateEnv.js';
 
 const WORKER_MODE = process.env.WORKER_MODE || 'all';
 
@@ -87,6 +88,7 @@ async function seedTriageAgentConfigs(prisma: PrismaClient): Promise<void> {
 }
 
 async function startWorker() {
+  validateProductionEnv();
   console.log(`[Worker] Starting in mode="${WORKER_MODE}"`);
   console.log(`[Worker] PID: ${process.pid}`);
 

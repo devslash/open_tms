@@ -16,6 +16,8 @@ import { CREATE_RMA } from '../commands/rma/CreateRmaCommand.js';
 import { CREATE_ORDER } from '../commands/orders/CreateOrderCommand.js';
 import { ARCHIVE_ORDER } from '../commands/orders/ArchiveOrderCommand.js';
 import { ICSVImportService } from '../services/CSVImportService.js';
+
+const CUSTOMER_LOGIN_RATE_LIMIT = { max: 10, timeWindow: '1 minute' };
 import {
   CREATE_TRACKABLE_UNIT,
   UPDATE_TRACKABLE_UNIT,
@@ -65,6 +67,8 @@ export async function customerPortalRoutes(server: FastifyInstance) {
   const csvImportService = container.resolve<ICSVImportService>(TOKENS.ICSVImportService);
   const docRepo = container.resolve<IGeneratedDocumentRepository>(TOKENS.IGeneratedDocumentRepository);
 
+  // Plugin enregistré localement (non global) pour limiter uniquement ce plugin.
+
   // Multi-tenancy: every authed customer-portal route resolves req.orgId
   // by walking customerUser.customerId → Customer.orgId.
   //
@@ -94,6 +98,7 @@ export async function customerPortalRoutes(server: FastifyInstance) {
         },
       },
     },
+    config: { rateLimit: CUSTOMER_LOGIN_RATE_LIMIT },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const body = z.object({
       email: z.string().email(),
@@ -139,12 +144,15 @@ export async function customerPortalRoutes(server: FastifyInstance) {
         required: ['currentPassword', 'newPassword'],
         properties: {
           currentPassword: { type: 'string' },
-          newPassword: { type: 'string' },
+          newPassword: { type: 'string', minLength: 8 },
         },
       },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const body = (req as any).body;
+    const body = z.object({
+      currentPassword: z.string().min(1),
+      newPassword: z.string().min(8),
+    }).parse((req as any).body);
     try {
       await authService.changePassword(req.customerUser!.sub, req.orgId!, body.currentPassword, body.newPassword);
       return { data: { success: true }, error: null };
@@ -303,9 +311,14 @@ export async function customerPortalRoutes(server: FastifyInstance) {
     schema: {
       tags: ['Customer Portal'],
       summary: 'Archive a customer order',
+      params: {
+        type: 'object',
+        required: ['id'],
+        properties: { id: { type: 'string', format: 'uuid' } },
+      },
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
-    const { id } = req.params as { id: string };
+    const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
     const customerId = req.customerUser!.customerId;
 
     const order = await server.prisma.order.findFirst({
@@ -1154,7 +1167,7 @@ export async function customerPortalRoutes(server: FastifyInstance) {
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { id } = req.params as { id: string };
     const customerId = req.customerUser!.customerId;
-    const { reason } = (req as any).body;
+    const { reason } = z.object({ reason: z.string().min(1).max(1000) }).parse((req as any).body);
 
     const invoice = await server.prisma.invoice.findFirst({
       where: { id, customerId, orgId: req.orgId! },

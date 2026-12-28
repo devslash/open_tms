@@ -77,7 +77,16 @@ démo).
 
 ### 3. Construire et démarrer
 
-Mode direct :
+**Option one-shot (recommandée pour une première installation)** :
+
+```bash
+./deploy/install-instance.sh
+```
+
+Le script vérifie Docker/Compose, crée `deploy/.env` si absent, génère les secrets manquants,
+construit les images, démarre la stack et attend que `/health` réponde.
+
+Mode direct (manuel) :
 
 ```bash
 docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
@@ -91,7 +100,8 @@ docker compose -f docker-compose.prod.yml --env-file deploy/.env --profile tls u
 
 Le premier build télécharge les images et installe les dépendances : compter 5 à 15
 minutes selon le VPS. Le conteneur `backend` applique automatiquement `prisma migrate
-deploy` à son démarrage (`backend/entrypoint.sh`).
+deploy` à son démarrage (`backend/entrypoint.sh`). La stack lance aussi un conteneur `worker`
+dédié (queues, événements, cron) ; l'API tourne avec `DISABLE_EMBEDDED_WORKERS=true` par défaut.
 
 ### 4. Choisir le profil de build
 
@@ -152,8 +162,7 @@ Le script affiche les identifiants de démo en terminant (compte admin :
 **Alternative** - restaurer un dump de la base locale (les données de démo déjà validées) :
 
 ```bash
-docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T db \
-  pg_restore -U tms -d tms --clean --if-exists < dump.sql
+./deploy/restore-db.sh --yes ./sauvegarde.dump
 ```
 
 ### 6. Vérifier
@@ -174,8 +183,10 @@ curl -I http://<IP>:8080             # ou https://demo.example.com
 - Sauvegarder `deploy/.env` (hors du VPS si possible) et la base :
 
 ```bash
+./deploy/backup-db.sh /var/backups/fleetexia
+# ou manuellement (format custom, recommandé)
 docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T db \
-  pg_dump -U tms -d tms > sauvegarde-$(date +%F).sql
+  sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc --no-owner --no-privileges' > sauvegarde-$(date +%F).dump
 ```
 
 - Mettre à jour l'application :
@@ -228,26 +239,27 @@ Pour livrer un correctif ou une évolution après installation chez le client, i
 nécessaire de recréer le projet : on remplace le code et les images sur le serveur en conservant
 la base et `deploy/.env`.
 
-1. Se connecter en SSH au serveur (clé SSH dédiée, pas de partage de mot de passe).
-2. Sauvegarder la base avant toute mise à jour (le script garde les 14 derniers dumps) :
+**Flux recommandé (léger / one-shot)** :
+- côté dev : `./deploy/release-tag.ps1 vX.Y.Z` (push tag -> GitHub Actions publie les images GHCR)
+- côté admin : `./deploy/update-all.ps1 vX.Y.Z` (met à jour toutes les instances listées dans `deploy/instances.txt`)
 
-   ```bash
-   ./deploy/backup-db.sh backups
-   ```
+Pour une seule instance (depuis votre poste) :
+```bash
+./deploy/update-remote.sh user@client-vps /opt/fleetexia vX.Y.Z --pull
+```
 
-   Ou manuellement :
+Sur le serveur (manuellement), mode rapide avec images pré-buildées :
+```bash
+./deploy/update-instance.sh --pull vX.Y.Z
+```
 
-   ```bash
-   docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T db \
-     pg_dump -U tms -d tms > sauvegarde-$(date +%F-%H%M).sql
-   ```
+Mode fallback (build sur le serveur, plus lent/lourd) :
+```bash
+./deploy/update-instance.sh vX.Y.Z
+```
 
-3. Déployer une version identifiée (tag de préférence, ou `main`). Le script sauvegarde la base,
-   bascule le code, reconstruit et redémarre la stack, puis attend `/health` :
-
-   ```bash
-   ./deploy/update-instance.sh v1.0.1
-   ```
+Le script one-shot sauvegarde la base, récupère le tag, pull/build, redémarre, puis attend `/health`.
+Si les images GHCR sont privées, faire une fois `docker login ghcr.io` sur le VPS avec un token lecture `packages`.
 
    Ou manuellement :
 
@@ -309,14 +321,14 @@ les collisions :
 
 ### 12. Checklist de recette (avant livraison et après mise à jour)
 
-1. `docker compose -f docker-compose.prod.yml --env-file deploy/.env ps` : `db` et `backend`
-   `healthy`.
-2. `curl -fsS https://<domaine>/health` (ou `http://<IP>:3001/health`) répond `{"status":"ok"}`.
+1. `docker compose -f docker-compose.prod.yml --env-file deploy/.env ps` : `db`, `backend` et `worker`
+   `healthy`/`running`.
+2. `curl -fsS https://<domaine>/health` (ou `http://<IP>:3001/health`) répond `{"status":"ok"}` ; `/ready` répond `{"status":"ready"}`.
 3. Connexion avec l'administrateur ; l'interface affiche Fleetexia sans erreur console.
 4. Instance client : onglet **Paramètres → Licence** actif, écritures autorisées ; instance démo :
    données de démonstration présentes.
-5. Créer puis modifier un enregistrement test, télécharger un document, vérifier les logs backend
-   (`docker compose ... logs --since=10m backend`).
+5. Créer puis modifier un enregistrement test, télécharger un document, vérifier les logs backend/worker
+   (`docker compose ... logs --since=10m backend worker`).
 6. Redémarrer la stack (`docker compose ... restart`) et vérifier que les données persistent.
 7. Vérifier qu'un dump récent existe et que la procédure de rollback est connue (tag précédent).
 

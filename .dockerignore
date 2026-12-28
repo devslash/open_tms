@@ -8,6 +8,7 @@ node_modules
 .claude
 .tracking
 www
+internal
 docs
 edi-collector
 CAHIER_upgrad.md
@@ -20,3 +21,8 @@ CAHIER_upgrad.md
 **/.env
 **/.env.*
 !**/.env.example
+backups
+**/backups
+
+deploy/instances.txt
+deploy/instances.example.txt

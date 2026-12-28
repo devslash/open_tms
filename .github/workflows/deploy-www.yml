@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'www/**'
+      - 'internal/www/**'
 
 jobs:
   deploy:
@@ -17,14 +17,14 @@ jobs:
         with:
           node-version: '24'
           cache: 'npm'
-          cache-dependency-path: www/package-lock.json
+          cache-dependency-path: internal/www/package-lock.json
 
       - name: Install dependencies
-        working-directory: www
+        working-directory: internal/www
         run: npm ci
 
       - name: Build
-        working-directory: www
+        working-directory: internal/www
         env:
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
@@ -42,4 +42,4 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           channelId: live
           projectId: open-tms-marketing
-          entryPoint: www
+          entryPoint: internal/www

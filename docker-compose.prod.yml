@@ -43,8 +43,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
   backend:
+    image: ${BACKEND_IMAGE:-fleetexia/backend}:${IMAGE_TAG:-local}
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -59,6 +65,11 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS in deploy/.env (public URL of the web app)}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deploy/.env (openssl rand -hex 48)}
       CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:?Set CREDENTIALS_ENCRYPTION_KEY in deploy/.env (openssl rand -hex 48)}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-300}
+      RATE_LIMIT_WINDOW: ${RATE_LIMIT_WINDOW:-1 minute}
+      # Set to false to run workers embedded in the API process (not recommended for prod).
+      DISABLE_EMBEDDED_WORKERS: ${DISABLE_EMBEDDED_WORKERS:-true}
       # Optional features - empty means disabled
       EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -85,15 +96,71 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "${BACKEND_BIND:-0.0.0.0}:${BACKEND_PORT:-3001}:3001"
+      - "${BACKEND_BIND:-127.0.0.1}:${BACKEND_PORT:-3001}:3001"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:3001/health > /dev/null || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 10
       start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # Background worker (queues, events, crons). Runs separately from the API for isolation.
+  # Set DISABLE_EMBEDDED_WORKERS=false on backend to disable this service's role instead.
+  worker:
+    image: ${BACKEND_IMAGE:-fleetexia/backend}:${IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        BUILD_PROFILE: ${BUILD_PROFILE:-client}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tms}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-tms}?schema=public&connection_limit=5
+      PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in deploy/.env (public URL of the web app)}
+      CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:?Set CREDENTIALS_ENCRYPTION_KEY in deploy/.env (openssl rand -hex 48)}
+      WORKER_MODE: ${WORKER_MODE:-all}
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS:-noreply@fleetexia.local}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-Fleetexia}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      WHATSAPP_WEBHOOK_TOKEN: ${WHATSAPP_WEBHOOK_TOKEN:-}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+    command: ["node", "dist/worker.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD-SHELL", "kill -0 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
   frontend:
+    image: ${FRONTEND_IMAGE:-fleetexia/frontend}:${IMAGE_TAG:-local}
     build:
       context: .
       dockerfile: frontend/Dockerfile
@@ -109,6 +176,17 @@ services:
         condition: service_healthy
     ports:
       - "${FRONTEND_BIND:-0.0.0.0}:${FRONTEND_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
   caddy:
     image: caddy:2-alpine
@@ -127,6 +205,11 @@ services:
     depends_on:
       - frontend
       - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
 volumes:
   db-data:

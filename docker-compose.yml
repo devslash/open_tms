@@ -9,6 +9,12 @@ services:
       - "55432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tms -d tms"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   backend:
     build:
       context: .
@@ -16,6 +22,12 @@ services:
     environment:
       DATABASE_URL: postgres://tms:tms@db:5432/tms
       NODE_ENV: development
+      PORT: "3001"
+      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me-32chars-min}
+      CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:-dev-only-credentials-key-change-me-32}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      DISABLE_EMBEDDED_WORKERS: "true"
       S3_ENDPOINT: http://minio:9000
       S3_BUCKET: open-tms
       S3_ACCESS_KEY_ID: minioadmin
@@ -23,8 +35,10 @@ services:
       S3_REGION: us-east-1
       S3_FORCE_PATH_STYLE: "true"
     depends_on:
-      - db
-      - minio
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_started
     ports:
       - "3001:3001"
   frontend:
@@ -67,7 +81,9 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgres://tms:tms@db:5432/tms?connection_limit=5
-      NODE_ENV: production
+      NODE_ENV: development
+      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me-32chars-min}
+      CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:-dev-only-credentials-key-change-me-32}
       WORKER_MODE: all           # "all" | "events" | "integrations"
       S3_ENDPOINT: http://minio:9000
       S3_BUCKET: open-tms
@@ -77,8 +93,10 @@ services:
       S3_FORCE_PATH_STYLE: "true"
     command: ["node", "dist/worker.js"]
     depends_on:
-      - db
-      - minio
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_started
     restart: unless-stopped
     deploy:
       resources:

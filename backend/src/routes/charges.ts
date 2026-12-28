@@ -150,11 +150,18 @@ export async function chargeRoutes(server: FastifyInstance) {
     },
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { id } = req.params as { id: string };
+    const orgId = req.orgId!;
+    // Tenant guard: refuse if the charge does not belong to this org.
+    const existing = await chargeRepo.findById(id, orgId);
+    if (!existing) {
+      reply.code(404);
+      return { data: null, error: 'Charge not found' };
+    }
 
     try {
       const result = await commandBus.dispatch<ApproveChargePayload, { id: string }>({
         type: APPROVE_CHARGE,
-        orgId: req.orgId!,
+        orgId,
         actorId: (req as any).user?.sub ?? null,
         payload: { chargeId: id },
         metadata: {

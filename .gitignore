@@ -96,3 +96,6 @@ fixvscode.sh
 CAHIER_upgrad.md
 # Local database backups produced by deploy/backup-db.sh
 /backups/
+
+# Instance inventory (contains hostnames/paths)
+/deploy/instances.txt

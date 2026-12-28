@@ -8,6 +8,30 @@ import { IBinaryStorageProvider } from '../storage/IBinaryStorageProvider.js';
 const VALID_ENTITY_TYPES: readonly string[] = ATTACHABLE_ENTITY_TYPES;
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
+// Allowlist des MIME types autorisés à l'upload. Réduit la surface d'attaque
+// (fichiers exécutables, scripts, archives potentiellement dangereuses).
+const ALLOWED_MIME_TYPES: readonly string[] = [
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'application/pdf',
+  'text/csv',
+  'text/plain',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+];
+
+function sanitizeFileName(fileName: string): string {
+  // Supprime les caractères dangereux pour Content-Disposition et les chemins.
+  return fileName
+    .replace(/["\\\r\n]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim() || 'document';
+}
+
 const attachmentObject = {
   type: 'object',
   properties: {
@@ -153,8 +177,13 @@ export async function attachmentRoutes(server: FastifyInstance) {
       return { data: null, error: `File too large. Maximum size is ${MAX_FILE_SIZE / 1024 / 1024} MB.` };
     }
 
-    const fileName = filePart.filename || 'document';
+    const fileName = sanitizeFileName(filePart.filename || 'document');
     const mimeType = filePart.mimetype || 'application/octet-stream';
+
+    if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
+      reply.code(400);
+      return { data: null, error: `Type de fichier non autorisé : ${mimeType}. Types acceptés : ${ALLOWED_MIME_TYPES.join(', ')}.` };
+    }
     // Opaque storage key — no entity info, filenames, or customer data in the path.
     // The original filename is stored in the DB and served via Content-Disposition only.
     const storageKey = `files/${randomUUID()}`;
@@ -212,7 +241,7 @@ export async function attachmentRoutes(server: FastifyInstance) {
 
     const content = await storageProvider.retrieve(attachment.storageKey);
     reply.header('Content-Type', attachment.mimeType);
-    reply.header('Content-Disposition', `attachment; filename="${attachment.fileName}"`);
+    reply.header('Content-Disposition', `attachment; filename="${sanitizeFileName(attachment.fileName)}"`);
     reply.header('Content-Length', content.length);
     return reply.send(content);
   });

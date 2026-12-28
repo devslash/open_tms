@@ -182,21 +182,40 @@ describe('Finance and quote routes: org scoping', () => {
     expect(creditNoteRepo.findAll).toHaveBeenCalledWith('org-a');
   });
 
-  const writes: Array<[string, string, Record<string, unknown>]> = [
+  // Routes avec garde tenant pré-dispatch : 404 sans jamais appeler le command bus.
+  const writesGuarded: Array<[string, string, Record<string, unknown>]> = [
     ['approve invoice', '/api/v1/invoices/inv-b/approve', {}],
     ['send invoice', '/api/v1/invoices/inv-b/send', {}],
     ['record payment', '/api/v1/invoices/inv-b/payments', { amountCents: 100 }],
     ['void invoice', '/api/v1/invoices/inv-b/void', {}],
-    ['approve carrier invoice', '/api/v1/carrier-invoices/cinv-b/approve', {}],
     ['approve charge', '/api/v1/charges/chg-b/approve', {}],
+  ];
+
+  it.each(writesGuarded)('%s: foreign tenant → 404, no dispatch (guard short-circuits)', async (_name, url, payload) => {
+    const res = await app.inject({ method: 'POST', url, payload });
+    expect(res.statusCode).toBe(404);
+    expect(commandBus.dispatch).not.toHaveBeenCalled();
+  });
+
+  // Routes sans garde tenant pré-dispatch : le command bus gère le rejet (id étranger).
+  const writesViaCommandBus: Array<[string, string, Record<string, unknown>]> = [
+    ['approve carrier invoice', '/api/v1/carrier-invoices/cinv-b/approve', {}],
     ['resolve financial query', '/api/v1/financial-queries/qry-b/resolve', { resolution: 'upheld', resolutionNotes: 'x' }],
     ['accept quote', '/api/v1/quotes/quote-b/accept', {}],
     ['decline quote', '/api/v1/quotes/quote-b/decline', {}],
   ];
 
-  it.each(writes)('%s: dispatches under the caller org and maps a miss to 404', async (_name, url, payload) => {
+  it.each(writesViaCommandBus)('%s: dispatches under caller org, command bus maps miss to 404', async (_name, url, payload) => {
     const res = await app.inject({ method: 'POST', url, payload });
     expect(res.statusCode).toBe(404);
+    expect(commandBus.dispatch).toHaveBeenCalledTimes(1);
+    expect(commandBus.dispatch.mock.calls[0][0].orgId).toBe('org-a');
+  });
+
+  it.each(writesGuarded)('%s: owned tenant → 200, dispatch called with caller org', async (_name, url, payload) => {
+    const ownedUrl = url.replace('-b', '-a');
+    const res = await app.inject({ method: 'POST', url: ownedUrl, payload });
+    expect(res.statusCode).toBe(200);
     expect(commandBus.dispatch).toHaveBeenCalledTimes(1);
     expect(commandBus.dispatch.mock.calls[0][0].orgId).toBe('org-a');
   });

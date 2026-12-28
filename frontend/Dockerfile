@@ -36,8 +36,21 @@ RUN printf '%s\n' \
     '    charset utf-8;' \
     '    root /usr/share/nginx/html;' \
     '    index index.html;' \
+    '    server_tokens off;' \
+    '    add_header X-Content-Type-Options "nosniff" always;' \
+    '    add_header X-Frame-Options "DENY" always;' \
+    '    add_header Referrer-Policy "strict-origin-when-cross-origin" always;' \
+    '    add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;' \
     '    location / {' \
     '        try_files $uri $uri/ /index.html;' \
+    '    }' \
+    '    location = /index.html {' \
+    '        add_header Cache-Control "no-store";' \
+    '        add_header X-Content-Type-Options "nosniff" always;' \
+    '        add_header X-Frame-Options "DENY" always;' \
+    '        add_header Referrer-Policy "strict-origin-when-cross-origin" always;' \
+    '        add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;' \
+    '        try_files $uri =404;' \
     '    }' \
     '}' > /etc/nginx/conf.d/default.conf
 # Rewrite the API origin baked in at build time with the VITE_API_URL of the running container.

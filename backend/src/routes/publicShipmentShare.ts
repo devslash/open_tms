@@ -14,7 +14,6 @@
 
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { randomUUID } from 'crypto';
-import rateLimit from '@fastify/rate-limit';
 import { container, TOKENS } from '../di/index.js';
 import { ICommandBus } from '../commands/CommandBus.js';
 import { IShipmentShareRepository } from '../repositories/ShipmentShareRepository.js';
@@ -30,7 +29,6 @@ const AUTHENTICATE_ATTEMPTS_PER_MINUTE = 10;
 const VIEW_REQUESTS_PER_MINUTE = 60;
 
 export async function publicShipmentShareRoutes(server: FastifyInstance) {
-  await server.register(rateLimit, { global: false });
 
   const commandBus = container.resolve<ICommandBus>(TOKENS.ICommandBus);
   const shareRepo = container.resolve<IShipmentShareRepository>(TOKENS.IShipmentShareRepository);

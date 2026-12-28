@@ -1,0 +1,51 @@
+name: Security Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-audit:
+    name: Dependency audit (npm)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+      - name: Install dependencies
+        run: npm ci
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  compose-validate:
+    name: Validate production compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker-compose.prod.yml
+        env:
+          POSTGRES_PASSWORD: test-password-url-safe
+          PUBLIC_URL: https://example.test
+          CORS_ORIGINS: https://example.test
+          JWT_SECRET: test-secret-test-secret-test-secret-test-secret
+          CREDENTIALS_ENCRYPTION_KEY: test-secret-test-secret-test-secret-test-secret
+          VITE_API_URL: https://example.test
+          CADDY_SITE_ADDRESS: example.test
+        run: docker compose -f docker-compose.prod.yml config > /dev/null

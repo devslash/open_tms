@@ -44,16 +44,22 @@ export async function roleRoutes(server: FastifyInstance) {
     preHandler: requirePermission('roles:read'),
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { id } = req.params as { id: string };
+    const orgId = req.orgId!;
     const role = await server.prisma.role.findUnique({
       where: { id },
       include: {
         users: {
-          where: { user: { organizationId: req.orgId! } },
+          where: { user: { organizationId: orgId } },
           include: { user: { select: { id: true, email: true, firstName: true, lastName: true } } },
         },
       },
     });
     if (!role) { reply.code(404); return { data: null, error: 'Role not found' }; }
+    // System roles are shared; custom roles are owned by their creating tenant.
+    if (!role.isSystem && role.createdByOrgId && role.createdByOrgId !== orgId) {
+      reply.code(404);
+      return { data: null, error: 'Role not found' };
+    }
     return { data: role, error: null };
   });
 
@@ -80,7 +86,12 @@ export async function roleRoutes(server: FastifyInstance) {
       permissions: z.array(z.string()),
     }).parse((req as any).body);
 
-    const existing = await server.prisma.role.findUnique({ where: { name: body.name } });
+    const orgId = req.orgId!;
+    // Role names are unique globally; scope the conflict check to this tenant
+    // so two orgs can reuse the same name without colliding.
+    const existing = await server.prisma.role.findFirst({
+      where: { name: body.name, createdByOrgId: orgId },
+    });
     if (existing) {
       reply.code(409);
       return { data: null, error: `Role "${body.name}" already exists` };
@@ -92,6 +103,7 @@ export async function roleRoutes(server: FastifyInstance) {
         description: body.description,
         permissions: body.permissions,
         isSystem: false,
+        createdByOrgId: orgId,
       },
     });
 
@@ -114,6 +126,7 @@ export async function roleRoutes(server: FastifyInstance) {
     preHandler: requirePermission('roles:write'),
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { id } = req.params as { id: string };
+    const orgId = req.orgId!;
     const body = z.object({
       description: z.string().optional(),
       permissions: z.array(z.string()).optional(),
@@ -127,6 +140,11 @@ export async function roleRoutes(server: FastifyInstance) {
       reply.code(400);
       return { data: null, error: 'System roles are managed in code and cannot be edited. Create a custom role instead.' };
     }
+    // Only the tenant that created a custom role may modify it.
+    if (!role.createdByOrgId || role.createdByOrgId !== orgId) {
+      reply.code(404);
+      return { data: null, error: 'Role not found' };
+    }
 
     const updated = await server.prisma.role.update({ where: { id }, data: body });
     return { data: updated, error: null };
@@ -138,9 +156,15 @@ export async function roleRoutes(server: FastifyInstance) {
     preHandler: requirePermission('roles:write'),
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { id } = req.params as { id: string };
+    const orgId = req.orgId!;
     const role = await server.prisma.role.findUnique({ where: { id } });
     if (!role) { reply.code(404); return { data: null, error: 'Role not found' }; }
     if (role.isSystem) { reply.code(400); return { data: null, error: 'System roles cannot be deleted' }; }
+    // Only the tenant that created a custom role may delete it.
+    if (!role.createdByOrgId || role.createdByOrgId !== orgId) {
+      reply.code(404);
+      return { data: null, error: 'Role not found' };
+    }
 
     await server.prisma.role.delete({ where: { id } });
     return { data: { deleted: true }, error: null };
@@ -155,17 +179,23 @@ export async function roleRoutes(server: FastifyInstance) {
     preHandler: requirePermission('roles:write'),
   }, async (req: FastifyRequest, reply: FastifyReply) => {
     const { roleId, userId } = req.params as { roleId: string; userId: string };
+    const orgId = req.orgId!;
 
     const [role, user] = await Promise.all([
       server.prisma.role.findUnique({ where: { id: roleId } }),
-      server.prisma.user.findUnique({ where: { id: userId, organizationId: req.orgId! } }),
+      server.prisma.user.findUnique({ where: { id: userId, organizationId: orgId } }),
     ]);
 
     if (!role) { reply.code(404); return { data: null, error: 'Role not found' }; }
     if (!user) { reply.code(404); return { data: null, error: 'User not found' }; }
+    // A user can only be assigned a system role or a role owned by their own tenant.
+    if (!role.isSystem && (!role.createdByOrgId || role.createdByOrgId !== orgId)) {
+      reply.code(404);
+      return { data: null, error: 'Role not found' };
+    }
 
     const existing = await server.prisma.userRole.findUnique({
-      where: { userId_roleId: { userId, roleId }, user: { organizationId: req.orgId! } },
+      where: { userId_roleId: { userId, roleId }, user: { organizationId: orgId } },
     });
     if (existing) return { data: existing, error: null };
 

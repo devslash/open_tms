@@ -79,8 +79,9 @@ export async function registerTmsPublicRoutes(server: FastifyInstance): Promise<
   await server.register(customerDeveloperRoutes);    // Own customer JWT auth internally (Developer Area)
   await server.register(customerApiRoutes);          // Own API key auth internally
   await server.register(orderLineItemRulesRoutes);    // Dual auth (main TMS or customer JWT) internally
-  // EDI inbound - currently rely on trading partner ID validation.
-  // TODO: add proper API key / HMAC auth for EDI endpoints
+  // EDI inbound — chaque plugin EDI appelle `registerOrgScopeForEdi()` qui exige
+  // un JWT interne ou une clé API, puis impose un scope tenant (`requireOrgScope`).
+  // Un partnerId dans le corps ne sélectionne jamais le tenant.
   await server.register(ediInboundRoutes);
   await server.register(ediTenderRoutes);
   await server.register(edi214Routes);
