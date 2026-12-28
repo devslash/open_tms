@@ -175,7 +175,7 @@ import './shadcn-tokens.css';
 
 const root = createRoot(document.getElementById('root')!);
 root.render(
-  <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+  <BrowserRouter>
     <ThemeProvider>
       <MapProvider>
       <Toaster

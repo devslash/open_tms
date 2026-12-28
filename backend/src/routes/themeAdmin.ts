@@ -96,6 +96,7 @@ export async function themeAdminRoutes(server: FastifyInstance) {
           },
         },
         400: errorResponse,
+        404: errorResponse,
       },
     },
   }, async (req, reply) => {
@@ -161,6 +162,7 @@ export async function themeAdminRoutes(server: FastifyInstance) {
       response: {
         200: { type: 'object', properties: { data: { type: 'object', properties: { message: { type: 'string' } } }, error: { type: 'object', nullable: true } } },
         400: errorResponse,
+        404: errorResponse,
       },
     },
   }, async (req, reply) => {
@@ -291,6 +293,7 @@ export async function themeAdminRoutes(server: FastifyInstance) {
           },
         },
         400: errorResponse,
+        404: errorResponse,
       },
     },
   }, async (req, reply) => {

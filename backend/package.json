@@ -19,23 +19,23 @@
     "seed:morocco": "tsx --env-file=.env src/scripts/moroccan-demo-seed.ts"
   },
   "dependencies": {
-    "@fastify/cors": "^8.4.2",
-    "@fastify/rate-limit": "^9.1.0",
-    "@fastify/swagger": "^8.14.0",
-    "@fastify/swagger-ui": "^1.0.0",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "^11.3.1",
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
     "@open-tms/shared": "^0.1.0",
     "@prisma/client": "^5.22.0",
     "exceljs": "^4.4.0",
-    "fastify": "^4.28.1",
-    "fastify-plugin": "^4.5.1",
+    "fastify": "^5.12.10",
+    "fastify-plugin": "^6.0.1",
     "handlebars": "^4.7.9",
     "node-x12": "^1.7.1",
-    "nodemailer": "^8.0.4",
+    "nodemailer": "^11.4.1",
     "pdf-lib": "^1.17.1",
     "pg-boss": "12.14.0",
     "prisma": "^5.22.0",
     "ssh2-sftp-client": "^11.0.0",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/jest": "^29.5.12",

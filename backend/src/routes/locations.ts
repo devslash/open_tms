@@ -93,8 +93,8 @@ export async function locationRoutes(server: FastifyInstance) {
   // Shared schema for location metadata fields
   const locationMetadataSchema = {
     locationType: z.enum(LOCATION_TYPES).optional(),
-    facilityCapabilities: z.record(z.boolean()).optional(),
-    operatingHours: z.record(z.object({ open: z.string(), close: z.string() })).optional(),
+    facilityCapabilities: z.record(z.string(), z.boolean()).optional(),
+    operatingHours: z.record(z.string(), z.object({ open: z.string(), close: z.string() })).optional(),
     appointmentRequired: z.boolean().optional(),
     dockCount: z.number().int().min(0).optional(),
     maxTrailerLengthFt: z.number().int().min(0).optional(),

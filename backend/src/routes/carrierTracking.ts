@@ -66,7 +66,7 @@ function mapIntegration(i: any) {
 const updateIntegrationBody = z.object({
   providerType: z.string().optional(),
   status: z.string().optional(),
-  credentials: z.record(z.unknown()).optional(),
+  credentials: z.record(z.string(), z.unknown()).optional(),
   webhookEnabled: z.boolean().optional(),
   webhookSecret: z.string().optional(),
   webhookEndpointId: z.string().optional(),
@@ -258,7 +258,7 @@ export async function carrierTrackingRoutes(server: FastifyInstance) {
     const raw = z.object({
       carrierId: z.string().min(1),
       providerType: z.string().min(1),
-      credentials: z.record(z.unknown()).optional(),
+      credentials: z.record(z.string(), z.unknown()).optional(),
       pollingEnabled: z.boolean().optional(),
       pollingIntervalSeconds: z.number().min(60).optional(),
       pollingIntervalMinutes: z.number().min(1).optional(),

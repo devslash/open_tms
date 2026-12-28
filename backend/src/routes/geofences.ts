@@ -21,19 +21,19 @@ const radialGeometrySchema = z
     centerLng: z.number(),
     radiusMeters: z.number().positive(),
   })
-  .refine((g) => radiusOutOfBoundsMessage(g.radiusMeters) === null, (g) => ({
-    message: radiusOutOfBoundsMessage(g.radiusMeters) ?? 'Radius out of bounds',
-    path: ['radiusMeters'],
-  }));
+  .superRefine((geometry, context) => {
+    const message = radiusOutOfBoundsMessage(geometry.radiusMeters);
+    if (message) context.addIssue({ code: 'custom', message, path: ['radiusMeters'] });
+  });
 
 const polygonGeometrySchema = z
   .object({
     points: z.array(z.object({ lat: z.number(), lng: z.number() })).min(3),
   })
-  .refine((g) => polygonAreaOutOfBoundsMessage(g.points) === null, (g) => ({
-    message: polygonAreaOutOfBoundsMessage(g.points) ?? 'Polygon area out of bounds',
-    path: ['points'],
-  }));
+  .superRefine((geometry, context) => {
+    const message = polygonAreaOutOfBoundsMessage(geometry.points);
+    if (message) context.addIssue({ code: 'custom', message, path: ['points'] });
+  });
 
 // Whitelisted, not freeform (security rule: whitelist allowed values). "location" is the only
 // entityType with UI/wiring today; extend this alongside CreateGeofenceCommand's existence check

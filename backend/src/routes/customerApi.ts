@@ -247,7 +247,7 @@ export async function customerApiRoutes(server: FastifyInstance) {
       body = customerCreateOrderSchema.parse((req as any).body);
     } catch (err: any) {
       reply.code(400);
-      return { data: null, error: err.errors || err.message || 'Invalid request body' };
+      return { data: null, error: err.issues || err.message || 'Invalid request body' };
     }
 
     const { autoAssign, ...orderFields } = body;

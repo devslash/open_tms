@@ -72,7 +72,7 @@ const oilChangeBody = z.object({
   date: z.string().min(1),
   kmAtChange: z.number().int().nonnegative(),
   oilKm: z.number().int().nonnegative().nullable().optional(),
-  elements: z.record(z.boolean()).nullable().optional(),
+  elements: z.record(z.string(), z.boolean()).nullable().optional(),
   nextDueKm: z.number().int().nonnegative().nullable().optional(),
   nextDueDate: z.string().nullable().optional(),
   note: z.string().nullable().optional(),

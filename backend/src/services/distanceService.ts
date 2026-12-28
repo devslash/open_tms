@@ -15,6 +15,42 @@ interface DistanceResult {
   error?: string;
 }
 
+interface OpenRouteServiceResponse {
+  features?: Array<{
+    properties?: {
+      summary?: {
+        distance?: number;
+        duration?: number;
+      };
+    };
+  }>;
+}
+
+interface GoogleDistanceMatrixResponse {
+  rows?: Array<{
+    elements?: Array<{
+      status?: string;
+      distance?: { value: number };
+      duration?: { value: number };
+    }>;
+  }>;
+}
+
+interface GoogleGeocodingResponse {
+  status?: string;
+  error_message?: string;
+  results?: Array<{
+    geometry: {
+      location: { lat: number; lng: number };
+    };
+  }>;
+}
+
+interface NominatimGeocodingResult {
+  lat: string;
+  lon: string;
+}
+
 export class DistanceService {
   private static readonly OPENROUTE_API_URL = 'https://api.openrouteservice.org/v2/directions/driving-car';
   private static readonly GOOGLE_MAPS_API_URL = 'https://maps.googleapis.com/maps/api/distancematrix/json';
@@ -58,12 +94,11 @@ export class DistanceService {
         return null;
       }
 
-      const data = await response.json();
-      
-      if (data.features && data.features.length > 0) {
-        const feature = data.features[0];
-        const distance = feature.properties.summary.distance;
-        const duration = feature.properties.summary.duration / 60; // Convert to minutes
+      const data = await response.json() as OpenRouteServiceResponse;
+      const summary = data.features?.[0]?.properties?.summary;
+      if (summary?.distance != null && summary.duration != null) {
+        const distance = summary.distance;
+        const duration = summary.duration / 60; // Convert to minutes
         
         return {
           distance: Math.round(distance * 10) / 10, // Round to 1 decimal place
@@ -97,17 +132,14 @@ export class DistanceService {
         return null;
       }
 
-      const data = await response.json();
-      
-      if (data.rows && data.rows.length > 0 && data.rows[0].elements.length > 0) {
-        const element = data.rows[0].elements[0];
+      const data = await response.json() as GoogleDistanceMatrixResponse;
+      const element = data.rows?.[0]?.elements?.[0];
         
-        if (element.status === 'OK') {
-          return {
-            distance: element.distance.value / 1000, // Convert meters to kilometers
-            duration: element.duration.value / 60 // Convert seconds to minutes
-          };
-        }
+      if (element?.status === 'OK' && element.distance && element.duration) {
+        return {
+          distance: element.distance.value / 1000, // Convert meters to kilometers
+          duration: element.duration.value / 60 // Convert seconds to minutes
+        };
       }
     } catch (error) {
       console.warn('Google Maps API error:', error);
@@ -195,9 +227,10 @@ export class DistanceService {
         return null;
       }
 
-      const data = await response.json();
-      if (data.status === 'OK' && data.results?.length > 0) {
-        const { lat, lng } = data.results[0].geometry.location;
+      const data = await response.json() as GoogleGeocodingResponse;
+      const firstResult = data.results?.[0];
+      if (data.status === 'OK' && firstResult) {
+        const { lat, lng } = firstResult.geometry.location;
         return { lat, lng };
       }
       if (data.status !== 'ZERO_RESULTS') {
@@ -230,7 +263,7 @@ export class DistanceService {
 
       if (!response.ok) return null;
 
-      const data = await response.json();
+      const data = await response.json() as NominatimGeocodingResult[];
       if (data.length > 0) {
         return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
       }
