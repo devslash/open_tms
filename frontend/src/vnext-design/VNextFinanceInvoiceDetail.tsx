@@ -44,6 +44,8 @@ interface InvoiceLineItem {
   quantity: number;
   unitPriceCents: number;
   totalCents: number;
+  sourceAmountCents?: number | null;
+  currency?: string;
   shipmentId?: string;
   freightClass?: string;
 }
@@ -51,10 +53,24 @@ interface InvoiceLineItem {
 interface Payment {
   id: string;
   amountCents: number;
+  currency?: string;
   paymentMethod?: string;
   referenceNumber?: string;
   receivedDate: string;
   notes?: string;
+}
+
+interface InvoiceTransportSnapshot {
+  shipmentReference: string;
+  proNumber: string | null;
+  tractorPlate: string | null;
+  trailerPlate: string | null;
+  segments: Array<{
+    date: string | null;
+    from: string;
+    to: string;
+    distanceKm: number | null;
+  }>;
 }
 
 interface InvoiceData {
@@ -66,6 +82,9 @@ interface InvoiceData {
   taxCents: number;
   taxRate?: number | string | null;
   exchangeRate?: number | string | null;
+  sourceSubtotalCents?: number | null;
+  sourceCurrency?: string | null;
+  transportSnapshot?: InvoiceTransportSnapshot[] | null;
   withholdingCents?: number;
   customerType?: string | null;
   serviceNature?: string | null;
@@ -92,8 +111,9 @@ interface InvoiceData {
   payments: Payment[];
 }
 
-function formatMoney(cents: number): string {
-  return (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function formatMoney(cents: number, currency?: string | null): string {
+  const amount = (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return currency ? `${amount} ${currency}` : amount;
 }
 function formatDate(d?: string): string {
   if (!d) return '-';
@@ -214,6 +234,20 @@ export default function VNextFinanceInvoiceDetail() {
 
   const i = invoice;
   const isPastDue = new Date(i.dueDate) < new Date() && !['paid', 'void'].includes(i.status);
+  const hasCurrencyConversion = !!i.sourceCurrency && i.sourceCurrency !== i.currency;
+  const transportSegments = (i.transportSnapshot || []).flatMap((trip) =>
+    trip.segments.map((segment, index) => ({
+      ...segment,
+      key: `${trip.shipmentReference}-${index}`,
+      shipmentReference: trip.shipmentReference,
+      proNumber: trip.proNumber,
+      tractorPlate: trip.tractorPlate,
+      trailerPlate: trip.trailerPlate,
+    })),
+  );
+  const exchangeRateLabel = i.exchangeRate != null && i.sourceCurrency
+    ? `1 ${i.sourceCurrency} = ${Number(i.exchangeRate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })} ${i.currency}`
+    : null;
 
   return (
     <div className="space-y-6 print:space-y-0">
@@ -234,6 +268,11 @@ export default function VNextFinanceInvoiceDetail() {
           { label: 'Échéance', value: formatDate(i.dueDate) },
           { label: 'Statut', value: statusLabel(i.status) },
           { label: 'Devise', value: i.currency },
+          ...(hasCurrencyConversion && i.sourceCurrency && i.sourceSubtotalCents != null
+            ? [{ label: 'Montant source', value: formatMoney(i.sourceSubtotalCents, i.sourceCurrency) }]
+            : []),
+          ...(exchangeRateLabel ? [{ label: 'Conversion', value: exchangeRateLabel }]
+            : []),
           { label: 'Conditions', value: `Net ${i.paymentTermsDays}` },
         ]}
       />
@@ -365,6 +404,49 @@ export default function VNextFinanceInvoiceDetail() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px] print:block print:space-y-4">
         <div className="space-y-6 print:space-y-4">
+          {transportSegments.length > 0 && (
+            <Card className="overflow-hidden print-avoid-break">
+              <div className="p-5">
+                <h2 className="text-lg font-semibold">Trajets et étapes facturés</h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Kilométrage réel saisi sur les étapes du voyage et figé à la création de la facture.
+                </p>
+              </div>
+              <Separator />
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Trajet</TableHead>
+                      <TableHead>Tracteur</TableHead>
+                      <TableHead>Remorque</TableHead>
+                      <TableHead className="text-right">KM</TableHead>
+                      <TableHead>Référence</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {transportSegments.map((segment) => (
+                      <TableRow key={segment.key}>
+                        <TableCell className="whitespace-nowrap">{formatDate(segment.date || undefined)}</TableCell>
+                        <TableCell className="min-w-[220px]">
+                          <div className="text-xs text-muted-foreground">{segment.shipmentReference}</div>
+                          <div>{segment.from || '—'} <span className="text-muted-foreground">→</span> {segment.to || '—'}</div>
+                        </TableCell>
+                        <TableCell className="font-mono text-xs">{segment.tractorPlate || '—'}</TableCell>
+                        <TableCell className="font-mono text-xs">{segment.trailerPlate || '—'}</TableCell>
+                        <TableCell className="text-right font-mono tabular-nums">
+                          {segment.distanceKm == null ? '—' : segment.distanceKm.toLocaleString('fr-FR')}
+                        </TableCell>
+                        <TableCell className="font-mono text-xs">{segment.proNumber || '—'}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </Card>
+          )}
+
           <Card className="print-avoid-break">
             <div className="flex items-center justify-between p-5">
               <h2 className="text-lg font-semibold">Lignes de facturation</h2>
@@ -376,8 +458,11 @@ export default function VNextFinanceInvoiceDetail() {
                   <TableHead>Description</TableHead>
                   <TableHead>Type</TableHead>
                   <TableHead className="text-right">Qté</TableHead>
-                  <TableHead className="text-right">Prix unitaire</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
+                  {hasCurrencyConversion && (
+                    <TableHead className="text-right">Source ({i.sourceCurrency})</TableHead>
+                  )}
+                  <TableHead className="text-right">Prix unitaire ({i.currency})</TableHead>
+                  <TableHead className="text-right">Total ({i.currency})</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -391,8 +476,13 @@ export default function VNextFinanceInvoiceDetail() {
                       <Badge variant="muted">{li.chargeType.replace(/_/g, ' ')}</Badge>
                     </TableCell>
                     <TableCell className="text-right font-mono tabular-nums">{li.quantity}</TableCell>
-                    <TableCell className="text-right font-mono tabular-nums">{formatMoney(li.unitPriceCents)}</TableCell>
-                    <TableCell className="text-right font-mono tabular-nums font-medium">{formatMoney(li.totalCents)}</TableCell>
+                    {hasCurrencyConversion && (
+                      <TableCell className="text-right font-mono tabular-nums">
+                        {li.sourceAmountCents != null ? formatMoney(li.sourceAmountCents, i.sourceCurrency) : '—'}
+                      </TableCell>
+                    )}
+                    <TableCell className="text-right font-mono tabular-nums">{formatMoney(li.unitPriceCents, i.currency)}</TableCell>
+                    <TableCell className="text-right font-mono tabular-nums font-medium">{formatMoney(li.totalCents, i.currency)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -401,8 +491,14 @@ export default function VNextFinanceInvoiceDetail() {
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="font-semibold">Sous-total</span>
-                  <span className="font-mono tabular-nums font-semibold">{formatMoney(i.subtotalCents)}</span>
+                  <span className="font-mono tabular-nums font-semibold">{formatMoney(i.subtotalCents, i.currency)}</span>
                 </div>
+                {hasCurrencyConversion && i.sourceSubtotalCents != null && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Total d’origine ({i.sourceCurrency})</span>
+                    <span className="font-mono tabular-nums">{formatMoney(i.sourceSubtotalCents, i.sourceCurrency)}</span>
+                  </div>
+                )}
                 {i.taxRate != null && (
                   <div className="flex justify-between text-muted-foreground">
                     <span>Taux de TVA</span>
@@ -412,52 +508,52 @@ export default function VNextFinanceInvoiceDetail() {
                 {i.taxCents > 0 && (
                   <div className="flex justify-between">
                     <span>TVA</span>
-                    <span className="font-mono tabular-nums">{formatMoney(i.taxCents)}</span>
+                    <span className="font-mono tabular-nums">{formatMoney(i.taxCents, i.currency)}</span>
                   </div>
                 )}
                 {i.exchangeRate != null && (
                   <div className="flex justify-between text-muted-foreground">
                     <span>Taux de change</span>
-                    <span>{Number(i.exchangeRate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })}</span>
+                    <span>{exchangeRateLabel || Number(i.exchangeRate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })}</span>
                   </div>
                 )}
                 {!!i.rasVatCents && (
                   <div className="flex justify-between text-muted-foreground">
                     <span>RAS TVA ({Number(i.rasVatRate)} %)</span>
-                    <span className="font-mono tabular-nums">-{formatMoney(i.rasVatCents)}</span>
+                    <span className="font-mono tabular-nums">-{formatMoney(i.rasVatCents, i.currency)}</span>
                   </div>
                 )}
                 {!!i.rasIsCents && (
                   <div className="flex justify-between text-muted-foreground">
                     <span>RAS IS ({Number(i.rasIsRate)} % du HT)</span>
-                    <span className="font-mono tabular-nums">-{formatMoney(i.rasIsCents)}</span>
+                    <span className="font-mono tabular-nums">-{formatMoney(i.rasIsCents, i.currency)}</span>
                   </div>
                 )}
                 {i.netToPayCents != null && (
                   <div className="flex justify-between">
                     <span className="font-semibold">Net à payer</span>
-                    <span className="font-mono tabular-nums font-semibold">{formatMoney(i.netToPayCents)}</span>
+                    <span className="font-mono tabular-nums font-semibold">{formatMoney(i.netToPayCents, i.currency)}</span>
                   </div>
                 )}
                 {i.vatCapturedCents != null && i.vatDeferredCents != null && (i.vatCapturedCents > 0 || i.vatDeferredCents > 0) && (
                   <div className="flex justify-between text-muted-foreground">
                     <span>TVA captée / en attente</span>
-                    <span className="font-mono tabular-nums">{formatMoney(i.vatCapturedCents)} / {formatMoney(i.vatDeferredCents)}</span>
+                    <span className="font-mono tabular-nums">{formatMoney(i.vatCapturedCents, i.currency)} / {formatMoney(i.vatDeferredCents, i.currency)}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-base">
                   <span className="font-bold">Total TTC</span>
-                  <span className="font-mono tabular-nums font-bold">{formatMoney(i.totalCents)} {i.currency}</span>
+                  <span className="font-mono tabular-nums font-bold">{formatMoney(i.totalCents, i.currency)}</span>
                 </div>
                 {i.paidCents > 0 && (
                   <div className="flex justify-between text-success">
                     <span>Payé</span>
-                    <span className="font-mono tabular-nums">-{formatMoney(i.paidCents)}</span>
+                    <span className="font-mono tabular-nums">-{formatMoney(i.paidCents, i.currency)}</span>
                   </div>
                 )}
                 <div className={cn('flex justify-between font-bold', i.balanceCents > 0 ? 'text-destructive' : 'text-success')}>
                   <span>Solde dû</span>
-                  <span className="font-mono tabular-nums">{formatMoney(i.balanceCents)}</span>
+                  <span className="font-mono tabular-nums">{formatMoney(i.balanceCents, i.currency)}</span>
                 </div>
               </div>
             </div>
@@ -485,7 +581,7 @@ export default function VNextFinanceInvoiceDetail() {
                       <TableCell>{formatDate(p.receivedDate)}</TableCell>
                       <TableCell>{p.paymentMethod ?? '-'}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">{p.referenceNumber ?? '-'}</TableCell>
-                      <TableCell className="text-right font-mono tabular-nums font-medium text-success">{formatMoney(p.amountCents)}</TableCell>
+                      <TableCell className="text-right font-mono tabular-nums font-medium text-success">{formatMoney(p.amountCents, p.currency || i.currency)}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">{p.notes ?? ''}</TableCell>
                     </TableRow>
                   ))}

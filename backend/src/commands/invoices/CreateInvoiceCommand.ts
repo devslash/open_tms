@@ -1,10 +1,15 @@
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { PgBossEventBus } from '../../events/PgBossEventBus.js';
 import { EVENT_TYPES } from '../../events/eventTypes.js';
 import { BaseCommandHandler, TransactionClient, EmitFn } from '../BaseCommandHandler.js';
 import { Command } from '../types.js';
 import { computeRas } from '@open-tms/shared';
 import { clampPaymentTermsDays, computeInvoiceDueDate } from '../../services/customerPaymentTerms.js';
+import {
+  calculatePercentCents,
+  convertAmountCents,
+  normalizeCurrencyCode,
+} from '../../core/moneyConversion.js';
 
 export interface CreateInvoicePayload {
   customerId: string;
@@ -63,20 +68,49 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
       throw new Error('No approved revenue charges found for the selected shipments');
     }
 
-    // The trip is priced in its own currency (EUR from Europe, MAD from
-    // Morocco); the invoice can be issued in another one with an exchange rate.
-    const sourceCurrency = charges[0].currency;
-    const currency = payload.currency ?? sourceCurrency;
+    const shipmentIds = [...new Set(payload.shipmentIds)];
+    const chargedShipmentIds = new Set(charges.map((charge: any) => charge.shipmentId).filter(Boolean));
+    const shipmentsWithoutCharges = shipmentIds.filter((shipmentId) => !chargedShipmentIds.has(shipmentId));
+    if (shipmentsWithoutCharges.length > 0) {
+      throw new Error('Every selected shipment must have at least one approved revenue charge');
+    }
+
+    // One invoice has one source currency and one target currency. Never add EUR and
+    // MAD amounts together just because they belong to the same customer.
+    const sourceCurrencies = [...new Set(charges.map(charge => normalizeCurrencyCode(charge.currency)))];
+    if (sourceCurrencies.length !== 1) {
+      throw new Error(
+        `Les frais sélectionnés utilisent plusieurs devises (${sourceCurrencies.join(', ')}). ` +
+        'Créez une facture distincte par devise source.',
+      );
+    }
+
+    // The trip is priced in its own currency (EUR from Europe, MAD from Morocco);
+    // the invoice may be issued in another currency at the rate supplied by the user.
+    const sourceCurrency = sourceCurrencies[0];
+    const currency = normalizeCurrencyCode(payload.currency ?? sourceCurrency);
     const exchangeRate = currency === sourceCurrency ? null : payload.exchangeRate ?? null;
     if (currency !== sourceCurrency && !exchangeRate) {
       throw new Error(`Exchange rate is required to invoice ${sourceCurrency} in ${currency}`);
     }
-    const convert = (cents: number) => (exchangeRate ? Math.round(cents * exchangeRate) : cents);
-
-    const subtotalCents = convert(charges.reduce((sum: number, c: any) => sum + c.amountCents, 0));
+    if (exchangeRate != null && (!Number.isFinite(exchangeRate) || exchangeRate <= 0)) {
+      throw new Error('Exchange rate must be a positive finite number');
+    }
     const taxRate = payload.taxRate ?? 0;
-    const taxCents = Math.round((subtotalCents * taxRate) / 100);
+    if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) {
+      throw new Error('Tax rate must be between 0 and 100');
+    }
+    const convert = (cents: number) => (
+      exchangeRate == null ? cents : convertAmountCents(cents, exchangeRate)
+    );
+
+    const sourceSubtotalCents = charges.reduce((sum: number, charge: any) => sum + charge.amountCents, 0);
+    const subtotalCents = convert(sourceSubtotalCents);
+    const taxCents = calculatePercentCents(subtotalCents, taxRate);
     const totalCents = subtotalCents + taxCents;
+    if (subtotalCents <= 0 || totalCents <= 0) {
+      throw new Error('Une facture doit comporter un montant HT et un total TTC positifs');
+    }
     // RAS TVA / RAS IS: computed from the client's profile and the invoice
     // date. Provisional here (issue date); recomputed at settlement.
     const ras = computeRas({
@@ -106,6 +140,58 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
     const paymentTermsDays = clampPaymentTermsDays(customer.paymentTermsDays);
     const dueDate = computeInvoiceDueDate(issueDate, paymentTermsDays);
 
+    const shipmentRows = await tx.shipment.findMany({
+      where: { id: { in: shipmentIds }, orgId: command.orgId, customerId: payload.customerId },
+      include: {
+        origin: true,
+        destination: true,
+        stops: { include: { location: true }, orderBy: { sequenceNumber: 'asc' } },
+        loads: { include: { vehicle: true, trailer: true } },
+      },
+    });
+    if (shipmentRows.length !== shipmentIds.length) {
+      throw new Error('One or more selected shipments do not belong to this customer and organization');
+    }
+
+    const placeLabel = (place: any) =>
+      place ? [place.name, place.city, place.state, place.country].filter(Boolean).join(', ') : '';
+    const transportSnapshot = shipmentRows.map((shipment: any) => {
+      let stops = [...shipment.stops].sort((a: any, b: any) => a.sequenceNumber - b.sequenceNumber);
+      if (stops.length === 0) {
+        stops = [
+          ...(shipment.origin ? [{ locationId: shipment.originId, location: shipment.origin }] : []),
+          ...(shipment.destination ? [{ locationId: shipment.destinationId, location: shipment.destination }] : []),
+        ];
+      } else {
+        if (shipment.origin && stops[0]?.locationId !== shipment.originId) {
+          stops.unshift({ locationId: shipment.originId, location: shipment.origin });
+        }
+        if (shipment.destination && stops[stops.length - 1]?.locationId !== shipment.destinationId) {
+          stops.push({ locationId: shipment.destinationId, location: shipment.destination });
+        }
+      }
+
+      const segments = stops.slice(1).map((stop: any, index: number) => {
+        const segmentDate = stop.actualArrival
+          || stop.estimatedArrival
+          || (index === stops.length - 2 ? shipment.deliveryDate : null);
+        return {
+          date: segmentDate ? new Date(segmentDate).toISOString() : null,
+          from: placeLabel(stops[index].location),
+          to: placeLabel(stop.location),
+          distanceKm: stop.distanceKmFromPrevious ?? null,
+        };
+      });
+      const load = shipment.loads?.[0];
+      return {
+        shipmentReference: shipment.reference,
+        proNumber: shipment.proNumber ?? null,
+        tractorPlate: load?.vehicle?.plate ?? null,
+        trailerPlate: load?.trailer?.plate ?? null,
+        segments,
+      };
+    });
+
     // Create invoice
     const invoice = await tx.invoice.create({
       data: {
@@ -114,6 +200,9 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
         customerId: payload.customerId,
         status: 'draft',
         subtotalCents,
+        sourceSubtotalCents,
+        sourceCurrency,
+        transportSnapshot: transportSnapshot as Prisma.InputJsonValue,
         taxCents,
         taxRate: payload.taxRate ?? null,
         exchangeRate,
@@ -148,6 +237,7 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
             unitPriceCents: convert(charge.amountCents),
             totalCents: convert(charge.amountCents),
             currency,
+            sourceAmountCents: charge.amountCents,
             freightClass: charge.freightClass,
           })),
         },
@@ -167,7 +257,6 @@ export class CreateInvoiceCommandHandler extends BaseCommandHandler<CreateInvoic
     });
 
     // Update shipment billing status
-    const shipmentIds = [...new Set(charges.map((c: any) => c.shipmentId).filter(Boolean) as string[])];
     await tx.shipmentFinancialSummary.updateMany({
       where: { shipmentId: { in: shipmentIds }, orgId: command.orgId },
       data: { billingStatus: 'invoiced' },

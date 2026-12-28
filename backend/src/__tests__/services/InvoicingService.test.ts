@@ -93,6 +93,25 @@ describe('InvoicingService — batching', () => {
         svc.generateFromShipments({ orgId: 'org-1', customerId: 'cust-1', shipmentIds: ['s1'] })
       ).rejects.toThrow(/No approved revenue charges/);
     });
+
+    it('refuses to create an invoice by adding charges in different currencies', async () => {
+      const chargeRepo: any = {
+        findAll: jest.fn().mockResolvedValue([
+          buildCharge({ id: 'eur', shipmentId: 's1', currency: 'EUR' }),
+          buildCharge({ id: 'mad', shipmentId: 's1', currency: 'MAD' }),
+        ]),
+      };
+      const invoiceRepo: any = { create: jest.fn() };
+      const prisma: any = {
+        customer: { findFirst: jest.fn().mockResolvedValue(customer) },
+      };
+
+      const svc = new InvoicingService(invoiceRepo, chargeRepo, prisma);
+      await expect(
+        svc.generateFromShipments({ orgId: 'org-1', customerId: 'cust-1', shipmentIds: ['s1'] }),
+      ).rejects.toThrow(/multiple currencies/);
+      expect(invoiceRepo.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('findReadyToInvoice', () => {
@@ -139,10 +158,38 @@ describe('InvoicingService — batching', () => {
       expect(result).toHaveLength(2);
       const s1 = result.find((r) => r.shipmentId === 's1')!;
       expect(s1.totalRevenueCents).toBe(150);
+      expect(s1.currency).toBe('USD');
+      expect(s1.currencyCodes).toEqual(['USD']);
+      expect(s1.hasMixedCurrencies).toBe(false);
       expect(s1.chargeCount).toBe(2);
       const s2 = result.find((r) => r.shipmentId === 's2')!;
       expect(s2.totalRevenueCents).toBe(200);
       expect(result.find((r) => r.shipmentId === 's3')).toBeUndefined();
+    });
+
+    it('does not present a meaningless total when a shipment has charges in multiple currencies', async () => {
+      const chargeRepo: any = {
+        findAll: jest.fn().mockResolvedValue([
+          buildCharge({ id: 'eur', shipmentId: 's1', amountCents: 10000, currency: 'EUR' }),
+          buildCharge({ id: 'mad', shipmentId: 's1', amountCents: 107000, currency: 'MAD' }),
+        ]),
+      };
+      const prisma: any = {
+        shipmentFinancialSummary: { findMany: jest.fn().mockResolvedValue([{ shipmentId: 's1' }]) },
+        shipment: {
+          findMany: jest.fn().mockResolvedValue([
+            { id: 's1', reference: 'SH-1', customerId: 'cust-1', deliveryDate: null, customer: { name: 'Acme' } },
+          ]),
+        },
+      };
+
+      const svc = new InvoicingService({} as any, chargeRepo, prisma);
+      const [shipment] = await svc.findReadyToInvoice('org-1');
+
+      expect(shipment.totalRevenueCents).toBeNull();
+      expect(shipment.currency).toBeNull();
+      expect(shipment.currencyCodes).toEqual(['EUR', 'MAD']);
+      expect(shipment.hasMixedCurrencies).toBe(true);
     });
 
     it('returns empty array when nothing is ready to invoice', async () => {

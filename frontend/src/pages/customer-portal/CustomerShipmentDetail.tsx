@@ -4,6 +4,7 @@ import { ArrowLeft, Clock, Loader2 } from 'lucide-react';
 
 import { API_URL } from '../../api';
 import { customerFetch } from './CustomerDashboard';
+import { CountryFlag } from '@/components/CountryFlag';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -75,7 +76,10 @@ export default function CustomerShipmentDetail() {
       <div className="grid gap-6 sm:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Origin</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              Origin
+              <CountryFlag country={shipment.origin?.country} />
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {shipment.origin ? (
@@ -93,7 +97,10 @@ export default function CustomerShipmentDetail() {
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Destination</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              Destination
+              <CountryFlag country={shipment.destination?.country} />
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {shipment.destination ? (

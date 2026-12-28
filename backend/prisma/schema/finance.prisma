@@ -112,6 +112,12 @@ model Invoice {
   paidCents     Int    @default(0)
   balanceCents  Int // total - paid
   currency      String @default("USD")
+  // Currency and subtotal before the invoice-level FX conversion. Stored as an
+  // immutable snapshot so the issued invoice can show its source amount/rate.
+  sourceSubtotalCents Int?
+  sourceCurrency      String?
+  // Immutable snapshot of the billed trips and route legs shown on the invoice document.
+  transportSnapshot Json?
 
   // Tax and exchange (client model: configurable VAT rate, exchange rate,
   // withholding tax applied to the VAT amount).
@@ -182,6 +188,7 @@ model InvoiceLineItem {
   unitPriceCents Int
   totalCents     Int
   currency       String @default("USD")
+  sourceAmountCents Int? // Original charge amount before invoice-level FX conversion
 
   // LTL-specific
   freightClass String?

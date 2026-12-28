@@ -630,6 +630,10 @@ export async function shipmentRoutes(server: FastifyInstance) {
       destinationId: z.string().uuid().optional(),
       waypoints: z.array(waypointSchema).optional(),
       pickupWaypoints: z.array(waypointSchema).optional(),
+      stopDistances: z.array(z.object({
+        stopId: z.string().uuid(),
+        distanceKmFromPrevious: z.number().int().nonnegative().nullable(),
+      })).optional(),
       items: z.array(z.object({
         sku: z.string(),
         description: z.string().optional(),

@@ -2,6 +2,7 @@ import { PrismaClient, Invoice } from '@prisma/client';
 import { IInvoiceRepository, InvoiceWithLineItems, CreateInvoiceLineItemDTO } from '../repositories/InvoiceRepository.js';
 import { IChargeRepository } from '../repositories/ChargeRepository.js';
 import { clampPaymentTermsDays, computeInvoiceDueDate } from './customerPaymentTerms.js';
+import { normalizeCurrencyCode } from '../core/moneyConversion.js';
 
 // ─── DTOs ───────────────────────────────────────────────────────────────────
 
@@ -31,7 +32,10 @@ export interface ReadyToInvoiceShipment {
   shipmentReference: string;
   customerId: string;
   customerName: string;
-  totalRevenueCents: number;
+  totalRevenueCents: number | null;
+  currency: string | null;
+  currencyCodes: string[];
+  hasMixedCurrencies: boolean;
   chargeCount: number;
   deliveredAt: Date | null;
 }
@@ -75,11 +79,16 @@ export class InvoicingService implements IInvoicingService {
       throw new Error('No approved revenue charges found for the selected shipments');
     }
 
+    const sourceCurrencies = [...new Set(allCharges.map(charge => normalizeCurrencyCode(charge.currency)))];
+    if (sourceCurrencies.length !== 1) {
+      throw new Error(`Selected charges use multiple currencies (${sourceCurrencies.join(', ')}); invoice them separately`);
+    }
+
     // Calculate totals
     const subtotalCents = allCharges.reduce((sum, c) => sum + c.amountCents, 0);
     const taxCents = 0; // Tax calculation deferred to future phase
     const totalCents = subtotalCents + taxCents;
-    const currency = allCharges[0].currency;
+    const currency = sourceCurrencies[0];
 
     // Generate invoice number
     const invoiceNumber = await this.invoiceRepo.getNextInvoiceNumber(input.orgId);
@@ -99,6 +108,8 @@ export class InvoicingService implements IInvoicingService {
       totalCents,
       balanceCents: totalCents,
       currency,
+      sourceSubtotalCents: subtotalCents,
+      sourceCurrency: currency,
       paymentTermsDays,
       issueDate,
       dueDate,
@@ -119,6 +130,7 @@ export class InvoicingService implements IInvoicingService {
       unitPriceCents: charge.amountCents,
       totalCents: charge.amountCents,
       currency: charge.currency,
+      sourceAmountCents: charge.amountCents,
       freightClass: charge.freightClass ?? undefined,
     }));
 
@@ -197,12 +209,19 @@ export class InvoicingService implements IInvoicingService {
     for (const shipment of shipments) {
       const charges = chargesByShipment.get(shipment.id) ?? [];
       if (charges.length > 0) {
+        const currencyCodes = [...new Set(charges.map(charge => charge.currency.trim().toUpperCase()))].sort();
+        const hasMixedCurrencies = currencyCodes.length !== 1;
         results.push({
           shipmentId: shipment.id,
           shipmentReference: shipment.reference,
           customerId: shipment.customerId,
           customerName: shipment.customer.name,
-          totalRevenueCents: charges.reduce((sum, c) => sum + c.amountCents, 0),
+          totalRevenueCents: hasMixedCurrencies
+            ? null
+            : charges.reduce((sum, charge) => sum + charge.amountCents, 0),
+          currency: hasMixedCurrencies ? null : currencyCodes[0],
+          currencyCodes,
+          hasMixedCurrencies,
           chargeCount: charges.length,
           deliveredAt: shipment.deliveryDate,
         });

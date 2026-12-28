@@ -29,6 +29,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { getVehicleIllustration } from './vehicleIllustrations';
 
 interface Vehicle {
   id: string;
@@ -534,7 +535,21 @@ export default function VNextFleet() {
                 )}
                 {trailers.map(t => (
                   <TableRow key={t.id}>
-                    <TableCell className="font-mono text-sm font-semibold">{t.plate}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <img
+                          src={getVehicleIllustration(undefined, t.type, false).src}
+                          alt=""
+                          aria-hidden="true"
+                          width={52}
+                          height={24}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-6 w-14 shrink-0 object-contain"
+                        />
+                        <span className="font-mono text-sm font-semibold">{t.plate}</span>
+                      </div>
+                    </TableCell>
                     <TableCell>{t.type}</TableCell>
                     <TableCell>{t.capacityKg ? `${t.capacityKg} kg` : '—'}</TableCell>
                     <TableCell>
@@ -705,7 +720,21 @@ export default function VNextFleet() {
                 {vehicleRows.map(row => (
                   <TableRow key={row.v.id} className="cursor-pointer" onClick={() => setSelectedVehicleId(row.v.id)}>
                     <TableCell className="font-mono text-sm font-semibold">{row.v.plate}</TableCell>
-                    <TableCell>{row.v.type}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <img
+                          src={getVehicleIllustration(row.v.type, undefined, true).src}
+                          alt=""
+                          aria-hidden="true"
+                          width={52}
+                          height={24}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-6 w-14 shrink-0 object-contain"
+                        />
+                        <span>{row.v.type}</span>
+                      </div>
+                    </TableCell>
                     <TableCell className="text-right font-mono tabular-nums">
                       {row.avg !== null ? `${row.avg.toFixed(1)} L/100` : '—'}
                     </TableCell>
@@ -758,7 +787,21 @@ export default function VNextFleet() {
               )}
               {drivers.map(d => (
                 <TableRow key={d.id}>
-                  <TableCell>{d.name}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <img
+                        src="/images/driver-placeholder.svg"
+                        alt=""
+                        aria-hidden="true"
+                        width={32}
+                        height={32}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-8 w-8 shrink-0 rounded-full border border-border object-cover"
+                      />
+                      <span>{d.name}</span>
+                    </div>
+                  </TableCell>
                   <TableCell>{d.phone || '—'}</TableCell>
                 </TableRow>
               ))}

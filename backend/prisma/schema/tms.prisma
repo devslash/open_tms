@@ -179,6 +179,8 @@ model ShipmentStop {
   actualArrival      DateTime?
   estimatedDeparture DateTime?
   actualDeparture    DateTime?
+  // Actual odometer distance for the leg ending at this stop; the first route stop has no previous leg.
+  distanceKmFromPrevious Int?
 
   // Status
   status String @default("pending") // pending, arrived, in_progress, completed, skipped

@@ -199,6 +199,45 @@ describe('Shipment Command Handlers', () => {
       const carrierEvent = result.events.find((e) => e.type === EVENT_TYPES.SHIPMENT_CARRIER_ASSIGNED);
       expect(carrierEvent).toBeDefined();
     });
+
+    it('saves actual kilometres only for stops belonging to the shipment org', async () => {
+      mockTx.shipmentStop.findMany.mockResolvedValueOnce([{ id: 'stop-2', sequenceNumber: 2 }]);
+      const { bus } = mockEventBus();
+      const handler = new UpdateShipmentCommandHandler(mockPrisma, bus);
+
+      const result = await handler.execute(createTestCommand(UPDATE_SHIPMENT, {
+        id: 'ship-1',
+        data: { stopDistances: [{ stopId: 'stop-2', distanceKmFromPrevious: 380 }] },
+      }));
+
+      expect(result.success).toBe(true);
+      expect(mockTx.shipmentStop.findMany).toHaveBeenCalledWith(expect.objectContaining({
+        where: expect.objectContaining({
+          id: { in: ['stop-2'] },
+          shipmentId: 'ship-1',
+          shipment: { orgId: 'test-org' },
+        }),
+      }));
+      expect(mockTx.shipmentStop.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+        where: { id: 'stop-2', shipmentId: 'ship-1', shipment: { orgId: 'test-org' } },
+        data: { distanceKmFromPrevious: 380 },
+      }));
+    });
+
+    it('refuses to assign a distance to the first route stop', async () => {
+      mockTx.shipmentStop.findMany.mockResolvedValueOnce([{ id: 'origin-stop', sequenceNumber: 1 }]);
+      const { bus } = mockEventBus();
+      const handler = new UpdateShipmentCommandHandler(mockPrisma, bus);
+
+      const result = await handler.execute(createTestCommand(UPDATE_SHIPMENT, {
+        id: 'ship-1',
+        data: { stopDistances: [{ stopId: 'origin-stop', distanceKmFromPrevious: 20 }] },
+      }));
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('first route stop');
+      expect(mockTx.shipmentStop.updateMany).not.toHaveBeenCalled();
+    });
   });
 
   describe('ArchiveShipmentCommandHandler', () => {

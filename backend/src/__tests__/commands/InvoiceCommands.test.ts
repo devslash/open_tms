@@ -58,6 +58,17 @@ const mockTx = {
   },
   shipment: {
     updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+    findMany: jest.fn().mockResolvedValue([{
+      id: 'ship-1',
+      reference: 'SH-001',
+      proNumber: 'PRO-001',
+      originId: 'loc-1',
+      destinationId: 'loc-2',
+      origin: { name: 'Origin', city: 'Casablanca', country: 'MA' },
+      destination: { name: 'Destination', city: 'Lyon', country: 'FR' },
+      stops: [],
+      loads: [{ vehicle: { plate: 'TR-001' }, trailer: { plate: 'TL-001' } }],
+    }]),
   },
   domainEventLog: { create: jest.fn().mockResolvedValue({}) },
 } as any;
@@ -203,6 +214,78 @@ describe('Invoice Command Handlers', () => {
           totalCents: 150000,
         })
       );
+    });
+
+    it('converts source EUR cents to the target MAD currency with the stated rate', async () => {
+      const tx = {
+        ...mockTx,
+        charge: {
+          ...mockTx.charge,
+          findMany: jest.fn().mockResolvedValue([
+            { ...mockCharge, amountCents: 10_000, currency: 'EUR' },
+          ]),
+        },
+      };
+      const prisma = {
+        $transaction: jest.fn((fn: Function) => fn(tx)),
+        domainEventLog: { findFirst: jest.fn().mockResolvedValue(null) },
+      } as any;
+      const { bus } = mockEventBus();
+      const handler = new CreateInvoiceCommandHandler(prisma, bus);
+
+      const result = await handler.execute(createTestCommand(CREATE_INVOICE, {
+        customerId: 'cust-1',
+        shipmentIds: ['ship-1'],
+        currency: 'mad',
+        exchangeRate: 10.7,
+      }));
+
+      expect(result.success).toBe(true);
+      expect(tx.invoice.create).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({
+          subtotalCents: 107_000,
+          sourceSubtotalCents: 10_000,
+          sourceCurrency: 'EUR',
+          currency: 'MAD',
+          exchangeRate: 10.7,
+          lineItems: {
+            create: [expect.objectContaining({
+              unitPriceCents: 107_000,
+              totalCents: 107_000,
+              currency: 'MAD',
+              sourceAmountCents: 10_000,
+            })],
+          },
+        }),
+      }));
+    });
+
+    it('rejects source charges with mixed currencies instead of silently adding them', async () => {
+      const tx = {
+        ...mockTx,
+        charge: {
+          ...mockTx.charge,
+          findMany: jest.fn().mockResolvedValue([
+            { ...mockCharge, currency: 'EUR' },
+            { ...mockCharge, id: 'charge-2', currency: 'MAD' },
+          ]),
+        },
+      };
+      const prisma = {
+        $transaction: jest.fn((fn: Function) => fn(tx)),
+        domainEventLog: { findFirst: jest.fn().mockResolvedValue(null) },
+      } as any;
+      const { bus } = mockEventBus();
+      const handler = new CreateInvoiceCommandHandler(prisma, bus);
+
+      const result = await handler.execute(createTestCommand(CREATE_INVOICE, {
+        customerId: 'cust-1',
+        shipmentIds: ['ship-1'],
+      }));
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain('plusieurs devises');
+      expect(tx.invoice.create).not.toHaveBeenCalled();
     });
 
     it('fails when no shipments provided', async () => {

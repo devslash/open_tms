@@ -20,6 +20,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { API_URL } from '../api';
+import { CountryFlag } from '@/components/CountryFlag';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -278,8 +279,8 @@ function OverviewCard({ overview }: { overview: any }) {
           {overview.serviceLevel && <Badge variant="muted">{overview.serviceLevel}</Badge>}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="From" value={placeLabel(overview.origin)} />
-          <Field label="To" value={placeLabel(overview.destination)} />
+          <Field label="From" value={placeLabel(overview.origin)} country={overview.origin?.country} />
+          <Field label="To" value={placeLabel(overview.destination)} country={overview.destination?.country} />
           <Field label="Pickup" value={dateLabel(overview.pickupDate)} />
           <Field label="Delivery" value={dateLabel(overview.deliveryDate)} />
           {overview.proNumber && <Field label="PRO number" value={overview.proNumber} />}
@@ -292,6 +293,7 @@ function OverviewCard({ overview }: { overview: any }) {
                 <div key={stop.sequenceNumber} className="flex items-center gap-3 text-sm">
                   <Badge variant="muted">{stop.sequenceNumber}</Badge>
                   <span className="flex-1">{placeLabel(stop.location)}</span>
+                  <CountryFlag country={stop.location?.country} />
                   <span className="text-muted-foreground">{stop.status}</span>
                 </div>
               ))}
@@ -471,11 +473,14 @@ function DocumentsCard({ documents }: { documents: any[] }) {
   );
 }
 
-function Field({ label, value }: { label: string; value: string }) {
+function Field({ label, value, country }: { label: string; value: string; country?: string | null }) {
   return (
     <div>
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium">{value}</p>
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <span>{value}</span>
+        <CountryFlag country={country} />
+      </p>
     </div>
   );
 }

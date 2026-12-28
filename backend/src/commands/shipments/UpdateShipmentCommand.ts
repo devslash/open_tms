@@ -50,6 +50,8 @@ export interface UpdateShipmentPayload {
     waypoints?: WaypointInput[];
     /** Further pickups after the origin, in order (#329). */
     pickupWaypoints?: WaypointInput[];
+    /** Actual odometer km for the legs ending at these stops. */
+    stopDistances?: Array<{ stopId: string; distanceKmFromPrevious: number | null }>;
   };
 }
 
@@ -78,6 +80,7 @@ export class UpdateShipmentCommandHandler extends BaseCommandHandler<UpdateShipm
     delete updateData.devices;
     delete updateData.waypoints;
     delete updateData.pickupWaypoints;
+    delete updateData.stopDistances;
     // Assignment is stored on Load, not on Shipment.
     const { vehicleId, trailerId, driverId } = data;
     delete updateData.vehicleId;
@@ -93,7 +96,11 @@ export class UpdateShipmentCommandHandler extends BaseCommandHandler<UpdateShipm
       await tx.shipmentType.findFirstOrThrow({ where: { id: data.shipmentTypeId, orgId: command.orgId }, select: { id: true } });
     }
 
-    const updated = await tx.shipment.update({ where: { id, orgId: command.orgId }, data: updateData });
+    const updated = Object.keys(updateData).length > 0
+      ? await tx.shipment.update({ where: { id, orgId: command.orgId }, data: updateData })
+      : data.stopDistances?.length
+        ? await tx.shipment.update({ where: { id, orgId: command.orgId }, data: { updatedAt: new Date() } })
+        : previous;
 
     // One Load per shipment for the truck/trailer/driver assignment: update the
     // existing row instead of creating a duplicate.
@@ -126,11 +133,50 @@ export class UpdateShipmentCommandHandler extends BaseCommandHandler<UpdateShipm
       });
     }
 
+    if (data.stopDistances?.length) {
+      const uniqueStopIds = [...new Set(data.stopDistances.map((entry) => entry.stopId))];
+      if (uniqueStopIds.length !== data.stopDistances.length) {
+        throw new Error('A route stop may only appear once in the mileage update');
+      }
+
+      const stops = await tx.shipmentStop.findMany({
+        where: {
+          id: { in: uniqueStopIds },
+          shipmentId: id,
+          shipment: { orgId: command.orgId },
+        },
+        select: { id: true, sequenceNumber: true },
+      });
+      if (stops.length !== uniqueStopIds.length) {
+        throw new Error('One or more route stops were not found');
+      }
+
+      const stopById = new Map(stops.map((stop) => [stop.id, stop]));
+      for (const entry of data.stopDistances) {
+        const stop = stopById.get(entry.stopId)!;
+        if (entry.distanceKmFromPrevious != null) {
+          if (!Number.isSafeInteger(entry.distanceKmFromPrevious) || entry.distanceKmFromPrevious < 0) {
+            throw new Error('Actual route distance must be a non-negative whole number of kilometres');
+          }
+          if (stop.sequenceNumber === 1) {
+            throw new Error('The first route stop has no previous leg distance');
+          }
+        }
+        await tx.shipmentStop.updateMany({
+          where: { id: entry.stopId, shipmentId: id, shipment: { orgId: command.orgId } },
+          data: { distanceKmFromPrevious: entry.distanceKmFromPrevious },
+        });
+      }
+    }
+
     emit(this.createEvent(command, {
       type: EVENT_TYPES.SHIPMENT_UPDATED,
       entityType: 'shipment',
       entityId: id,
-      payload: { shipmentReference: updated.reference },
+      payload: {
+        shipmentReference: updated.reference,
+        stopDistancesUpdated: data.stopDistances?.length ?? 0,
+      },
     }));
 
     if (data.status && data.status !== previous.status) {

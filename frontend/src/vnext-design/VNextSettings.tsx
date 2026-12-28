@@ -27,9 +27,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { BRAND } from '@open-tms/shared';
 import { API_URL } from '../api';
 import { useCurrentUser } from '../hooks/useCurrentUser';
+import VNextThemeSettings from './VNextThemeSettings';
 
 function Switch({
   label,
@@ -431,53 +431,7 @@ function IntegrationsTab() {
 }
 
 function ThemeTab() {
-  const [primaryColor, setPrimaryColor] = useState('#1976d2');
-
-  return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Palette className="h-4 w-4 text-primary" />
-            Branding
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <Label>Nom du système</Label>
-            <Input defaultValue={BRAND.name} />
-          </div>
-          <div className="space-y-2">
-            <Label>Couleur principale</Label>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                value={primaryColor}
-                onChange={e => setPrimaryColor(e.target.value)}
-                className="h-10 w-12 cursor-pointer rounded-md border border-input bg-background p-1"
-              />
-              <Input value={primaryColor} onChange={e => setPrimaryColor(e.target.value)} className="flex-1" />
-            </div>
-          </div>
-          <div className="space-y-2 md:col-span-2">
-            <Label>Logo</Label>
-            <div className="flex flex-col items-center gap-2 rounded-md border-2 border-dashed border-input bg-background py-8 text-center text-sm text-muted-foreground">
-              <span className="font-medium">Cliquez pour télécharger ou glissez-déposez</span>
-              <span className="text-xs">SVG, PNG ou JPG (max 2 Mo)</span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <Button variant="outline">Annuler</Button>
-        <Button variant="gradient">
-          <Save className="h-4 w-4" />
-          Enregistrer le thème
-        </Button>
-      </div>
-    </div>
-  );
+  return <VNextThemeSettings />;
 }
 
 function BrokerageTab() {

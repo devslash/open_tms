@@ -12,6 +12,8 @@ import {
   Box,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   CircleHelp,
   Clock,
   CreditCard,
@@ -57,6 +59,7 @@ import { toast } from 'sonner';
 
 import { API_URL } from '../api';
 import { PrintButton, PrintFooter, PrintHeader } from '@/components/print/PrintDocument';
+import { CountryFlag } from '@/components/CountryFlag';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -103,6 +106,7 @@ import { ShipmentShareLinksTab } from '../components/ShipmentShareLinksTab';
 import { UploadDocumentDialog } from '../components/UploadDocumentDialog';
 import { useCurrentUser } from '../hooks/useCurrentUser';
 import { getDeviceImageUrl } from './deviceImages';
+import { getVehicleIllustration } from './vehicleIllustrations';
 import {
   TimeSeriesChart,
   TelemetryPeriodFilter,
@@ -2116,6 +2120,7 @@ export default function VNextShipmentDetail() {
 
   useEffect(() => { window.scrollTo(0, 0); }, [id]);
   const [activeTab, setActiveTab] = useState('details');
+  const tabsListRef = useRef<HTMLDivElement>(null);
   const [shipment, setShipment] = useState<any>(null);
   const [shipmentType, setShipmentType] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -2136,6 +2141,8 @@ export default function VNextShipmentDetail() {
   const [laneRoute, setLaneRoute] = useState<any>(undefined);
   const [showLane, setShowLane] = useState(true);
   const [showRoute, setShowRoute] = useState(true);
+  const [stopDistanceDrafts, setStopDistanceDrafts] = useState<Record<string, string>>({});
+  const [savingStopDistanceId, setSavingStopDistanceId] = useState<string | null>(null);
   const [addOrderOpen, setAddOrderOpen] = useState(false);
   const [eligibleOrders, setEligibleOrders] = useState<any[]>([]);
   const [eligibleLoading, setEligibleLoading] = useState(false);
@@ -2147,6 +2154,16 @@ export default function VNextShipmentDetail() {
   // Bumped after a link is issued so the Shared links tab reloads without a full refetch.
   const [shareLinksVersion, setShareLinksVersion] = useState(0);
   const [uploadDocOpen, setUploadDocOpen] = useState(false);
+
+  useEffect(() => {
+    if (loading) return;
+    const list = tabsListRef.current;
+    const activeTrigger = list?.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+    if (!list || !activeTrigger) return;
+
+    const targetLeft = activeTrigger.offsetLeft - (list.clientWidth - activeTrigger.offsetWidth) / 2;
+    list.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [activeTab, loading]);
 
   const loadShipment = useCallback((showSpinner = true) => {
     if (!id) return;
@@ -2176,6 +2193,36 @@ export default function VNextShipmentDetail() {
   }, [id]);
 
   useEffect(() => { loadShipment(); }, [loadShipment]);
+
+  const saveStopDistance = async (stopId: string) => {
+    if (!id || savingStopDistanceId === stopId) return;
+    const savedValue = shipment?.stops?.find((stop: any) => stop.id === stopId)?.distanceKmFromPrevious;
+    const rawValue = stopDistanceDrafts[stopId] ?? (savedValue == null ? '' : String(savedValue));
+    const distanceKm = rawValue.trim() === '' ? null : Number(rawValue);
+    if (distanceKm != null && (!Number.isSafeInteger(distanceKm) || distanceKm < 0)) {
+      toast.error('Saisissez un nombre entier de kilomètres supérieur ou égal à zéro.');
+      return;
+    }
+
+    setSavingStopDistanceId(stopId);
+    try {
+      const res = await fetch(`${API_URL}/api/v1/shipments/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          stopDistances: [{ stopId, distanceKmFromPrevious: distanceKm }],
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || json.error) throw new Error(json.error || 'Échec de l’enregistrement des kilomètres');
+      await loadShipment(false);
+      toast.success('Kilométrage réel enregistré.');
+    } catch (error) {
+      toast.error((error as Error).message || 'Échec de l’enregistrement des kilomètres');
+    } finally {
+      setSavingStopDistanceId(null);
+    }
+  };
 
   const openAddOrderModal = useCallback(() => {
     if (!id) return;
@@ -2648,11 +2695,57 @@ export default function VNextShipmentDetail() {
   const destination = shipment.destination || {};
   const orders = shipment.orderShipments || [];
   const loads = shipment.loads || [];
+  const primaryLoad = loads[0];
+  const vehicleIllustration = getVehicleIllustration(
+    primaryLoad?.vehicle?.type,
+    primaryLoad?.trailer?.type,
+    Boolean(primaryLoad?.vehicle),
+  );
   const shipmentCurrency = shipment.currency || shipment.customer?.currency || null;
   const sortedStops = [...(shipment.stops || [])].sort(
     (a: any, b: any) => a.sequenceNumber - b.sequenceNumber,
   );
   const waypoints = sortedStops.length > 2 ? sortedStops.slice(1, -1) : [];
+  const trackingWaypoints = sortedStops.filter(
+    (stop: any) => stop.locationId !== shipment.originId && stop.locationId !== shipment.destinationId,
+  );
+  const destinationStop = sortedStops.find((stop: any) => stop.locationId === shipment.destinationId);
+  const routeTimeline = [
+    {
+      id: 'origin',
+      kind: 'Origine',
+      title: origin.name || origin.city || 'Départ',
+      subtitle: [origin.city, origin.state].filter(Boolean).join(', '),
+      country: origin.country,
+      status: shipment.status === 'in_progress' || shipment.status === 'complete' ? 'completed' : 'pending',
+      statusLabel: shipment.status === 'in_progress' || shipment.status === 'complete' ? 'Départ effectué' : 'Départ prévu',
+      time: shipment.pickupDate,
+    },
+    ...trackingWaypoints.map((stop: any) => ({
+      id: stop.id,
+      stopId: stop.id,
+      kind: stop.label || stopTypeLabelFr(stop),
+      title: stop.location?.name || `Arrêt ${stop.sequenceNumber}`,
+      subtitle: [stop.location?.city, stop.location?.state].filter(Boolean).join(', '),
+      country: stop.location?.country,
+      distanceKmFromPrevious: stop.distanceKmFromPrevious ?? null,
+      status: stop.status || 'pending',
+      statusLabel: CARGO_STATUS_LABELS[stop.status] || 'En attente',
+      time: stop.actualArrival || stop.estimatedArrival,
+    })),
+    {
+      id: 'destination',
+      stopId: destinationStop?.id,
+      kind: 'Destination',
+      title: destination.name || destination.city || 'Arrivée',
+      subtitle: [destination.city, destination.state].filter(Boolean).join(', '),
+      country: destination.country,
+      distanceKmFromPrevious: destinationStop?.distanceKmFromPrevious ?? null,
+      status: shipment.status === 'complete' ? 'completed' : 'pending',
+      statusLabel: shipment.status === 'complete' ? 'Livré' : 'Arrivée prévue',
+      time: shipment.deliveryDate,
+    },
+  ];
 
   const filteredEligibleOrders = eligibleSearch.trim()
     ? eligibleOrders.filter(o => {
@@ -2679,9 +2772,20 @@ export default function VNextShipmentDetail() {
     // Sharing is a separate grant: an operator who can edit a shipment is not automatically
     // trusted to put it in front of someone outside the organisation.
     ...(hasPermission('shipments:share')
-      ? [{ value: 'shared-links', label: 'Liens partagés', Icon: Share2 }]
-      : []),
+       ? [{ value: 'shared-links', label: 'Liens partagés', Icon: Share2 }]
+       : []),
   ];
+  const activeTabIndex = Math.max(0, tabs.findIndex((tab) => tab.value === activeTab));
+  const activeTabMeta = tabs[activeTabIndex] || tabs[0];
+  const ActiveTabIcon = activeTabMeta.Icon;
+  const scrollTabRail = (direction: -1 | 1) => {
+    const list = tabsListRef.current;
+    if (!list) return;
+    list.scrollBy({
+      left: direction * Math.max(180, list.clientWidth * 0.7),
+      behavior: 'smooth',
+    });
+  };
 
   const printDate = (value: any) => (
     value ? new Date(value).toLocaleDateString('fr-FR') : EMPTY_VALUE
@@ -3097,20 +3201,121 @@ export default function VNextShipmentDetail() {
 
       {/* Route summary + map */}
       <Card className="overflow-hidden p-0">
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 pb-3">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <span className="inline-block h-2 w-2 rounded-full bg-info" />
-            {origin.city || origin.name || 'Origine'}{origin.state ? `, ${origin.state}` : ''}
-            <ArrowLeft className="h-3.5 w-3.5 rotate-180 text-muted-foreground" />
-            {destination.city || destination.name || 'Destination'}{destination.state ? `, ${destination.state}` : ''}
-            <span className="inline-block h-2 w-2 rounded-full bg-success" />
+        <div className="grid gap-4 p-4 pb-3 sm:grid-cols-[minmax(0,1fr)_minmax(250px,0.8fr)]">
+          <div className="flex min-w-0 flex-col justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                Suivi du voyage
+              </span>
+              <Badge variant={shipmentStatusVariant(shipment.status || 'draft')}>
+                {shipmentStatusLabel(shipment.status || 'draft')}
+              </Badge>
+              {shipment.hasException && (
+                <Badge variant="destructive">
+                  <AlertTriangle className="mr-1 h-3 w-3" />
+                  Incident
+                </Badge>
+              )}
+            </div>
+
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+              <div className="min-w-0">
+                <div className="mb-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-info ring-4 ring-info/10" />
+                  Départ
+                  <CountryFlag country={origin.country} />
+                </div>
+                <div className="truncate text-sm font-semibold">
+                  {origin.city || origin.name || 'Origine'}{origin.state ? `, ${origin.state}` : ''}
+                </div>
+              </div>
+              <div className="flex w-12 items-center text-primary/70" aria-hidden="true">
+                <span className="h-px flex-1 border-t border-dashed border-current" />
+                <ArrowLeft className="h-4 w-4 rotate-180" />
+              </div>
+              <div className="min-w-0 text-right">
+                <div className="mb-1 flex items-center justify-end gap-1.5 text-xs text-muted-foreground">
+                  Arrivée
+                  <CountryFlag country={destination.country} />
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-success ring-4 ring-success/10" />
+                </div>
+                <div className="truncate text-sm font-semibold">
+                  {destination.city || destination.name || 'Destination'}{destination.state ? `, ${destination.state}` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5" />
+                {shipment.pickupDate && `Chargement ${formatDateFr(shipment.pickupDate)}`}
+                {shipment.pickupDate && shipment.deliveryDate && <span aria-hidden="true">·</span>}
+                {shipment.deliveryDate && `Livraison ${formatDateFr(shipment.deliveryDate)}`}
+                {!shipment.pickupDate && !shipment.deliveryDate && 'Dates non planifiées'}
+              </span>
+              <span className="flex items-center gap-1.5" aria-live="polite">
+                <Crosshair className={cn('h-3.5 w-3.5', hasCurrentCoords ? 'text-success' : 'text-muted-foreground')} />
+                {hasCurrentCoords && shipment.lastLocationAt
+                  ? `Position reçue le ${formatDateTimeFr(shipment.lastLocationAt)}`
+                  : hasCurrentCoords
+                    ? 'Position GPS disponible'
+                    : 'En attente de position GPS'}
+              </span>
+            </div>
           </div>
-          <span className="text-xs text-muted-foreground">
-            {shipment.pickupDate && `Chargement le ${formatDateFr(shipment.pickupDate)}`}
-            {shipment.pickupDate && shipment.deliveryDate && ' · '}
-            {shipment.deliveryDate && `Livraison le ${formatDateFr(shipment.deliveryDate)}`}
-            {!shipment.pickupDate && !shipment.deliveryDate && 'Dates non planifiées'}
-          </span>
+
+          <div className="relative flex min-h-36 flex-col justify-between overflow-hidden rounded-xl border border-border bg-gradient-to-br from-muted/60 via-card to-primary/5 p-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                  {primaryLoad?.vehicle ? 'Camion affecté' : primaryLoad?.trailer ? 'Remorque affectée' : 'Véhicule affecté'}
+                </div>
+                <div className="mt-1 truncate text-sm font-semibold">
+                  {primaryLoad?.vehicle?.plate || primaryLoad?.trailer?.plate || 'Affectation à compléter'}
+                </div>
+                <div className="mt-0.5 truncate text-xs text-muted-foreground">
+                  {primaryLoad?.vehicle?.type
+                    ? [
+                        EQUIPMENT_TYPE_LABELS[primaryLoad.vehicle.type] || primaryLoad.vehicle.type,
+                        primaryLoad.trailer?.plate ? `Remorque ${primaryLoad.trailer.plate}` : null,
+                      ].filter(Boolean).join(' · ')
+                    : primaryLoad?.trailer?.type || shipment.carrier?.name || 'Transport routier'}
+                </div>
+              </div>
+              <span className="shrink-0 rounded-full border border-border bg-background/80 px-2 py-1 text-[10px] font-medium text-muted-foreground">
+                Visuel indicatif
+              </span>
+            </div>
+            <img
+              src={vehicleIllustration.src}
+              alt={vehicleIllustration.alt}
+              width={320}
+              height={125}
+              loading="lazy"
+              decoding="async"
+              className="mx-auto h-20 w-full object-contain sm:h-24"
+            />
+            <div className="flex min-w-0 items-center justify-between gap-2 border-t border-border/70 pt-2 text-xs">
+              <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+                <img
+                  src="/images/driver-placeholder.svg"
+                  alt=""
+                  aria-hidden="true"
+                  width={28}
+                  height={28}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-7 w-7 shrink-0 rounded-full border border-border object-cover"
+                />
+                <span className="truncate">
+                  Chauffeur <span className="font-medium text-foreground">{primaryLoad?.driver?.name || 'Non affecté'}</span>
+                </span>
+              </span>
+              <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                {shipment.reference || '—'}
+              </span>
+            </div>
+          </div>
         </div>
         <div
           className="h-1 bg-muted"
@@ -3126,72 +3331,267 @@ export default function VNextShipmentDetail() {
           />
         </div>
 
-        {hasAnyCoords ? (
-          <div className="space-y-2 p-4 pt-3">
-            <div className="flex flex-wrap items-center gap-4 text-xs">
-              <label className="flex cursor-pointer select-none items-center gap-1.5">
-                <input
-                  type="checkbox"
-                  checked={showLane}
-                  onChange={(e) => setShowLane(e.target.checked)}
-                  className="h-4 w-4 rounded border border-input bg-background accent-primary"
-                />
-                <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: COLOR_INFO }} />
-                Ligne
-              </label>
-              {laneRoute?.waypoints?.length > 0 && (
-                <label className="flex cursor-pointer select-none items-center gap-1.5">
-                  <input
-                    type="checkbox"
-                    checked={showRoute}
-                    onChange={(e) => setShowRoute(e.target.checked)}
-                    className="h-4 w-4 rounded border border-input bg-background accent-primary"
+        <div className="grid gap-4 p-4 pt-3 lg:grid-cols-[minmax(240px,0.72fr)_minmax(0,1.8fr)]">
+          <aside className="rounded-xl border border-border bg-card p-4" aria-label="Étapes de l’itinéraire">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold">Étapes de l’itinéraire</h3>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {trackingWaypoints.length === 0
+                    ? 'Départ et destination'
+                    : `${trackingWaypoints.length} arrêt${trackingWaypoints.length > 1 ? 's' : ''} intermédiaire${trackingWaypoints.length > 1 ? 's' : ''}`}
+                </p>
+              </div>
+              <Badge variant="muted">{routeTimeline.length}</Badge>
+            </div>
+
+            <ol className="max-h-80 space-y-0 overflow-y-auto pr-1">
+              {routeTimeline.map((stop: any, index: number) => {
+                const isComplete = stop.status === 'completed';
+                const isActive = stop.status === 'arrived' || stop.status === 'in_progress';
+                return (
+                  <li key={stop.id} className="relative flex gap-3 pb-5 last:pb-0">
+                    {index < routeTimeline.length - 1 && (
+                      <span className="absolute bottom-0 left-2 top-4 w-px bg-border" aria-hidden="true" />
+                    )}
+                    <span
+                      className={cn(
+                        'relative z-10 mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
+                        isComplete
+                          ? 'border-success bg-success text-success-foreground'
+                          : isActive
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border bg-muted text-muted-foreground',
+                      )}
+                      aria-hidden="true"
+                    >
+                      {isComplete ? <CheckCircle2 className="h-3 w-3" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          {stop.kind}
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          <CountryFlag country={stop.country} />
+                          <span className={cn(
+                            'text-[10px] font-medium',
+                            isComplete ? 'text-success' : isActive ? 'text-primary' : 'text-muted-foreground',
+                          )}>
+                            {stop.statusLabel}
+                          </span>
+                        </span>
+                      </div>
+                      <div className="mt-0.5 truncate text-sm font-medium">{stop.title}</div>
+                      {stop.subtitle && (
+                        <div className="truncate text-xs text-muted-foreground">{stop.subtitle}</div>
+                      )}
+                      {stop.time && (
+                        <div className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground">
+                          <Clock className="h-3 w-3" />
+                          {formatDateTimeFr(stop.time)}
+                        </div>
+                      )}
+                      {stop.stopId && (
+                        <div className="mt-2 rounded-lg bg-muted/40 px-2.5 py-2">
+                          <div className="text-[10px] font-medium text-muted-foreground">
+                            KM réels depuis l’étape précédente
+                          </div>
+                          {hasPermission('shipments:write') ? (
+                            <div className="mt-1.5 flex items-center gap-2">
+                              <Input
+                                type="number"
+                                min="0"
+                                step="1"
+                                aria-label={`Kilomètres réels jusqu’à ${stop.title}`}
+                                placeholder="KM"
+                                value={stopDistanceDrafts[stop.stopId] ?? (stop.distanceKmFromPrevious == null ? '' : String(stop.distanceKmFromPrevious))}
+                                onChange={(event) => setStopDistanceDrafts((previous) => ({
+                                  ...previous,
+                                  [stop.stopId]: event.target.value,
+                                }))}
+                                className="h-8 w-24 bg-background text-xs"
+                              />
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="h-8 px-2.5 text-xs"
+                                disabled={savingStopDistanceId === stop.stopId}
+                                onClick={() => saveStopDistance(stop.stopId)}
+                              >
+                                {savingStopDistanceId === stop.stopId ? 'Enregistrement…' : 'Enregistrer'}
+                              </Button>
+                              {stop.distanceKmFromPrevious != null && (
+                                <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">Enregistré</span>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="mt-1 text-xs font-semibold">
+                              {stop.distanceKmFromPrevious == null
+                                ? 'Non renseigné'
+                                : `${stop.distanceKmFromPrevious.toLocaleString('fr-FR')} km`}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+
+            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-3">
+              <div className="rounded-lg bg-muted/50 px-3 py-2">
+                <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Commandes</div>
+                <div className="mt-0.5 text-sm font-semibold">{orders.length}</div>
+              </div>
+              <div className="rounded-lg bg-muted/50 px-3 py-2">
+                <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Arrêts</div>
+                <div className="mt-0.5 text-sm font-semibold">{trackingWaypoints.length}</div>
+              </div>
+            </div>
+          </aside>
+
+          <div className="min-w-0 space-y-2">
+            {hasAnyCoords ? (
+              <>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                  <label className="flex cursor-pointer select-none items-center gap-1.5">
+                    <input
+                      type="checkbox"
+                      checked={showLane}
+                      onChange={(e) => setShowLane(e.target.checked)}
+                      className="h-4 w-4 rounded border border-input bg-background accent-primary"
+                    />
+                    <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: COLOR_INFO }} />
+                    Ligne
+                  </label>
+                  {laneRoute?.waypoints?.length > 0 && (
+                    <label className="flex cursor-pointer select-none items-center gap-1.5">
+                      <input
+                        type="checkbox"
+                        checked={showRoute}
+                        onChange={(e) => setShowRoute(e.target.checked)}
+                        className="h-4 w-4 rounded border border-input bg-background accent-primary"
+                      />
+                      <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: COLOR_ROUTE }} />
+                      Itinéraire prévu
+                    </label>
+                  )}
+                  {hasCurrentCoords && (
+                    <span className="flex items-center gap-1.5 text-muted-foreground">
+                      <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLOR_PRIMARY }} />
+                      Position actuelle
+                    </span>
+                  )}
+                  {shipment.laneId && laneRoute === null && (
+                    <Link to={`/lanes/${shipment.laneId}/edit`} className="ml-auto text-muted-foreground underline">
+                      Planifier un itinéraire pour cette ligne
+                    </Link>
+                  )}
+                </div>
+                <div className="overflow-hidden rounded-xl border border-border shadow-sm">
+                  <MapView
+                    markers={allMapMarkers}
+                    polylines={mapPolylines}
+                    fitTo={mapFitTo}
+                    height={360}
+                    ariaLabel={`Carte de l’itinéraire du voyage ${shipment.reference || ''}`}
                   />
-                  <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: COLOR_ROUTE }} />
-                  Itinéraire prévu
-                </label>
-              )}
-              {hasCurrentCoords && (
-                <span className="flex items-center gap-1.5 text-muted-foreground">
-                  <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLOR_PRIMARY }} />
-                  Position actuelle
-                </span>
-              )}
-              {shipment.laneId && laneRoute === null && (
-                <Link to={`/lanes/${shipment.laneId}/edit`} className="ml-auto text-muted-foreground underline">
-                  Planifier un itinéraire pour cette ligne
-                </Link>
-              )}
-            </div>
-            <div className="overflow-hidden rounded-lg border border-border">
-              <MapView
-                markers={allMapMarkers}
-                polylines={mapPolylines}
-                fitTo={mapFitTo}
-                height={300}
-                ariaLabel={`Carte de l’itinéraire du voyage ${shipment.reference || ''}`}
-              />
-            </div>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] text-muted-foreground">
+                  <span>Carte opérationnelle · positions issues des données de suivi</span>
+                  {hasCurrentCoords && shipment.lastLocationAt && (
+                    <span aria-live="polite">Dernier signal : {formatDateTimeFr(shipment.lastLocationAt)}</span>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-muted/20 px-6 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-card text-primary shadow-sm">
+                  <MapPin className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-sm font-semibold">La carte s’affichera dès réception des coordonnées</div>
+                  <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+                    Les étapes restent visibles à gauche. Une intégration transporteur ou un appareil IoT affecté peut transmettre la position GPS.
+                  </p>
+                </div>
+                {shipment.laneId && laneRoute === null && (
+                  <Link to={`/lanes/${shipment.laneId}/edit`} className="text-xs font-medium text-primary hover:underline">
+                    Planifier l’itinéraire de cette ligne
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="flex h-[220px] flex-col items-center justify-center gap-2 border-t border-dashed border-border bg-muted/30 px-6 text-center">
-            <div className="text-3xl" role="img" aria-label="Carte">🗺️</div>
-            <div className="text-sm font-medium">Aucune position disponible</div>
-            <div className="max-w-sm text-xs text-muted-foreground">
-              La position en direct apparaîtra ici dès qu’une intégration de suivi transporteur ou un appareil IoT affecté transmettra un emplacement.
-            </div>
-          </div>
-        )}
+        </div>
       </Card>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="flex w-full justify-start overflow-x-auto">
-          {tabs.map(t => (
-            <TabsTrigger key={t.value} value={t.value}>
-              {t.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <div className="sticky top-16 z-10 -mx-4 px-4 py-2 md:-mx-8 md:px-8 print:hidden">
+          <div className="rounded-2xl border border-border bg-background/95 p-2 shadow-sm backdrop-blur-md">
+            <div className="mb-2 flex items-center justify-between gap-3 px-1">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <ActiveTabIcon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Navigation du voyage
+                  </div>
+                  <div className="truncate text-sm font-semibold">{activeTabMeta.label}</div>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                <span className="mr-1 hidden text-xs tabular-nums text-muted-foreground sm:inline">
+                  {activeTabIndex + 1} / {tabs.length}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  aria-label="Faire défiler les sections vers la gauche"
+                  title="Sections précédentes"
+                  onClick={() => scrollTabRail(-1)}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  aria-label="Faire défiler les sections vers la droite"
+                  title="Sections suivantes"
+                  onClick={() => scrollTabRail(1)}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
+            <TabsList
+              ref={tabsListRef}
+              aria-label="Sections de la fiche voyage"
+              className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl border border-border/70 bg-muted/40 p-1.5"
+            >
+              {tabs.map(({ value, label, Icon }) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  title={label}
+                  className="h-10 shrink-0 gap-2 rounded-lg px-3 text-xs data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/20 sm:text-sm"
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{label}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+        </div>
 
         <TabsContent value="details" className="mt-4">
           <div className="grid gap-4 lg:grid-cols-2">

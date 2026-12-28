@@ -67,6 +67,7 @@ export const PATH_RULES: readonly PathRule[] = [
   { pattern: /^(di|routes)\/modules\/quality\.ts$/, module: 'quality' },
   { pattern: /^(di|routes)\/modules\/tms\.ts$/, module: 'tms' },
   { pattern: /^(bootstrap|config|di|plugins|middleware|auth|security|queue|storage|tooling)\//, module: 'core' },
+  { pattern: /^core\//, module: 'core', note: 'Pure cross-module primitives (for example integer-cent currency arithmetic)' },
 
   // --- event and command infrastructure (the buses, not the handlers) ---
   { pattern: /^events\/(DomainEvent|IEventBus|IEventHandler|PgBossEventBus|createEvent|eventTypes|registerHandlers|index)\.ts$/, module: 'core' },

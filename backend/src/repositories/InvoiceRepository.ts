@@ -1,4 +1,4 @@
-import { PrismaClient, Invoice, InvoiceLineItem, Payment } from '@prisma/client';
+import { Prisma, PrismaClient, Invoice, InvoiceLineItem, Payment } from '@prisma/client';
 
 // ─── DTOs ───────────────────────────────────────────────────────────────────
 
@@ -11,6 +11,8 @@ export interface CreateInvoiceDTO {
   totalCents: number;
   balanceCents: number;
   currency?: string;
+  sourceSubtotalCents?: number | null;
+  sourceCurrency?: string | null;
   paymentTermsDays?: number;
   issueDate?: Date;
   dueDate: Date;
@@ -30,6 +32,7 @@ export interface CreateInvoiceLineItemDTO {
   unitPriceCents: number;
   totalCents: number;
   currency?: string;
+  sourceAmountCents?: number | null;
   freightClass?: string;
   weight?: number;
 }
@@ -101,6 +104,8 @@ export class InvoiceRepository implements IInvoiceRepository {
       totalCents: data.totalCents,
       balanceCents: data.balanceCents,
       currency: data.currency ?? 'USD',
+      sourceSubtotalCents: data.sourceSubtotalCents ?? null,
+      sourceCurrency: data.sourceCurrency ?? data.currency ?? 'USD',
       paymentTermsDays: data.paymentTermsDays ?? 30,
       issueDate: data.issueDate ?? new Date(),
       dueDate: data.dueDate,
@@ -135,7 +140,10 @@ export class InvoiceRepository implements IInvoiceRepository {
   }
 
   async update(id: string, orgId: string, data: Partial<Invoice>): Promise<Invoice> {
-    return this.prisma.invoice.update({ where: { id, orgId }, data });
+    return this.prisma.invoice.update({
+      where: { id, orgId },
+      data: data as Prisma.InvoiceUncheckedUpdateInput,
+    });
   }
 
   async addLineItem(data: CreateInvoiceLineItemDTO): Promise<InvoiceLineItem> {
@@ -150,6 +158,7 @@ export class InvoiceRepository implements IInvoiceRepository {
       unitPriceCents: data.unitPriceCents,
       totalCents: data.totalCents,
       currency: data.currency ?? 'USD',
+      sourceAmountCents: data.sourceAmountCents ?? data.unitPriceCents,
       freightClass: data.freightClass,
       weight: data.weight,
     }});
@@ -168,6 +177,7 @@ export class InvoiceRepository implements IInvoiceRepository {
         unitPriceCents: d.unitPriceCents,
         totalCents: d.totalCents,
         currency: d.currency ?? 'USD',
+        sourceAmountCents: d.sourceAmountCents ?? d.unitPriceCents,
         freightClass: d.freightClass,
         weight: d.weight,
       })),

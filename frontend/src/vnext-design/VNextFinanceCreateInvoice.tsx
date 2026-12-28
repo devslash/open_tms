@@ -34,13 +34,17 @@ interface ReadyShipment {
   shipmentReference: string;
   customerId: string;
   customerName: string;
-  totalRevenueCents: number;
+  totalRevenueCents: number | null;
+  currency: string | null;
+  currencyCodes: string[];
+  hasMixedCurrencies: boolean;
   chargeCount: number;
   deliveredAt: string | null;
 }
 
-function formatMoney(cents: number): string {
-  return (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function formatMoney(cents: number, currency?: string | null): string {
+  const amount = (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return currency ? `${amount} ${currency}` : amount;
 }
 function formatDate(d?: string | null): string {
   if (!d) return '-';
@@ -60,6 +64,7 @@ export default function VNextFinanceCreateInvoice() {
   const [serviceNature, setServiceNature] = useState('transport');
   const [taxRate, setTaxRate] = useState('');
   const [exchangeRate, setExchangeRate] = useState('');
+  const [currencyWarning, setCurrencyWarning] = useState('');
 
 
   useEffect(() => {
@@ -73,31 +78,80 @@ export default function VNextFinanceCreateInvoice() {
   const customers = [...new Map(shipments.map(s => [s.customerId, s.customerName])).entries()];
 
   const filtered = shipments.filter(s => customerFilter === 'all' || s.customerId === customerFilter);
+  const selectableFiltered = filtered.filter(
+    s => !s.hasMixedCurrencies && !!s.currency && s.currencyCodes?.length === 1,
+  );
+  const selectedShipments = shipments.filter(s => selected.has(s.shipmentId));
+  const selectedCurrencies = [...new Set(selectedShipments.flatMap(s => s.currencyCodes || (s.currency ? [s.currency] : [])))].sort();
+  const hasMixedSourceCurrency = selectedShipments.some(s => s.hasMixedCurrencies) || selectedCurrencies.length > 1;
+  const sourceCurrency = hasMixedSourceCurrency ? null : selectedCurrencies[0] || null;
+  const sourceSubtotalCents = hasMixedSourceCurrency || selectedShipments.some(s => s.totalRevenueCents == null)
+    ? null
+    : selectedShipments.reduce((sum, shipment) => sum + (shipment.totalRevenueCents || 0), 0);
+  const targetCurrency = invoiceCurrency || sourceCurrency || '';
+  const requiresExchangeRate = !!sourceCurrency && !!targetCurrency && sourceCurrency !== targetCurrency;
+  const exchangeRateValue = Number(exchangeRate);
+  const hasValidExchangeRate = !requiresExchangeRate || (Number.isFinite(exchangeRateValue) && exchangeRateValue > 0);
+  const invoiceSubtotalCents = sourceSubtotalCents == null
+    ? null
+    : requiresExchangeRate
+      ? hasValidExchangeRate ? Math.round(sourceSubtotalCents * exchangeRateValue) : null
+      : sourceSubtotalCents;
+  const taxCents = invoiceSubtotalCents == null
+    ? 0
+    : Math.round((invoiceSubtotalCents * (Number(taxRate) || 0)) / 100);
+  const totalTtc = (invoiceSubtotalCents ?? 0) + taxCents;
+  const selectedCustomers = [...new Set(selectedShipments.map(s => s.customerId))];
+  const canCreate = selected.size > 0
+    && selectedCustomers.length === 1
+    && !hasMixedSourceCurrency
+    && sourceSubtotalCents != null
+    && sourceSubtotalCents > 0
+    && hasValidExchangeRate;
+  const invoiceCurrencyOptions = [...new Set([sourceCurrency, 'MAD', 'EUR', 'USD', 'XOF'].filter(Boolean) as string[])];
 
   const toggleSelect = (id: string) => {
-    setSelected(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
-      return next;
-    });
+    if (selected.has(id)) {
+      setSelected(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      setCurrencyWarning('');
+      return;
+    }
+
+    const row = shipments.find(s => s.shipmentId === id);
+    if (!row) return;
+    if (row.hasMixedCurrencies || !row.currency || row.currencyCodes?.length !== 1) {
+      setCurrencyWarning(`${row.shipmentReference} contient des frais dans plusieurs devises. Harmonisez ses frais avant de le facturer.`);
+      return;
+    }
+
+    const currentCodes = new Set(selectedShipments.flatMap(s => s.currencyCodes || (s.currency ? [s.currency] : [])));
+    if (currentCodes.size > 0 && !currentCodes.has(row.currency)) {
+      setCurrencyWarning(`Une même facture ne peut pas additionner ${[...currentCodes][0]} et ${row.currency}. Sélectionnez des voyages dans une seule devise source.`);
+      return;
+    }
+
+    setCurrencyWarning('');
+    setSelected(prev => new Set(prev).add(id));
   };
 
   const selectAll = () => {
-    if (selected.size === filtered.length) {
+    const currencies = new Set(selectableFiltered.map(s => s.currency));
+    if (filtered.some(s => s.hasMixedCurrencies || !s.currency || s.currencyCodes?.length !== 1) || currencies.size > 1) {
+      setCurrencyWarning('La sélection contient plusieurs devises source. Filtrez ou sélectionnez les voyages d’une seule devise.');
+      return;
+    }
+    if (selected.size === selectableFiltered.length) {
       setSelected(new Set());
+      setCurrencyWarning('');
     } else {
-      setSelected(new Set(filtered.map(s => s.shipmentId)));
+      setSelected(new Set(selectableFiltered.map(s => s.shipmentId)));
+      setCurrencyWarning('');
     }
   };
-
-  const selectedShipments = shipments.filter(s => selected.has(s.shipmentId));
-  const totalRevenue = selectedShipments.reduce((s, sh) => s + sh.totalRevenueCents, 0);
-  const taxCents = Math.round((totalRevenue * (Number(taxRate) || 0)) / 100);
-  const totalTtc = totalRevenue + taxCents;
-
-
-  const selectedCustomers = [...new Set(selectedShipments.map(s => s.customerId))];
-  const canCreate = selected.size > 0 && selectedCustomers.length === 1;
 
   const createInvoice = async () => {
     if (!canCreate) return;
@@ -168,7 +222,11 @@ export default function VNextFinanceCreateInvoice() {
             <div className="flex flex-wrap items-center gap-3 p-4">
               <Select
                 value={customerFilter}
-                onValueChange={v => { setCustomerFilter(v); setSelected(new Set()); }}
+                onValueChange={v => {
+                  setCustomerFilter(v);
+                  setSelected(new Set());
+                  setCurrencyWarning('');
+                }}
               >
                 <SelectTrigger className="w-[240px]">
                   <SelectValue />
@@ -190,7 +248,8 @@ export default function VNextFinanceCreateInvoice() {
                     <input
                       type="checkbox"
                       className="h-4 w-4 rounded border border-input bg-background accent-primary"
-                      checked={selected.size === filtered.length && filtered.length > 0}
+                      checked={selectableFiltered.length > 0 && selectableFiltered.every(s => selected.has(s.shipmentId))}
+                      disabled={selectableFiltered.length === 0}
                       onChange={selectAll}
                     />
                   </TableHead>
@@ -206,13 +265,17 @@ export default function VNextFinanceCreateInvoice() {
                   <TableRow
                     key={s.shipmentId}
                     onClick={() => toggleSelect(s.shipmentId)}
-                    className={cn('cursor-pointer', selected.has(s.shipmentId) && 'bg-muted/50')}
+                    className={cn(
+                      s.hasMixedCurrencies ? 'cursor-not-allowed opacity-75' : 'cursor-pointer',
+                      selected.has(s.shipmentId) && 'bg-muted/50',
+                    )}
                   >
                     <TableCell>
                       <input
                         type="checkbox"
                         className="h-4 w-4 rounded border border-input bg-background accent-primary"
                         checked={selected.has(s.shipmentId)}
+                        disabled={s.hasMixedCurrencies}
                         readOnly
                       />
                     </TableCell>
@@ -220,7 +283,11 @@ export default function VNextFinanceCreateInvoice() {
                       <span className="font-mono text-sm font-semibold">{s.shipmentReference}</span>
                     </TableCell>
                     <TableCell>{s.customerName}</TableCell>
-                    <TableCell className="text-right font-mono tabular-nums font-medium">{formatMoney(s.totalRevenueCents)}</TableCell>
+                    <TableCell className="text-right font-mono tabular-nums font-medium">
+                      {s.hasMixedCurrencies || s.totalRevenueCents == null
+                        ? <Badge variant="warning">Devises mixtes</Badge>
+                        : formatMoney(s.totalRevenueCents, s.currency)}
+                    </TableCell>
                     <TableCell className="text-right font-mono tabular-nums">{s.chargeCount}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{formatDate(s.deliveredAt)}</TableCell>
                   </TableRow>
@@ -229,6 +296,12 @@ export default function VNextFinanceCreateInvoice() {
             </Table>
           </Card>
 
+          {currencyWarning && (
+            <p className="rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning" role="alert">
+              {currencyWarning}
+            </p>
+          )}
+
           {selected.size > 0 && (
             <Card>
               <CardContent className="p-5">
@@ -236,9 +309,16 @@ export default function VNextFinanceCreateInvoice() {
                   <div className="flex flex-wrap items-center gap-3">
                     <strong>{selected.size} voyage{selected.size > 1 ? 's' : ''} sélectionné{selected.size > 1 ? 's' : ''}</strong>
                     <span className="text-muted-foreground">|</span>
-                    <strong className="text-lg font-mono tabular-nums">{formatMoney(totalRevenue)}</strong>
+                    {sourceSubtotalCents != null && (
+                      <strong className="text-lg font-mono tabular-nums">
+                        {formatMoney(sourceSubtotalCents, sourceCurrency)}
+                      </strong>
+                    )}
                     {selectedCustomers.length > 1 && (
                       <Badge variant="destructive">Plusieurs clients - n’en sélectionner qu’un</Badge>
+                    )}
+                    {hasMixedSourceCurrency && (
+                      <Badge variant="destructive">Devises source différentes : séparez les factures</Badge>
                     )}
                   </div>
                   <div className="flex flex-wrap items-end gap-2">
@@ -249,11 +329,12 @@ export default function VNextFinanceCreateInvoice() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="source">Celle des frais</SelectItem>
-                          <SelectItem value="MAD">MAD</SelectItem>
-                          <SelectItem value="EUR">EUR</SelectItem>
-                          <SelectItem value="USD">USD</SelectItem>
-                          <SelectItem value="XOF">XOF</SelectItem>
+                          <SelectItem value="source">
+                            Devise source{sourceCurrency ? ` (${sourceCurrency})` : ''}
+                          </SelectItem>
+                          {invoiceCurrencyOptions.map(currency => (
+                            <SelectItem key={currency} value={currency}>{currency}</SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
@@ -286,15 +367,21 @@ export default function VNextFinanceCreateInvoice() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground">Taux de change</label>
+                      <label className="text-xs text-muted-foreground">
+                        {requiresExchangeRate && sourceCurrency
+                          ? `1 ${sourceCurrency} = ? ${targetCurrency}`
+                          : 'Taux de change (non requis)'}
+                      </label>
                       <Input
                         type="number"
-                        min="0"
-                        step="0.0001"
-                        placeholder="1,0000"
-                        title="Taux de la devise des frais vers la devise de facturation"
+                        min="0.000001"
+                        max="999999.999999"
+                        step="0.000001"
+                        placeholder="ex. 10,700000"
+                        title="Taux de conversion de la devise source vers la devise de facturation"
                         value={exchangeRate}
                         onChange={e => setExchangeRate(e.target.value)}
+                        disabled={!requiresExchangeRate}
                         className="w-[110px]"
                       />
                     </div>
@@ -311,15 +398,25 @@ export default function VNextFinanceCreateInvoice() {
                     </Button>
                   </div>
                 </div>
+                {requiresExchangeRate && !hasValidExchangeRate && (
+                  <p className="mt-3 text-sm text-warning" role="alert">
+                    Saisissez le taux {sourceCurrency} → {targetCurrency} pour calculer les montants dans la devise de facture.
+                  </p>
+                )}
+                {invoiceSubtotalCents != null && sourceCurrency && targetCurrency && sourceCurrency !== targetCurrency && (
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    Total source : {formatMoney(sourceSubtotalCents!, sourceCurrency)} · Total converti : {formatMoney(invoiceSubtotalCents, targetCurrency)}
+                  </p>
+                )}
               </CardContent>
             </Card>
           )}
 
           {selected.size > 0 && (
             <div className="flex flex-wrap gap-6 rounded-md border border-border bg-card px-5 py-3 text-sm">
-              <span>HT : <strong className="font-mono tabular-nums">{formatMoney(totalRevenue)}</strong></span>
-              <span>TVA : <strong className="font-mono tabular-nums">{formatMoney(taxCents)}</strong></span>
-              <span>TTC : <strong className="font-mono tabular-nums">{formatMoney(totalTtc)}</strong></span>
+              <span>HT : <strong className="font-mono tabular-nums">{invoiceSubtotalCents == null ? '—' : formatMoney(invoiceSubtotalCents, targetCurrency)}</strong></span>
+              <span>TVA : <strong className="font-mono tabular-nums">{formatMoney(taxCents, targetCurrency)}</strong></span>
+              <span>TTC : <strong className="font-mono tabular-nums">{invoiceSubtotalCents == null ? '—' : formatMoney(totalTtc, targetCurrency)}</strong></span>
               <span className="text-muted-foreground">RAS TVA/IS calculée à la confirmation du règlement</span>
             </div>
           )}
