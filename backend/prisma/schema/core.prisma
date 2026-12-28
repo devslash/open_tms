@@ -225,6 +225,17 @@ model Organization {
   llmModel    String? // Model override, e.g. "claude-sonnet-4-20250514"
   llmEnabled  Boolean @default(false) // Global kill switch for AI agents
 
+  // Invoice footer / company legal identifiers (shown on transport invoices)
+  companyCapital      String? // ex: "100.000 Dhs"
+  companyLotAddress   String? // ex: "Lot EL HOUDA N° 304"
+  companyLotCity      String? // ex: "SIDI ALLAL TAZI"
+  companyRcNumber     String? // Registre de Commerce, ex: "26191"
+  companyIfNumber     String? // Identifiant Fiscal, ex: "26161692"
+  companyCnssNumber   String? // CNSS, ex: "4022720"
+  companyIceNumber    String? // ICE, ex: "002145611000007"
+  companyPatenteNumber String? // PATENTE, ex: "21700035"
+  companyGsmNumbers   String? // ex: "0666303161 / 0661072407"
+
   // Metadata
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

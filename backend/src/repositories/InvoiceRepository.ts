@@ -19,6 +19,12 @@ export interface CreateInvoiceDTO {
   notes?: string;
   internalNotes?: string;
   createdBy?: string;
+  exchangeRate?: number | null;
+  paymentMethod?: string | null;
+  settlementDate?: Date | null;
+  vatExemptionArticle?: string | null;
+  totalInWords?: string | null;
+  transportSnapshot?: any | null;
 }
 
 export interface CreateInvoiceLineItemDTO {
@@ -35,6 +41,12 @@ export interface CreateInvoiceLineItemDTO {
   sourceAmountCents?: number | null;
   freightClass?: string;
   weight?: number;
+  lineDate?: Date | null;
+  placeFrom?: string | null;
+  placeTo?: string | null;
+  trailerPlate?: string | null;
+  distanceKm?: number | null;
+  lineReference?: string | null;
 }
 
 export interface CreatePaymentDTO {
@@ -106,6 +118,11 @@ export class InvoiceRepository implements IInvoiceRepository {
       currency: data.currency ?? 'USD',
       sourceSubtotalCents: data.sourceSubtotalCents ?? null,
       sourceCurrency: data.sourceCurrency ?? data.currency ?? 'USD',
+      exchangeRate: data.exchangeRate ?? null,
+      paymentMethod: data.paymentMethod ?? null,
+      settlementDate: data.settlementDate ?? null,
+      vatExemptionArticle: data.vatExemptionArticle ?? null,
+      totalInWords: data.totalInWords ?? null,
       paymentTermsDays: data.paymentTermsDays ?? 30,
       issueDate: data.issueDate ?? new Date(),
       dueDate: data.dueDate,
@@ -161,6 +178,12 @@ export class InvoiceRepository implements IInvoiceRepository {
       sourceAmountCents: data.sourceAmountCents ?? data.unitPriceCents,
       freightClass: data.freightClass,
       weight: data.weight,
+      lineDate: data.lineDate ?? null,
+      placeFrom: data.placeFrom ?? null,
+      placeTo: data.placeTo ?? null,
+      trailerPlate: data.trailerPlate ?? null,
+      distanceKm: data.distanceKm ?? null,
+      lineReference: data.lineReference ?? null,
     }});
   }
 
@@ -180,6 +203,12 @@ export class InvoiceRepository implements IInvoiceRepository {
         sourceAmountCents: d.sourceAmountCents ?? d.unitPriceCents,
         freightClass: d.freightClass,
         weight: d.weight,
+        lineDate: d.lineDate ?? null,
+        placeFrom: d.placeFrom ?? null,
+        placeTo: d.placeTo ?? null,
+        trailerPlate: d.trailerPlate ?? null,
+        distanceKm: d.distanceKm ?? null,
+        lineReference: d.lineReference ?? null,
       })),
     });
     return result.count;

@@ -48,6 +48,12 @@ interface InvoiceLineItem {
   currency?: string;
   shipmentId?: string;
   freightClass?: string;
+  lineDate?: string | null;
+  placeFrom?: string | null;
+  placeTo?: string | null;
+  trailerPlate?: string | null;
+  distanceKm?: number | null;
+  lineReference?: string | null;
 }
 
 interface Payment {
@@ -109,13 +115,19 @@ interface InvoiceData {
   internalNotes?: string;
   lineItems: InvoiceLineItem[];
   payments: Payment[];
+  vatExemptionArticle?: string | null;
+  totalInWords?: string | null;
+  paymentMethod?: string | null;
+  settlementDate?: string | null;
 }
 
-function formatMoney(cents: number, currency?: string | null): string {
+function formatMoney(cents: number | null | undefined, currency?: string | null): string {
+  if (cents == null) return '—';
   const amount = (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return currency ? `${amount} ${currency}` : amount;
 }
-function formatDate(d?: string): string {
+
+function formatDate(d?: string | null): string {
   if (!d) return '-';
   return new Date(d).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric', year: 'numeric' });
 }
@@ -136,19 +148,30 @@ function statusVariant(s: string): BadgeVariant {
   return m[s] || 'secondary';
 }
 
-const STATUS_LABELS: Record<string, string> = {
-  draft: 'Brouillon',
-  approved: 'Approuvée',
-  sent: 'Envoyée',
-  partial_paid: 'Partiellement payée',
-  paid: 'Payée',
-  overdue: 'En retard',
-  void: 'Annulée',
-  disputed: 'Contestée',
-};
+function matchVariant(s: string): BadgeVariant {
+  const m: Record<string, BadgeVariant> = {
+    matched: 'success',
+    variance: 'warning',
+    unmatched: 'destructive',
+    pending: 'secondary',
+    partial_match: 'warning',
+    mismatch: 'destructive',
+  };
+  return m[s] || 'secondary';
+}
 
 function statusLabel(status: string): string {
-  return STATUS_LABELS[status] || status.replace(/_/g, ' ');
+  const m: Record<string, string> = {
+    draft: 'Brouillon',
+    approved: 'Approuvée',
+    sent: 'Envoyée',
+    partial_paid: 'Partiellement payée',
+    paid: 'Payée',
+    overdue: 'En retard',
+    void: 'Annulée',
+    disputed: 'Contestée',
+  };
+  return m[status] || status.replace(/_/g, ' ');
 }
 
 export default function VNextFinanceInvoiceDetail() {
@@ -173,8 +196,11 @@ export default function VNextFinanceInvoiceDetail() {
       const json = await res.json();
       if (json.error) throw new Error(json.error);
       setInvoice(json.data);
-    } catch (e: any) { setError(e.message); }
-    finally { setLoading(false); }
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, [id]);
@@ -183,7 +209,8 @@ export default function VNextFinanceInvoiceDetail() {
     setActionLoading(action);
     try {
       const res = await fetch(`${API_URL}/api/v1/invoices/${id}/${action}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: body ? JSON.stringify(body) : '{}',
       });
       const json = await res.json();
@@ -193,7 +220,9 @@ export default function VNextFinanceInvoiceDetail() {
     } catch (e: any) {
       toast.error(getErrorMessage(e, 'Action impossible sur la facture'));
       return false;
-    } finally { setActionLoading(''); }
+    } finally {
+      setActionLoading('');
+    }
   };
 
   const recordPayment = async () => {
@@ -235,6 +264,9 @@ export default function VNextFinanceInvoiceDetail() {
   const i = invoice;
   const isPastDue = new Date(i.dueDate) < new Date() && !['paid', 'void'].includes(i.status);
   const hasCurrencyConversion = !!i.sourceCurrency && i.sourceCurrency !== i.currency;
+  const exchangeRateLabel = i.exchangeRate != null && i.sourceCurrency
+    ? `1 ${i.sourceCurrency} = ${Number(i.exchangeRate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })} ${i.currency}`
+    : null;
   const transportSegments = (i.transportSnapshot || []).flatMap((trip) =>
     trip.segments.map((segment, index) => ({
       ...segment,
@@ -245,9 +277,6 @@ export default function VNextFinanceInvoiceDetail() {
       trailerPlate: trip.trailerPlate,
     })),
   );
-  const exchangeRateLabel = i.exchangeRate != null && i.sourceCurrency
-    ? `1 ${i.sourceCurrency} = ${Number(i.exchangeRate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })} ${i.currency}`
-    : null;
 
   return (
     <div className="space-y-6 print:space-y-0">
@@ -259,20 +288,20 @@ export default function VNextFinanceInvoiceDetail() {
       </div>
 
       <PrintHeader
-        title="Facture"
+        title="FACTURE"
+        subtitle="TRANSPORT NATIONAL ET INTERNATIONAL"
         reference={i.invoiceNumber}
-        subtitle="Facture client"
         meta={[
+          { label: 'Date de facture', value: formatDate(i.issueDate) },
           { label: 'Client', value: i.customer.name },
-          { label: 'Date d’émission', value: formatDate(i.issueDate) },
-          { label: 'Échéance', value: formatDate(i.dueDate) },
+          ...(i.sourceCurrency && i.sourceSubtotalCents != null
+            ? [{ label: 'Montant HT source', value: formatMoney(i.sourceSubtotalCents, i.sourceCurrency) }]
+            : []),
+          ...(exchangeRateLabel ? [{ label: 'Taux de change', value: exchangeRateLabel }] : []),
+          { label: 'Total HT', value: formatMoney(i.subtotalCents, i.currency) },
+          { label: 'Total TTC', value: formatMoney(i.totalCents, i.currency) },
+          { label: 'Date d’échéance', value: formatDate(i.dueDate) },
           { label: 'Statut', value: statusLabel(i.status) },
-          { label: 'Devise', value: i.currency },
-          ...(hasCurrencyConversion && i.sourceCurrency && i.sourceSubtotalCents != null
-            ? [{ label: 'Montant source', value: formatMoney(i.sourceSubtotalCents, i.sourceCurrency) }]
-            : []),
-          ...(exchangeRateLabel ? [{ label: 'Conversion', value: exchangeRateLabel }]
-            : []),
           { label: 'Conditions', value: `Net ${i.paymentTermsDays}` },
         ]}
       />
@@ -447,42 +476,49 @@ export default function VNextFinanceInvoiceDetail() {
             </Card>
           )}
 
-          <Card className="print-avoid-break">
-            <div className="flex items-center justify-between p-5">
-              <h2 className="text-lg font-semibold">Lignes de facturation</h2>
+          <Card className="overflow-hidden print-avoid-break">
+            <div className="p-5">
+              <h2 className="text-lg font-semibold">Détail des trajets</h2>
             </div>
             <Separator />
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead className="text-right">Qté</TableHead>
+                  <TableHead className="text-left">Date</TableHead>
+                  <TableHead className="text-left">Trajet</TableHead>
                   {hasCurrencyConversion && (
-                    <TableHead className="text-right">Source ({i.sourceCurrency})</TableHead>
+                    <TableHead className="text-right">KM</TableHead>
                   )}
-                  <TableHead className="text-right">Prix unitaire ({i.currency})</TableHead>
-                  <TableHead className="text-right">Total ({i.currency})</TableHead>
+                  <TableHead className="text-right">Montant ({i.currency})</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {i.lineItems.map(li => (
                   <TableRow key={li.id}>
-                    <TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {li.lineDate ? formatDate(li.lineDate) : '—'}
+                    </TableCell>
+                    <TableCell className="min-w-[240px]">
                       {li.description}
-                      {li.freightClass && <span className="ml-1 text-sm text-muted-foreground">(Class {li.freightClass})</span>}
+                      {li.placeFrom && li.placeTo && (
+                        <div className="text-xs text-muted-foreground mt-0.5">
+                          {li.placeFrom} <span className="text-muted-foreground">→</span> {li.placeTo}
+                        </div>
+                      )}
+                      {li.lineReference && (
+                        <div className="text-xs text-muted-foreground mt-0.5">
+                          Ref: {li.lineReference}
+                        </div>
+                      )}
                     </TableCell>
-                    <TableCell>
-                      <Badge variant="muted">{li.chargeType.replace(/_/g, ' ')}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right font-mono tabular-nums">{li.quantity}</TableCell>
                     {hasCurrencyConversion && (
                       <TableCell className="text-right font-mono tabular-nums">
-                        {li.sourceAmountCents != null ? formatMoney(li.sourceAmountCents, i.sourceCurrency) : '—'}
+                        {li.distanceKm != null ? li.distanceKm.toLocaleString('fr-FR') : '—'}
                       </TableCell>
                     )}
-                    <TableCell className="text-right font-mono tabular-nums">{formatMoney(li.unitPriceCents, i.currency)}</TableCell>
-                    <TableCell className="text-right font-mono tabular-nums font-medium">{formatMoney(li.totalCents, i.currency)}</TableCell>
+                    <TableCell className="text-right font-mono tabular-nums font-medium">
+                      {formatMoney(li.totalCents, i.currency)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -490,7 +526,7 @@ export default function VNextFinanceInvoiceDetail() {
             <div className="border-t p-5">
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="font-semibold">Sous-total</span>
+                  <span className="font-semibold">Sous-total HT</span>
                   <span className="font-mono tabular-nums font-semibold">{formatMoney(i.subtotalCents, i.currency)}</span>
                 </div>
                 {hasCurrencyConversion && i.sourceSubtotalCents != null && (
@@ -517,6 +553,12 @@ export default function VNextFinanceInvoiceDetail() {
                     <span>{exchangeRateLabel || Number(i.exchangeRate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })}</span>
                   </div>
                 )}
+                {!!i.vatExemptionArticle && (
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>Exonération TVA</span>
+                    <span className="font-mono tabular-nums text-sm">{i.vatExemptionArticle}</span>
+                  </div>
+                )}
                 {!!i.rasVatCents && (
                   <div className="flex justify-between text-muted-foreground">
                     <span>RAS TVA ({Number(i.rasVatRate)} %)</span>
@@ -529,6 +571,26 @@ export default function VNextFinanceInvoiceDetail() {
                     <span className="font-mono tabular-nums">-{formatMoney(i.rasIsCents, i.currency)}</span>
                   </div>
                 )}
+                {!!i.totalInWords && (
+                  <div className="flex justify-between border-t border-border pt-2 mt-2">
+                    <span className="font-semibold">Montant en lettres</span>
+                    <span className="font-mono tabular-nums text-sm">{i.totalInWords}</span>
+                  </div>
+                )}
+                <div className="flex justify-between border-t border-border pt-2 mt-2">
+                  <span className="font-bold">TOTAL TTC</span>
+                  <span className="font-mono tabular-nums font-bold">{formatMoney(i.totalCents, i.currency)}</span>
+                </div>
+                {i.paidCents > 0 && (
+                  <div className="flex justify-between text-success">
+                    <span>Payé</span>
+                    <span className="font-mono tabular-nums">-{formatMoney(i.paidCents, i.currency)}</span>
+                  </div>
+                )}
+                <div className={cn('flex justify-between font-bold border-t border-border pt-2', i.balanceCents > 0 ? 'text-destructive' : 'text-success')}>
+                  <span>Solde dû</span>
+                  <span className="font-mono tabular-nums">{formatMoney(i.balanceCents, i.currency)}</span>
+                </div>
                 {i.netToPayCents != null && (
                   <div className="flex justify-between">
                     <span className="font-semibold">Net à payer</span>
@@ -541,20 +603,6 @@ export default function VNextFinanceInvoiceDetail() {
                     <span className="font-mono tabular-nums">{formatMoney(i.vatCapturedCents, i.currency)} / {formatMoney(i.vatDeferredCents, i.currency)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-base">
-                  <span className="font-bold">Total TTC</span>
-                  <span className="font-mono tabular-nums font-bold">{formatMoney(i.totalCents, i.currency)}</span>
-                </div>
-                {i.paidCents > 0 && (
-                  <div className="flex justify-between text-success">
-                    <span>Payé</span>
-                    <span className="font-mono tabular-nums">-{formatMoney(i.paidCents, i.currency)}</span>
-                  </div>
-                )}
-                <div className={cn('flex justify-between font-bold', i.balanceCents > 0 ? 'text-destructive' : 'text-success')}>
-                  <span>Solde dû</span>
-                  <span className="font-mono tabular-nums">{formatMoney(i.balanceCents, i.currency)}</span>
-                </div>
               </div>
             </div>
           </Card>
@@ -622,18 +670,6 @@ export default function VNextFinanceInvoiceDetail() {
                   <div>
                     <dt className="text-xs text-muted-foreground">Payée le</dt>
                     <dd>{formatDate(i.paidAt)}</dd>
-                  </div>
-                )}
-                {i.notes && (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Notes</dt>
-                    <dd>{i.notes}</dd>
-                  </div>
-                )}
-                {i.internalNotes && (
-                  <div className="print:hidden">
-                    <dt className="text-xs text-muted-foreground">Notes internes</dt>
-                    <dd className="italic">{i.internalNotes}</dd>
                   </div>
                 )}
               </dl>

@@ -155,6 +155,12 @@ model Invoice {
   internalNotes String?
   createdBy     String?
 
+  // Transport invoice fields (carrier invoice to customer)
+  paymentMethod   String?   // wire | ach | check | credit_card | cash
+  settlementDate  DateTime? // date de règlement effective
+  vatExemptionArticle String? // ex: "article 92-35 du CGI"
+  totalInWords    String?   // montant en lettres, ex: "Mille dirhams"
+
   lineItems   InvoiceLineItem[]
   payments    Payment[]
   creditNotes CreditNote[]      @relation("InvoiceCreditNotes")
@@ -193,6 +199,14 @@ model InvoiceLineItem {
   // LTL-specific
   freightClass String?
   weight       Decimal? @db.Decimal(10, 2)
+
+  // Transport line fields (date, places, trailer, km, reference)
+  lineDate    DateTime? // date de l'étape
+  placeFrom   String?   // lieu de chargement
+  placeTo     String?   // lieu de déchargement
+  trailerPlate String? // remorque de l'étape
+  distanceKm   Int?     // km de l'étape
+  lineReference String? // référence de l'étape (ex: TD022020517)
 
   createdAt DateTime @default(now())
 
