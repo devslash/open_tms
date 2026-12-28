@@ -174,7 +174,7 @@ export default function VNextConsolidationDetail() {
   if (error || !consolidation) {
     return (
       <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-        <CircleAlert className="h-5 w-5" /> {error ?? 'Consolidation not found'}
+        <CircleAlert className="h-5 w-5" /> {error ?? 'Regroupement introuvable'}
       </div>
     );
   }
@@ -193,12 +193,12 @@ export default function VNextConsolidationDetail() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Button variant="ghost" size="sm" className="mb-2 -ml-2" onClick={() => navigate('/consolidations')}>
-            <ArrowLeft className="h-4 w-4" /> Consolidations
+            <ArrowLeft className="h-4 w-4" /> Regroupements
           </Button>
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-bold tracking-tight">{consolidation.reference}</h1>
             <Badge variant={consolidation.archived ? 'muted' : consolidationStatusVariant(consolidation.status)} className="capitalize">
-              {consolidation.archived ? 'archived' : consolidation.status.replace('_', ' ')}
+              {consolidation.archived ? 'archived' : consolidation.status.replace('_', ' ').replace('draft', 'Brouillon').replace('ready', 'Prêt')}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -209,17 +209,17 @@ export default function VNextConsolidationDetail() {
           <div className="flex gap-2">
             {editable && (
               <Button variant="outline" onClick={() => setPicking(true)} disabled={busy}>
-                <PackagePlus className="h-4 w-4" /> Add shipments
+                <PackagePlus className="h-4 w-4" /> Ajouter des expéditions
               </Button>
             )}
             {consolidation.status === 'draft' && (
               <Button onClick={() => act('/status', { to: 'ready' })} disabled={busy || shipments.length === 0}>
-                <CheckCircle2 className="h-4 w-4" /> Mark ready
+                <CheckCircle2 className="h-4 w-4" /> Marquer prêt
               </Button>
             )}
             {consolidation.status === 'ready' && (
               <Button variant="outline" onClick={() => act('/status', { to: 'draft' })} disabled={busy}>
-                <Undo2 className="h-4 w-4" /> Back to draft
+                <Undo2 className="h-4 w-4" /> Retour brouillon
               </Button>
             )}
             <Button
@@ -230,7 +230,7 @@ export default function VNextConsolidationDetail() {
                 if (window.confirm(`Archive ${consolidation.reference}?${freed}`)) act('/archive');
               }}
             >
-              <Archive className="h-4 w-4" /> Archive
+              <Archive className="h-4 w-4" /> Archiver
             </Button>
           </div>
         )}
@@ -243,7 +243,7 @@ export default function VNextConsolidationDetail() {
       )}
 
       <Card>
-        <CardHeader><CardTitle>Map</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Carte</CardTitle></CardHeader>
         <CardContent>
           <ConsolidationRunMap reference={consolidation.reference} stops={consolidation.stops} position={consolidation.position} />
         </CardContent>
@@ -251,10 +251,10 @@ export default function VNextConsolidationDetail() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader><CardTitle>Stops</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Arrêts</CardTitle></CardHeader>
           <CardContent>
             {consolidation.stops.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No stops. Add shipments to build the run.</p>
+              <p className="text-sm text-muted-foreground">Aucun arrêt. Ajoutez des expéditions pour construire la course.</p>
             ) : (
               <ol className="space-y-2">
                 {consolidation.stops.map((stop, i) => (
@@ -272,7 +272,7 @@ export default function VNextConsolidationDetail() {
                       <div className="mt-1 text-xs text-muted-foreground">
                         {[stop.location.city, stop.location.state].filter(Boolean).join(', ')}
                         {stop.shipmentStops.length > 0 && (
-                          <> Â· {stop.stopType === 'pickup' ? 'collects' : stop.stopType === 'other' ? 'on the way for' : 'drops'} {stop.shipmentStops.map((s) => referenceOf.get(s.shipmentId) ?? s.shipmentId).join(', ')}</>
+                          <> Â· {stop.stopType === 'pickup' ? 'prend en charge' : stop.stopType === 'other' ? 'en route pour' : 'dépose'} {stop.shipmentStops.map((s) => referenceOf.get(s.shipmentId) ?? s.shipmentId).join(', ')}</>
                         )}
                       </div>
                     </div>
@@ -282,7 +282,7 @@ export default function VNextConsolidationDetail() {
                           variant="ghost"
                           size="sm"
                           className="h-7 px-2"
-                          aria-label={`Move ${stop.location.name} earlier`}
+                          aria-label={`Déplacer ${stop.location.name} plus tôt`}
                           disabled={busy || !canSwap(consolidation.stops[i - 1], stop)}
                           onClick={() => move(stop.id, -1)}
                         >
@@ -292,7 +292,7 @@ export default function VNextConsolidationDetail() {
                           variant="ghost"
                           size="sm"
                           className="h-7 px-2"
-                          aria-label={`Move ${stop.location.name} later`}
+                          aria-label={`Déplacer ${stop.location.name} plus tard`}
                           disabled={busy || !canSwap(stop, consolidation.stops[i + 1])}
                           onClick={() => move(stop.id, 1)}
                         >
@@ -308,20 +308,20 @@ export default function VNextConsolidationDetail() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Run</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Course</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label>Carrier</Label>
               <Select value={carrierId} onValueChange={setCarrierId} disabled={!canWrite}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NO_CARRIER}>No carrier yet</SelectItem>
+                  <SelectItem value={NO_CARRIER}>Aucun transporteur encore</SelectItem>
                   {carriers.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="carrier-rate">Carrier rate ({consolidation.currency})</Label>
+              <Label htmlFor="carrier-rate">Tarif transporteur ({consolidation.currency})</Label>
               <Input
                 id="carrier-rate"
                 inputMode="decimal"
@@ -358,13 +358,13 @@ export default function VNextConsolidationDetail() {
                   ...(rateChanged ? { carrierRateCents: rateCents } : {}),
                 })}
               >
-                Save
+                Enregistrer
               </Button>
             )}
             <div className="space-y-2 border-t pt-4">
-              <Label className="flex items-center gap-2"><Radio className="h-4 w-4" /> Tracking devices</Label>
+              <Label className="flex items-center gap-2"><Radio className="h-4 w-4" /> Appareils de suivi</Label>
               <p className="text-xs text-muted-foreground">Pings from a device here update every shipment on the run.</p>
-              {consolidation.devices.length === 0 && <p className="text-sm text-muted-foreground">No device yet.</p>}
+              {consolidation.devices.length === 0 && <p className="text-sm text-muted-foreground">Aucun appareil encore.</p>}
               {consolidation.devices.map((d) => (
                 <div key={d.id} className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm">
                   <div className="min-w-0">
@@ -375,7 +375,7 @@ export default function VNextConsolidationDetail() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      aria-label={`Remove device ${d.device.name}`}
+                      aria-label={`Supprimer l'appareil ${d.device.name}`}
                       disabled={busy}
                       onClick={() => saveDevices(consolidation.devices.filter((x) => x.id !== d.id).map((x) => ({ name: x.device.name, externalId: x.device.externalId })))}
                     >
@@ -386,8 +386,8 @@ export default function VNextConsolidationDetail() {
               ))}
               {canWrite && (
                 <div className="space-y-2">
-                  <Input placeholder="Device name" value={deviceName} onChange={(e) => setDeviceName(e.target.value)} />
-                  <Input placeholder="Device ID" value={deviceExternalId} onChange={(e) => setDeviceExternalId(e.target.value)} />
+                  <Input placeholder="Nom de l'appareil" value={deviceName} onChange={(e) => setDeviceName(e.target.value)} />
+                  <Input placeholder="ID de l'appareil" value={deviceExternalId} onChange={(e) => setDeviceExternalId(e.target.value)} />
                   <Button
                     variant="outline"
                     className="w-full"
@@ -401,7 +401,7 @@ export default function VNextConsolidationDetail() {
                       setDeviceExternalId('');
                     }}
                   >
-                    Add device
+                    Ajouter un appareil
                   </Button>
                 </div>
               )}
@@ -414,21 +414,21 @@ export default function VNextConsolidationDetail() {
         <CardHeader><CardTitle>Shipments</CardTitle></CardHeader>
         <CardContent className="p-0">
           {shipments.length === 0 ? (
-            <p className="p-6 text-sm text-muted-foreground">No shipments on this consolidation.</p>
+            <p className="p-6 text-sm text-muted-foreground">Aucune expédition sur ce regroupement.</p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Shipment</TableHead>
-                  <TableHead>Customer</TableHead>
+                  <TableHead>Expédition</TableHead>
+                  <TableHead>Client</TableHead>
                   <TableHead>Mode</TableHead>
-                  <TableHead>Pickup</TableHead>
-                  <TableHead>Delivery</TableHead>
-                  <TableHead>Run stops</TableHead>
-                  <TableHead className="text-right">Weight</TableHead>
-                  <TableHead className="text-right">Cost share</TableHead>
-                  <TableHead className="text-right">Margin</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>Enlèvement</TableHead>
+                  <TableHead>Livraison</TableHead>
+                  <TableHead>Arrêts course</TableHead>
+                  <TableHead className="text-right">Poids</TableHead>
+                  <TableHead className="text-right">Part de coût</TableHead>
+                  <TableHead className="text-right">Marge</TableHead>
+                  <TableHead>Statut</TableHead>
                   {editable && <TableHead />}
                 </TableRow>
               </TableHeader>

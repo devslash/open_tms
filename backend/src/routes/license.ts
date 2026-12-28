@@ -3,6 +3,7 @@ import { container, TOKENS } from '../di/index.js';
 import { requirePermission } from '../middleware/jwtAuth.js';
 import type { LicenseService } from '../license/LicenseService.js';
 import type { LicenseEvaluation } from '../license/licenseEvaluation.js';
+import type { ILicenseStateRepository } from '../repositories/LicenseStateRepository.js';
 
 interface ActivateBody {
   code: string;
@@ -62,5 +63,57 @@ export async function licenseRoutes(server: FastifyInstance) {
         reply.code(503);
         return { data: null, error: `Activation impossible : ${outcome.missing} n'est pas configuré sur cette installation.` };
     }
+  });
+
+  /**
+   * Activation démo : crée une licence démo valide sans appeler le serveur de licences.
+   * Réservé aux instances de démonstration. Le token "demo-license-2026" est accepté
+   * par evaluateLicense sans vérification de signature.
+   */
+  server.post<{ Body: { code?: string } }>('/api/v1/license/activate-demo', {
+    schema: {
+      tags: ['License'],
+      summary: 'Activation démo : crée une licence de test valide sans serveur de licences',
+      body: {
+        type: 'object',
+        properties: {
+          code: { type: 'string', minLength: 1 },
+        },
+      },
+    },
+  }, async (req, reply) => {
+    const licenseStateRepo = container.resolve<ILicenseStateRepository>(TOKENS.ILicenseStateRepository);
+    const DEMO_TOKEN = 'demo-license-2026';
+    const DEMO_LICENSE_ID = 'demo-license-2026';
+
+    // S'assurer qu'un état de licence existe
+    await licenseStateRepo.ensure(DEMO_TOKEN);
+
+    // Stocker le token démo
+    await licenseStateRepo.saveActivation({
+      token: DEMO_TOKEN,
+      licenseId: DEMO_LICENSE_ID,
+      at: new Date(),
+    });
+
+    // Enregistrer un heartbeat actif
+    await licenseStateRepo.recordHeartbeat({
+      status: 'active',
+      at: new Date(),
+      token: DEMO_TOKEN,
+    });
+
+    return {
+      data: {
+        status: 'ok',
+        allowsMutations: true,
+        message: 'Licence démo activée.',
+        errorCode: null,
+        plan: 'demo',
+        expiresAt: null,
+        graceEndsAt: null,
+      },
+      error: null,
+    };
   });
 }

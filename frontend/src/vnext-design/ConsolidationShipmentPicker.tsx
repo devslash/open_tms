@@ -77,23 +77,23 @@ export default function ConsolidationShipmentPicker({ open, title, confirmLabel,
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            Draft or ready shipments that aren't on a consolidation. Each keeps its own customer; the run gets every pickup before every drop.
+            Expéditions brouillon ou prêtes qui ne sont pas encore sur un regroupement. Chacune garde son propre client ; la course prend chaque enlèvement avant chaque livraison.
           </DialogDescription>
         </DialogHeader>
 
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Search by shipment reference..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+          <Input placeholder="Rechercher par référence d'expédition..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
         </div>
 
         <div className="max-h-80 space-y-1 overflow-y-auto">
           {loading && (
             <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading shipments...
+              <Loader2 className="h-4 w-4 animate-spin" /> Chargement des expéditions...
             </div>
           )}
           {!loading && candidates.length === 0 && (
-            <p className="p-4 text-sm text-muted-foreground">No shipments available to consolidate.</p>
+            <p className="p-4 text-sm text-muted-foreground">Aucune expédition disponible pour le regroupement.</p>
           )}
           {!loading && candidates.map((c) => (
             <label key={c.id} className="flex cursor-pointer items-start gap-3 rounded-md border p-3 hover:bg-muted/50">
