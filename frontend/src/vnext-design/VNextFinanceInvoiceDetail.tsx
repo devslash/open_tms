@@ -174,6 +174,22 @@ function statusLabel(status: string): string {
   return m[status] || status.replace(/_/g, ' ');
 }
 
+function paymentMethodLabel(method?: string | null): string {
+  if (!method) return '—';
+  const labels: Record<string, string> = {
+    ach: 'Virement ACH',
+    wire: 'Transfert bancaire',
+    check: 'Chèque',
+    credit_card: 'Carte bancaire',
+    cash: 'Espèces',
+  };
+  return labels[method] ?? method.replace(/_/g, ' ');
+}
+
+function paymentTermsLabel(days: number): string {
+  return `À ${days} jours`;
+}
+
 export default function VNextFinanceInvoiceDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -303,7 +319,7 @@ export default function VNextFinanceInvoiceDetail() {
           { label: 'Total TTC', value: formatMoney(i.totalCents, i.currency) },
           { label: 'Date d’échéance', value: formatDate(i.dueDate) },
           { label: 'Statut', value: statusLabel(i.status) },
-          { label: 'Conditions', value: `Net ${i.paymentTermsDays}` },
+          { label: 'Conditions', value: paymentTermsLabel(i.paymentTermsDays) },
         ]}
       />
 
@@ -633,7 +649,7 @@ export default function VNextFinanceInvoiceDetail() {
                   {i.payments.map(p => (
                     <TableRow key={p.id}>
                       <TableCell>{formatDate(p.receivedDate)}</TableCell>
-                      <TableCell>{p.paymentMethod ?? '-'}</TableCell>
+                      <TableCell>{paymentMethodLabel(p.paymentMethod)}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">{p.referenceNumber ?? '-'}</TableCell>
                       <TableCell className="text-right font-mono tabular-nums font-medium text-success">{formatMoney(p.amountCents, p.currency || i.currency)}</TableCell>
                       <TableCell className="text-sm text-muted-foreground">{p.notes ?? ''}</TableCell>
@@ -664,7 +680,7 @@ export default function VNextFinanceInvoiceDetail() {
                 </div>
                 <div>
                   <dt className="text-xs text-muted-foreground">Conditions de paiement</dt>
-                  <dd>Net {i.paymentTermsDays}</dd>
+                  <dd>{paymentTermsLabel(i.paymentTermsDays)}</dd>
                 </div>
                 {i.sentAt && (
                   <div>

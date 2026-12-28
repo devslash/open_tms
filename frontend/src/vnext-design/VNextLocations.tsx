@@ -48,6 +48,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import { countryLabelFr } from '@/lib/fr';
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' | 'muted';
 
@@ -118,6 +119,12 @@ const CRITERIA_ICONS: Record<string, React.ComponentType<{ className?: string }>
   ble: Bluetooth,
 };
 
+const CRITERIA_LABELS_FR: Record<string, string> = {
+  geofence: 'Géorepérage',
+  wifi: 'Wi-Fi',
+  ble: 'BLE',
+};
+
 export default function VNextLocations() {
   const navigate = useNavigate();
   const { hasPermission } = useCurrentUser();
@@ -133,11 +140,11 @@ export default function VNextLocations() {
     async function fetchLocations() {
       try {
         const res = await fetch(`${API_URL}/api/v1/locations`);
-        if (!res.ok) throw new Error(`Failed to fetch locations (${res.status})`);
+        if (!res.ok) throw new Error(`Impossible de charger les lieux (${res.status}).`);
         const json = await res.json();
         setLocations(json.data || []);
-      } catch (err: any) {
-        setError(err.message || 'Échec du chargement locations');
+      } catch {
+        setError('Impossible de charger les lieux. Vérifiez votre connexion et réessayez.');
       } finally {
         setLoading(false);
       }
@@ -181,24 +188,24 @@ export default function VNextLocations() {
   }
 
   const statCards = [
-    { label: 'Total locations', value: stats.total, icon: MapPin, tone: 'bg-primary/10 text-primary' },
-    { label: 'Active', value: stats.active, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
-    { label: 'With coordinates', value: stats.withCoords, icon: Crosshair, tone: 'bg-info/15 text-info' },
-    { label: 'With arrival criteria', value: stats.withCriteria, icon: RadioTower, tone: 'bg-warning/15 text-warning' },
+    { label: 'Total des lieux', value: stats.total, icon: MapPin, tone: 'bg-primary/10 text-primary' },
+    { label: 'Actifs', value: stats.active, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
+    { label: 'Avec coordonnées', value: stats.withCoords, icon: Crosshair, tone: 'bg-info/15 text-info' },
+    { label: 'Avec critères d’arrivée', value: stats.withCriteria, icon: RadioTower, tone: 'bg-warning/15 text-warning' },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Locations</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{locations.length} locations managed</p>
+          <h1 className="text-3xl font-bold tracking-tight">Lieux</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{locations.length} lieux gérés</p>
         </div>
         <div className="flex gap-2">
           {hasPermission('locations:write') && (
             <Button variant="gradient" onClick={() => navigate('/locations/create')}>
               <Plus className="h-4 w-4" />
-              New location
+              Nouveau lieu
             </Button>
           )}
         </div>
@@ -226,7 +233,7 @@ export default function VNextLocations() {
           <div className="flex h-[400px] flex-col items-center justify-center gap-2 text-muted-foreground">
             <MapIcon className="h-12 w-12 opacity-50" />
             <span className="text-sm">
-              Map view - {filtered.filter(l => l.lat !== null).length} locations with coordinates would render here
+              Vue carte — {filtered.filter(l => l.lat !== null).length} lieux géolocalisés
             </span>
           </div>
         </Card>
@@ -237,7 +244,7 @@ export default function VNextLocations() {
           <div className="relative min-w-[280px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search by name, address, city, state..."
+              placeholder="Rechercher par nom, adresse, ville ou région…"
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="pl-9"
@@ -248,7 +255,7 @@ export default function VNextLocations() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All types</SelectItem>
+              <SelectItem value="all">Tous les types</SelectItem>
               {Object.entries(LOCATION_TYPE_LABELS).map(([value, label]) => (
                 <SelectItem key={value} value={value}>{label}</SelectItem>
               ))}
@@ -263,11 +270,11 @@ export default function VNextLocations() {
               <SelectItem value="MA">Maroc</SelectItem>
               <SelectItem value="ES">Espagne</SelectItem>
               <SelectItem value="FR">France</SelectItem>
-              <SelectItem value="SN">SÃ©nÃ©gal</SelectItem>
-              <SelectItem value="CI">CÃ´te dâ€™Ivoire</SelectItem>
+              <SelectItem value="SN">Sénégal</SelectItem>
+              <SelectItem value="CI">Côte d’Ivoire</SelectItem>
               <SelectItem value="MR">Mauritanie</SelectItem>
               <SelectItem value="TN">Tunisie</SelectItem>
-              <SelectItem value="DZ">AlgÃ©rie</SelectItem>
+              <SelectItem value="DZ">Algérie</SelectItem>
 
             </SelectContent>
           </Select>
@@ -298,14 +305,14 @@ export default function VNextLocations() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
+                  <TableHead>Nom</TableHead>
                   <TableHead>Type</TableHead>
-                  <TableHead>Address</TableHead>
-                  <TableHead>City / State</TableHead>
-                  <TableHead>Country</TableHead>
-                  <TableHead>Coordinates</TableHead>
-                  <TableHead>Arrival criteria</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>Adresse</TableHead>
+                  <TableHead>Ville / région</TableHead>
+                  <TableHead>Pays</TableHead>
+                  <TableHead>Coordonnées</TableHead>
+                  <TableHead>Critères d’arrivée</TableHead>
+                  <TableHead>Statut</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -328,19 +335,19 @@ export default function VNextLocations() {
                             {typeBadge.label}
                           </Badge>
                         ) : (
-                          <span className="text-xs italic text-muted-foreground">Unclassified</span>
+                          <span className="text-xs italic text-muted-foreground">Non classé</span>
                         )}
                       </TableCell>
                       <TableCell className="text-sm">{l.address1}{l.address2 ? `, ${l.address2}` : ''}</TableCell>
                       <TableCell className="text-sm">{l.city}, {l.state}</TableCell>
-                      <TableCell><Badge variant="secondary">{l.country}</Badge></TableCell>
+                      <TableCell><Badge variant="secondary">{countryLabelFr(l.country)}</Badge></TableCell>
                       <TableCell>
                         {l.lat !== null && l.lng !== null ? (
                           <Badge variant="secondary" className="font-mono">
                             {l.lat.toFixed(3)}, {l.lng.toFixed(3)}
                           </Badge>
                         ) : (
-                          <span className="text-xs italic text-muted-foreground">No coordinates</span>
+                          <span className="text-xs italic text-muted-foreground">Aucune coordonnée</span>
                         )}
                       </TableCell>
                       <TableCell>
@@ -348,7 +355,7 @@ export default function VNextLocations() {
                           <div className="flex flex-wrap gap-1">
                             {l.arrivalCriteria.map(c => {
                               const Icon = CRITERIA_ICONS[c.criteriaType] || RadioTower;
-                              const label = c.criteriaType === 'ble' ? 'BLE' : c.criteriaType.charAt(0).toUpperCase() + c.criteriaType.slice(1);
+                              const label = CRITERIA_LABELS_FR[c.criteriaType] ?? c.criteriaType.replace(/_/g, ' ');
                               return (
                                 <Badge key={c.id} variant="info">
                                   <Icon className="mr-1 h-3 w-3" />
@@ -358,12 +365,12 @@ export default function VNextLocations() {
                             })}
                           </div>
                         ) : (
-                          <span className="text-xs italic text-muted-foreground">None</span>
+                          <span className="text-xs italic text-muted-foreground">Aucun critère configuré</span>
                         )}
                       </TableCell>
                       <TableCell>
                         <Badge variant={l.archived ? 'destructive' : 'success'}>
-                          {l.archived ? 'Archived' : 'Active'}
+                          {l.archived ? 'Archivé' : 'Actif'}
                         </Badge>
                       </TableCell>
                     </TableRow>
@@ -374,8 +381,8 @@ export default function VNextLocations() {
                     <TableCell colSpan={8}>
                       <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
                         <SearchX className="h-8 w-8" />
-                        <h3 className="text-base font-medium">No locations found</h3>
-                        <p className="text-sm">Try adjusting your search or filters</p>
+                        <h3 className="text-base font-medium">Aucun lieu trouvé</h3>
+                        <p className="text-sm">Modifiez votre recherche ou vos filtres.</p>
                       </div>
                     </TableCell>
                   </TableRow>

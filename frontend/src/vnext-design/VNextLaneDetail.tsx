@@ -30,15 +30,26 @@ import {
 } from '@/components/ui/table';
 
 const STOP_PURPOSE_LABELS: Record<string, string> = {
-  pickup: 'Pickup',
-  dropoff: 'Dropoff',
-  cross_dock: 'Cross-dock',
-  fuel: 'Fuel',
-  rest: 'Rest',
-  hub: 'Hub',
-  customs: 'Customs',
-  other: 'Other',
+  pickup: 'Chargement',
+  dropoff: 'Déchargement',
+  cross_dock: 'Transbordement',
+  fuel: 'Carburant',
+  rest: 'Repos',
+  hub: 'Plateforme',
+  customs: 'Douane',
+  other: 'Autre',
 };
+
+function laneStatusLabel(status?: string | null): string {
+  if (!status) return 'Inconnu';
+  return ['active', 'ACTIVE'].includes(status) ? 'Active' : 'Inactive';
+}
+
+function serviceLevelLabel(serviceLevel?: string | null): string {
+  if (!serviceLevel) return '—';
+  const labels: Record<string, string> = { FTL: 'Chargement complet (FTL)', LTL: 'Groupage (LTL)', Both: 'Les deux' };
+  return labels[serviceLevel] ?? serviceLevel;
+}
 
 export default function VNextLaneDetail() {
   const { id } = useParams();
@@ -52,7 +63,7 @@ export default function VNextLaneDetail() {
     setLoading(true);
     fetch(`${API_URL}/api/v1/lanes/${id}`)
       .then(res => {
-        if (!res.ok) throw new Error('Échec du chargement lane');
+        if (!res.ok) throw new Error('Impossible de charger la ligne.');
         return res.json();
       })
       .then(json => {
@@ -82,7 +93,7 @@ export default function VNextLaneDetail() {
     return (
       <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
         <CircleAlert className="h-5 w-5" />
-        Lane not found
+        Ligne introuvable.
       </div>
     );
   }
@@ -106,7 +117,7 @@ export default function VNextLaneDetail() {
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Button variant="ghost" size="sm" onClick={() => navigate('/lanes')} className="-ml-3">
           <ArrowLeft className="h-4 w-4" />
-          Lanes
+          Lignes de transport
         </Button>
         <span className="text-muted-foreground">/ {laneName}</span>
       </div>
@@ -116,12 +127,12 @@ export default function VNextLaneDetail() {
           <h1 className="text-3xl font-bold tracking-tight">{laneName}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Badge variant={lane.status === 'active' ? 'success' : 'muted'}>
-              {lane.status || 'Unknown'}
+              {laneStatusLabel(lane.status)}
             </Badge>
             {route && (
               <Badge variant="info" className="gap-1">
                 <RouteIcon className="h-3 w-3" />
-                Route planned
+                Itinéraire planifié
               </Badge>
             )}
           </div>
@@ -129,11 +140,11 @@ export default function VNextLaneDetail() {
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => navigate(`/lanes/${id}/edit`)}>
             <Pencil className="h-4 w-4" />
-            Edit
+            Modifier
           </Button>
           <Button variant="outline" size="sm">
             <Archive className="h-4 w-4" />
-            Archive
+            Archiver
           </Button>
         </div>
       </div>
@@ -144,12 +155,12 @@ export default function VNextLaneDetail() {
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <MapIcon className="h-5 w-5 text-primary" />
-                {route ? 'Planned route' : 'Lane route'}
+                {route ? 'Itinéraire planifié' : 'Itinéraire de la ligne'}
               </CardTitle>
               {!route && (
                 <Button variant="outline" size="sm" onClick={() => navigate(`/lanes/${id}/edit`)}>
                   <Plus className="h-4 w-4" />
-                  Plan route
+                  Planifier l’itinéraire
                 </Button>
               )}
             </CardHeader>
@@ -189,7 +200,7 @@ export default function VNextLaneDetail() {
                     )}
                     <div className="flex items-center gap-1.5 text-muted-foreground">
                       <Radar className="h-4 w-4" />
-                      Deviation corridor: {(route.corridorMeters / 1000).toFixed(1)} km
+                      Écart autorisé : {(route.corridorMeters / 1000).toFixed(1)} km
                     </div>
                   </div>
                 </>
@@ -197,8 +208,8 @@ export default function VNextLaneDetail() {
                 <div className="flex h-52 items-center justify-center rounded-md border border-dashed border-border bg-muted/30 text-muted-foreground">
                   <div className="text-center">
                     <MapIcon className="mx-auto h-12 w-12 opacity-40" />
-                    <div className="mt-2 text-sm">No planned route configured</div>
-                    <div className="mt-1 text-xs">Edit this lane to plan a route for deviation alerts</div>
+                    <div className="mt-2 text-sm">Aucun itinéraire planifié</div>
+                    <div className="mt-1 text-xs">Modifiez cette ligne pour planifier un itinéraire et activer les alertes d’écart.</div>
                   </div>
                 </div>
               )}
@@ -207,27 +218,27 @@ export default function VNextLaneDetail() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Carriers</CardTitle>
+              <CardTitle>Transporteurs</CardTitle>
               <Button variant="outline" size="sm">
                 <Plus className="h-4 w-4" />
-                Add carrier
+                Ajouter un transporteur
               </Button>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Carrier</TableHead>
-                    <TableHead>Price</TableHead>
-                    <TableHead>Service level</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>Transporteur</TableHead>
+                    <TableHead>Tarif</TableHead>
+                    <TableHead>Type de service</TableHead>
+                    <TableHead>Statut</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {carriers.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={4} className="py-12 text-center text-sm text-muted-foreground">
-                        No carriers assigned
+                        Aucun transporteur affecté
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -238,10 +249,10 @@ export default function VNextLaneDetail() {
                           {c.carrier?.mcNumber ? ` (${c.carrier.mcNumber})` : ''}
                         </TableCell>
                         <TableCell>{c.price != null ? `${c.currency || '$'}${c.price}` : '-'}</TableCell>
-                        <TableCell>{c.serviceLevel || '-'}</TableCell>
+                            <TableCell>{serviceLevelLabel(c.serviceLevel)}</TableCell>
                         <TableCell>
                           <Badge variant={c.assigned ? 'success' : 'muted'}>
-                            {c.assigned ? 'Assigned' : 'Available'}
+                            {c.assigned ? 'Affecté' : 'Disponible'}
                           </Badge>
                         </TableCell>
                       </TableRow>
@@ -254,9 +265,9 @@ export default function VNextLaneDetail() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Recent shipments</CardTitle>
+              <CardTitle>Voyages récents</CardTitle>
               <Button variant="ghost" size="sm">
-                View all
+                Tout afficher
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </CardHeader>
@@ -264,18 +275,18 @@ export default function VNextLaneDetail() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Reference</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Pickup date</TableHead>
-                    <TableHead>Delivery date</TableHead>
+                    <TableHead>Référence</TableHead>
+                    <TableHead>Statut</TableHead>
+                    <TableHead>Date de chargement</TableHead>
+                    <TableHead>Date de livraison</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   <TableRow>
                     <TableCell colSpan={4} className="py-12 text-center text-sm text-muted-foreground">
                       {lane._count?.shipments != null
-                        ? `${lane._count.shipments} shipment(s) on this lane`
-                        : 'No shipment data available'}
+                        ? `${lane._count.shipments} voyage${lane._count.shipments > 1 ? 's' : ''} sur cette ligne`
+                        : 'Aucune donnée de voyage disponible'}
                     </TableCell>
                   </TableRow>
                 </TableBody>
@@ -287,25 +298,25 @@ export default function VNextLaneDetail() {
         <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Lane info</CardTitle>
+              <CardTitle className="text-base">Informations sur la ligne</CardTitle>
             </CardHeader>
             <CardContent>
               <dl className="space-y-3 text-sm">
                 <div className="flex justify-between gap-2">
                   <dt className="text-muted-foreground">Distance</dt>
-                  <dd>{lane.distance ? `${lane.distance} miles` : '-'}</dd>
+                  <dd>{lane.distance ? `${lane.distance} mi` : '—'}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-muted-foreground">Status</dt>
-                  <dd>{lane.status || '-'}</dd>
+                  <dt className="text-muted-foreground">Statut</dt>
+                  <dd>{laneStatusLabel(lane.status)}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-muted-foreground">Service level</dt>
-                  <dd>{lane.serviceLevel || '-'}</dd>
+                  <dt className="text-muted-foreground">Type de service</dt>
+                  <dd>{serviceLevelLabel(lane.serviceLevel)}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
                   <dt className="text-muted-foreground">Notes</dt>
-                  <dd className="text-right">{lane.notes || '-'}</dd>
+                  <dd className="text-right">{lane.notes || '—'}</dd>
                 </div>
               </dl>
             </CardContent>
@@ -314,25 +325,25 @@ export default function VNextLaneDetail() {
           {route && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Route deviation</CardTitle>
+                <CardTitle className="text-base">Écart d’itinéraire</CardTitle>
               </CardHeader>
               <CardContent>
                 <dl className="space-y-3 text-sm">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-muted-foreground">Status</dt>
-                    <dd><Badge variant="success" className="text-[10px]">Active</Badge></dd>
+                    <dt className="text-muted-foreground">Statut</dt>
+                    <dd><Badge variant="success" className="text-[10px]">Actif</Badge></dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-muted-foreground">Corridor</dt>
+                    <dt className="text-muted-foreground">Écart autorisé</dt>
                     <dd>{(route.corridorMeters / 1000).toFixed(1)} km</dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-muted-foreground">Provider</dt>
-                    <dd className="capitalize">{route.provider || 'Google'}</dd>
+                    <dt className="text-muted-foreground">Mode de calcul</dt>
+                    <dd>{route.provider === 'manual' ? 'Manuel' : 'Google Maps'}</dd>
                   </div>
                 </dl>
                 <p className="mt-3 text-xs text-muted-foreground">
-                  In-transit shipments on this lane will be monitored for route deviations beyond {(route.corridorMeters / 1000).toFixed(1)} km from the planned route.
+                  Les voyages en transit sur cette ligne seront surveillés. Une alerte sera déclenchée au-delà de {(route.corridorMeters / 1000).toFixed(1)} km de l’itinéraire prévu.
                 </p>
               </CardContent>
             </Card>
@@ -342,15 +353,15 @@ export default function VNextLaneDetail() {
             <CardContent className="p-5">
               <div className="mb-3 flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-success" />
-                <span className="text-sm font-semibold">Origin</span>
+                <span className="text-sm font-semibold">Départ</span>
               </div>
               <dl className="space-y-2 text-sm">
                 <div>
-                  <dt className="text-xs text-muted-foreground">Facility</dt>
+                  <dt className="text-xs text-muted-foreground">Lieu</dt>
                   <dd>{origin.name || '-'}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Address</dt>
+                  <dt className="text-xs text-muted-foreground">Adresse</dt>
                   <dd>{[origin.city, origin.state].filter(Boolean).join(', ') || '-'}</dd>
                 </div>
               </dl>
@@ -361,15 +372,15 @@ export default function VNextLaneDetail() {
             <CardContent className="p-5">
               <div className="mb-3 flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-destructive" />
-                <span className="text-sm font-semibold">Destination</span>
+                <span className="text-sm font-semibold">Arrivée</span>
               </div>
               <dl className="space-y-2 text-sm">
                 <div>
-                  <dt className="text-xs text-muted-foreground">Facility</dt>
+                  <dt className="text-xs text-muted-foreground">Lieu</dt>
                   <dd>{destination.name || '-'}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Address</dt>
+                  <dt className="text-xs text-muted-foreground">Adresse</dt>
                   <dd>{[destination.city, destination.state].filter(Boolean).join(', ') || '-'}</dd>
                 </div>
               </dl>
@@ -378,11 +389,11 @@ export default function VNextLaneDetail() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Stops</CardTitle>
+              <CardTitle className="text-base">Étapes</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {stops.length === 0 && (
-                <p className="text-sm text-muted-foreground">No intermediate stops.</p>
+                <p className="text-sm text-muted-foreground">Aucune étape intermédiaire.</p>
               )}
               {stops.map((stop: any, i: number) => (
                 <div key={stop.id || i} className="flex items-start gap-3">
@@ -391,7 +402,7 @@ export default function VNextLaneDetail() {
                   </div>
                   <div>
                     <div className="flex items-center gap-2 text-sm font-medium">
-                      {stop.location?.name || stop.name || `Stop ${i + 1}`}
+                      {stop.location?.name || stop.name || `Étape ${i + 1}`}
                       {STOP_PURPOSE_LABELS[stop.purpose] && (
                         <Badge variant="muted" className="text-[10px]">{STOP_PURPOSE_LABELS[stop.purpose]}</Badge>
                       )}

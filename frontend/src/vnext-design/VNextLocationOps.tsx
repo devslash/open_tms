@@ -39,7 +39,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { getLocationTypeMeta } from './locationTypesMeta';
-import { stopTypeLabelFr } from '@/lib/fr';
+import { countryLabelFr, fmtDateTimeFr, shipmentStatusLabelFr, stopTypeLabelFr } from '@/lib/fr';
 
 interface LocationOps {
   location: any;
@@ -59,9 +59,26 @@ interface LocationOps {
 
 function formatDwell(minutes: number | null): string {
   if (minutes === null) return '--';
-  if (minutes < 60) return `${minutes}m`;
-  if (minutes < 1440) return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-  return `${Math.floor(minutes / 1440)}d ${Math.floor((minutes % 1440) / 60)}h`;
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  return `${Math.floor(minutes / 1440)} j ${Math.floor((minutes % 1440) / 60)} h`;
+}
+
+function unitTypeLabelFr(type?: string | null): string {
+  if (!type) return '—';
+  const labels: Record<string, string> = {
+    pallet: 'Palette',
+    box: 'Carton',
+    carton: 'Carton',
+    crate: 'Caisse',
+    container: 'Conteneur',
+    drum: 'Fût',
+    bag: 'Sac',
+    tote: 'Bac',
+    bundle: 'Lot',
+    other: 'Autre',
+  };
+  return labels[type.toLowerCase()] ?? type.replace(/_/g, ' ');
 }
 
 function DwellBadge({ minutes }: { minutes: number | null }) {
@@ -93,7 +110,7 @@ export default function VNextLocationOps() {
           else setData(json.data);
         }
       })
-      .catch((err) => { if (!cancelled) setError(err.message); })
+      .catch(() => { if (!cancelled) setError('Impossible de charger les opérations du lieu. Vérifiez votre connexion et réessayez.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [id]);
@@ -109,7 +126,7 @@ export default function VNextLocationOps() {
   if (error || !data) {
     return (
       <div className="rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
-        {error || 'Échec du chargement location'}
+        {error || 'Impossible de charger les opérations du lieu.'}
       </div>
     );
   }
@@ -128,20 +145,20 @@ export default function VNextLocationOps() {
             {typeMeta && <Badge variant="muted">{typeMeta.label}</Badge>}
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            {location.address1}, {location.city}{location.state ? `, ${location.state}` : ''} - {location.country}
+            {location.address1}, {location.city}{location.state ? `, ${location.state}` : ''} — {countryLabelFr(location.country)}
           </p>
         </div>
         <div className="flex gap-2">
           <Button asChild variant="outline">
             <Link to={`/locations/${id}/edit`}>
               <Edit className="h-4 w-4" />
-              Edit
+              Modifier
             </Link>
           </Button>
           <Button asChild variant="outline">
             <Link to="/map">
               <MapIcon className="h-4 w-4" />
-              Map
+              Carte
             </Link>
           </Button>
         </div>
@@ -153,31 +170,31 @@ export default function VNextLocationOps() {
           {location.dockCount && (
             <div className="flex items-center gap-1.5">
               <SquareStack className="h-4 w-4 text-primary" />
-              {location.dockCount} docks
+              {location.dockCount} quais
             </div>
           )}
           {capabilities?.crossDockCapable && (
             <div className="flex items-center gap-1.5">
               <ArrowLeftRight className="h-4 w-4 text-info" />
-              Cross-dock
+              Transbordement
             </div>
           )}
           {capabilities?.hasColdStorage && (
             <div className="flex items-center gap-1.5">
               <Snowflake className="h-4 w-4 text-info" />
-              Cold storage
+              Stockage frigorifique
             </div>
           )}
           {capabilities?.hasHazmatCert && (
             <div className="flex items-center gap-1.5">
               <ShieldAlert className="h-4 w-4 text-warning" />
-              Hazmat
+              Matières dangereuses
             </div>
           )}
           {location.appointmentRequired && (
             <div className="flex items-center gap-1.5">
               <Calendar className="h-4 w-4 text-warning" />
-              Appointment required
+              Rendez-vous obligatoire
             </div>
           )}
           {location.contactName && (
@@ -199,7 +216,7 @@ export default function VNextLocationOps() {
             <ArrowDown className="h-6 w-6 text-info" />
             <div>
               <div className="text-2xl font-bold tracking-tight">{stats.incoming}</div>
-              <div className="text-xs text-muted-foreground">Incoming</div>
+              <div className="text-xs text-muted-foreground">À l’arrivée</div>
             </div>
           </div>
         </Card>
@@ -211,7 +228,7 @@ export default function VNextLocationOps() {
             <Package className="h-6 w-6 text-warning" />
             <div>
               <div className="text-2xl font-bold tracking-tight">{stats.atLocation}</div>
-              <div className="text-xs text-muted-foreground">At Location</div>
+              <div className="text-xs text-muted-foreground">Sur le site</div>
             </div>
           </div>
         </Card>
@@ -223,17 +240,17 @@ export default function VNextLocationOps() {
             <ArrowUp className="h-6 w-6 text-success" />
             <div>
               <div className="text-2xl font-bold tracking-tight">{stats.outgoing}</div>
-              <div className="text-xs text-muted-foreground">Outgoing</div>
+              <div className="text-xs text-muted-foreground">Au départ</div>
             </div>
           </div>
         </Card>
         <Card className="border-l-4 border-l-primary p-5">
           <div className="text-2xl font-bold tracking-tight">{stats.unitsHere}</div>
-          <div className="text-xs text-muted-foreground">Units Here</div>
+          <div className="text-xs text-muted-foreground">Unités sur place</div>
         </Card>
         <Card className="p-5">
           <div className="text-2xl font-bold tracking-tight">{stats.todayArrivals}</div>
-          <div className="text-xs text-muted-foreground">Today Arrivals</div>
+          <div className="text-xs text-muted-foreground">Arrivées du jour</div>
         </Card>
         <Card className="p-5">
           <div
@@ -244,7 +261,7 @@ export default function VNextLocationOps() {
           >
             {formatDwell(stats.avgDwellMinutes)}
           </div>
-          <div className="text-xs text-muted-foreground">Avg Dwell Today</div>
+          <div className="text-xs text-muted-foreground">Temps d’attente moyen</div>
         </Card>
       </div>
 
@@ -252,15 +269,15 @@ export default function VNextLocationOps() {
         <TabsList>
           <TabsTrigger value="incoming">
             <ArrowDown className="h-4 w-4" />
-            Incoming ({stats.incoming})
+            À l’arrivée ({stats.incoming})
           </TabsTrigger>
           <TabsTrigger value="at_location">
             <Package className="h-4 w-4" />
-            At Location ({stats.atLocation})
+            Sur le site ({stats.atLocation})
           </TabsTrigger>
           <TabsTrigger value="outgoing">
             <ArrowUp className="h-4 w-4" />
-            Outgoing ({stats.outgoing})
+            Au départ ({stats.outgoing})
           </TabsTrigger>
         </TabsList>
 
@@ -269,12 +286,12 @@ export default function VNextLocationOps() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Shipment</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Carrier</TableHead>
-                  <TableHead>From</TableHead>
+                  <TableHead>Voyage</TableHead>
+                  <TableHead>Client</TableHead>
+                  <TableHead>Transporteur</TableHead>
+                  <TableHead>Provenance</TableHead>
                   <TableHead>Type</TableHead>
-                  <TableHead>ETA</TableHead>
+                  <TableHead>Arrivée prévue</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -289,7 +306,7 @@ export default function VNextLocationOps() {
                     <TableCell>{s.carrierName || '--'}</TableCell>
                     <TableCell>{s.originName}{s.originCity ? `, ${s.originCity}` : ''}</TableCell>
                     <TableCell className="text-xs">{stopTypeLabelFr(s)}</TableCell>
-                    <TableCell className="text-xs">{s.estimatedArrival ? new Date(s.estimatedArrival).toLocaleString() : '--'}</TableCell>
+                    <TableCell className="text-xs">{s.estimatedArrival ? fmtDateTimeFr(s.estimatedArrival) : '—'}</TableCell>
                   </TableRow>
                 ))}
                 {data.incoming.directShipments.map((s: any) => (
@@ -302,14 +319,14 @@ export default function VNextLocationOps() {
                     <TableCell>{s.customer?.name || '--'}</TableCell>
                     <TableCell>{s.carrier?.name || '--'}</TableCell>
                     <TableCell>{s.origin?.name}{s.origin?.city ? `, ${s.origin.city}` : ''}</TableCell>
-                    <TableCell><Badge variant="info" className="text-xs">direct</Badge></TableCell>
-                    <TableCell className="text-xs">{s.deliveryDate ? new Date(s.deliveryDate).toLocaleString() : '--'}</TableCell>
+                    <TableCell><Badge variant="info" className="text-xs">Direct</Badge></TableCell>
+                    <TableCell className="text-xs">{s.deliveryDate ? fmtDateTimeFr(s.deliveryDate) : '—'}</TableCell>
                   </TableRow>
                 ))}
                 {data.incoming.stops.length === 0 && data.incoming.directShipments.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={6} className="py-6 text-center text-muted-foreground">
-                      No incoming shipments
+                      Aucun voyage à l’arrivée
                     </TableCell>
                   </TableRow>
                 )}
@@ -322,16 +339,16 @@ export default function VNextLocationOps() {
           <Card>
             <div className="flex items-center gap-2 border-b border-border p-4 font-semibold">
               <Truck className="h-5 w-5 text-warning" />
-              Shipments at Dock ({data.atLocation.stops.length})
+              Voyages à quai ({data.atLocation.stops.length})
             </div>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Shipment</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Carrier</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Dwell Time</TableHead>
+                  <TableHead>Voyage</TableHead>
+                  <TableHead>Client</TableHead>
+                  <TableHead>Transporteur</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead>Temps d’attente</TableHead>
                   <TableHead>Destination</TableHead>
                 </TableRow>
               </TableHeader>
@@ -347,7 +364,7 @@ export default function VNextLocationOps() {
                     <TableCell>{s.carrierName || '--'}</TableCell>
                     <TableCell>
                       <Badge variant={s.status === 'in_progress' ? 'warning' : 'info'}>
-                        {s.status.replace(/_/g, ' ')}
+                        {shipmentStatusLabelFr(s.status)}
                       </Badge>
                     </TableCell>
                     <TableCell><DwellBadge minutes={s.dwellMinutes} /></TableCell>
@@ -357,7 +374,7 @@ export default function VNextLocationOps() {
                 {data.atLocation.stops.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={6} className="py-6 text-center text-muted-foreground">
-                      No shipments currently at dock
+                      Aucun voyage actuellement à quai
                     </TableCell>
                   </TableRow>
                 )}
@@ -369,32 +386,32 @@ export default function VNextLocationOps() {
             <Card>
               <div className="flex items-center gap-2 border-b border-border p-4 font-semibold">
                 <Package className="h-5 w-5 text-primary" />
-                Trackable Units ({data.atLocation.units.length})
+                Unités suivies ({data.atLocation.units.length})
               </div>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Unit</TableHead>
+                    <TableHead>Unité</TableHead>
                     <TableHead>Type</TableHead>
-                    <TableHead>Condition</TableHead>
-                    <TableHead>Order</TableHead>
-                    <TableHead>Shipment</TableHead>
-                    <TableHead>Arrived</TableHead>
+                    <TableHead>État</TableHead>
+                    <TableHead>Commande</TableHead>
+                    <TableHead>Voyage</TableHead>
+                    <TableHead>Arrivée</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {data.atLocation.units.map((u: any) => (
                     <TableRow key={u.id}>
                       <TableCell className="font-medium">{u.identifier}</TableCell>
-                      <TableCell className="text-xs capitalize">{u.unitType}</TableCell>
+                      <TableCell className="text-xs">{unitTypeLabelFr(u.unitType)}</TableCell>
                       <TableCell>
                         <Badge variant={u.condition === 'good' ? 'success' : u.condition === 'damaged' ? 'destructive' : 'muted'}>
-                          {u.condition}
+                          {u.condition === 'good' ? 'Bon état' : u.condition === 'damaged' ? 'Endommagé' : u.condition === 'missing' ? 'Manquant' : u.condition}
                         </Badge>
                       </TableCell>
                       <TableCell>{u.orderNumber || '--'}</TableCell>
                       <TableCell>{u.shipmentReference || '--'}</TableCell>
-                      <TableCell className="text-xs">{u.arrivedAt ? new Date(u.arrivedAt).toLocaleString() : '--'}</TableCell>
+                      <TableCell className="text-xs">{u.arrivedAt ? fmtDateTimeFr(u.arrivedAt) : '—'}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -408,12 +425,12 @@ export default function VNextLocationOps() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Shipment</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Carrier</TableHead>
+                  <TableHead>Voyage</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead>Client</TableHead>
+                  <TableHead>Transporteur</TableHead>
                   <TableHead>Destination</TableHead>
-                  <TableHead>Pickup Date</TableHead>
+                  <TableHead>Date de chargement</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -426,19 +443,19 @@ export default function VNextLocationOps() {
                     </TableCell>
                     <TableCell>
                       <Badge variant={s.status === 'in_transit' ? 'info' : s.status === 'dispatched' ? 'warning' : 'muted'}>
-                        {s.status.replace(/_/g, ' ')}
+                        {shipmentStatusLabelFr(s.status)}
                       </Badge>
                     </TableCell>
                     <TableCell>{s.customerName || '--'}</TableCell>
                     <TableCell>{s.carrierName || '--'}</TableCell>
                     <TableCell>{s.destinationName}{s.destinationCity ? `, ${s.destinationCity}` : ''}</TableCell>
-                    <TableCell className="text-xs">{s.pickupDate ? new Date(s.pickupDate).toLocaleString() : '--'}</TableCell>
+                    <TableCell className="text-xs">{s.pickupDate ? fmtDateTimeFr(s.pickupDate) : '—'}</TableCell>
                   </TableRow>
                 ))}
                 {data.outgoing.shipments.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={6} className="py-6 text-center text-muted-foreground">
-                      No outgoing shipments
+                      Aucun voyage au départ
                     </TableCell>
                   </TableRow>
                 )}

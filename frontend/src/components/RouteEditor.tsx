@@ -43,7 +43,7 @@ export default function RouteEditor({ onRouteChange, ...props }: RouteEditorProp
         style={{ height: typeof props.height === 'number' ? props.height : undefined, minHeight: 200 }}
       >
         <Loader2 className="h-4 w-4 animate-spin" />
-        Loading map
+          Chargement de la carte…
       </div>
     );
   }

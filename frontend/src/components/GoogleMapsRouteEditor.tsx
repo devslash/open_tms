@@ -237,7 +237,7 @@ export default function GoogleMapsRouteEditor({
           directionsRendererRef.current!.setDirections(result);
           handleDirectionsResult(result);
         } else {
-          setError(`Could not calculate route: ${status}`);
+          setError(`Impossible de calculer l’itinéraire (${status}).`);
           directionsRendererRef.current!.setDirections({ routes: [] } as any);
         }
       },
@@ -250,10 +250,10 @@ export default function GoogleMapsRouteEditor({
       <div className="mb-4 flex items-start gap-3 rounded-md border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
         <div>
-          <strong className="block">Google Maps API key required</strong>
+          <strong className="block">Clé API Google Maps requise</strong>
           <p className="mt-1 text-xs text-muted-foreground">
-            Route planning requires a Google Maps API key with the Directions API enabled.
-            Go to <strong>Admin &gt; Map settings</strong> to configure your API key.
+            La planification d’itinéraires nécessite une clé API Google Maps avec l’API Directions activée.
+            Rendez-vous dans <strong>Administration &gt; Paramètres de la carte</strong> pour la configurer.
           </p>
         </div>
       </div>
@@ -272,7 +272,7 @@ export default function GoogleMapsRouteEditor({
       >
         <div className="text-center">
           <Route className="mx-auto h-12 w-12 opacity-40" />
-          <div className="mt-2 text-sm">Select origin and destination to plan a route</div>
+          <div className="mt-2 text-sm">Sélectionnez un lieu de départ et un lieu d’arrivée pour planifier l’itinéraire.</div>
         </div>
       </div>
     );

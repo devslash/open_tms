@@ -14,11 +14,11 @@ describe('radiusOutOfBoundsMessage', () => {
   });
 
   it('rejects a radius below the minimum', () => {
-    expect(radiusOutOfBoundsMessage(GEOFENCE_MIN_RADIUS_METERS - 1)).toMatch(/at least/);
+    expect(radiusOutOfBoundsMessage(GEOFENCE_MIN_RADIUS_METERS - 1)).toMatch(/au moins/);
   });
 
   it('rejects a radius above the maximum', () => {
-    expect(radiusOutOfBoundsMessage(GEOFENCE_MAX_RADIUS_METERS + 1)).toMatch(/at most/);
+    expect(radiusOutOfBoundsMessage(GEOFENCE_MAX_RADIUS_METERS + 1)).toMatch(/dépasser/);
   });
 });
 
@@ -57,7 +57,7 @@ describe('polygonAreaOutOfBoundsMessage', () => {
       { lat: 41.880001, lng: -87.63 },
       { lat: 41.880001, lng: -87.629999 },
     ];
-    expect(polygonAreaOutOfBoundsMessage(points)).toMatch(/too small/);
+    expect(polygonAreaOutOfBoundsMessage(points)).toMatch(/trop petite/);
   });
 
   it('rejects a polygon larger than the maximum area', () => {
@@ -67,6 +67,6 @@ describe('polygonAreaOutOfBoundsMessage', () => {
       { lat: 42.0, lng: -87.0 },
       { lat: 41.0, lng: -87.0 },
     ];
-    expect(polygonAreaOutOfBoundsMessage(points)).toMatch(/too large/);
+    expect(polygonAreaOutOfBoundsMessage(points)).toMatch(/trop grande/);
   });
 });

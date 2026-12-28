@@ -66,11 +66,11 @@ export default function VNextLanes() {
     async function fetchLanes() {
       try {
         const res = await fetch(`${API_URL}/api/v1/lanes`);
-        if (!res.ok) throw new Error(`Failed to fetch lanes (${res.status})`);
+        if (!res.ok) throw new Error(`Impossible de charger les lignes (${res.status}).`);
         const json = await res.json();
         setLanes(json.data || []);
-      } catch (err: any) {
-        setError(err.message || 'Échec du chargement lanes');
+      } catch {
+        setError('Impossible de charger les lignes. Vérifiez votre connexion et réessayez.');
       } finally {
         setLoading(false);
       }
@@ -118,24 +118,24 @@ export default function VNextLanes() {
   const inactiveCount = lanes.filter(l => l.status !== 'ACTIVE').length;
 
   const statCards = [
-    { label: 'Total lanes', value: stats.total, icon: Route, tone: 'bg-primary/10 text-primary' },
-    { label: 'Active', value: stats.active, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
-    { label: 'Avg distance', value: `${stats.avgDistance.toLocaleString()} km`, icon: Ruler, tone: 'bg-info/15 text-info' },
-    { label: 'Carriers assigned', value: stats.totalCarriers, icon: Truck, tone: 'bg-warning/15 text-warning' },
+    { label: 'Total des lignes', value: stats.total, icon: Route, tone: 'bg-primary/10 text-primary' },
+    { label: 'Actives', value: stats.active, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
+    { label: 'Distance moyenne', value: `${stats.avgDistance.toLocaleString('fr-FR')} km`, icon: Ruler, tone: 'bg-info/15 text-info' },
+    { label: 'Transporteurs affectés', value: stats.totalCarriers, icon: Truck, tone: 'bg-warning/15 text-warning' },
   ];
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Lanes</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{lanes.length} lanes configured</p>
+          <h1 className="text-3xl font-bold tracking-tight">Lignes de transport</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{lanes.length} lignes configurées</p>
         </div>
         <div className="flex gap-2">
           {hasPermission('lanes:write') && (
             <Button variant="gradient" onClick={() => navigate('/lanes/create')}>
               <Plus className="h-4 w-4" />
-              New lane
+              Nouvelle ligne
             </Button>
           )}
         </div>
@@ -163,7 +163,7 @@ export default function VNextLanes() {
           <div className="relative min-w-[280px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search by lane ID, origin, or destination..."
+              placeholder="Rechercher par identifiant, origine ou destination…"
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="pl-9"
@@ -174,9 +174,9 @@ export default function VNextLanes() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses ({stats.total})</SelectItem>
-              <SelectItem value="active">Active ({stats.active})</SelectItem>
-              <SelectItem value="inactive">Inactive ({inactiveCount})</SelectItem>
+              <SelectItem value="all">Tous les statuts ({stats.total})</SelectItem>
+              <SelectItem value="active">Actives ({stats.active})</SelectItem>
+              <SelectItem value="inactive">Inactives ({inactiveCount})</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -186,11 +186,11 @@ export default function VNextLanes() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Lane</TableHead>
+              <TableHead>Ligne</TableHead>
               <TableHead>Distance</TableHead>
-              <TableHead>Carriers</TableHead>
-              <TableHead>Shipments</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>Transporteurs</TableHead>
+              <TableHead>Voyages</TableHead>
+              <TableHead>Statut</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -218,7 +218,7 @@ export default function VNextLanes() {
                   </div>
                 </TableCell>
                 <TableCell className="text-sm font-semibold">
-                  {l.distance ? `${l.distance.toLocaleString()} km` : '-'}
+                  {l.distance ? `${l.distance.toLocaleString('fr-FR')} km` : '—'}
                 </TableCell>
                 <TableCell className="text-sm">{l.laneCarriers?.length || 0}</TableCell>
                 <TableCell className="text-sm font-semibold">{l._count?.shipments ?? 0}</TableCell>
@@ -234,8 +234,8 @@ export default function VNextLanes() {
                 <TableCell colSpan={5}>
                   <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
                     <SearchX className="h-8 w-8" />
-                    <h3 className="text-base font-medium">No lanes found</h3>
-                    <p className="text-sm">Try adjusting your search or filters</p>
+                    <h3 className="text-base font-medium">Aucune ligne trouvée</h3>
+                    <p className="text-sm">Modifiez votre recherche ou vos filtres.</p>
                   </div>
                 </TableCell>
               </TableRow>

@@ -833,18 +833,18 @@ export async function seedMoroccanDemoDataset(prisma: PrismaClient, orgId: strin
             dueDate: at(deliveredDays + 30),
           },
         });
-        await prisma.invoiceLineItem.create({
-          data: {
+        await prisma.invoiceLineItem.createMany({
+          data: trip.charges.map((charge) => ({
             invoiceId: invoice.id,
             shipmentId: shipment.id,
             chargeType: 'linehaul',
-            description: trip.charges.map((c) => c.description).join(' + '),
+            description: charge.description,
             quantity: 1,
-            unitPriceCents: subtotalConverted,
-            totalCents: subtotalConverted,
+            unitPriceCents: convert(charge.amountCents),
+            totalCents: convert(charge.amountCents),
             currency: invoiceCurrency,
-            sourceAmountCents: sourceSubtotalCents,
-          },
+            sourceAmountCents: charge.amountCents,
+          })),
         });
         await prisma.shipment.update({ where: { id: shipment.id }, data: { invoiceId: invoice.id } });
         if (paidCents > 0) {
@@ -853,7 +853,7 @@ export async function seedMoroccanDemoDataset(prisma: PrismaClient, orgId: strin
               orgId,
               invoiceId: invoice.id,
               amountCents: paidCents,
-              currency,
+              currency: invoiceCurrency,
               paymentMethod: 'wire',
               referenceNumber: `VIR-${trip.ref.slice(-4)}`,
               receivedDate: at(deliveredDays + 2),

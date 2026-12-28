@@ -399,27 +399,27 @@ export default function GeofenceEditor({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs value={shapeType} onValueChange={handleTabChange}>
           <TabsList>
-            <TabsTrigger value="radial">Radial</TabsTrigger>
-            <TabsTrigger value="polygon">Polygon</TabsTrigger>
+              <TabsTrigger value="radial">Circulaire</TabsTrigger>
+            <TabsTrigger value="polygon">Polygone</TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="flex gap-2">
           {shapeType === 'radial' && centerLat != null && centerLng != null && (
             <Button variant="outline" size="sm" onClick={handleSnapToLocation}>
               <LocateFixed className="h-4 w-4" />
-              {center ? 'Move to location' : 'Place at location'}
+              {center ? 'Déplacer sur le lieu' : 'Placer sur le lieu'}
             </Button>
           )}
           {centerLat != null && centerLng != null && (
             <Button variant="outline" size="sm" onClick={handleCenterOnLocation}>
               <Crosshair className="h-4 w-4" />
-              Center on location
+              Centrer sur le lieu
             </Button>
           )}
           {shapeType === 'polygon' && (
             <Button variant="outline" size="sm" onClick={handleUndoPoint} disabled={points.length === 0}>
               <Undo2 className="h-4 w-4" />
-              Undo point
+              Annuler le dernier point
             </Button>
           )}
           <Button
@@ -429,24 +429,24 @@ export default function GeofenceEditor({
             disabled={!center && points.length === 0}
           >
             <Trash2 className="h-4 w-4" />
-            Clear
+            Effacer
           </Button>
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label>Name (optional)</Label>
+          <Label>Nom (facultatif)</Label>
           <Input
             type="text"
-            placeholder="e.g. Yard boundary"
+            placeholder="Ex. : Périmètre de la plateforme"
             value={name}
             onChange={(e) => handleNameChange(e.target.value)}
           />
         </div>
         {shapeType === 'radial' && (
           <div className="space-y-2">
-            <Label>Radius (meters)</Label>
+            <Label>Rayon (mètres)</Label>
             <Input
               type="number"
               min={GEOFENCE_MIN_RADIUS_METERS}
@@ -462,8 +462,8 @@ export default function GeofenceEditor({
       <p className="flex items-start gap-2 text-xs text-muted-foreground">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         {shapeType === 'radial'
-          ? `Click the map to place the center. Drag the center to move it, or drag the small diamond handle on the edge to resize (${GEOFENCE_MIN_RADIUS_METERS}m–${GEOFENCE_MAX_RADIUS_METERS}m).`
-          : `Click the map to add corner points (${points.length} placed, 3+ needed). Drag a point to move it, or click it to remove it.`}
+          ? `Cliquez sur la carte pour placer le centre. Faites-le glisser pour le déplacer, ou déplacez la poignée en losange pour ajuster le rayon (${GEOFENCE_MIN_RADIUS_METERS} à ${GEOFENCE_MAX_RADIUS_METERS} m).`
+          : `Cliquez sur la carte pour ajouter des sommets (${points.length} placé(s), 3 minimum). Faites glisser un sommet pour le déplacer ou cliquez dessus pour le supprimer.`}
       </p>
       {geometryError && <p className="text-xs font-medium text-destructive">{geometryError}</p>}
 

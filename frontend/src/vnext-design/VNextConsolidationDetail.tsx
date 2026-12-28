@@ -72,7 +72,7 @@ function canSwap(a?: { stopType: string }, b?: { stopType: string }): boolean {
   const types = new Set([a.stopType, b.stopType]);
   return !(types.has('pickup') && types.has('delivery'));
 }
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : 'â€”');
+const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('fr-FR') : '—');
 const money = (cents: number, currency: string) =>
   new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(cents / 100);
 const centsToInput = (cents: number | null) => (cents == null ? '' : (cents / 100).toFixed(2));
@@ -439,23 +439,23 @@ export default function VNextConsolidationDetail() {
                       <Link to={`/shipments/${s.id}`} className="text-primary hover:underline">{s.reference}</Link>
                     </TableCell>
                     <TableCell>{s.customer.name}</TableCell>
-                    <TableCell>{s.serviceLevel ?? 'â€”'}</TableCell>
+                    <TableCell>{s.serviceLevel ?? '—'}</TableCell>
                     <TableCell>{day(s.pickupDate)}</TableCell>
                     <TableCell>{day(s.deliveryDate)}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {s.stops.map((st) => (st.consolidationStopId ? sequenceOf.get(st.consolidationStopId) : null)).filter(Boolean).join(', ') || 'â€”'}
+                      {s.stops.map((st) => (st.consolidationStopId ? sequenceOf.get(st.consolidationStopId) : null)).filter(Boolean).join(', ') || '—'}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-right text-sm">
-                      {costOf.get(s.id)?.weightKg ? `${costOf.get(s.id)!.weightKg.toLocaleString()} kg` : 'â€”'}
+                      {costOf.get(s.id)?.weightKg ? `${costOf.get(s.id)!.weightKg.toLocaleString('fr-FR')} kg` : '—'}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-right text-sm">
-                      {costOf.get(s.id)?.shareCents != null ? money(costOf.get(s.id)!.shareCents!, consolidation.currency) : 'â€”'}
+                      {costOf.get(s.id)?.shareCents != null ? money(costOf.get(s.id)!.shareCents!, consolidation.currency) : '—'}
                     </TableCell>
                     <TableCell
                       className={`whitespace-nowrap text-right text-sm ${(costOf.get(s.id)?.marginCents ?? 0) < 0 ? 'text-destructive' : ''}`}
                       title={costOf.get(s.id) ? `Revenue ${money(costOf.get(s.id)!.revenueCents, consolidation.currency)}, cost ${money(costOf.get(s.id)!.costCents, consolidation.currency)}` : undefined}
                     >
-                      {costOf.get(s.id) ? money(costOf.get(s.id)!.marginCents, consolidation.currency) : 'â€”'}
+                      {costOf.get(s.id) ? money(costOf.get(s.id)!.marginCents, consolidation.currency) : '—'}
                     </TableCell>
                     <TableCell className="capitalize">{s.status.replace('_', ' ')}</TableCell>
                     {editable && (

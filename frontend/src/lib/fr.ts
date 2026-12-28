@@ -143,6 +143,8 @@ export const EQUIPMENT_TYPE_LABELS_FR: Record<string, string> = {
 };
 
 export const STOP_PURPOSE_LABELS_FR: Record<string, string> = {
+  pickup: 'Chargement',
+  dropoff: 'Déchargement',
   fuel: 'Carburant',
   rest: 'Repos',
   customs: 'Douane',
@@ -151,6 +153,28 @@ export const STOP_PURPOSE_LABELS_FR: Record<string, string> = {
   inspection: 'Inspection',
   other: 'Autre',
 };
+
+export const COUNTRY_LABELS_FR: Record<string, string> = {
+  MA: 'Maroc',
+  FR: 'France',
+  ES: 'Espagne',
+  BE: 'Belgique',
+  NL: 'Pays-Bas',
+  IT: 'Italie',
+  PT: 'Portugal',
+  DE: 'Allemagne',
+  GB: 'Royaume-Uni',
+  SN: 'Sénégal',
+  CI: 'Côte d’Ivoire',
+  MR: 'Mauritanie',
+  TN: 'Tunisie',
+  DZ: 'Algérie',
+};
+
+export function countryLabelFr(country?: string | null): string {
+  if (!country) return EMPTY_VALUE;
+  return COUNTRY_LABELS_FR[country.toUpperCase()] ?? country;
+}
 
 export const STOP_TYPE_LABELS_FR: Record<string, string> = {
   pickup: 'Chargement',
