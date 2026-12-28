@@ -267,7 +267,8 @@ export default function VNextFinanceInvoiceDetail() {
   const exchangeRateLabel = i.exchangeRate != null && i.sourceCurrency
     ? `1 ${i.sourceCurrency} = ${Number(i.exchangeRate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })} ${i.currency}`
     : null;
-  const transportSegments = (i.transportSnapshot || []).flatMap((trip) =>
+  const transportSnapshot = i.transportSnapshot || [];
+  const transportSegments = transportSnapshot.flatMap((trip) =>
     trip.segments.map((segment, index) => ({
       ...segment,
       key: `${trip.shipmentReference}-${index}`,
