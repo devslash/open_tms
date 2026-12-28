@@ -95,11 +95,11 @@ export default function VNextIntegrationsDashboard() {
         method: 'POST',
       });
       const json = await res.json();
-      if (!res.ok || json.error) throw new Error(json.error || 'Ã‰chec de la relance des tÃ¢ches');
-      toast.success(`${json.data?.retried ?? 0} tÃ¢che(s) relancÃ©e(s)`);
+      if (!res.ok || json.error) throw new Error(json.error || 'Échec de la relance des tâches.');
+      toast.success(`${json.data?.retried ?? 0} tâche(s) relancée(s).`);
       await loadData();
     } catch (e) {
-      toast.error(getErrorMessage(e, 'Ã‰chec de la relance des tÃ¢ches'));
+      toast.error(getErrorMessage(e, 'Échec de la relance des tâches.'));
     } finally {
       setRetrying(null);
     }

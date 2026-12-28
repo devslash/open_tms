@@ -377,7 +377,7 @@ export default function VNextFinanceCreateInvoice() {
                         min="0.000001"
                         max="999999.999999"
                         step="0.000001"
-                        placeholder="ex. 10,700000"
+                        placeholder="Ex. : 10.700000"
                         title="Taux de conversion de la devise source vers la devise de facturation"
                         value={exchangeRate}
                         onChange={e => setExchangeRate(e.target.value)}

@@ -107,11 +107,11 @@ export default function VNextLocationReport() {
       if (dateTo) params.set('to', dateTo);
       const qs = params.toString();
       const res = await fetch(`${API_URL}/api/v1/reports/locations/activity${qs ? `?${qs}` : ''}`);
-      if (!res.ok) throw new Error(`Failed to fetch report (${res.status})`);
+      if (!res.ok) throw new Error(`Impossible de charger le rapport (${res.status}).`);
       const json = await res.json();
       setData(json.data);
-    } catch (err: any) {
-      setError(err.message);
+    } catch {
+      setError('Impossible de charger le rapport des lieux. Vérifiez votre connexion et réessayez.');
     } finally {
       setLoading(false);
     }
@@ -152,7 +152,7 @@ export default function VNextLocationReport() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Loading report...</h3>
+        <h3 className="text-lg font-medium">Chargement du rapport…</h3>
       </div>
     );
   }
@@ -172,17 +172,17 @@ export default function VNextLocationReport() {
   );
 
   const stats = [
-    { tone: 'primary' as const, label: 'Locations', value: summary.totalLocations, icon: MapPin },
-    { tone: 'success' as const, label: 'Shipments Inbound', value: summary.totalShipmentsInbound, icon: ArrowDownToLine },
-    { tone: 'info' as const, label: 'Shipments Outbound', value: summary.totalShipmentsOutbound, icon: ArrowUpFromLine },
-    { tone: 'warning' as const, label: 'In Transit', value: summary.totalInTransit, icon: Truck },
+    { tone: 'primary' as const, label: 'Lieux', value: summary.totalLocations, icon: MapPin },
+    { tone: 'success' as const, label: 'Voyages entrants', value: summary.totalShipmentsInbound, icon: ArrowDownToLine },
+    { tone: 'info' as const, label: 'Voyages sortants', value: summary.totalShipmentsOutbound, icon: ArrowUpFromLine },
+    { tone: 'warning' as const, label: 'En transit', value: summary.totalInTransit, icon: Truck },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Location Activity</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Shipment and order volume across your network</p>
+        <h1 className="text-3xl font-bold tracking-tight">Activité des lieux</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Volume des voyages et des commandes dans votre réseau</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -202,8 +202,8 @@ export default function VNextLocationReport() {
 
       <Tabs value={tab} onValueChange={v => setTab(v as 'activity' | 'breakdown')}>
         <TabsList>
-          <TabsTrigger value="activity">Location Activity</TabsTrigger>
-          <TabsTrigger value="breakdown">Type Breakdown</TabsTrigger>
+          <TabsTrigger value="activity">Activité des lieux</TabsTrigger>
+          <TabsTrigger value="breakdown">Répartition par type</TabsTrigger>
         </TabsList>
 
         <TabsContent value="activity" className="mt-4">
@@ -212,7 +212,7 @@ export default function VNextLocationReport() {
               <div className="relative min-w-[280px] flex-1">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search by name, city, state..."
+                  placeholder="Rechercher par nom, ville ou région…"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   className="pl-9"
@@ -223,7 +223,7 @@ export default function VNextLocationReport() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="all">Tous les types</SelectItem>
                   {Object.entries(LOCATION_TYPE_META).map(([value, meta]) => (
                     <SelectItem key={value} value={value}>{meta.label}</SelectItem>
                   ))}
@@ -246,25 +246,25 @@ export default function VNextLocationReport() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="cursor-pointer" onClick={() => toggleSort('name')}>
-                    Location <SortIcon field="name" />
+                    Lieu <SortIcon field="name" />
                   </TableHead>
                   <TableHead className="cursor-pointer" onClick={() => toggleSort('locationType')}>
                     Type <SortIcon field="locationType" />
                   </TableHead>
                   <TableHead className="cursor-pointer text-right" onClick={() => toggleSort('shipmentsInbound')}>
-                    Shipments In <SortIcon field="shipmentsInbound" />
+                    Voyages entrants <SortIcon field="shipmentsInbound" />
                   </TableHead>
                   <TableHead className="cursor-pointer text-right" onClick={() => toggleSort('shipmentsOutbound')}>
-                    Shipments Out <SortIcon field="shipmentsOutbound" />
+                    Voyages sortants <SortIcon field="shipmentsOutbound" />
                   </TableHead>
                   <TableHead className="cursor-pointer text-right" onClick={() => toggleSort('ordersInbound')}>
-                    Orders In <SortIcon field="ordersInbound" />
+                    Commandes entrantes <SortIcon field="ordersInbound" />
                   </TableHead>
                   <TableHead className="cursor-pointer text-right" onClick={() => toggleSort('ordersOutbound')}>
-                    Orders Out <SortIcon field="ordersOutbound" />
+                    Commandes sortantes <SortIcon field="ordersOutbound" />
                   </TableHead>
                   <TableHead className="cursor-pointer text-right" onClick={() => toggleSort('shipmentsInTransitTo')}>
-                    In Transit <SortIcon field="shipmentsInTransitTo" />
+                    En transit <SortIcon field="shipmentsInTransitTo" />
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -288,7 +288,7 @@ export default function VNextLocationReport() {
                         {meta ? (
                           <Badge variant="muted" className="text-xs">{meta.label}</Badge>
                         ) : (
-                          <span className="text-xs italic text-muted-foreground">Unclassified</span>
+                          <span className="text-xs italic text-muted-foreground">Non classé</span>
                         )}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{loc.shipmentsInbound}</TableCell>
@@ -313,8 +313,8 @@ export default function VNextLocationReport() {
                     <TableCell colSpan={7}>
                       <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
                         <SearchX className="h-8 w-8" />
-                        <h3 className="text-base font-medium">No locations found</h3>
-                        <p className="text-sm">Try adjusting your filters</p>
+                        <h3 className="text-base font-medium">Aucun lieu trouvé</h3>
+                        <p className="text-sm">Modifiez vos filtres.</p>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -331,14 +331,14 @@ export default function VNextLocationReport() {
               <CardContent className="p-6">
                 <h3 className="mb-4 flex items-center gap-2 text-base font-semibold">
                   <PieChart className="h-4 w-4" />
-                  Locations by Type
+                  Lieux par type
                 </h3>
                 <div className="space-y-3">
                   {Object.entries(typeBreakdown)
                     .sort(([, a], [, b]) => b.count - a.count)
                     .map(([type, entry]) => {
                       const meta = getLocationTypeMeta(type === 'unclassified' ? null : type);
-                      const label = meta?.label || 'Unclassified';
+                      const label = meta?.label || 'Non classé';
                       const pct = summary.totalLocations > 0 ? (entry.count / summary.totalLocations) * 100 : 0;
                       return (
                         <div key={type}>
@@ -369,14 +369,14 @@ export default function VNextLocationReport() {
               <CardContent className="p-6">
                 <h3 className="mb-4 flex items-center gap-2 text-base font-semibold">
                   <BarChart3 className="h-4 w-4" />
-                  Shipment Volume by Type
+                  Volume des voyages par type
                 </h3>
                 <div className="space-y-4">
                   {Object.entries(typeBreakdown)
                     .sort(([, a], [, b]) => (b.shipmentsInbound + b.shipmentsOutbound) - (a.shipmentsInbound + a.shipmentsOutbound))
                     .map(([type, entry]) => {
                       const meta = getLocationTypeMeta(type === 'unclassified' ? null : type);
-                      const label = meta?.label || 'Unclassified';
+                      const label = meta?.label || 'Non classé';
                       const total = entry.shipmentsInbound + entry.shipmentsOutbound;
                       const inPct = maxTypeVolume > 0 ? (entry.shipmentsInbound / maxTypeVolume) * 100 : 0;
                       const outPct = maxTypeVolume > 0 ? (entry.shipmentsOutbound / maxTypeVolume) * 100 : 0;
@@ -387,7 +387,7 @@ export default function VNextLocationReport() {
                               <MapPin className="h-4 w-4 text-muted-foreground" />
                               <span className="text-sm font-semibold">{label}</span>
                             </div>
-                            <span className="text-xs text-muted-foreground">{total} shipments</span>
+                            <span className="text-xs text-muted-foreground">{total} voyages</span>
                           </div>
                           <div className="flex h-2 gap-1">
                             <div
@@ -402,10 +402,10 @@ export default function VNextLocationReport() {
                             />
                           </div>
                           <div className="mt-1 flex gap-4 text-xs text-muted-foreground">
-                            <span>In: {entry.shipmentsInbound}</span>
-                            <span>Out: {entry.shipmentsOutbound}</span>
-                            <span>Orders In: {entry.ordersInbound}</span>
-                            <span>Orders Out: {entry.ordersOutbound}</span>
+                            <span>Entrants : {entry.shipmentsInbound}</span>
+                            <span>Sortants : {entry.shipmentsOutbound}</span>
+                            <span>Commandes entrantes : {entry.ordersInbound}</span>
+                            <span>Commandes sortantes : {entry.ordersOutbound}</span>
                           </div>
                         </div>
                       );

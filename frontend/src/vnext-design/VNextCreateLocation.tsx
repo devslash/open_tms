@@ -295,51 +295,51 @@ export default function VNextCreateLocation() {
     <div className="space-y-6">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Link to="/locations" className="hover:text-foreground">
-          <ArrowLeft className="inline h-4 w-4" /> Locations
+          <ArrowLeft className="inline h-4 w-4" /> Lieux
         </Link>
         <ChevronRight className="h-3 w-3" />
-        <span>{isEdit ? 'Edit location' : 'New location'}</span>
+        <span>{isEdit ? 'Modifier le lieu' : 'Nouveau lieu'}</span>
       </div>
 
-      <h1 className="text-3xl font-bold tracking-tight">{isEdit ? 'Edit location' : 'New location'}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{isEdit ? 'Modifier le lieu' : 'Nouveau lieu'}</h1>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-primary" />
-            Location details
+            Informations du lieu
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Name</Label>
-            <Input type="text" placeholder="Location name" value={name} onChange={e => setName(e.target.value)} />
+            <Label>Nom</Label>
+            <Input type="text" placeholder="Nom du lieu" value={name} onChange={e => setName(e.target.value)} />
           </div>
           <div className="space-y-2 md:col-span-2">
-            <Label>Address line 1</Label>
-            <Input type="text" placeholder="Street address" value={address1} onChange={e => setAddress1(e.target.value)} />
+            <Label>Adresse — ligne 1</Label>
+            <Input type="text" placeholder="Adresse" value={address1} onChange={e => setAddress1(e.target.value)} />
           </div>
           <div className="space-y-2 md:col-span-2">
-            <Label>Address line 2</Label>
-            <Input type="text" placeholder="Suite, unit, floor, etc." value={address2} onChange={e => setAddress2(e.target.value)} />
+            <Label>Adresse — ligne 2</Label>
+            <Input type="text" placeholder="Complément d’adresse (bâtiment, étage…)" value={address2} onChange={e => setAddress2(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>City</Label>
-            <Input type="text" placeholder="City" value={city} onChange={e => setCity(e.target.value)} />
+            <Label>Ville</Label>
+            <Input type="text" placeholder="Ville" value={city} onChange={e => setCity(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>State</Label>
-            <Input type="text" placeholder="State / Province" value={state} onChange={e => setState(e.target.value)} />
+            <Label>Région / province</Label>
+            <Input type="text" placeholder="Région ou province" value={state} onChange={e => setState(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Postal code</Label>
-            <Input type="text" placeholder="ZIP / Postal code" value={postalCode} onChange={e => setPostalCode(e.target.value)} />
+            <Label>Code postal</Label>
+            <Input type="text" placeholder="Code postal" value={postalCode} onChange={e => setPostalCode(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Country</Label>
+            <Label>Pays</Label>
             <Select value={country} onValueChange={setCountry}>
               <SelectTrigger>
-                <SelectValue placeholder="Select country..." />
+                <SelectValue placeholder="Sélectionner un pays…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="MA">Maroc</SelectItem>
@@ -367,17 +367,17 @@ export default function VNextCreateLocation() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Tag className="h-4 w-4 text-primary" />
-            Classification &amp; facility
+            Classification et installation
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label>Location type</Label>
+            <Label>Type de lieu</Label>
             <div className="flex items-center gap-3">
               <div className="flex-1">
                 <Select value={locationType} onValueChange={setLocationType}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select type..." />
+                    <SelectValue placeholder="Sélectionner un type…" />
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(LOCATION_TYPE_META).map(([value, meta]) => (
@@ -395,12 +395,12 @@ export default function VNextCreateLocation() {
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Dock count</Label>
-            <Input type="number" min="0" step="1" placeholder="Number of docks" value={dockCount} onChange={e => setDockCount(e.target.value)} />
+            <Label>Nombre de quais</Label>
+            <Input type="number" min="0" step="1" placeholder="Nombre de quais" value={dockCount} onChange={e => setDockCount(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Max trailer length (ft)</Label>
-            <Input type="number" min="0" step="1" placeholder="e.g. 53" value={maxTrailerLengthFt} onChange={e => setMaxTrailerLengthFt(e.target.value)} />
+            <Label>Longueur maximale de remorque (pieds)</Label>
+            <Input type="number" min="0" step="1" placeholder="Ex. : 53" value={maxTrailerLengthFt} onChange={e => setMaxTrailerLengthFt(e.target.value)} />
           </div>
           <div className="flex items-end">
             <label className="flex items-center gap-2 text-sm">
@@ -410,7 +410,7 @@ export default function VNextCreateLocation() {
                 onChange={e => setAppointmentRequired(e.target.checked)}
                 className="h-4 w-4 rounded border border-input bg-background accent-primary"
               />
-              Appointment required
+              Rendez-vous obligatoire
             </label>
           </div>
         </CardContent>
@@ -420,7 +420,7 @@ export default function VNextCreateLocation() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-primary" />
-            Facility capabilities
+            Équipements et capacités
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -432,7 +432,7 @@ export default function VNextCreateLocation() {
                 onChange={e => setCrossDockCapable(e.target.checked)}
                 className="h-4 w-4 rounded border border-input bg-background accent-primary"
               />
-              Cross-dock capable
+              Peut effectuer du transbordement
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -441,7 +441,7 @@ export default function VNextCreateLocation() {
                 onChange={e => setHasColdStorage(e.target.checked)}
                 className="h-4 w-4 rounded border border-input bg-background accent-primary"
               />
-              Cold storage
+              Stockage frigorifique
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -450,7 +450,7 @@ export default function VNextCreateLocation() {
                 onChange={e => setHasHazmatCert(e.target.checked)}
                 className="h-4 w-4 rounded border border-input bg-background accent-primary"
               />
-              Hazmat certified
+              Certifié matières dangereuses
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -459,7 +459,7 @@ export default function VNextCreateLocation() {
                 onChange={e => setHasBondedStorage(e.target.checked)}
                 className="h-4 w-4 rounded border border-input bg-background accent-primary"
               />
-              Bonded storage
+              Entrepôt sous douane
             </label>
           </div>
         </CardContent>
@@ -469,17 +469,17 @@ export default function VNextCreateLocation() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Crosshair className="h-4 w-4 text-primary" />
-            Coordinates
+            Coordonnées géographiques
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label>Latitude</Label>
-            <Input type="number" step="any" placeholder="e.g. 41.8827" value={latitude} onChange={e => setLatitude(e.target.value)} />
+            <Input type="number" step="any" placeholder="Ex. : 41.8827" value={latitude} onChange={e => setLatitude(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label>Longitude</Label>
-            <Input type="number" step="any" placeholder="e.g. -87.6588" value={longitude} onChange={e => setLongitude(e.target.value)} />
+            <Input type="number" step="any" placeholder="Ex. : -7.5898" value={longitude} onChange={e => setLongitude(e.target.value)} />
           </div>
         </CardContent>
       </Card>
@@ -512,15 +512,15 @@ export default function VNextCreateLocation() {
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-3">
           <div className="space-y-2">
-            <Label>Contact name</Label>
-            <Input type="text" placeholder="Full name" value={contactName} onChange={e => setContactName(e.target.value)} />
+            <Label>Nom du contact</Label>
+            <Input type="text" placeholder="Nom complet" value={contactName} onChange={e => setContactName(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Phone</Label>
-            <Input type="tel" placeholder="(555) 123-4567" value={phone} onChange={e => setPhone(e.target.value)} />
+            <Label>Téléphone</Label>
+            <Input type="tel" placeholder="+212 6 00 00 00 00" value={phone} onChange={e => setPhone(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>Email</Label>
+            <Label>Adresse e-mail</Label>
             <Input type="email" placeholder="email@example.com" value={email} onChange={e => setEmail(e.target.value)} />
           </div>
         </CardContent>

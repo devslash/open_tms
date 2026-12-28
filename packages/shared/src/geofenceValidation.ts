@@ -48,10 +48,10 @@ export function polygonAreaSquareMeters(points: GeofencePoint[]): number {
 
 export function radiusOutOfBoundsMessage(radiusMeters: number): string | null {
   if (radiusMeters < GEOFENCE_MIN_RADIUS_METERS) {
-    return `Radius must be at least ${GEOFENCE_MIN_RADIUS_METERS}m`;
+    return `Le rayon doit être d’au moins ${GEOFENCE_MIN_RADIUS_METERS} m.`;
   }
   if (radiusMeters > GEOFENCE_MAX_RADIUS_METERS) {
-    return `Radius must be at most ${GEOFENCE_MAX_RADIUS_METERS}m`;
+    return `Le rayon ne peut pas dépasser ${GEOFENCE_MAX_RADIUS_METERS} m.`;
   }
   return null;
 }
@@ -60,10 +60,10 @@ export function polygonAreaOutOfBoundsMessage(points: GeofencePoint[]): string |
   if (points.length < 3) return null;
   const area = polygonAreaSquareMeters(points);
   if (area < GEOFENCE_MIN_AREA_SQUARE_METERS) {
-    return `Shape is too small — draw a larger area (min ~${Math.round(GEOFENCE_MIN_AREA_SQUARE_METERS)}m²)`;
+    return `La zone est trop petite — dessinez une zone plus grande (minimum ~${Math.round(GEOFENCE_MIN_AREA_SQUARE_METERS)} m²).`;
   }
   if (area > GEOFENCE_MAX_AREA_SQUARE_METERS) {
-    return `Shape is too large — draw a smaller area (max ~${Math.round(GEOFENCE_MAX_AREA_SQUARE_METERS / 1_000_000)}km²)`;
+    return `La zone est trop grande — dessinez une zone plus petite (maximum ~${Math.round(GEOFENCE_MAX_AREA_SQUARE_METERS / 1_000_000)} km²).`;
   }
   return null;
 }

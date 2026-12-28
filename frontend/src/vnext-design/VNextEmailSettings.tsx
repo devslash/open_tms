@@ -175,8 +175,8 @@ export default function VNextEmailSettings() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">ParamÃ¨tres de messagerie</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Configurer la livraison des e-mails pour votre systÃ¨me</p>
+          <h1 className="text-3xl font-bold tracking-tight">Paramètres de messagerie</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Configurez l’envoi des e-mails de votre système.</p>
         </div>
       </div>
 
@@ -194,7 +194,7 @@ export default function VNextEmailSettings() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="console">Console (development)</SelectItem>
+                <SelectItem value="console">Console (développement)</SelectItem>
                 <SelectItem value="smtp">SMTP</SelectItem>
                 <SelectItem value="sendgrid">SendGrid</SelectItem>
                 <SelectItem value="ses">Amazon SES</SelectItem>
@@ -202,7 +202,7 @@ export default function VNextEmailSettings() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>E-mail activÃ©</Label>
+            <Label>E-mail activé</Label>
             <div className="pt-2">
               <Switch label="Activer la livraison des e-mails" checked={settings.emailEnabled} onChange={v => handleChange('emailEnabled', v)} />
             </div>
@@ -216,12 +216,12 @@ export default function VNextEmailSettings() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Server className="h-4 w-4 text-primary" />
-                ParamÃ¨tres du serveur
+                Paramètres du serveur
               </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>HÃ´te</Label>
+                <Label>Hôte</Label>
                 <Input value={settings.smtpHost} onChange={e => handleChange('smtpHost', e.target.value)} placeholder="smtp.example.com" />
               </div>
               <div className="space-y-2">
@@ -234,7 +234,7 @@ export default function VNextEmailSettings() {
                 />
               </div>
               <div className="space-y-2 md:col-span-2">
-                <Label>SÃ©curisÃ© (TLS)</Label>
+                <Label>Connexion sécurisée (TLS)</Label>
                 <div className="pt-1">
                   <Switch label="Utiliser la connexion TLS" checked={settings.smtpSecure} onChange={v => handleChange('smtpSecure', v)} />
                 </div>
@@ -271,12 +271,12 @@ export default function VNextEmailSettings() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="h-4 w-4 text-primary" />
-                IdentitÃ© de l'expÃ©diteur
+                Identité de l’expéditeur
               </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>Adresse de l'expÃ©diteur</Label>
+                <Label>Adresse de l’expéditeur</Label>
                 <Input
                   type="email"
                   value={settings.emailFromAddress}
@@ -285,7 +285,7 @@ export default function VNextEmailSettings() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Nom de l'expÃ©diteur</Label>
+                <Label>Nom de l’expéditeur</Label>
                 <Input value={settings.emailFromName} onChange={e => handleChange('emailFromName', e.target.value)} placeholder={BRAND.name} />
               </div>
             </CardContent>
@@ -297,7 +297,7 @@ export default function VNextEmailSettings() {
         <Button variant="outline" onClick={handleCancel}>Annuler</Button>
         <Button variant="gradient" onClick={handleSave} disabled={saving}>
           <Save className="h-4 w-4" />
-          {saving ? 'Enregistrement...' : 'Enregistrer les paramÃ¨tres'}
+          {saving ? 'Enregistrement…' : 'Enregistrer les paramètres'}
         </Button>
       </div>
 

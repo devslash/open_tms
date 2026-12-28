@@ -39,14 +39,14 @@ interface Stop {
 // Informational only â€” doesn't affect routing/rating, just labels what a
 // hub-and-spoke stop is for.
 const STOP_PURPOSES = [
-  { key: 'pickup', label: 'Pickup' },
-  { key: 'dropoff', label: 'Dropoff' },
-  { key: 'cross_dock', label: 'Cross-dock' },
-  { key: 'fuel', label: 'Fuel' },
-  { key: 'rest', label: 'Rest' },
-  { key: 'hub', label: 'Hub' },
-  { key: 'customs', label: 'Customs' },
-  { key: 'other', label: 'Other' },
+  { key: 'pickup', label: 'Chargement' },
+  { key: 'dropoff', label: 'Déchargement' },
+  { key: 'cross_dock', label: 'Transbordement' },
+  { key: 'fuel', label: 'Carburant' },
+  { key: 'rest', label: 'Repos' },
+  { key: 'hub', label: 'Plateforme' },
+  { key: 'customs', label: 'Douane' },
+  { key: 'other', label: 'Autre' },
 ];
 
 interface RouteData {
@@ -136,7 +136,7 @@ export default function VNextCreateLane() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      if (!res.ok) throw new Error("Échec de l'enregistrement lane");
+      if (!res.ok) throw new Error("Échec de l'enregistrement de la ligne.");
       const json = await res.json();
       if (json.error) throw new Error(json.error);
       const savedLaneId = json.data?.id || id;
@@ -163,13 +163,13 @@ export default function VNextCreateLane() {
         setSavingRoute(false);
       }
 
-      const label = json.data?.name || savedLaneId?.slice(0, 8) || 'lane';
+      const label = json.data?.name || savedLaneId?.slice(0, 8) || 'ligne';
       if (isEdit) {
-        toast.success(`Lane ${label} updated`);
+        toast.success(`Ligne ${label} mise à jour.`);
       } else {
-        toast.success(`Lane ${label} created`, {
+        toast.success(`Ligne ${label} créée.`, {
           action: savedLaneId
-            ? { label: 'View', onClick: () => navigate(`/lanes/${savedLaneId}`) }
+            ? { label: 'Voir', onClick: () => navigate(`/lanes/${savedLaneId}`) }
             : undefined,
         });
       }
@@ -233,28 +233,28 @@ export default function VNextCreateLane() {
     <div className="space-y-6">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Link to="/lanes" className="hover:text-foreground">
-          <ArrowLeft className="inline h-4 w-4" /> Lanes
+          <ArrowLeft className="inline h-4 w-4" /> Lignes de transport
         </Link>
         <ChevronRight className="h-3 w-3" />
-        <span>{isEdit ? 'Edit lane' : 'New lane'}</span>
+        <span>{isEdit ? 'Modifier la ligne' : 'Nouvelle ligne'}</span>
       </div>
 
-      <h1 className="text-3xl font-bold tracking-tight">{isEdit ? 'Edit lane' : 'New lane'}</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{isEdit ? 'Modifier la ligne' : 'Nouvelle ligne'}</h1>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Route className="h-4 w-4 text-primary" />
-            Route
+            Itinéraire
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label>Origin location</Label>
+              <Label>Lieu de départ</Label>
               <Select value={origin} onValueChange={setOrigin}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select origin..." />
+                  <SelectValue placeholder="Sélectionner le lieu de départ…" />
                 </SelectTrigger>
                 <SelectContent>
                   {apiLocations.map((loc: any) => (
@@ -264,10 +264,10 @@ export default function VNextCreateLane() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Destination location</Label>
+              <Label>Lieu d’arrivée</Label>
               <Select value={destination} onValueChange={setDestination}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select destination..." />
+                  <SelectValue placeholder="Sélectionner le lieu d’arrivée…" />
                 </SelectTrigger>
                 <SelectContent>
                   {apiLocations.map((loc: any) => (
@@ -282,11 +282,11 @@ export default function VNextCreateLane() {
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-success" />
-                <span className="text-sm font-medium">{originLabel || 'Origin'}</span>
+                <span className="text-sm font-medium">{originLabel || 'Départ'}</span>
               </div>
               <div className="h-px flex-1 bg-border" />
               {stops.length > 0 && stops.map((stop, i) => {
-                const stopLabel = apiLocations.find(l => l.id === stop.location)?.name || `Stop ${i + 1}`;
+                const stopLabel = apiLocations.find(l => l.id === stop.location)?.name || `Étape ${i + 1}`;
                 const purposeLabel = STOP_PURPOSES.find(p => p.key === stop.purpose)?.label;
                 return (
                   <React.Fragment key={stop.id}>
@@ -302,7 +302,7 @@ export default function VNextCreateLane() {
               })}
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-destructive" />
-                <span className="text-sm font-medium">{destLabel || 'Destination'}</span>
+                <span className="text-sm font-medium">{destLabel || 'Arrivée'}</span>
               </div>
             </div>
           )}
@@ -313,13 +313,13 @@ export default function VNextCreateLane() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MapIcon className="h-4 w-4 text-primary" />
-            Planned route
+            Itinéraire prévisionnel
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            The planned route is used for deviation detection. Select origin and destination locations with coordinates to auto-calculate the route.
-            {originLatLng && destLatLng && ' Drag the blue route line on the map to adjust the planned path.'}
+            L’itinéraire prévisionnel sert à détecter les écarts. Sélectionnez des lieux de départ et d’arrivée géolocalisés pour calculer l’itinéraire.
+            {originLatLng && destLatLng && ' Faites glisser la ligne bleue sur la carte pour ajuster le trajet prévu.'}
           </p>
 
           <RouteEditor
@@ -335,7 +335,7 @@ export default function VNextCreateLane() {
 
           {(routeData || existingRoute) && (
             <div className="max-w-md space-y-2">
-              <Label>Deviation corridor (meters)</Label>
+              <Label>Écart autorisé autour de l’itinéraire (mètres)</Label>
               <div className="flex items-center gap-2">
                 <Input
                   type="number"
@@ -350,7 +350,7 @@ export default function VNextCreateLane() {
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">
-                Alerts trigger when a shipment moves further than this distance from the planned route
+                Une alerte est déclenchée si un voyage s’éloigne de l’itinéraire au-delà de cette distance.
               </p>
             </div>
           )}
@@ -361,7 +361,7 @@ export default function VNextCreateLane() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Info className="h-4 w-4 text-primary" />
-            Details
+            Détails
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
@@ -390,7 +390,7 @@ export default function VNextCreateLane() {
             )}
           </div>
           <div className="space-y-2">
-            <Label>Target rate</Label>
+              <Label>Tarif cible</Label>
             <div className="flex gap-2">
               <Input
                 type="number"
@@ -412,7 +412,7 @@ export default function VNextCreateLane() {
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Service level</Label>
+            <Label>Type de service</Label>
             <Select value={serviceLevel} onValueChange={setServiceLevel}>
               <SelectTrigger>
                 <SelectValue />
@@ -420,7 +420,7 @@ export default function VNextCreateLane() {
               <SelectContent>
                 <SelectItem value="FTL">FTL</SelectItem>
                 <SelectItem value="LTL">LTL</SelectItem>
-                <SelectItem value="Both">Both</SelectItem>
+                <SelectItem value="Both">Les deux</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -428,7 +428,7 @@ export default function VNextCreateLane() {
             <Label>Notes</Label>
             <textarea
               rows={3}
-              placeholder="Additional lane notes..."
+              placeholder="Notes complémentaires sur la ligne…"
               value={notes}
               onChange={e => setNotes(e.target.value)}
               className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -441,27 +441,27 @@ export default function VNextCreateLane() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MapPin className="h-4 w-4 text-primary" />
-            Stops (hub &amp; spoke)
+            Étapes intermédiaires
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Add intermediate stops for hub-and-spoke routing. These become waypoints in the planned route.
+            Ajoutez des étapes intermédiaires à l’itinéraire. Elles seront utilisées comme points de passage.
           </p>
 
           {stops.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              No intermediate stops added. Click below to add one.
+              Aucune étape intermédiaire. Cliquez ci-dessous pour en ajouter une.
             </p>
           )}
 
           {stops.map((stop) => (
             <div key={stop.id} className="flex items-end gap-3">
               <div className="flex-1 space-y-2">
-                <Label>Location</Label>
+                <Label>Lieu</Label>
                 <Select value={stop.location} onValueChange={v => updateStop(stop.id, 'location', v)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select location..." />
+                    <SelectValue placeholder="Sélectionner un lieu…" />
                   </SelectTrigger>
                   <SelectContent>
                     {apiLocations.map((loc: any) => (
@@ -471,7 +471,7 @@ export default function VNextCreateLane() {
                 </Select>
               </div>
               <div className="w-24 space-y-2">
-                <Label>Order</Label>
+                <Label>Ordre</Label>
                 <Input
                   type="number"
                   min={1}
@@ -480,10 +480,10 @@ export default function VNextCreateLane() {
                 />
               </div>
               <div className="w-40 space-y-2">
-                <Label>Tag</Label>
+                <Label>Type d’étape</Label>
                 <Select value={stop.purpose} onValueChange={v => updateStop(stop.id, 'purpose', v)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="No tag" />
+                    <SelectValue placeholder="Aucun type" />
                   </SelectTrigger>
                   <SelectContent>
                     {STOP_PURPOSES.map(p => (
@@ -506,7 +506,7 @@ export default function VNextCreateLane() {
           <div>
             <Button variant="outline" onClick={addStop}>
               <Plus className="h-4 w-4" />
-              Add stop
+              Ajouter une étape
             </Button>
           </div>
         </CardContent>
@@ -525,7 +525,7 @@ export default function VNextCreateLane() {
         </Button>
         <Button variant="gradient" onClick={handleSubmit} disabled={submitting || savingRoute}>
           <Save className="h-4 w-4" />
-          {submitting || savingRoute ? 'Enregistrement...' : isEdit ? 'Update lane' : 'Create lane'}
+          {submitting || savingRoute ? 'Enregistrement…' : isEdit ? 'Mettre à jour la ligne' : 'Créer la ligne'}
         </Button>
       </div>
     </div>

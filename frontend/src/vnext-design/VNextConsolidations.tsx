@@ -31,7 +31,7 @@ interface ConsolidationRow {
 }
 
 const PER_PAGE = 25;
-const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : 'â€”');
+const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('fr-FR') : '—');
 
 export default function VNextConsolidations() {
   const navigate = useNavigate();
@@ -142,17 +142,17 @@ export default function VNextConsolidations() {
               {rows.map((r) => (
                 <TableRow key={r.id} className="cursor-pointer" onClick={() => navigate(`/consolidations/${r.id}`)}>
                   <TableCell className="whitespace-nowrap font-medium">{r.reference}</TableCell>
-                  <TableCell className="max-w-[280px] truncate text-sm" title={`${r.firstStopName ?? ''} â†’ ${r.lastStopName ?? ''}`}>
-                    {r.firstStopName ?? 'â€”'} â†’ {r.lastStopName ?? 'â€”'}
+                  <TableCell className="max-w-[280px] truncate text-sm" title={`${r.firstStopName ?? ''} → ${r.lastStopName ?? ''}`}>
+                    {r.firstStopName ?? '—'} → {r.lastStopName ?? '—'}
                   </TableCell>
                   <TableCell className="max-w-[220px] truncate text-sm" title={r.customerNames.join(', ')}>
-                    {r.customerNames.join(', ') || 'â€”'}
+                    {r.customerNames.join(', ') || '—'}
                   </TableCell>
                   <TableCell className="text-right">{r.shipmentCount}</TableCell>
                   <TableCell className="text-right">{r.stopCount}</TableCell>
                   <TableCell className="whitespace-nowrap text-sm">{day(r.pickupDate)}</TableCell>
                   <TableCell className="whitespace-nowrap text-sm">{day(r.deliveryDate)}</TableCell>
-                  <TableCell className="text-sm">{r.carrierName ?? 'â€”'}</TableCell>
+                  <TableCell className="text-sm">{r.carrierName ?? '—'}</TableCell>
                   <TableCell>
                     <Badge variant={r.archived ? 'muted' : consolidationStatusVariant(r.status)} className="capitalize">
                       {r.archived ? 'archived' : r.status.replace('_', ' ')}

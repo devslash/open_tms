@@ -161,7 +161,7 @@ export default function OsmRouteEditor({
       distanceMeters: pathLengthMetres(path),
       // No road network, so no travel time. The backend leaves duration null for manual routes.
       durationSeconds: 0,
-      summary: corners.length > 0 ? `Manual route via ${corners.length} point(s)` : 'Direct route',
+      summary: corners.length > 0 ? `Itinéraire manuel par ${corners.length} point(s)` : 'Itinéraire direct',
       waypoints: path,
     });
   }, [path, corners, onRouteChange]);
@@ -172,7 +172,7 @@ export default function OsmRouteEditor({
         className="flex items-center justify-center rounded-lg border border-border bg-card p-6 text-sm text-muted-foreground"
         style={{ height: typeof height === 'number' ? height : undefined, minHeight: 200 }}
       >
-        Pick an origin and a destination to plan the route.
+        Sélectionnez un lieu de départ et un lieu d’arrivée pour planifier l’itinéraire.
       </div>
     );
   }
@@ -183,8 +183,8 @@ export default function OsmRouteEditor({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            Click the map to bend the route. Without a Google Maps key it follows the points you
-            place rather than the road network, and distance is measured along that line.
+             Cliquez sur la carte pour tracer l’itinéraire. Sans clé Google Maps, il relie les points
+             que vous placez (et non le réseau routier) ; la distance est calculée le long de ce tracé.
           </p>
           <div className="flex gap-2">
             <Button
@@ -194,7 +194,7 @@ export default function OsmRouteEditor({
               disabled={corners.length === 0}
             >
               <Undo2 className="h-4 w-4" />
-              Undo point
+              Annuler le dernier point
             </Button>
             <Button
               variant="outline"
@@ -203,7 +203,7 @@ export default function OsmRouteEditor({
               disabled={corners.length === 0}
             >
               <Trash2 className="h-4 w-4" />
-              Straighten
+              Revenir à la ligne droite
             </Button>
           </div>
         </div>
