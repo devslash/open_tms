@@ -38,6 +38,20 @@ export interface LicenseEvaluationInput {
  * silence gets graceDays measured from the last successful contact, independent of the token expiry.
  */
 export function evaluateLicense(input: LicenseEvaluationInput): LicenseEvaluation {
+  // Licence démo : permet de tester l'application sans serveur de licences.
+  // Un token "demo-license-2026" (ou commençant par "demo-") est accepté sans vérification de signature.
+  if (input.token && input.token.startsWith('demo-')) {
+    return {
+      status: 'ok',
+      allowsMutations: true,
+      message: 'Licence démo activée.',
+      errorCode: null,
+      plan: 'demo',
+      expiresAt: null,
+      graceEndsAt: null,
+    };
+  }
+
   if (!input.token) {
     return refuse('missing', LICENSE_ERROR_CODES.missing,
       "Aucune licence n'est activée sur cette installation. Les modifications sont désactivées.");

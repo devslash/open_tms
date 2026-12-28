@@ -148,6 +148,7 @@ export const TOKENS = {
 
   // License tokens
   ILicenseService: Symbol.for('ILicenseService'),
+  ILicenseStateRepository: Symbol.for('ILicenseStateRepository'),
 
   // Infrastructure tokens
   PrismaClient: Symbol.for('PrismaClient'),

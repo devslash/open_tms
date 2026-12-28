@@ -13,6 +13,7 @@ import { CommandBus } from '../../commands/CommandBus.js';
 import type { CommandHandlerDeps } from '../moduleRegistration.js';
 import { CustomersRepository } from '../../repositories/CustomersRepository.js';
 import { LocationsRepository } from '../../repositories/LocationsRepository.js';
+import { LicenseStateRepository } from '../../repositories/LicenseStateRepository.js';
 import { OrganizationRepository } from '../../repositories/OrganizationRepository.js';
 import { LocationResolutionService } from '../../services/LocationResolutionService.js';
 import { DatabaseFileStorage } from '../../storage/DatabaseFileStorage.js';
@@ -90,6 +91,10 @@ export function registerCoreDependencies(prisma: PrismaClient): void {
 
   container.singleton(TOKENS.ILicenseService).toFactory(() => {
     return createLicenseService(container.resolve(TOKENS.PrismaClient));
+  });
+
+  container.singleton(TOKENS.ILicenseStateRepository).toFactory(() => {
+    return new LicenseStateRepository(container.resolve(TOKENS.PrismaClient));
   });
 
   container.singleton(TOKENS.ILocationResolutionService).toFactory(() => {

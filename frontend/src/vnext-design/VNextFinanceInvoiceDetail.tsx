@@ -194,6 +194,22 @@ export default function VNextFinanceInvoiceDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [invoice, setInvoice] = useState<InvoiceData | null>(null);
+  const [orgInfo, setOrgInfo] = useState<{
+    name?: string;
+    address1?: string;
+    address2?: string;
+    city?: string;
+    postalCode?: string;
+    country?: string;
+    phone?: string;
+    email?: string;
+    rcNumber?: string;
+    ifNumber?: string;
+    cnssNumber?: string;
+    iceNumber?: string;
+    patenteNumber?: string;
+    capital?: string;
+  } | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionLoading, setActionLoading] = useState('');
@@ -208,10 +224,34 @@ export default function VNextFinanceInvoiceDetail() {
   const load = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${API_URL}/api/v1/invoices/${id}`);
-      const json = await res.json();
-      if (json.error) throw new Error(json.error);
-      setInvoice(json.data);
+      const [invRes, orgRes] = await Promise.all([
+        fetch(`${API_URL}/api/v1/invoices/${id}`),
+        fetch(`${API_URL}/api/v1/organization/settings`),
+      ]);
+      const invJson = await invRes.json();
+      if (invJson.error) throw new Error(invJson.error);
+      setInvoice(invJson.data);
+      // Récupération des infos de l'organisation pour l'en-tête de facture
+      if (orgRes.ok) {
+        const orgJson = await orgRes.json();
+        const org = orgJson.data || {};
+        setOrgInfo({
+          name: org.name || org.systemName,
+          address1: org.companyLotAddress,
+          address2: undefined,
+          city: org.companyLotCity,
+          postalCode: undefined,
+          country: 'MA',
+          phone: org.companyGsmNumbers,
+          email: org.emailFromAddress,
+          rcNumber: org.companyRcNumber,
+          ifNumber: org.companyIfNumber,
+          cnssNumber: org.companyCnssNumber,
+          iceNumber: org.companyIceNumber,
+          patenteNumber: org.companyPatenteNumber,
+          capital: org.companyCapital,
+        });
+      }
     } catch (e: any) {
       setError(e.message);
     } finally {
@@ -308,9 +348,12 @@ export default function VNextFinanceInvoiceDetail() {
         title="FACTURE"
         subtitle="TRANSPORT NATIONAL ET INTERNATIONAL"
         reference={i.invoiceNumber}
+        orgInfo={orgInfo}
+        customerInfo={{
+          name: i.customer.name,
+        }}
         meta={[
           { label: 'Date de facture', value: formatDate(i.issueDate) },
-          { label: 'Client', value: i.customer.name },
           ...(i.sourceCurrency && i.sourceSubtotalCents != null
             ? [{ label: 'Montant HT source', value: formatMoney(i.sourceSubtotalCents, i.sourceCurrency) }]
             : []),
@@ -699,7 +742,7 @@ export default function VNextFinanceInvoiceDetail() {
           </Card>
         </aside>
       </div>
-      <PrintFooter note={`Facture ${i.invoiceNumber}`} />
+      <PrintFooter note={`Facture ${i.invoiceNumber}`} orgInfo={orgInfo} />
 
       <ConfirmDialog
         open={voidOpen}
