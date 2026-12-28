@@ -17,7 +17,7 @@
 import Fastify from 'fastify';
 
 const readyShipment = {
-  id: '33333333-3333-3333-3333-333333333333',
+  id: '33333333-3333-4333-8333-333333333333',
   originId: 'loc-1',
   destinationId: 'loc-2',
   orderShipments: [
@@ -28,9 +28,9 @@ const readyShipment = {
 const stub = {
   all: jest.fn().mockResolvedValue([]),
   generateRateConfirmation: jest.fn().mockResolvedValue({ id: 'doc-1', fileName: 'rate-confirmation.pdf' }),
-  generateBOL: jest.fn().mockResolvedValue({ id: 'doc-bol-1', fileName: 'BOL-1.pdf' }),
-  generateLabels: jest.fn().mockResolvedValue({ id: 'doc-label-1', fileName: 'Labels-1.pdf' }),
-  generateCustomsForm: jest.fn().mockResolvedValue({ id: 'doc-customs-1', fileName: 'Customs-1.pdf' }),
+  generateBOL: jest.fn().mockResolvedValue({ id: '44444444-4444-4444-8444-444444444444', fileName: 'BOL-1.pdf' }),
+  generateLabels: jest.fn().mockResolvedValue({ id: '55555555-5555-4555-8555-555555555555', fileName: 'Labels-1.pdf' }),
+  generateCustomsForm: jest.fn().mockResolvedValue({ id: '66666666-6666-4666-8666-666666666666', fileName: 'Customs-1.pdf' }),
   publish: jest.fn().mockResolvedValue('job-1'),
   shipment: { findFirst: jest.fn().mockResolvedValue(readyShipment) },
 };
@@ -76,7 +76,7 @@ describe('rate confirmation route guards', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/documents/rate-confirmation/async',
-      payload: { shipmentId: '11111111-1111-1111-1111-111111111111' },
+      payload: { shipmentId: '11111111-1111-4111-8111-111111111111' },
     });
     expect(res.statusCode).toBe(403);
     expect(stub.publish).not.toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe('rate confirmation route guards', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/documents/rate-confirmation/async',
-      payload: { shipmentId: '11111111-1111-1111-1111-111111111111' },
+      payload: { shipmentId: '11111111-1111-4111-8111-111111111111' },
     });
     expect(res.statusCode).toBe(202);
     expect(stub.publish).toHaveBeenCalled();
@@ -151,7 +151,7 @@ describe('BOL / labels / customs form route guards', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/documents/generate/labels',
-      payload: { orderId: '22222222-2222-2222-2222-222222222222' },
+      payload: { orderId: '22222222-2222-4222-8222-222222222222' },
     });
     expect(res.statusCode).toBe(403);
     expect(stub.generateLabels).not.toHaveBeenCalled();
@@ -163,7 +163,7 @@ describe('BOL / labels / customs form route guards', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/documents/generate/labels/async',
-      payload: { orderId: '22222222-2222-2222-2222-222222222222' },
+      payload: { orderId: '22222222-2222-4222-8222-222222222222' },
     });
     expect(res.statusCode).toBe(403);
     expect(stub.publish).not.toHaveBeenCalled();
@@ -208,7 +208,7 @@ describe('BOL / labels / customs form route guards', () => {
     const labels = await app.inject({
       method: 'POST',
       url: '/api/v1/documents/generate/labels',
-      payload: { orderId: '22222222-2222-2222-2222-222222222222' },
+      payload: { orderId: '22222222-2222-4222-8222-222222222222' },
     });
     expect(labels.statusCode).toBe(201);
     expect(stub.generateLabels).toHaveBeenCalled();

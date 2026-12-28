@@ -147,7 +147,7 @@ const idParam = {
 } as const;
 
 // A shipment or order outside the caller's org reads as missing (#294).
-function generationErrorStatus(err: unknown, fallback: number): number {
+function generationErrorStatus(err: unknown, fallback: 400 | 500): 400 | 404 | 500 {
   return err instanceof DocumentSourceNotFoundError ? 404 : fallback;
 }
 
@@ -222,7 +222,11 @@ export async function documentRoutes(server: FastifyInstance) {
       description: 'Get a single document template by ID.',
       tags: ['Document Templates'],
       params: idParam,
-      response: { 200: { type: 'object', properties: { data: templateObject, error: { type: 'object', nullable: true } } }, 404: errorResponse },
+      response: {
+        200: { type: 'object', properties: { data: templateObject, error: { type: 'object', nullable: true } } },
+        400: errorResponse,
+        404: errorResponse,
+      },
     },
   }, async (req, reply) => {
     const { id } = req.params as { id: string };
@@ -280,7 +284,11 @@ export async function documentRoutes(server: FastifyInstance) {
           active: { type: 'boolean' },
         },
       },
-      response: { 200: { type: 'object', properties: { data: templateObject, error: { type: 'object', nullable: true } } }, 404: errorResponse },
+      response: {
+        200: { type: 'object', properties: { data: templateObject, error: { type: 'object', nullable: true } } },
+        400: errorResponse,
+        404: errorResponse,
+      },
     },
   }, async (req, reply) => {
     const { id } = req.params as { id: string };
@@ -336,6 +344,7 @@ export async function documentRoutes(server: FastifyInstance) {
       response: {
         201: { type: 'object', properties: { data: generatedResult, error: { type: 'object', nullable: true } } },
         400: errorResponse,
+        404: errorResponse,
         500: errorResponse,
       },
     },
@@ -433,6 +442,7 @@ export async function documentRoutes(server: FastifyInstance) {
       response: {
         201: { type: 'object', properties: { data: generatedResult, error: { type: 'object', nullable: true } } },
         400: errorResponse,
+        404: errorResponse,
         500: errorResponse,
       },
     },
@@ -469,6 +479,7 @@ export async function documentRoutes(server: FastifyInstance) {
       response: {
         201: { type: 'object', properties: { data: generatedResult, error: { type: 'object', nullable: true } } },
         400: errorResponse,
+        404: errorResponse,
         500: errorResponse,
       },
     },

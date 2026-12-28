@@ -31,7 +31,7 @@ const createBody = z.object({
   icon: z.string().optional(),
   color: z.string().optional(),
   description: z.string().optional(),
-  defaults: z.record(z.unknown()).optional(),
+  defaults: z.record(z.string(), z.unknown()).optional(),
   requiredFields: z.array(z.string()).optional(),
 });
 
@@ -40,7 +40,7 @@ const updateBody = z.object({
   icon: z.string().optional(),
   color: z.string().optional(),
   description: z.string().nullable().optional(),
-  defaults: z.record(z.unknown()).optional(),
+  defaults: z.record(z.string(), z.unknown()).optional(),
   requiredFields: z.array(z.string()).optional(),
 });
 

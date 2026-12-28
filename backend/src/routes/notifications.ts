@@ -116,6 +116,13 @@ export async function notificationRoutes(server: FastifyInstance) {
             error: { type: 'string', nullable: true },
           },
         },
+        404: {
+          type: 'object',
+          properties: {
+            data: { type: 'null' },
+            error: { type: 'string' },
+          },
+        },
       },
     },
   }, async (request, reply) => {

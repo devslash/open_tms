@@ -66,6 +66,13 @@ export const agentDecisionRoutes: FastifyPluginAsync = async (server) => {
             error: { type: 'string', nullable: true },
           },
         },
+        400: {
+          type: 'object',
+          properties: {
+            data: { type: 'null' },
+            error: { type: 'string' },
+          },
+        },
       },
     },
   }, async (request, reply) => {

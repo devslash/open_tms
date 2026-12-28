@@ -121,6 +121,14 @@ export const etaMonitorRoutes: FastifyPluginAsync = async (server) => {
             error: { type: 'string', nullable: true },
           },
         },
+        500: {
+          type: 'object',
+          properties: { data: { type: 'null' }, error: { type: 'string' } },
+        },
+        503: {
+          type: 'object',
+          properties: { data: { type: 'null' }, error: { type: 'string' } },
+        },
       },
     },
   }, async (request, reply) => {

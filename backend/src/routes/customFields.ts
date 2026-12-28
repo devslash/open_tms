@@ -14,7 +14,7 @@ const fieldDefinitionSchema = z.object({
   fieldType: z.enum(['text', 'decimal', 'integer', 'date', 'boolean', 'list', 'multi_list']),
   required: z.boolean().optional(),
   defaultValue: z.string().optional(),
-  config: z.record(z.any()).optional(),
+  config: z.record(z.string(), z.any()).optional(),
   displayOrder: z.number().int().optional(),
 });
 
@@ -26,7 +26,7 @@ const createVersionSchema = z.object({
 
 const validateValuesSchema = z.object({
   versionId: z.string().uuid(),
-  values: z.record(z.any()),
+  values: z.record(z.string(), z.any()),
 });
 
 const fieldDefObject = {
@@ -225,6 +225,13 @@ export async function customFieldRoutes(server: FastifyInstance) {
               },
             },
             error: { type: 'object', nullable: true },
+          },
+        },
+        400: {
+          type: 'object',
+          properties: {
+            data: { type: 'null' },
+            error: { type: 'string' },
           },
         },
       },

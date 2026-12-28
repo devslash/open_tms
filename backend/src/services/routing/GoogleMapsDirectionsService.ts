@@ -26,6 +26,19 @@ export interface DirectionsResult {
   waypoints: LatLng[];
 }
 
+interface GoogleDirectionsResponse {
+  status?: string;
+  error_message?: string;
+  routes?: Array<{
+    overview_polyline?: { points: string };
+    summary?: string;
+    legs: Array<{
+      distance: { value: number };
+      duration: { value: number };
+    }>;
+  }>;
+}
+
 export interface IGoogleMapsDirectionsService {
   /** Compute a route and return the encoded polyline + metadata */
   computeDirections(apiKey: string, request: DirectionsRequest): Promise<DirectionsResult>;
@@ -59,13 +72,13 @@ export class GoogleMapsDirectionsService implements IGoogleMapsDirectionsService
       throw new Error(`Google Directions API returned ${res.status}: ${res.statusText}`);
     }
 
-    const data = await res.json();
+    const data = await res.json() as GoogleDirectionsResponse;
 
     if (data.status !== 'OK') {
       throw new Error(`Google Directions API error: ${data.status} - ${data.error_message || 'Unknown error'}`);
     }
 
-    const route = data.routes[0];
+    const route = data.routes?.[0];
     if (!route) {
       throw new Error('Google Directions API returned no routes');
     }

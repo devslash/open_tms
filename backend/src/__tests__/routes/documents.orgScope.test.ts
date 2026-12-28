@@ -191,7 +191,7 @@ describe('document routes are scoped to the caller org (#294)', () => {
 // The routes validate shipment ids as uuids, so the generate and readiness cases use a uuid
 // owned by org-b.
 describe('document generation refuses another org shipment (#294)', () => {
-  const B_UUID = '22222222-2222-2222-2222-222222222222';
+  const B_UUID = '22222222-2222-4222-8222-222222222222';
   let ctx: Awaited<ReturnType<typeof buildApp>>;
 
   beforeEach(async () => {
@@ -218,7 +218,7 @@ describe('document generation refuses another org shipment (#294)', () => {
     const res = await ctx.app.inject({
       method: 'POST',
       url: '/api/v1/documents/generate/labels',
-      payload: { orderId: '33333333-3333-3333-3333-333333333333' },
+      payload: { orderId: '33333333-3333-4333-8333-333333333333' },
     });
     expect(res.statusCode).toBe(404);
   });
