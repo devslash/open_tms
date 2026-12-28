@@ -113,6 +113,7 @@ async function wipe() {
   await prisma.lane.deleteMany();
 
   await prisma.driver.deleteMany();
+  await prisma.fuelRecord.deleteMany();
   await prisma.vehicle.deleteMany();
   await prisma.carrierCutoff.deleteMany();
   await prisma.carrierUser.deleteMany();

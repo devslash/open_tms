@@ -479,6 +479,11 @@ export default function VNextFinanceInvoiceDetail() {
           <Card className="overflow-hidden print-avoid-break">
             <div className="p-5">
               <h2 className="text-lg font-semibold">Détail des trajets</h2>
+              {transportSnapshot?.[0]?.tractorPlate && (
+                <span className="text-xs font-semibold text-muted-foreground">
+                  Tracteur : {transportSnapshot[0].tractorPlate}
+                </span>
+              )}
             </div>
             <Separator />
             <Table>
