@@ -5,8 +5,9 @@
  *   - 5 clients (Maroc and Europe), with customer portal accounts
  *   - the client's own fleet (trucks, trailers, drivers) and 4 subcontracted carriers
  *   - 14 places (Maroc, France, Espagne), including Kénitra -> Tanger Med -> Europe
- *   - exactly 15 trips, each with one linked order, stops, events and tracking points
- *       6 complete (2 still to invoice, 1 partly paid, 1 paid), 5 in progress, 2 ready, 2 draft
+ *   - 17 trips, each with one linked order, stops, events and tracking points
+ *       8 complete (3 still to invoice, 1 partly paid, 1 paid, 3 invoiced), 5 in progress, 2 ready, 2 draft
+ *   - invoicing cases: EUR/MAD, converted EUR->MAD invoice, actual leg KM, and a mixed-currency guard case
  *   - 3 active incidents: carrier insurance, hazmat check before departure, customs delay
  *
  * Used by comprehensive-seed.ts (npm -w backend run seed) and by the dev route
@@ -178,8 +179,10 @@ interface TripSeed {
   customsArrived?: boolean;
   hasException?: boolean;
   lateDelivery?: boolean;
-  charges?: { description: string; amountCents: number }[];
-  invoice?: { number: string; paidCents: number | 'full' };
+  charges?: { description: string; amountCents: number; currency?: 'MAD' | 'EUR' }[];
+  /** Actual odometer distance, in km, for each leg after the origin (pickup->..., ...->destination). */
+  legDistancesKm?: number[];
+  invoice?: { number: string; paidCents: number | 'full'; currency?: 'MAD' | 'EUR'; exchangeRate?: number };
 }
 
 const TRIPS: TripSeed[] = [
@@ -187,23 +190,23 @@ const TRIPS: TripSeed[] = [
   { ref: 'MA-2026-1001', status: 'complete', client: 'fresh', carrier: 'own', origin: 'casa-port', customs: 'tanger-med', destination: 'marseille',
     pickupDays: -10, deliveryDays: -6, serviceLevel: 'FTL', temperature: 'refrigerated', travelExpensesCents: 450000,
     cargo: { sku: 'FX-ORANGE-60', description: 'Oranges Maroc calibre 60/70 (caisses 15 kg)', quantity: 1200, weightKg: 18000, unitPriceCents: 4500, pallets: 12, palletCode: 'EUR1' },
-    vehicle: '12987-C-2', trailer: 'R-12045-A-6', driver: 'Ahmed Ould Cheikh', tracking: [0.3, 0.6, 0.9],
+    vehicle: '12987-C-2', trailer: 'R-12045-A-6', driver: 'Ahmed Ould Cheikh', tracking: [0.3, 0.6, 0.9], legDistancesKm: [340, 1870],
     charges: [{ description: 'Ligne Casablanca - Marseille', amountCents: 1200000 }, { description: 'Surcharge carburant', amountCents: 150000 }],
-    invoice: { number: 'FAC-2026-0001', paidCents: 800000 } },
+    invoice: { number: 'FAC-2026-0001', paidCents: 800000, currency: 'MAD', exchangeRate: 10.7 } },
   { ref: 'MA-2026-1002', status: 'complete', client: 'euromed', carrier: 'eurolines', origin: 'marseille', customs: 'algeciras', destination: 'casa-port',
-    pickupDays: -12, deliveryDays: -8, serviceLevel: 'FTL', tracking: [0.35, 0.7],
+    pickupDays: -12, deliveryDays: -8, serviceLevel: 'FTL', tracking: [0.35, 0.7], legDistancesKm: [1200, 960],
     cargo: { sku: 'EM-PIECES-AUTO', description: 'Pièces détachées automobiles', quantity: 800, weightKg: 9600, unitPriceCents: 2500, pallets: 8, palletCode: 'EUR1' },
     charges: [{ description: 'Transport Marseille - Casablanca', amountCents: 950000 }, { description: 'Frais de douane', amountCents: 80000 }],
     invoice: { number: 'FAC-2026-0002', paidCents: 0 } },
   { ref: 'MA-2026-1003', status: 'complete', client: 'medina', carrier: 'trans-atlas', origin: 'marrakech', customs: 'tanger-med', destination: 'madrid',
-    pickupDays: -9, deliveryDays: -5, serviceLevel: 'FTL', lateDelivery: true, tracking: [0.3, 0.65],
+    pickupDays: -9, deliveryDays: -5, serviceLevel: 'FTL', lateDelivery: true, tracking: [0.3, 0.65], legDistancesKm: [580, 980],
     cargo: { sku: 'MR-TEXTILE-PAP', description: 'Textile prêt-à-porter (cartons)', quantity: 900, weightKg: 7200, unitPriceCents: 3800, pallets: 14, palletCode: 'EUR1' },
     charges: [{ description: 'Ligne Marrakech - Madrid', amountCents: 2400000 }],
     invoice: { number: 'FAC-2026-0003', paidCents: 0 } },
   { ref: 'MA-2026-1004', status: 'complete', client: 'atlas', carrier: 'own', origin: 'fes', destination: 'rabat',
     pickupDays: -7, deliveryDays: -6, serviceLevel: 'LTL', temperature: 'refrigerated', vehicle: '33890-D-6', trailer: 'R-3098-D-6', driver: 'Fatima Zahra Idrissi',
     cargo: { sku: 'AT-YAOURT-1KG', description: 'Yaourts nature 1 kg (carton de 12)', quantity: 480, weightKg: 5760, unitPriceCents: 650, pallets: 8, palletCode: 'PLASTIC_HYG' },
-    travelExpensesCents: 120000, tracking: [0.5],
+    travelExpensesCents: 120000, tracking: [0.5], legDistancesKm: [195],
     charges: [{ description: 'Ligne Fès - Rabat', amountCents: 380000 }] },
   { ref: 'MA-2026-1005', status: 'complete', client: 'sahara', carrier: 'sahara-log', origin: 'laayoune', destination: 'casa-port',
     pickupDays: -6, deliveryDays: -3, serviceLevel: 'FTL', tracking: [0.4, 0.75],
@@ -211,13 +214,13 @@ const TRIPS: TripSeed[] = [
     charges: [{ description: 'Ligne Laâyoune - Casablanca', amountCents: 1650000 }, { description: 'Surcharge gasoil', amountCents: 90000 }],
     invoice: { number: 'FAC-2026-0004', paidCents: 'full' } },
   { ref: 'MA-2026-1006', status: 'complete', client: 'euromed', carrier: 'eurolines', origin: 'lyon', destination: 'paris',
-    pickupDays: -5, deliveryDays: -3, serviceLevel: 'LTL', tracking: [0.5],
+    pickupDays: -5, deliveryDays: -3, serviceLevel: 'LTL', tracking: [0.5], legDistancesKm: [465],
     cargo: { sku: 'EM-VINS-75', description: 'Vins et spiritueux (cartons)', quantity: 600, weightKg: 4500, unitPriceCents: 1900, pallets: 6, palletCode: 'EUR1' },
-    charges: [{ description: 'Ligne Lyon - Paris', amountCents: 210000 }] },
+    charges: [{ description: 'Ligne Lyon - Paris', amountCents: 210000 }, { description: 'Frais d’attente', amountCents: 3500 }] },
 
   // En cours
   { ref: 'MA-2026-1007', status: 'in_progress', client: 'fresh', carrier: 'own', origin: 'kenitra', customs: 'tanger-med', destination: 'marseille',
-    pickupDays: -1, deliveryDays: 4, serviceLevel: 'FTL', temperature: 'refrigerated', customsArrived: true, tracking: [0.2, 0.45],
+    pickupDays: -1, deliveryDays: 4, serviceLevel: 'FTL', temperature: 'refrigerated', customsArrived: true, tracking: [0.2, 0.45], legDistancesKm: [200, 1890],
     cargo: { sku: 'FX-FRAISE-500', description: 'Fraises fraîches (barquettes 500 g)', quantity: 2400, weightKg: 12000, unitPriceCents: 2200, pallets: 10, palletCode: 'PLASTIC_HYG' },
     vehicle: '45213-A-6', trailer: 'R-12045-A-6', driver: 'Youssef El Amrani', travelExpensesCents: 320000 },
   { ref: 'MA-2026-1008', status: 'in_progress', client: 'sahara', carrier: 'trans-atlas', origin: 'casa-port', customs: 'tanger-med', destination: 'barcelone',
@@ -248,6 +251,20 @@ const TRIPS: TripSeed[] = [
   { ref: 'MA-2026-1015', status: 'draft', client: 'euromed', carrier: null, origin: 'lyon', destination: 'marseille',
     pickupDays: 5, deliveryDays: 7, serviceLevel: 'LTL',
     cargo: { sku: 'EM-COSMET-50', description: 'Cosmétiques (cartons)', quantity: 500, weightKg: 3000, unitPriceCents: 2100, pallets: 9, palletCode: 'EUR1' } },
+
+  // Combinaisons de facturation : conversion EUR->MAD, devises mixtes à refuser, facture MAD prête
+  { ref: 'MA-2026-1016', status: 'complete', client: 'fresh', carrier: 'eurolines', origin: 'agadir', customs: 'tanger-med', destination: 'barcelone',
+    pickupDays: -8, deliveryDays: -4, serviceLevel: 'FTL', tracking: [0.25, 0.55], legDistancesKm: [980, 1350],
+    cargo: { sku: 'FX-AGRUMES-20', description: 'Agrumes conditionnés (palettes)', quantity: 1100, weightKg: 16500, unitPriceCents: 3900, pallets: 11, palletCode: 'EUR1' },
+    charges: [{ description: 'Transport Agadir - Barcelone', amountCents: 185000 }, { description: 'Frais douane export', amountCents: 12000 }],
+    invoice: { number: 'FAC-2026-0005', paidCents: 0, currency: 'MAD', exchangeRate: 10.7 } },
+  { ref: 'MA-2026-1017', status: 'complete', client: 'euromed', carrier: 'eurolines', origin: 'paris', destination: 'lyon',
+    pickupDays: -2, deliveryDays: -1, serviceLevel: 'LTL', legDistancesKm: [465],
+    cargo: { sku: 'EM-MIX-001', description: 'Cosmétiques et accessoires (cartons)', quantity: 200, weightKg: 1800, unitPriceCents: 3200, pallets: 4, palletCode: 'EUR1' },
+    charges: [
+      { description: 'Ligne Paris - Lyon', amountCents: 18000, currency: 'EUR' },
+      { description: 'Supplément carburant (à corriger: devise mixte)', amountCents: 2500, currency: 'MAD' },
+    ] },
 ];
 
 /** Carrier cost of each completed trip: subcontracting, or fuel and tolls for the own fleet. */
@@ -645,6 +662,20 @@ export async function seedMoroccanDemoDataset(prisma: PrismaClient, orgId: strin
     });
     await prisma.order.update({ where: { id: order.id }, data: { deliveryStopId: delivery.id } });
 
+    if (trip.legDistancesKm?.length) {
+      const orderedStops = await prisma.shipmentStop.findMany({
+        where: { shipmentId: shipment.id },
+        orderBy: { sequenceNumber: 'asc' },
+        select: { id: true, sequenceNumber: true },
+      });
+      for (const [index, distanceKm] of trip.legDistancesKm.entries()) {
+        const stop = orderedStops[index + 1];
+        if (stop && Number.isInteger(distanceKm) && distanceKm >= 0) {
+          await prisma.shipmentStop.update({ where: { id: stop.id }, data: { distanceKmFromPrevious: distanceKm } });
+        }
+      }
+    }
+
     if (trip.vehicle && trip.driver) {
       await prisma.load.create({
         data: {
@@ -718,6 +749,7 @@ export async function seedMoroccanDemoDataset(prisma: PrismaClient, orgId: strin
     if (trip.charges) {
       let subtotal = 0;
       for (const c of trip.charges) {
+        const chargeCurrency = c.currency ?? currency;
         subtotal += c.amountCents;
         await prisma.charge.create({
           data: {
@@ -727,34 +759,63 @@ export async function seedMoroccanDemoDataset(prisma: PrismaClient, orgId: strin
             chargeCategory: 'revenue',
             description: c.description,
             amountCents: c.amountCents,
-            currency,
-            status: trip.invoice ? 'invoiced' : 'pending',
+            currency: chargeCurrency,
+            status: trip.invoice ? 'invoiced' : 'approved',
           },
         });
       }
 
       if (trip.invoice) {
+        const sourceCurrency = currency;
+        const invoiceCurrency = trip.invoice.currency ?? sourceCurrency;
+        const exchangeRate = invoiceCurrency === sourceCurrency ? null : (trip.invoice.exchangeRate ?? null);
+        const convert = (cents: number) => (exchangeRate ? Math.round(cents * exchangeRate) : cents);
+        const sourceSubtotalCents = subtotal;
+        const subtotalConverted = convert(sourceSubtotalCents);
         const taxRate = 20;
-        const taxCents = Math.round((subtotal * taxRate) / 100);
-        const totalCents = subtotal + taxCents;
+        const taxCents = Math.round((subtotalConverted * taxRate) / 100);
+        const totalCents = subtotalConverted + taxCents;
         const paidCents = trip.invoice.paidCents === 'full' ? totalCents : trip.invoice.paidCents;
         const ras = computeRas({
           customerType: client.customerType,
           withholdsVat: client.withholdsVat,
           certificateValidUntil: client.taxCertificateValidUntil,
-          subtotalCents: subtotal,
+          subtotalCents: subtotalConverted,
           taxCents,
           serviceNature: 'transport',
         });
+
+        const stopRows = await prisma.shipmentStop.findMany({
+          where: { shipmentId: shipment.id },
+          include: { location: true },
+          orderBy: { sequenceNumber: 'asc' },
+        });
+        const transportSnapshot = [{
+          shipmentReference: shipment.reference,
+          proNumber: shipment.proNumber,
+          tractorPlate: trip.vehicle ?? null,
+          trailerPlate: trip.trailer ?? null,
+          segments: stopRows.slice(1).map((stop: any, index: number) => ({
+            date: (stop.actualArrival || stop.estimatedArrival || (index === stopRows.length - 2 ? shipment.deliveryDate : null))?.toISOString?.() ?? null,
+            from: [stopRows[index].location?.name, stopRows[index].location?.city, stopRows[index].location?.country].filter(Boolean).join(', '),
+            to: [stop.location?.name, stop.location?.city, stop.location?.country].filter(Boolean).join(', '),
+            distanceKm: stop.distanceKmFromPrevious ?? null,
+          })),
+        }];
+
         const invoice = await prisma.invoice.create({
           data: {
             orgId,
             invoiceNumber: trip.invoice.number,
             customerId: client.id,
             status: paidCents === 0 ? 'sent' : paidCents >= totalCents ? 'paid' : 'partial_paid',
-            subtotalCents: subtotal,
+            subtotalCents: subtotalConverted,
+            sourceSubtotalCents,
+            sourceCurrency,
+            transportSnapshot: transportSnapshot as any,
             taxCents,
             taxRate,
+            exchangeRate,
             customerType: client.customerType,
             serviceNature: 'transport',
             rasVatRate: ras.rasVatRate,
@@ -767,7 +828,7 @@ export async function seedMoroccanDemoDataset(prisma: PrismaClient, orgId: strin
             totalCents,
             paidCents,
             balanceCents: totalCents - paidCents,
-            currency,
+            currency: invoiceCurrency,
             issueDate: at(deliveredDays),
             dueDate: at(deliveredDays + 30),
           },
@@ -779,9 +840,10 @@ export async function seedMoroccanDemoDataset(prisma: PrismaClient, orgId: strin
             chargeType: 'linehaul',
             description: trip.charges.map((c) => c.description).join(' + '),
             quantity: 1,
-            unitPriceCents: subtotal,
-            totalCents: subtotal,
-            currency,
+            unitPriceCents: subtotalConverted,
+            totalCents: subtotalConverted,
+            currency: invoiceCurrency,
+            sourceAmountCents: sourceSubtotalCents,
           },
         });
         await prisma.shipment.update({ where: { id: shipment.id }, data: { invoiceId: invoice.id } });

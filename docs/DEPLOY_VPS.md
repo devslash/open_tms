@@ -139,9 +139,10 @@ docker compose -f docker-compose.prod.yml --env-file deploy/.env exec backend \
   node dist/scripts/comprehensive-seed.js
 ```
 
-Le jeu de démonstration est purement Maroc et Europe : exactement 15 voyages (6 terminés,
-5 en cours, 2 prêts, 2 brouillons), 15 commandes liées, 5 clients, 5 transporteurs,
-14 lieux (dont Kénitra, Tanger Med et Marseille), 4 factures et 3 incidents actifs.
+Le jeu de démonstration est purement Maroc et Europe : 17 voyages (8 terminés,
+5 en cours, 2 prêts, 2 brouillons), 17 commandes liées, 5 clients, 5 transporteurs,
+14 lieux (dont Kénitra, Tanger Med et Marseille), 5 factures et 3 incidents actifs.
+Il couvre aussi les cas de facturation (EUR/MAD, conversion, partiel/impayé/payé, KM réels par étape, cas devise mixte à refuser).
 Le même jeu est servi en développement par `POST /api/v1/seed` ; la source unique est
 `backend/src/scripts/demo/moroccanDemoDataset.ts`.
 
