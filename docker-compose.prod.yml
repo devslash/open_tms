@@ -121,8 +121,12 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      # Migrations are run only by the backend service; the worker must not race it.
+      SKIP_MIGRATIONS: "true"
       DATABASE_URL: postgresql://${POSTGRES_USER:-tms}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-tms}?schema=public&connection_limit=5
       PUBLIC_URL: ${PUBLIC_URL:?Set PUBLIC_URL in deploy/.env (public URL of the web app)}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS in deploy/.env (public URL of the web app)}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deploy/.env (openssl rand -hex 48)}
       CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:?Set CREDENTIALS_ENCRYPTION_KEY in deploy/.env (openssl rand -hex 48)}
       WORKER_MODE: ${WORKER_MODE:-all}
       EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}

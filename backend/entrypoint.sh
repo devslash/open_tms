@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-if [ -n "$DATABASE_URL" ]; then
+if [ -n "$DATABASE_URL" ] && [ "$SKIP_MIGRATIONS" != "true" ]; then
   echo "Running prisma migrate deploy..."
   if npx prisma migrate deploy; then
     echo "✅ Migrations applied successfully"

@@ -91,14 +91,46 @@ i=0
 while [ "$i" -lt 60 ]; do
   if docker compose -f docker-compose.prod.yml --env-file deploy/.env exec -T backend \
       wget -q -O - http://127.0.0.1:3001/health >/dev/null 2>&1; then
-    NEW_REF=$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)
-    echo "==> Healthy: $NEW_REF"
-    echo "==> Update complete. Previous version: $PREV_REF"
-    exit 0
+    break
+  fi
+  i=$((i + 1))
+  sleep 2
+  if [ "$i" -ge 60 ]; then
+    echo "Backend health check failed." >&2
+    echo "Inspect: docker compose -f docker-compose.prod.yml --env-file deploy/.env logs --tail=200 backend worker" >&2
+    echo "Rollback: ./deploy/update-instance.sh --pull $PREV_REF (or restore the backup)" >&2
+    exit 1
+  fi
+done
+
+echo "==> Checking worker is running (not crash-looping)"
+i=0
+while [ "$i" -lt 15 ]; do
+  STATE=$(docker inspect -f '{{.State.Status}}' "$(docker compose -f docker-compose.prod.yml --env-file deploy/.env ps -q worker)" 2>/dev/null || echo "missing")
+  RESTARTS=$(docker inspect -f '{{.RestartCount}}' "$(docker compose -f docker-compose.prod.yml --env-file deploy/.env ps -q worker)" 2>/dev/null || echo "0")
+  if [ "$STATE" = "running" ] && [ "$RESTARTS" -eq 0 ]; then
+    break
+  fi
+  if [ "$STATE" = "exited" ] || [ "$STATE" = "restarting" ]; then
+    echo "Worker is $STATE (restarts: $RESTARTS)." >&2
+    echo "Inspect: docker compose -f docker-compose.prod.yml --env-file deploy/.env logs --tail=100 worker" >&2
+    exit 1
   fi
   i=$((i + 1))
   sleep 2
 done
+
+WORKER_ID=$(docker compose -f docker-compose.prod.yml --env-file deploy/.env ps -q worker)
+if [ "$(docker inspect -f '{{.State.Status}}' "$WORKER_ID" 2>/dev/null)" != "running" ]; then
+  echo "Worker is not running after update." >&2
+  echo "Inspect: docker compose -f docker-compose.prod.yml --env-file deploy/.env logs --tail=100 worker" >&2
+  exit 1
+fi
+
+NEW_REF=$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD)
+echo "==> Healthy: $NEW_REF (backend + worker)"
+echo "==> Update complete. Previous version: $PREV_REF"
+exit 0
 
 echo "Health check failed." >&2
 echo "Inspect: docker compose -f docker-compose.prod.yml --env-file deploy/.env logs --tail=200 backend worker" >&2
