@@ -300,12 +300,12 @@ export default function VNextThemeSettings() {
             <input
               id="api-token"
               readOnly
-              value={localStorage.getItem('token') || ''}
+              value={localStorage.getItem('auth_token') || ''}
               className="flex-1 font-mono text-xs text-muted-foreground bg-background border border-input rounded-md px-3 py-2 select-all"
             />
             <button
               onClick={() => {
-                const token = localStorage.getItem('token');
+                const token = localStorage.getItem('auth_token');
                 if (!token) return;
                 navigator.clipboard.writeText(token);
                 setAlert({ type: 'success', message: 'Jeton copié dans le presse-papiers' });
