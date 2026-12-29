@@ -171,9 +171,16 @@ export function PrintHeader({ title, subtitle, reference, meta = [], orgInfo, cu
 export function PrintFooter({ note, orgInfo }: PrintFooterProps) {
   const { systemName } = useTheme();
   const printedAt = new Date().toLocaleString('fr-FR');
+  const legalIds = [
+    orgInfo?.rcNumber && `RC : ${orgInfo.rcNumber}`,
+    orgInfo?.ifNumber && `IF : ${orgInfo.ifNumber}`,
+    orgInfo?.cnssNumber && `CNSS : ${orgInfo.cnssNumber}`,
+    orgInfo?.iceNumber && `ICE : ${orgInfo.iceNumber}`,
+    orgInfo?.capital && `Capital : ${orgInfo.capital}`,
+  ].filter((v): v is string => Boolean(v));
 
   return (
-    <div className="mt-8 hidden items-center justify-between border-t border-border pt-2 text-[10px] text-muted-foreground print:flex">
+    <div className="hidden items-start justify-between border-t border-border bg-background pt-2 text-[10px] text-muted-foreground print:fixed print:bottom-0 print:left-0 print:right-0 print:flex">
       <div className="flex flex-col items-start gap-1 text-sm">
         <div className="font-bold">{systemName}</div>
         {orgInfo?.address1 && (
@@ -187,20 +194,8 @@ export function PrintFooter({ note, orgInfo }: PrintFooterProps) {
         {orgInfo?.email && (
           <div className="text-xs">Email : {orgInfo.email}</div>
         )}
-        {orgInfo?.rcNumber && (
-          <div className="text-xs">RC : {orgInfo.rcNumber}</div>
-        )}
-        {orgInfo?.ifNumber && (
-          <div className="text-xs">IF : {orgInfo.ifNumber}</div>
-        )}
-        {orgInfo?.cnssNumber && (
-          <div className="text-xs">CNSS : {orgInfo.cnssNumber}</div>
-        )}
-        {orgInfo?.iceNumber && (
-          <div className="text-xs">ICE : {orgInfo.iceNumber}</div>
-        )}
-        {orgInfo?.capital && (
-          <div className="text-xs">Capital : {orgInfo.capital}</div>
+        {legalIds.length > 0 && (
+          <div className="text-xs">{legalIds.join(' · ')}</div>
         )}
       </div>
       <div className="flex items-center gap-2 text-sm">
