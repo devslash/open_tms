@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Loader2, Palette, Save, Upload, Image as ImageIcon } from 'lucide-react';
+import { Loader2, Palette, Save, Upload, Image as ImageIcon, Key } from 'lucide-react';
 
 import { BRAND } from '@open-tms/shared';
 import { API_URL } from '../api';
@@ -281,6 +281,44 @@ export default function VNextThemeSettings() {
               {savingColors ? 'Enregistrement...' : 'Enregistrer les couleurs'}
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Jeton API admin — pour tester sur mobile */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Key className="h-4 w-4 text-primary" />
+            Jeton API admin
+          </CardTitle>
+          <CardDescription>
+            À utiliser dans curl ou depuis le mobile pour appeler l’API Fleetexia.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex items-center gap-2">
+            <input
+              id="api-token"
+              readOnly
+              value={localStorage.getItem('token') || ''}
+              className="flex-1 font-mono text-xs text-muted-foreground bg-background border border-input rounded-md px-3 py-2 select-all"
+            />
+            <button
+              onClick={() => {
+                const token = localStorage.getItem('token');
+                if (!token) return;
+                navigator.clipboard.writeText(token);
+                setAlert({ type: 'success', message: 'Jeton copié dans le presse-papiers' });
+              }}
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 text-sm font-medium"
+            >
+              Copier
+            </button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Exemple : <code className="block text-xs break-all bg-muted p-2 rounded">
+curl -X POST https://demo.fleetexia.com/api/v1/license/activate-demo -H "Authorization: Bearer &lt;JETON&gt;</code>
+          </p>
         </CardContent>
       </Card>
     </div>
