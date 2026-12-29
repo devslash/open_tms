@@ -12,7 +12,8 @@ import {
 
 import { API_URL } from '../api';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { PrintButton, PrintFooter, PrintHeader } from '@/components/print/PrintDocument';
+import { PrintButton } from '@/components/print/PrintDocument';
+import { useTheme } from '@/ThemeProvider';
 import { getErrorMessage } from '@/lib/apiFeedback';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -129,7 +130,7 @@ function formatMoney(cents: number | null | undefined, currency?: string | null)
 
 function formatDate(d?: string | null): string {
   if (!d) return '-';
-  return new Date(d).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(d).toLocaleDateString('fr-FR');
 }
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' | 'muted';
@@ -190,26 +191,296 @@ function paymentTermsLabel(days: number): string {
   return `À ${days} jours`;
 }
 
+interface PrintOrgInfo {
+  name?: string;
+  address1?: string;
+  address2?: string;
+  city?: string;
+  postalCode?: string;
+  country?: string;
+  phone?: string;
+  email?: string;
+  rcNumber?: string;
+  ifNumber?: string;
+  cnssNumber?: string;
+  iceNumber?: string;
+  patenteNumber?: string;
+  capital?: string;
+}
+
+interface TransportSegmentRow {
+  key: string;
+  date: string | null;
+  from: string;
+  to: string;
+  distanceKm: number | null;
+  shipmentReference: string;
+  proNumber: string | null;
+  tractorPlate: string | null;
+  trailerPlate: string | null;
+}
+
+interface InvoicePrintSheetProps {
+  invoice: InvoiceData;
+  orgInfo?: PrintOrgInfo;
+  transportSegments: TransportSegmentRow[];
+  hasCurrencyConversion: boolean;
+  exchangeRateLabel: string | null;
+}
+
+const PRINT_TH = 'border border-[#999] bg-[#eee] px-1.5 py-1 text-left font-bold';
+const PRINT_TD = 'border border-[#999] px-1.5 py-1 align-top';
+const PRINT_NUM = 'text-right tabular-nums';
+const PRINT_SECTION_TITLE = 'mb-1 text-[10pt] font-bold uppercase tracking-wide';
+
+/** Mise en page dédiée à l'impression : document A4 sobre, indépendant de l'écran. */
+function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrencyConversion, exchangeRateLabel }: InvoicePrintSheetProps) {
+  const { systemName, logoUrl } = useTheme();
+  const issuerName = orgInfo?.name || systemName;
+  const country = orgInfo?.country === 'MA' ? 'Maroc' : orgInfo?.country;
+  const issuerAddress = [
+    orgInfo?.address1,
+    orgInfo?.address2,
+    [orgInfo?.postalCode, orgInfo?.city].filter(Boolean).join(' '),
+    country,
+  ].filter(Boolean).join(', ');
+  const contact = [
+    orgInfo?.phone && `Tél : ${orgInfo.phone}`,
+    orgInfo?.email && `Email : ${orgInfo.email}`,
+  ].filter(Boolean).join(' · ');
+  const legal = [
+    orgInfo?.rcNumber && `RC : ${orgInfo.rcNumber}`,
+    orgInfo?.ifNumber && `IF : ${orgInfo.ifNumber}`,
+    orgInfo?.cnssNumber && `CNSS : ${orgInfo.cnssNumber}`,
+    orgInfo?.iceNumber && `ICE : ${orgInfo.iceNumber}`,
+    orgInfo?.patenteNumber && `Patente : ${orgInfo.patenteNumber}`,
+    orgInfo?.capital && `Capital : ${orgInfo.capital}`,
+  ].filter(Boolean).join(' · ');
+  const printedAt = new Date().toLocaleString('fr-FR');
+  const metaRows: Array<{ label: string; value: string }> = [
+    { label: 'Date d’émission', value: formatDate(i.issueDate) },
+    { label: 'Date d’échéance', value: formatDate(i.dueDate) },
+    { label: 'Conditions de paiement', value: paymentTermsLabel(i.paymentTermsDays) },
+    { label: 'Devise', value: i.currency },
+    ...(exchangeRateLabel ? [{ label: 'Taux de change', value: exchangeRateLabel }] : []),
+  ];
+
+  return (
+    <div className="hidden print:block text-[9pt] leading-snug text-black" style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}>
+      <header className="flex items-start justify-between gap-6 border-b-2 border-black pb-3">
+        <div className="flex items-start gap-4">
+          {logoUrl && <img src={logoUrl} alt={issuerName} className="h-14 w-auto max-w-[160px] object-contain" />}
+          <div>
+            <div className="text-[13pt] font-bold">{issuerName}</div>
+            {issuerAddress && <div>{issuerAddress}</div>}
+            {contact && <div>{contact}</div>}
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-[18pt] font-bold tracking-wide">FACTURE</div>
+          <div className="mt-0.5 font-mono text-[10pt] font-bold">{i.invoiceNumber}</div>
+        </div>
+      </header>
+
+      <section className="mt-4 grid grid-cols-2 gap-6">
+        <div className="border border-[#999] p-2.5">
+          <div className="text-[7.5pt] font-bold uppercase tracking-wide text-[#555]">Facturé à</div>
+          <div className="mt-1 text-[10pt] font-bold">{i.customer.name}</div>
+        </div>
+        <table className="w-full self-start border-collapse">
+          <tbody>
+            {metaRows.map(row => (
+              <tr key={row.label}>
+                <th className="py-0.5 pr-3 text-left font-normal text-[#555]">{row.label}</th>
+                <td className="py-0.5 text-right font-medium">{row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      {transportSegments.length > 0 && (
+        <section className="mt-5">
+          <h2 className={PRINT_SECTION_TITLE}>Trajets et étapes facturés</h2>
+          <table className="w-full border-collapse text-[8.5pt]">
+            <thead>
+              <tr>
+                <th className={PRINT_TH}>Date</th>
+                <th className={PRINT_TH}>Expédition</th>
+                <th className={PRINT_TH}>Trajet</th>
+                <th className={PRINT_TH}>Tracteur</th>
+                <th className={PRINT_TH}>Remorque</th>
+                <th className={`${PRINT_TH} text-right`}>KM</th>
+                <th className={PRINT_TH}>N° PRO</th>
+              </tr>
+            </thead>
+            <tbody>
+              {transportSegments.map(s => (
+                <tr key={s.key}>
+                  <td className={`${PRINT_TD} whitespace-nowrap`}>{formatDate(s.date)}</td>
+                  <td className={PRINT_TD}>{s.shipmentReference}</td>
+                  <td className={PRINT_TD}>{s.from || '—'} → {s.to || '—'}</td>
+                  <td className={`${PRINT_TD} font-mono`}>{s.tractorPlate || '—'}</td>
+                  <td className={`${PRINT_TD} font-mono`}>{s.trailerPlate || '—'}</td>
+                  <td className={`${PRINT_TD} ${PRINT_NUM}`}>{s.distanceKm == null ? '—' : s.distanceKm.toLocaleString('fr-FR')}</td>
+                  <td className={`${PRINT_TD} font-mono`}>{s.proNumber || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      <section className="mt-5">
+        <h2 className={PRINT_SECTION_TITLE}>Détail de la facturation</h2>
+        <table className="w-full border-collapse text-[8.5pt]">
+          <thead>
+            <tr>
+              <th className={`${PRINT_TH} whitespace-nowrap`}>Date</th>
+              <th className={PRINT_TH}>Désignation</th>
+              {hasCurrencyConversion && <th className={`${PRINT_TH} text-right`}>KM</th>}
+              <th className={`${PRINT_TH} text-right`}>Montant ({i.currency})</th>
+            </tr>
+          </thead>
+          <tbody>
+            {i.lineItems.map(li => (
+              <tr key={li.id}>
+                <td className={`${PRINT_TD} whitespace-nowrap`}>{li.lineDate ? formatDate(li.lineDate) : '—'}</td>
+                <td className={PRINT_TD}>
+                  <div>{li.description}</div>
+                  {li.placeFrom && li.placeTo && (
+                    <div className="text-[8pt] text-[#555]">{li.placeFrom} → {li.placeTo}</div>
+                  )}
+                  {li.lineReference && (
+                    <div className="text-[8pt] text-[#555]">Réf. : {li.lineReference}</div>
+                  )}
+                </td>
+                {hasCurrencyConversion && (
+                  <td className={`${PRINT_TD} ${PRINT_NUM}`}>{li.distanceKm != null ? li.distanceKm.toLocaleString('fr-FR') : '—'}</td>
+                )}
+                <td className={`${PRINT_TD} ${PRINT_NUM} font-medium`}>{formatMoney(li.totalCents)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="mt-4 flex justify-end">
+        <table className="w-[300px] border-collapse">
+          <tbody>
+            <tr>
+              <td className="py-0.5">Total HT</td>
+              <td className={`py-0.5 ${PRINT_NUM}`}>{formatMoney(i.subtotalCents, i.currency)}</td>
+            </tr>
+            {hasCurrencyConversion && i.sourceSubtotalCents != null && (
+              <tr>
+                <td className="py-0.5 text-[#555]">Total d’origine ({i.sourceCurrency})</td>
+                <td className={`py-0.5 text-[#555] ${PRINT_NUM}`}>{formatMoney(i.sourceSubtotalCents, i.sourceCurrency)}</td>
+              </tr>
+            )}
+            {i.taxCents > 0 && (
+              <tr>
+                <td className="py-0.5">TVA{i.taxRate != null ? ` (${Number(i.taxRate).toLocaleString('fr-FR')} %)` : ''}</td>
+                <td className={`py-0.5 ${PRINT_NUM}`}>{formatMoney(i.taxCents, i.currency)}</td>
+              </tr>
+            )}
+            {!!i.rasVatCents && (
+              <tr>
+                <td className="py-0.5">RAS TVA ({Number(i.rasVatRate)} %)</td>
+                <td className={`py-0.5 ${PRINT_NUM}`}>-{formatMoney(i.rasVatCents, i.currency)}</td>
+              </tr>
+            )}
+            {!!i.rasIsCents && (
+              <tr>
+                <td className="py-0.5">RAS IS ({Number(i.rasIsRate)} % du HT)</td>
+                <td className={`py-0.5 ${PRINT_NUM}`}>-{formatMoney(i.rasIsCents, i.currency)}</td>
+              </tr>
+            )}
+            <tr className="border-t-[1.5pt] border-black font-bold">
+              <td className="pt-1">TOTAL TTC</td>
+              <td className={`pt-1 ${PRINT_NUM}`}>{formatMoney(i.totalCents, i.currency)}</td>
+            </tr>
+            {i.paidCents > 0 && (
+              <tr>
+                <td className="py-0.5">Payé</td>
+                <td className={`py-0.5 ${PRINT_NUM}`}>-{formatMoney(i.paidCents, i.currency)}</td>
+              </tr>
+            )}
+            <tr className="font-bold">
+              <td className="py-0.5">Solde dû</td>
+              <td className={`py-0.5 ${PRINT_NUM}`}>{formatMoney(i.balanceCents, i.currency)}</td>
+            </tr>
+            {i.netToPayCents != null && (
+              <tr>
+                <td className="py-0.5">Net à payer</td>
+                <td className={`py-0.5 ${PRINT_NUM}`}>{formatMoney(i.netToPayCents, i.currency)}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </section>
+
+      {!!i.vatExemptionArticle && (
+        <p className="mt-3 text-[8.5pt]">Exonération de TVA : {i.vatExemptionArticle}</p>
+      )}
+      {!!i.totalInWords && (
+        <p className="mt-2 text-[8.5pt]"><span className="font-bold">Arrêtée la présente facture à la somme de :</span> {i.totalInWords}</p>
+      )}
+
+      {i.payments.length > 0 && (
+        <section className="mt-5">
+          <h2 className={PRINT_SECTION_TITLE}>Historique des paiements</h2>
+          <table className="w-full border-collapse text-[8.5pt]">
+            <thead>
+              <tr>
+                <th className={PRINT_TH}>Date</th>
+                <th className={PRINT_TH}>Mode</th>
+                <th className={PRINT_TH}>Référence</th>
+                <th className={`${PRINT_TH} text-right`}>Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              {i.payments.map(p => (
+                <tr key={p.id}>
+                  <td className={PRINT_TD}>{formatDate(p.receivedDate)}</td>
+                  <td className={PRINT_TD}>{paymentMethodLabel(p.paymentMethod)}</td>
+                  <td className={PRINT_TD}>{p.referenceNumber ?? '—'}</td>
+                  <td className={`${PRINT_TD} ${PRINT_NUM}`}>{formatMoney(p.amountCents, p.currency || i.currency)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      {!!i.notes && (
+        <p className="mt-4 text-[8.5pt]"><span className="font-bold">Remarques :</span> {i.notes}</p>
+      )}
+
+      <footer className="hidden print:fixed print:bottom-0 print:left-0 print:right-0 print:block border-t border-black bg-white pt-1 text-[7.5pt] text-[#333]">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <div className="font-bold">{issuerName}</div>
+            {[issuerAddress, contact].filter(Boolean).length > 0 && (
+              <div>{[issuerAddress, contact].filter(Boolean).join(' · ')}</div>
+            )}
+            {legal && <div>{legal}</div>}
+          </div>
+          <div className="text-right">
+            <div>Facture {i.invoiceNumber}</div>
+            <div>Imprimée le {printedAt}</div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
 export default function VNextFinanceInvoiceDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [invoice, setInvoice] = useState<InvoiceData | null>(null);
-  const [orgInfo, setOrgInfo] = useState<{
-    name?: string;
-    address1?: string;
-    address2?: string;
-    city?: string;
-    postalCode?: string;
-    country?: string;
-    phone?: string;
-    email?: string;
-    rcNumber?: string;
-    ifNumber?: string;
-    cnssNumber?: string;
-    iceNumber?: string;
-    patenteNumber?: string;
-    capital?: string;
-  } | undefined>(undefined);
+  const [orgInfo, setOrgInfo] = useState<PrintOrgInfo | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionLoading, setActionLoading] = useState('');
@@ -336,35 +607,22 @@ export default function VNextFinanceInvoiceDetail() {
   );
 
   return (
-    <div className="space-y-6 print:space-y-0">
+    <div>
+      <InvoicePrintSheet
+        invoice={i}
+        orgInfo={orgInfo}
+        transportSegments={transportSegments}
+        hasCurrencyConversion={hasCurrencyConversion}
+        exchangeRateLabel={exchangeRateLabel}
+      />
+
+      <div className="space-y-6 print:hidden">
       <div className="flex items-center gap-2 text-sm print:hidden">
         <Button variant="ghost" size="sm" onClick={() => navigate('/finance/invoices')}>
           <ArrowLeft className="h-4 w-4" /> Factures
         </Button>
         <span className="text-muted-foreground">/ {i.invoiceNumber}</span>
       </div>
-
-      <PrintHeader
-        title="FACTURE"
-        subtitle="TRANSPORT NATIONAL ET INTERNATIONAL"
-        reference={i.invoiceNumber}
-        orgInfo={orgInfo}
-        customerInfo={{
-          name: i.customer.name,
-        }}
-        meta={[
-          { label: 'Date de facture', value: formatDate(i.issueDate) },
-          ...(i.sourceCurrency && i.sourceSubtotalCents != null
-            ? [{ label: 'Montant HT source', value: formatMoney(i.sourceSubtotalCents, i.sourceCurrency) }]
-            : []),
-          ...(exchangeRateLabel ? [{ label: 'Taux de change', value: exchangeRateLabel }] : []),
-          { label: 'Total HT', value: formatMoney(i.subtotalCents, i.currency) },
-          { label: 'Total TTC', value: formatMoney(i.totalCents, i.currency) },
-          { label: 'Date d’échéance', value: formatDate(i.dueDate) },
-          { label: 'Statut', value: statusLabel(i.status) },
-          { label: 'Conditions', value: paymentTermsLabel(i.paymentTermsDays) },
-        ]}
-      />
 
       <div className="flex flex-wrap items-end justify-between gap-4 print:hidden">
         <div>
@@ -742,7 +1000,7 @@ export default function VNextFinanceInvoiceDetail() {
           </Card>
         </aside>
       </div>
-      <PrintFooter note={`Facture ${i.invoiceNumber}`} orgInfo={orgInfo} />
+      </div>
 
       <ConfirmDialog
         open={voidOpen}
