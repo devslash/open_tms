@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { z } from 'zod';
 import { PrismaClient } from '@prisma/client';
 import { container, TOKENS } from '../di/index.js';
@@ -11,6 +12,7 @@ const MATERIALS = ['wood', 'plastic', 'metal', 'cardboard', 'composite', 'fiber'
 
 export async function packagingTypesRoutes(server: FastifyInstance) {
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('settings'));
   const prisma = container.resolve<PrismaClient>(TOKENS.PrismaClient);
 
   server.get('/api/v1/packaging-types', {

@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { z } from 'zod';
 import { randomUUID } from 'crypto';
 import { IShipmentTypesRepository } from '../repositories/ShipmentTypesRepository.js';
@@ -48,6 +49,7 @@ export async function shipmentTypeRoutes(server: FastifyInstance) {
   // Tenant comes from the caller's token via registerOrgScope, not from whichever
   // Organization row comes back first (#117).
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('settings'));
 
   const repo = container.resolve<IShipmentTypesRepository>(TOKENS.IShipmentTypesRepository);
   const commandBus = container.resolve<ICommandBus>(TOKENS.ICommandBus);
