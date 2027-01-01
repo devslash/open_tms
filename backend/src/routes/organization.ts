@@ -23,6 +23,16 @@ const updateSettingsSchema = z.object({
   operatingAuthorityStatus: z.enum(['active', 'pending', 'revoked']).nullable().optional(),
   minMarginPercent: z.number().min(0).max(100).nullable().optional(),
   marginAlertEnabled: z.boolean().optional(),
+  // Informations légales de facturation
+  companyLotAddress: z.string().max(300).nullable().optional(),
+  companyLotCity: z.string().max(120).nullable().optional(),
+  companyGsmNumbers: z.string().max(120).nullable().optional(),
+  companyRcNumber: z.string().max(80).nullable().optional(),
+  companyIfNumber: z.string().max(80).nullable().optional(),
+  companyCnssNumber: z.string().max(80).nullable().optional(),
+  companyIceNumber: z.string().max(80).nullable().optional(),
+  companyPatenteNumber: z.string().max(80).nullable().optional(),
+  companyCapital: z.string().max(80).nullable().optional(),
 });
 
 import { guardWrites } from '../auth/guardWrites.js';

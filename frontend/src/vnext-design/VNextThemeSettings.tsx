@@ -32,6 +32,42 @@ interface ThemeData {
   hasLogo: boolean;
 }
 
+interface CompanyLegalSettings {
+  companyLotAddress?: string | null;
+  companyLotCity?: string | null;
+  companyGsmNumbers?: string | null;
+  companyRcNumber?: string | null;
+  companyIfNumber?: string | null;
+  companyCnssNumber?: string | null;
+  companyIceNumber?: string | null;
+  companyPatenteNumber?: string | null;
+  companyCapital?: string | null;
+}
+
+const EMPTY_COMPANY: CompanyLegalSettings = {
+  companyLotAddress: '',
+  companyLotCity: '',
+  companyGsmNumbers: '',
+  companyRcNumber: '',
+  companyIfNumber: '',
+  companyCnssNumber: '',
+  companyIceNumber: '',
+  companyPatenteNumber: '',
+  companyCapital: '',
+};
+
+const COMPANY_FIELDS: Array<{ key: keyof CompanyLegalSettings; label: string; placeholder?: string; full?: boolean }> = [
+  { key: 'companyLotAddress', label: 'Adresse', placeholder: 'Lot, rue, quartier, ville', full: true },
+  { key: 'companyLotCity', label: 'Ville', placeholder: 'Casablanca' },
+  { key: 'companyGsmNumbers', label: 'Téléphone', placeholder: '+212 5 22 00 00 00' },
+  { key: 'companyRcNumber', label: 'RC', placeholder: 'Registre de commerce' },
+  { key: 'companyIfNumber', label: 'IF', placeholder: 'Identifiant fiscal' },
+  { key: 'companyCnssNumber', label: 'CNSS', placeholder: 'Numéro CNSS' },
+  { key: 'companyIceNumber', label: 'ICE', placeholder: 'Identifiant commun entreprise' },
+  { key: 'companyPatenteNumber', label: 'Patente', placeholder: 'Numéro de patente' },
+  { key: 'companyCapital', label: 'Capital', placeholder: 'Ex. 1 000 000 MAD' },
+];
+
 function Banner({
   variant,
   message,
@@ -68,10 +104,40 @@ export default function VNextThemeSettings() {
   const [savingName, setSavingName] = useState(false);
   const [savingColors, setSavingColors] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [company, setCompany] = useState<CompanyLegalSettings>(EMPTY_COMPANY);
+  const [savingCompany, setSavingCompany] = useState(false);
 
   useEffect(() => {
     loadTheme();
+    loadCompanySettings();
   }, []);
+
+  function authHeaders(): HeadersInit {
+    const token = localStorage.getItem('auth_token');
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
+  async function loadCompanySettings() {
+    try {
+      const res = await fetch(`${API_URL}/api/v1/organization/settings`, { headers: authHeaders() });
+      if (!res.ok) return;
+      const json = await res.json();
+      const data = json.data || {};
+      setCompany({
+        companyLotAddress: data.companyLotAddress || '',
+        companyLotCity: data.companyLotCity || '',
+        companyGsmNumbers: data.companyGsmNumbers || '',
+        companyRcNumber: data.companyRcNumber || '',
+        companyIfNumber: data.companyIfNumber || '',
+        companyCnssNumber: data.companyCnssNumber || '',
+        companyIceNumber: data.companyIceNumber || '',
+        companyPatenteNumber: data.companyPatenteNumber || '',
+        companyCapital: data.companyCapital || '',
+      });
+    } catch {
+      // Les champs restent vides ; le bloc facture masque les informations absentes.
+    }
+  }
 
   async function loadTheme() {
     setLoading(true);
@@ -97,7 +163,7 @@ export default function VNextThemeSettings() {
     try {
       const res = await fetch(`${API_URL}/api/v1/organization/settings`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ name: orgName.trim() }),
       });
       if (!res.ok) {
@@ -110,6 +176,31 @@ export default function VNextThemeSettings() {
       setAlert({ type: 'error', message: e.message || 'Échec de l’enregistrement du nom' });
     } finally {
       setSavingName(false);
+    }
+  }
+
+  async function saveCompanySettings() {
+    setSavingCompany(true);
+    setAlert(null);
+    try {
+      const payload = Object.fromEntries(
+        Object.entries(company).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]),
+      );
+      const res = await fetch(`${API_URL}/api/v1/organization/settings`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.error || 'Échec de l’enregistrement des informations légales');
+      }
+      setAlert({ type: 'success', message: 'Informations légales de facturation enregistrées.' });
+      await loadCompanySettings();
+    } catch (e: any) {
+      setAlert({ type: 'error', message: e.message || 'Échec de l’enregistrement des informations légales' });
+    } finally {
+      setSavingCompany(false);
     }
   }
 
@@ -198,6 +289,35 @@ export default function VNextThemeSettings() {
             <Button variant="gradient" onClick={saveName} disabled={savingName}>
               <Save className="h-4 w-4" />
               {savingName ? 'Enregistrement...' : 'Enregistrer le nom'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Informations légales de facturation</CardTitle>
+          <CardDescription>
+            Ces champs sont affichés dans l’en-tête et le pied de page des factures imprimées.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {COMPANY_FIELDS.map(field => (
+              <div key={field.key} className={field.full ? 'space-y-2 sm:col-span-2' : 'space-y-2'}>
+                <Label>{field.label}</Label>
+                <Input
+                  value={company[field.key] ?? ''}
+                  placeholder={field.placeholder}
+                  onChange={e => setCompany(prev => ({ ...prev, [field.key]: e.target.value }))}
+                />
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-end">
+            <Button variant="gradient" onClick={saveCompanySettings} disabled={savingCompany}>
+              <Save className="h-4 w-4" />
+              {savingCompany ? 'Enregistrement...' : 'Enregistrer les infos légales'}
             </Button>
           </div>
         </CardContent>

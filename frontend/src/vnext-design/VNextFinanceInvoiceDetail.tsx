@@ -265,6 +265,18 @@ function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrency
     { label: 'Devise', value: i.currency },
     ...(exchangeRateLabel ? [{ label: 'Taux de change', value: exchangeRateLabel }] : []),
   ];
+  const totalKm = transportSegments.reduce((sum, segment) => sum + (segment.distanceKm ?? 0), 0);
+  const withholdingCents = (i.rasVatCents ?? 0) + (i.rasIsCents ?? 0);
+  const netAfterWithholdingCents = i.netToPayCents ?? (i.totalCents - withholdingCents);
+  const remainingCents = Math.max(0, netAfterWithholdingCents - i.paidCents);
+  const calculationParts = [`${formatMoney(i.totalCents, i.currency)} TTC`];
+  if (withholdingCents > 0) {
+    calculationParts.push(`− ${formatMoney(withholdingCents, i.currency)} de retenue à la source`);
+  }
+  if (i.paidCents > 0) {
+    calculationParts.push(`− ${formatMoney(i.paidCents, i.currency)} d’acompte`);
+  }
+  const showCalculationNote = withholdingCents > 0 || i.paidCents > 0;
 
   return (
     <div id="invoice-print-portal" className="invoice-print-sheet hidden print:block text-[9pt] leading-snug text-black" style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}>
@@ -287,6 +299,9 @@ function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrency
         <div className="border border-[#999] p-2.5">
           <div className="text-[7.5pt] font-bold uppercase tracking-wide text-[#555]">Facturé à</div>
           <div className="mt-1 text-[10pt] font-bold">{i.customer.name}</div>
+          {(i.customer.billingEmail || i.customer.contactEmail) && (
+            <div className="text-[8.5pt] text-[#555]">{i.customer.billingEmail || i.customer.contactEmail}</div>
+          )}
         </div>
         <table className="w-full self-start border-collapse">
           <tbody>
@@ -328,6 +343,13 @@ function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrency
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={5} className={`${PRINT_TD} text-right font-bold`}>Total kilométrique</td>
+                <td className={`${PRINT_TD} ${PRINT_NUM} font-bold`}>{totalKm.toLocaleString('fr-FR')} km</td>
+                <td className={PRINT_TD} />
+              </tr>
+            </tfoot>
           </table>
         </section>
       )}
@@ -337,29 +359,29 @@ function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrency
         <table className="w-full border-collapse text-[8.5pt]">
           <thead>
             <tr>
-              <th className={`${PRINT_TH} whitespace-nowrap`}>Date</th>
               <th className={PRINT_TH}>Désignation</th>
-              {hasCurrencyConversion && <th className={`${PRINT_TH} text-right`}>KM</th>}
-              <th className={`${PRINT_TH} text-right`}>Montant ({i.currency})</th>
+              <th className={`${PRINT_TH} w-[150px] text-right`}>Montant ({i.currency})</th>
             </tr>
           </thead>
           <tbody>
             {i.lineItems.map(li => (
               <tr key={li.id}>
-                <td className={`${PRINT_TD} whitespace-nowrap`}>{li.lineDate ? formatDate(li.lineDate) : '—'}</td>
                 <td className={PRINT_TD}>
-                  <div>{li.description}</div>
+                  <div className="font-medium">{li.description}</div>
                   {li.placeFrom && li.placeTo && (
                     <div className="text-[8pt] text-[#555]">{li.placeFrom} → {li.placeTo}</div>
                   )}
                   {li.lineReference && (
                     <div className="text-[8pt] text-[#555]">Réf. : {li.lineReference}</div>
                   )}
+                  {hasCurrencyConversion && i.sourceCurrency && li.sourceAmountCents != null && (
+                    <div className="text-[8pt] text-[#555]">
+                      Origine : {formatMoney(li.sourceAmountCents, i.sourceCurrency)}
+                      {exchangeRateLabel ? ` · ${exchangeRateLabel}` : ''}
+                    </div>
+                  )}
                 </td>
-                {hasCurrencyConversion && (
-                  <td className={`${PRINT_TD} ${PRINT_NUM}`}>{li.distanceKm != null ? li.distanceKm.toLocaleString('fr-FR') : '—'}</td>
-                )}
-                <td className={`${PRINT_TD} ${PRINT_NUM} font-medium`}>{formatMoney(li.totalCents)}</td>
+                <td className={`${PRINT_TD} ${PRINT_NUM} font-medium`}>{formatMoney(li.totalCents, i.currency)}</td>
               </tr>
             ))}
           </tbody>
@@ -367,58 +389,68 @@ function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrency
       </section>
 
       <section className="mt-4 flex justify-end">
-        <table className="w-[300px] border-collapse">
-          <tbody>
-            <tr>
-              <td className="py-0.5">Total HT</td>
-              <td className={`py-0.5 ${PRINT_NUM}`}>{formatMoney(i.subtotalCents, i.currency)}</td>
-            </tr>
-            {hasCurrencyConversion && i.sourceSubtotalCents != null && (
+        <div className="w-[340px]">
+          <table className="w-full border-collapse">
+            <tbody>
               <tr>
-                <td className="py-0.5 text-[#555]">Total d’origine ({i.sourceCurrency})</td>
-                <td className={`py-0.5 text-[#555] ${PRINT_NUM}`}>{formatMoney(i.sourceSubtotalCents, i.sourceCurrency)}</td>
+                <td className="py-0.5">Total HT</td>
+                <td className={`py-0.5 ${PRINT_NUM}`}>{formatMoney(i.subtotalCents, i.currency)}</td>
               </tr>
-            )}
-            {i.taxCents > 0 && (
-              <tr>
-                <td className="py-0.5">TVA{i.taxRate != null ? ` (${Number(i.taxRate).toLocaleString('fr-FR')} %)` : ''}</td>
-                <td className={`py-0.5 ${PRINT_NUM}`}>{formatMoney(i.taxCents, i.currency)}</td>
+              {hasCurrencyConversion && i.sourceSubtotalCents != null && (
+                <tr>
+                  <td className="py-0.5 text-[#555]">Total d’origine ({i.sourceCurrency})</td>
+                  <td className={`py-0.5 text-[#555] ${PRINT_NUM}`}>{formatMoney(i.sourceSubtotalCents, i.sourceCurrency)}</td>
+                </tr>
+              )}
+              {i.taxCents > 0 && (
+                <tr>
+                  <td className="py-0.5">TVA{i.taxRate != null ? ` (${Number(i.taxRate).toLocaleString('fr-FR')} %)` : ''}</td>
+                  <td className={`py-0.5 ${PRINT_NUM}`}>{formatMoney(i.taxCents, i.currency)}</td>
+                </tr>
+              )}
+              <tr className="border-t-[1.5pt] border-black font-bold">
+                <td className="pt-1">TOTAL TTC</td>
+                <td className={`pt-1 ${PRINT_NUM}`}>{formatMoney(i.totalCents, i.currency)}</td>
               </tr>
-            )}
-            {!!i.rasVatCents && (
-              <tr>
-                <td className="py-0.5">RAS TVA ({Number(i.rasVatRate)} %)</td>
-                <td className={`py-0.5 ${PRINT_NUM}`}>-{formatMoney(i.rasVatCents, i.currency)}</td>
-              </tr>
-            )}
-            {!!i.rasIsCents && (
-              <tr>
-                <td className="py-0.5">RAS IS ({Number(i.rasIsRate)} % du HT)</td>
-                <td className={`py-0.5 ${PRINT_NUM}`}>-{formatMoney(i.rasIsCents, i.currency)}</td>
-              </tr>
-            )}
-            <tr className="border-t-[1.5pt] border-black font-bold">
-              <td className="pt-1">TOTAL TTC</td>
-              <td className={`pt-1 ${PRINT_NUM}`}>{formatMoney(i.totalCents, i.currency)}</td>
-            </tr>
-            {i.paidCents > 0 && (
-              <tr>
-                <td className="py-0.5">Payé</td>
-                <td className={`py-0.5 ${PRINT_NUM}`}>-{formatMoney(i.paidCents, i.currency)}</td>
-              </tr>
-            )}
-            <tr className="font-bold">
-              <td className="py-0.5">Solde dû</td>
-              <td className={`py-0.5 ${PRINT_NUM}`}>{formatMoney(i.balanceCents, i.currency)}</td>
-            </tr>
-            {i.netToPayCents != null && (
-              <tr>
-                <td className="py-0.5">Net à payer</td>
-                <td className={`py-0.5 ${PRINT_NUM}`}>{formatMoney(i.netToPayCents, i.currency)}</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              {!!i.rasVatCents && (
+                <tr>
+                  <td className="py-0.5">Retenue TVA à la source ({Number(i.rasVatRate)} %)</td>
+                  <td className={`py-0.5 ${PRINT_NUM}`}>-{formatMoney(i.rasVatCents, i.currency)}</td>
+                </tr>
+              )}
+              {!!i.rasIsCents && (
+                <tr>
+                  <td className="py-0.5">Retenue IS ({Number(i.rasIsRate)} % du HT)</td>
+                  <td className={`py-0.5 ${PRINT_NUM}`}>-{formatMoney(i.rasIsCents, i.currency)}</td>
+                </tr>
+              )}
+              {withholdingCents > 0 && i.paidCents > 0 && (
+                <tr>
+                  <td className="py-0.5">Net après retenue</td>
+                  <td className={`py-0.5 ${PRINT_NUM}`}>{formatMoney(netAfterWithholdingCents, i.currency)}</td>
+                </tr>
+              )}
+              {i.paidCents > 0 && (
+                <tr>
+                  <td className="py-0.5">Acompte déjà versé</td>
+                  <td className={`py-0.5 ${PRINT_NUM}`}>-{formatMoney(i.paidCents, i.currency)}</td>
+                </tr>
+              )}
+              {(withholdingCents > 0 || i.paidCents > 0) && (
+                <tr className="border-t border-black font-bold">
+                  <td className="pt-1">{i.paidCents > 0 ? 'Reste à régler' : 'Net à payer après retenue'}</td>
+                  <td className={`pt-1 ${PRINT_NUM}`}>{formatMoney(remainingCents, i.currency)}</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+          {showCalculationNote && (
+            <p className="mt-2 text-[7.8pt] leading-snug text-[#444]">
+              {calculationParts.join(' ')} = <strong>{formatMoney(remainingCents, i.currency)}</strong> à régler.
+              {withholdingCents > 0 && ' La retenue à la source est collectée par le client et déduite de son règlement.'}
+            </p>
+          )}
+        </div>
       </section>
 
       {!!i.vatExemptionArticle && (
