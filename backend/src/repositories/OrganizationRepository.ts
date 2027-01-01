@@ -20,6 +20,16 @@ export interface UpdateOrganizationSettingsDTO {
   operatingAuthorityStatus?: 'active' | 'pending' | 'revoked' | null;
   minMarginPercent?: number | null;
   marginAlertEnabled?: boolean;
+  // Informations légales affichées sur les factures
+  companyLotAddress?: string | null;
+  companyLotCity?: string | null;
+  companyGsmNumbers?: string | null;
+  companyRcNumber?: string | null;
+  companyIfNumber?: string | null;
+  companyCnssNumber?: string | null;
+  companyIceNumber?: string | null;
+  companyPatenteNumber?: string | null;
+  companyCapital?: string | null;
 }
 
 export interface IOrganizationRepository {

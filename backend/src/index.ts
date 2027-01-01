@@ -75,6 +75,7 @@ async function start() {
   await server.register(cors, {
     origin: process.env.NODE_ENV === 'production' ? allowedOrigins : true,
     credentials: true,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
   });
 
   // Baseline API rate limit (security rule). Keyed by authenticated principal when available,
