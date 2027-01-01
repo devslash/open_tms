@@ -99,8 +99,7 @@ export default function VNextReturns() {
     fetch(url)
       .then(async r => {
         const res = await r.json().catch(() => ({}));
-        if (!res.ok && r.status >= 400) throw new Error(res.error || 'Chargement impossible');
-        if (res.error) throw new Error(res.error);
+        if (!r.ok || res.error) throw new Error(res.error || 'Chargement impossible');
         setRmas(res.data || []);
       })
       .catch((e) => setError(e instanceof Error ? e.message : 'Chargement impossible'))

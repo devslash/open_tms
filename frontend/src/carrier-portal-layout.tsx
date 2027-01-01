@@ -76,7 +76,7 @@ export function CarrierPortalLayout() {
           )}
           <Button variant="outline" size="sm" onClick={handleLogout}>
             <LogOut className="h-4 w-4" />
-            Logout
+            Déconnexion
           </Button>
         </nav>
       </header>

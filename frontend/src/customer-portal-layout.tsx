@@ -218,11 +218,11 @@ export function CustomerPortalLayout() {
               onClick={handleLogout}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground"
               aria-label="Déconnexion"
-              title="Logout"
+              title="Déconnexion"
             >
               <LogOut className="h-4 w-4" />
             </button>
-            <span className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-brand-gradient text-xs font-semibold text-white">
+            <span className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
               {initials}
             </span>
           </div>
