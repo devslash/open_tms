@@ -10,7 +10,7 @@ COPY backend/package.json ./backend/package.json
 COPY frontend/package.json ./frontend/package.json
 COPY packages/shared/package.json ./packages/shared/package.json
 COPY license-server/package.json ./license-server/package.json
-RUN npm ci
+RUN npm ci --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000 --maxsockets=3
 
 FROM node:24-alpine AS build
 ARG BUILD_PROFILE=client
