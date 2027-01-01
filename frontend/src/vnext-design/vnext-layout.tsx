@@ -100,13 +100,21 @@ function useThemeMode() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (mode === 'system') {
-      root.removeAttribute('data-theme');
-      localStorage.removeItem('theme-mode');
-    } else {
-      root.setAttribute('data-theme', mode);
-      localStorage.setItem('theme-mode', mode);
-    }
+    const media = window.matchMedia('(prefers-color-scheme: light)');
+
+    const applyTheme = () => {
+      const resolved = mode === 'system' ? (media.matches ? 'light' : 'dark') : mode;
+      root.setAttribute('data-theme', resolved);
+      if (mode === 'system') {
+        localStorage.removeItem('theme-mode');
+      } else {
+        localStorage.setItem('theme-mode', mode);
+      }
+    };
+
+    applyTheme();
+    media.addEventListener('change', applyTheme);
+    return () => media.removeEventListener('change', applyTheme);
   }, [mode]);
 
   const cycle = () =>

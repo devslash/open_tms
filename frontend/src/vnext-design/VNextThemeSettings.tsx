@@ -14,15 +14,17 @@ const THEME_KEYS = [
   { key: 'on-primary', label: 'Texte sur couleur principale' },
   { key: 'secondary', label: 'Couleur secondaire' },
   { key: 'on-secondary', label: 'Texte sur couleur secondaire' },
-  { key: 'surface', label: 'Surface' },
-  { key: 'on-surface', label: 'Texte sur surface' },
-  { key: 'surface-container', label: 'Conteneur de surface' },
-  { key: 'surface-container-low', label: 'Conteneur de surface (bas)' },
-  { key: 'surface-container-lowest', label: 'Conteneur de surface (très bas)' },
+  { key: 'background', label: 'Fond de page' },
+  { key: 'on-background', label: 'Texte du fond de page' },
+  { key: 'surface', label: 'Fond des cartes' },
+  { key: 'on-surface', label: 'Texte des cartes' },
+  { key: 'surface-container', label: 'Fond des zones secondaires' },
   { key: 'outline', label: 'Contour' },
-  { key: 'outline-variant', label: 'Contour secondaire' },
+  { key: 'outline-variant', label: 'Contour des champs' },
   { key: 'error', label: 'Erreur' },
-  { key: 'primary-container', label: 'Conteneur principal' },
+  { key: 'success', label: 'Succès' },
+  { key: 'warning', label: 'Avertissement' },
+  { key: 'info', label: 'Information' },
 ];
 
 interface ThemeData {
@@ -369,7 +371,7 @@ export default function VNextThemeSettings() {
             Couleurs du thème
           </CardTitle>
           <CardDescription>
-            Les couleurs enregistrées sont stockées dans l'organisation mais ne sont plus appliquées dynamiquement ; le thème actif utilise les tokens Tailwind.
+            Ces couleurs sont appliquées immédiatement à l’interface et enregistrées pour tous les utilisateurs de l’organisation.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
