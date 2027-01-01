@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'crypto';
 import { BRAND } from '@open-tms/shared';
 import { ICarrierUserRepository } from '../repositories/CarrierUserRepository.js';
 import {
@@ -130,6 +130,9 @@ export class CarrierAuthService implements ICarrierAuthService {
       throw new Error('Invalid email or password');
     }
 
+    if (!user.passwordHash.startsWith('scrypt$')) {
+      await this.carrierUserRepo.updatePassword(user.id, userOrgId, await this.hashPassword(password));
+    }
     // updateLastLogin also clears any lingering lockout state
     await this.carrierUserRepo.updateLastLogin(user.id, userOrgId);
 
@@ -239,15 +242,23 @@ export class CarrierAuthService implements ICarrierAuthService {
 
   private async hashPassword(password: string): Promise<string> {
     const salt = randomBytes(16).toString('hex');
-    const hash = createHmac('sha256', salt).update(password).digest('hex');
-    return `${salt}:${hash}`;
+    const hash = scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 }).toString('hex');
+    return `scrypt$16384$8$1$${salt}$${hash}`;
   }
 
   private async verifyPassword(password: string, storedHash: string): Promise<boolean> {
-    const [salt, hash] = storedHash.split(':');
-    if (!salt || !hash) return false;
-    const computed = createHmac('sha256', salt).update(password).digest('hex');
     try {
+      if (storedHash.startsWith('scrypt$')) {
+        const [, nStr, rStr, pStr, salt, hash] = storedHash.split('$');
+        const N = Number(nStr), r = Number(rStr), p = Number(pStr);
+        if (!salt || !hash || !N || !r || !p) return false;
+        const computed = scryptSync(password, salt, 64, { N, r, p }).toString('hex');
+        return timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(computed, 'hex'));
+      }
+      // Legacy HMAC-SHA256 format: salt:hash
+      const [salt, hash] = storedHash.split(':');
+      if (!salt || !hash) return false;
+      const computed = createHmac('sha256', salt).update(password).digest('hex');
       return timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(computed, 'hex'));
     } catch {
       return false;

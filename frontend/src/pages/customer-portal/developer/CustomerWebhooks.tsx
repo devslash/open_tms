@@ -75,8 +75,8 @@ export default function CustomerWebhooks() {
   };
 
   const handleCreate = async () => {
-    if (!form.name || !form.url) { setError('Name and URL are required'); return; }
-    if (form.events.length === 0) { setError('Select at least one event'); return; }
+    if (!form.name || !form.url) { setError('Le nom et l\'URL sont obligatoires'); return; }
+    if (form.events.length === 0) { setError('Sélectionnez au moins un événement'); return; }
     setError(''); setBusy('create');
     try {
       const res = await customerFetch(`${API_URL}/api/v1/customer-portal/developer/webhooks`, {
@@ -99,18 +99,18 @@ export default function CustomerWebhooks() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this webhook?')) return;
+    if (!confirm('Supprimer ce webhook ?')) return;
     await customerFetch(`${API_URL}/api/v1/customer-portal/developer/webhooks/${id}`, { method: 'DELETE' });
     load();
   };
 
   const handleRotate = async (id: string) => {
-    if (!confirm('Rotate the signing secret? The old secret will stop working immediately.')) return;
+    if (!confirm('Faire tourner le secret de signature ? L\'ancien secret cessera de fonctionner immédiatement.')) return;
     setBusy(id);
     const res = await customerFetch(`${API_URL}/api/v1/customer-portal/developer/webhooks/${id}/rotate-secret`, { method: 'POST' });
     const data = await res.json();
     setBusy('');
-    if (!data.error) { alert(`New secret: ${data.data.secret}\n\nStore it now - it won't be shown in the list.`); load(); }
+    if (!data.error) { alert(`Nouveau secret : ${data.data.secret}\n\nEnregistrez-le maintenant — il ne sera plus affiché dans la liste.`); load(); }
   };
 
   const handleTest = async (id: string) => {
@@ -121,8 +121,8 @@ export default function CustomerWebhooks() {
     const data = await res.json();
     setBusy('');
     alert(data.error
-      ? `Test failed: ${data.error}`
-      : `Test sent - status: ${data.data.status}${data.data.statusCode ? ` (HTTP ${data.data.statusCode})` : ''}${data.data.errorMessage ? `\n${data.data.errorMessage}` : ''}`);
+      ? `Échec du test : ${data.error}`
+      : `Test envoyé - statut : ${data.data.status}${data.data.statusCode ? ` (HTTP ${data.data.statusCode})` : ''}${data.data.errorMessage ? `\n${data.data.errorMessage}` : ''}`);
     load();
   };
 
@@ -144,12 +144,12 @@ export default function CustomerWebhooks() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Webhooks</h1>
           <p className="text-sm text-muted-foreground">
-            Subscribe to events from your orders, shipments, invoices, and returns.
+            Abonnez-vous aux événements liés à vos commandes, expéditions, factures et retours.
           </p>
         </div>
         <Button variant="gradient" onClick={() => setShowCreate(v => !v)}>
           <Plus className="h-4 w-4" />
-          New webhook
+          Nouveau webhook
         </Button>
       </div>
 
@@ -162,17 +162,17 @@ export default function CustomerWebhooks() {
       {showCreate && (
         <Card>
           <CardHeader>
-            <CardTitle>New webhook</CardTitle>
+            <CardTitle>Nouveau webhook</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="hook-name">Name</Label>
+                <Label htmlFor="hook-name">Nom</Label>
                 <Input
                   id="hook-name"
                   value={form.name}
                   onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                  placeholder="Shipment tracker"
+                  placeholder="Suivi des expéditions"
                 />
               </div>
               <div className="space-y-2">
@@ -191,11 +191,11 @@ export default function CustomerWebhooks() {
                 id="hook-description"
                 value={form.description}
                 onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-                placeholder="Optional notes for your team"
+                placeholder="Notes facultatives pour votre équipe"
               />
             </div>
             <div>
-              <div className="mb-2 text-sm font-semibold">Subscribed events</div>
+              <div className="mb-2 text-sm font-semibold">Événements abonnés</div>
               <div className="flex flex-wrap gap-2">
                 {events.map(ev => {
                   const active = form.events.includes(ev);
@@ -217,13 +217,13 @@ export default function CustomerWebhooks() {
                 })}
               </div>
               <div className="mt-2 text-xs text-muted-foreground">
-                Use <code className="rounded bg-muted px-1">*</code> for everything,{' '}
-                <code className="rounded bg-muted px-1">rma.*</code> for all RMA events, or exact patterns.
+                Utilisez <code className="rounded bg-muted px-1">*</code> pour tout,{' '}
+                <code className="rounded bg-muted px-1">rma.*</code> pour tous les événements RMA, ou des motifs exacts.
               </div>
             </div>
             <div className="flex gap-2">
               <Button variant="gradient" onClick={handleCreate} disabled={busy === 'create'}>
-                {busy === 'create' ? 'Creating...' : 'Create'}
+                {busy === 'create' ? 'Création…' : 'Créer'}
               </Button>
               <Button variant="outline" onClick={() => setShowCreate(false)}>Annuler</Button>
             </div>
@@ -236,7 +236,7 @@ export default function CustomerWebhooks() {
       ) : hooks.length === 0 ? (
         <Card>
           <CardContent className="p-8 text-center text-sm text-muted-foreground">
-            No webhooks yet. Create one above to start receiving events.
+            Aucun webhook pour le moment. Créez-en un ci-dessus pour commencer à recevoir des événements.
           </CardContent>
         </Card>
       ) : (
@@ -249,7 +249,7 @@ export default function CustomerWebhooks() {
                     <div className="flex items-center gap-2">
                       <h3 className="text-base font-semibold">{h.name}</h3>
                       <Badge variant={h.enabled ? 'success' : 'secondary'}>
-                        {h.enabled ? 'Enabled' : 'Disabled'}
+                        {h.enabled ? 'Activé' : 'Désactivé'}
                       </Badge>
                     </div>
                     <div className="mt-1 truncate text-sm text-muted-foreground">{h.url}</div>
@@ -262,31 +262,31 @@ export default function CustomerWebhooks() {
                       <div className="mt-2 text-xs text-muted-foreground">{h.description}</div>
                     )}
                     <div className="mt-2 text-xs text-muted-foreground">
-                      {h.deliveryCount} deliveries &middot; {h.failureCount} failures
+                      {h.deliveryCount} livraisons &middot; {h.failureCount} échecs
                       {h.lastDeliveryAt && (
-                        <> &middot; last at {new Date(h.lastDeliveryAt).toLocaleString()} (HTTP {h.lastStatusCode ?? '-'})</>
+                        <> &middot; dernière le {new Date(h.lastDeliveryAt).toLocaleString('fr-FR')} (HTTP {h.lastStatusCode ?? '-'})</>
                       )}
                     </div>
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-xs text-muted-foreground">Reveal signing secret</summary>
+                      <summary className="cursor-pointer text-xs text-muted-foreground">Afficher le secret de signature</summary>
                       <code className="mt-1 block break-all rounded bg-muted px-2 py-1 text-xs">{h.secret}</code>
                     </details>
                   </div>
                   <div className="flex shrink-0 flex-col gap-1.5">
                     <Button variant="outline" size="sm" onClick={() => handleTest(h.id)} disabled={busy === h.id}>
-                      Send test
+                      Envoyer un test
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => toggleExpanded(h.id)}>
-                      {expanded === h.id ? 'Hide log' : 'View log'}
+                      {expanded === h.id ? 'Masquer le journal' : 'Voir le journal'}
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => handleToggle(h)} disabled={busy === h.id}>
-                      {h.enabled ? 'Disable' : 'Enable'}
+                      {h.enabled ? 'Désactiver' : 'Activer'}
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => handleRotate(h.id)} disabled={busy === h.id}>
-                      Rotate secret
+                      Faire tourner le secret
                     </Button>
                     <Button variant="outline" size="sm" className="text-destructive" onClick={() => handleDelete(h.id)}>
-                      Delete
+                      Supprimer
                     </Button>
                   </div>
                 </div>
@@ -296,18 +296,18 @@ export default function CustomerWebhooks() {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Event</TableHead>
-                          <TableHead>Status</TableHead>
+                          <TableHead>Événement</TableHead>
+                          <TableHead>Statut</TableHead>
                           <TableHead>HTTP</TableHead>
-                          <TableHead>Time</TableHead>
-                          <TableHead>Error</TableHead>
+                          <TableHead>Heure</TableHead>
+                          <TableHead>Erreur</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {(deliveries[h.id] || []).length === 0 && (
                           <TableRow>
                             <TableCell colSpan={5} className="py-6 text-center text-sm text-muted-foreground">
-                              No deliveries yet
+                              Aucune livraison pour le moment
                             </TableCell>
                           </TableRow>
                         )}
@@ -321,7 +321,7 @@ export default function CustomerWebhooks() {
                             </TableCell>
                             <TableCell className="text-sm">{d.statusCode ?? '-'}</TableCell>
                             <TableCell className="text-sm text-muted-foreground">
-                              {new Date(d.createdAt).toLocaleString()}
+                              {new Date(d.createdAt).toLocaleString('fr-FR')}
                             </TableCell>
                             <TableCell className="max-w-xs truncate text-xs">{d.errorMessage}</TableCell>
                           </TableRow>

@@ -215,7 +215,6 @@ export async function webhookRoutes(server: FastifyInstance) {
 
       const errorResponse = {
         error: 'Internal server error while processing webhook',
-        message: error.message,
         timestamp: timestamp.toISOString()
       };
 

@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { z } from 'zod';
 import crypto from 'crypto';
 import { createHash, randomBytes } from 'crypto';
@@ -21,6 +22,8 @@ function generateApiKey(): { key: string; keyHash: string; keyPrefix: string } {
 }
 
 export async function apiKeyRoutes(server: FastifyInstance) {
+  server.addHook('preHandler', guardWrites('api_keys'));
+
   const commandBus = container.resolve<ICommandBus>(TOKENS.ICommandBus);
   const customersRepo = container.resolve<ICustomersRepository>(TOKENS.ICustomersRepository);
 

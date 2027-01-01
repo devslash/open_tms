@@ -32,6 +32,8 @@ Puis éditer `deploy/.env` (URLs publiques), redémarrer si besoin, créer l'adm
 
 Mode le plus léger en prod : utiliser les images GHCR pré-buildées (`BACKEND_IMAGE`/`FRONTEND_IMAGE`/`IMAGE_TAG` dans `deploy/.env`) + `update-instance.sh --pull`.
 
+Regle instance : **client = BUILD_PROFILE=client (defaut, instance vide + bootstrap-admin)** ; **demo = BUILD_PROFILE=demo + seed explicite destructif**. Le profil est fige au build (rebuild image pour changer).
+
 ## Mise à jour locale sur le serveur
 
 ```bash

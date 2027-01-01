@@ -16,6 +16,7 @@ services:
       retries: 10
 
   backend:
+    image: open_tms-backend
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -75,10 +76,10 @@ services:
 
   # Event & integration worker — runs in a SEPARATE container from the API
   # See docs/EVENT_ARCHITECTURE_PLAN.md for full details
+  # Reuses backend image to avoid duplicate local build/size.
   worker:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
+    image: open_tms-backend
+    pull_policy: never
     environment:
       DATABASE_URL: postgres://tms:tms@db:5432/tms?connection_limit=5
       NODE_ENV: development

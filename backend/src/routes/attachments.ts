@@ -24,6 +24,31 @@ const ALLOWED_MIME_TYPES: readonly string[] = [
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 ];
 
+function sniffMimeType(buffer: Buffer): string | null {
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return 'image/jpeg';
+  if (buffer.length >= 8 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) return 'image/png';
+  if (buffer.length >= 6 && buffer.toString('ascii', 0, 6).startsWith('GIF8')) return 'image/gif';
+  if (buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
+  if (buffer.length >= 5 && buffer.toString('ascii', 0, 5) === '%PDF-') return 'application/pdf';
+  if (buffer.length >= 4 && buffer[0] === 0x50 && buffer[1] === 0x4b && buffer[2] === 0x03 && buffer[3] === 0x04) return 'application/zip';
+  return null;
+}
+
+function isMimeCompatible(claimed: string, sniffed: string | null): boolean {
+  if (!sniffed) {
+    return claimed === 'text/plain'
+      || claimed === 'text/csv'
+      || claimed === 'application/msword'
+      || claimed === 'application/vnd.ms-excel';
+  }
+  if (claimed === sniffed) return true;
+  if (sniffed === 'application/zip') {
+    return claimed === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      || claimed === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  }
+  return false;
+}
+
 function sanitizeFileName(fileName: string): string {
   // Supprime les caractères dangereux pour Content-Disposition et les chemins.
   return fileName
@@ -183,6 +208,12 @@ export async function attachmentRoutes(server: FastifyInstance) {
     if (!ALLOWED_MIME_TYPES.includes(mimeType)) {
       reply.code(400);
       return { data: null, error: `Type de fichier non autorisé : ${mimeType}. Types acceptés : ${ALLOWED_MIME_TYPES.join(', ')}.` };
+    }
+
+    const sniffedMime = sniffMimeType(fileBuffer);
+    if (!isMimeCompatible(mimeType, sniffedMime)) {
+      reply.code(400);
+      return { data: null, error: 'Le contenu du fichier ne correspond pas au type déclaré.' };
     }
     // Opaque storage key — no entity info, filenames, or customer data in the path.
     // The original filename is stored in the DB and served via Content-Disposition only.

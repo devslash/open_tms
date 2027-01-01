@@ -1,4 +1,4 @@
-import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'crypto';
 import { PrismaClient } from '@prisma/client';
 import {
   isLockedOut,
@@ -104,9 +104,10 @@ export class AuthService implements IAuthService {
       throw new Error('Invalid email or password');
     }
 
+    const upgradeHash = !user.passwordHash.startsWith('scrypt$') ? this.hashPassword(password) : undefined;
     await this.prisma.user.update({
       where: { id: user.id, organizationId: user.organizationId },
-      data: { lastLoginAt: new Date(), failedLoginAttempts: 0, lockedUntil: null },
+      data: { lastLoginAt: new Date(), failedLoginAttempts: 0, lockedUntil: null, ...(upgradeHash ? { passwordHash: upgradeHash, passwordChangedAt: new Date() } : {}) },
     });
 
     const { roles, permissions } = this.aggregateRolesAndPermissions(user.roles);
@@ -226,15 +227,23 @@ export class AuthService implements IAuthService {
 
   hashPassword(password: string): string {
     const salt = randomBytes(16).toString('hex');
-    const hash = createHmac('sha256', salt).update(password).digest('hex');
-    return `${salt}:${hash}`;
+    const hash = scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 }).toString('hex');
+    return `scrypt$16384$8$1$${salt}$${hash}`;
   }
 
   private verifyPassword(password: string, storedHash: string): boolean {
-    const [salt, hash] = storedHash.split(':');
-    if (!salt || !hash) return false;
-    const computed = createHmac('sha256', salt).update(password).digest('hex');
     try {
+      if (storedHash.startsWith('scrypt$')) {
+        const [, nStr, rStr, pStr, salt, hash] = storedHash.split('$');
+        const N = Number(nStr), r = Number(rStr), p = Number(pStr);
+        if (!salt || !hash || !N || !r || !p) return false;
+        const computed = scryptSync(password, salt, 64, { N, r, p }).toString('hex');
+        return timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(computed, 'hex'));
+      }
+      // Legacy HMAC-SHA256 format: salt:hash
+      const [salt, hash] = storedHash.split(':');
+      if (!salt || !hash) return false;
+      const computed = createHmac('sha256', salt).update(password).digest('hex');
       return timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(computed, 'hex'));
     } catch {
       return false;

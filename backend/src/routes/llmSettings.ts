@@ -6,12 +6,16 @@
  */
 
 import { FastifyPluginAsync } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { registerOrgScope } from '../auth/orgScopeMiddleware.js';
 
 export const llmSettingsRoutes: FastifyPluginAsync = async (server) => {
   // Tenant comes from the caller's token via registerOrgScope, not from whichever
   // Organization row comes back first (#117).
   await registerOrgScope(server);
+
+  // Protect writes (PUT/POST/DELETE). Reads remain available to authenticated users.
+  server.addHook('preHandler', guardWrites('settings'));
 
 
   // ── GET /api/v1/settings/llm — Get current LLM config ──

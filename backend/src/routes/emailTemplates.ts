@@ -10,6 +10,7 @@
  */
 
 import { FastifyInstance } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { BRAND } from '@open-tms/shared';
 import { z } from 'zod';
 import { EmailTemplateRenderer } from '../services/EmailTemplateRenderer.js';
@@ -30,6 +31,8 @@ const SUPPORTED_EVENT_TYPES = [
 ];
 
 export async function emailTemplateRoutes(server: FastifyInstance) {
+  server.addHook('preHandler', guardWrites('settings'));
+
   // Tenant comes from the caller's token via registerOrgScope, not from whichever
   // Organization row comes back first (#117).
   await registerOrgScope(server);

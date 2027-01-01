@@ -83,11 +83,17 @@ while [ "$i" -lt 60 ]; do
     echo "==> Backend is healthy."
     echo ""
     echo "Next steps:"
-    echo "  - Client instance: create admin user"
+    BUILD_PROFILE=$(grep -E '^BUILD_PROFILE=' deploy/.env | tail -n1 | cut -d= -f2- || echo client)
+    echo "  - Client instance (empty, recommended): create first admin user"
     echo "      docker compose -f docker-compose.prod.yml --env-file deploy/.env exec backend \\"
     echo "        node dist/scripts/bootstrap-admin.js --email admin@example.com --password 'StrongPass1' --org 'My Org' --type shipper"
-    echo "  - Demo instance (destructive on existing data):"
-    echo "      docker compose -f docker-compose.prod.yml --env-file deploy/.env exec backend node dist/scripts/comprehensive-seed.js"
+    if [ "${BUILD_PROFILE:-client}" = "demo" ]; then
+      echo "  - Demo instance (DESTRUCTIVE on existing data, demo profile only):"
+      echo "      docker compose -f docker-compose.prod.yml --env-file deploy/.env exec backend node dist/scripts/comprehensive-seed.js"
+    else
+      echo "  - Demo data: NOT available in client build (BUILD_PROFILE=client)."
+      echo "      Keep demo as cloning reference; for a demo instance rebuild with BUILD_PROFILE=demo then run comprehensive-seed.js explicitly."
+    fi
     echo "  - Check status: docker compose -f docker-compose.prod.yml --env-file deploy/.env ps"
     exit 0
   fi

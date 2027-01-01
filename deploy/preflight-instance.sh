@@ -55,6 +55,17 @@ if [ -f deploy/.env ]; then
       ok "$key set"
     fi
   done
+
+  BUILD_PROFILE_VAL=$(grep -E '^BUILD_PROFILE=' deploy/.env | tail -n1 | cut -d= -f2- || true)
+  if [ -z "$BUILD_PROFILE_VAL" ]; then
+    warn "BUILD_PROFILE missing (default is client at build time). Set BUILD_PROFILE=client for customer instances."
+  elif [ "$BUILD_PROFILE_VAL" = "demo" ]; then
+    warn "BUILD_PROFILE=demo (demo seed/tools enabled in image build). Use client for real customer instances."
+  elif [ "$BUILD_PROFILE_VAL" = "client" ]; then
+    ok "BUILD_PROFILE=client"
+  else
+    warn "BUILD_PROFILE='$BUILD_PROFILE_VAL' is unexpected (expected client or demo)"
+  fi
 fi
 
 # Git state

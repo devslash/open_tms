@@ -1,28 +1,39 @@
-# Root build context for backend/Dockerfile and frontend/Dockerfile.
-# Keep the local Windows/macOS artifacts, secrets and docs out of the image.
-node_modules
-**/node_modules
+# Reduce Docker build context size (root context is used by backend/frontend Dockerfiles).
 .git
 .github
-.vscode
 .claude
+.vscode
 .tracking
-www
-internal
 docs
+internal
+www
+backups
+tmp
 edi-collector
-CAHIER_upgrad.md
+
+# Dependencies / build outputs (rebuilt inside image)
+node_modules
+**/node_modules
 **/dist
 **/generated
 **/*.tsbuildinfo
-**/*.log
+**/.turbo
+**/.next
+
+# Local env/secrets (never send to Docker daemon)
 .env
 .env.*
 **/.env
 **/.env.*
 !**/.env.example
-backups
-**/backups
-
+deploy/.env
 deploy/instances.txt
-deploy/instances.example.txt
+
+# Logs / local artifacts
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db

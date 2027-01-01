@@ -6,6 +6,7 @@
  */
 
 import { ITradingPartnerRepository, TradingPartnerWithTransactions } from '../repositories/TradingPartnerRepository.js';
+import { assertSafeOutboundUrl } from '../security/outboundUrl.js';
 
 export interface DeliveryResult {
   success: boolean;
@@ -199,10 +200,12 @@ export class OutboundEdiDeliveryService implements IOutboundEdiDeliveryService {
     }
 
     try {
+      await assertSafeOutboundUrl(partner.httpUrl!);
       const response = await fetch(partner.httpUrl!, {
         method: 'POST',
         headers,
         body: request.ediContent,
+        redirect: 'error',
       });
 
       return {

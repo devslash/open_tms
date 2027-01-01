@@ -635,7 +635,7 @@ export default function VNextFinanceInvoiceDetail() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Chargement...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }

@@ -82,11 +82,16 @@ async function start() {
   // otherwise by IP. Auth endpoints should use stricter per-route limits.
   await server.register(rateLimit, {
     global: true,
+    hook: 'preHandler',
     max: Number(process.env.RATE_LIMIT_MAX || 300),
     timeWindow: process.env.RATE_LIMIT_WINDOW || '1 minute',
     keyGenerator: (req) => {
       const authUser = (req as any).user;
-      if (authUser?.id) return `user:${authUser.id}`;
+      if (authUser?.sub || authUser?.id) return `user:${authUser.sub || authUser.id}`;
+      const carrier = (req as any).carrierUser;
+      if (carrier?.sub) return `carrier:${carrier.sub}`;
+      const customer = (req as any).customerUser;
+      if (customer?.sub) return `customer:${customer.sub}`;
       const apiKey = req.headers['x-api-key'];
       if (typeof apiKey === 'string' && apiKey.length > 0) return `apikey:${apiKey.slice(0, 16)}`;
       return req.ip;

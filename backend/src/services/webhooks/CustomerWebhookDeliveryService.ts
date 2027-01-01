@@ -1,4 +1,5 @@
 import { PrismaClient, CustomerWebhook } from '@prisma/client';
+import { assertSafeOutboundUrl } from '../../security/outboundUrl.js';
 import { createHmac, timingSafeEqual } from 'crypto';
 
 export interface DeliverInput {
@@ -78,6 +79,7 @@ export class CustomerWebhookDeliveryService {
     let deliveredAt: Date | null = null;
 
     try {
+      await assertSafeOutboundUrl(webhook.url);
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10_000);
       const res = await fetch(webhook.url, {
@@ -91,6 +93,7 @@ export class CustomerWebhookDeliveryService {
         },
         body,
         signal: controller.signal,
+      redirect: 'error',
       });
       clearTimeout(timeout);
       statusCode = res.status;
@@ -160,6 +163,7 @@ export class CustomerWebhookDeliveryService {
     let deliveredAt: Date | null = null;
 
     try {
+      await assertSafeOutboundUrl(webhook.url);
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10_000);
       const res = await fetch(webhook.url, {
@@ -174,6 +178,7 @@ export class CustomerWebhookDeliveryService {
         },
         body,
         signal: controller.signal,
+      redirect: 'error',
       });
       clearTimeout(timeout);
       statusCode = res.status;
