@@ -17,7 +17,6 @@ import {
   Truck,
 } from 'lucide-react';
 
-import { BRAND } from '@open-tms/shared';
 import { API_URL } from '../api';
 import { GradientText } from '@/components/brand/GradientText';
 import { Button } from '@/components/ui/button';
@@ -34,6 +33,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { DonutChart } from '@/components/visuals/DonutChart';
+import { useTheme } from '@/ThemeProvider';
 
 function FleetHeroIllustration(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -166,6 +166,7 @@ function inRange(iso: string | null | undefined, from: Date, to: Date): boolean 
 
 export default function VNextDashboard() {
   const navigate = useNavigate();
+  const { systemName } = useTheme();
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [issues, setIssues] = useState<Issue[]>([]);
@@ -350,8 +351,8 @@ export default function VNextDashboard() {
               </div>
               <h2 className="text-xl font-semibold">En attente de données cette semaine</h2>
               <p className="text-sm text-muted-foreground">
-                Aucun mouvement dans {BRAND.name} depuis le {fmtDay(weekStart)}. Dès que des voyages,
-                commandes et exceptions sont créés cette semaine, vos indicateurs apparaissent
+                Aucun mouvement enregistré depuis le {fmtDay(weekStart)}. Dès que des voyages,
+                commandes et exceptions sont créés cette semaine, vos indicateurs apparaîtront
                 ici automatiquement.
               </p>
               <Button variant="gradient" className="mt-2" onClick={() => navigate('/shipments/create')}>
@@ -379,14 +380,17 @@ export default function VNextDashboard() {
             <div className="p-6 md:p-8">
               <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/80 px-3 py-1 text-xs font-semibold text-primary">
                 <Truck className="h-3.5 w-3.5" />
-                Vue opérationnelle Fleetexia
+                Vue opérationnelle {systemName}
               </div>
               <h2 className="mt-4 max-w-xl text-2xl font-bold tracking-tight md:text-3xl">
-                Pilotez vos flux transport avec une vision claire, du départ à la livraison.
+                {inProgressCount > 0
+                  ? `${inProgressCount} voyage${inProgressCount > 1 ? 's' : ''} en cours, ${openIssuesCount} incident${openIssuesCount > 1 ? 's' : ''} à suivre.`
+                  : `Votre activité transport, centralisée et prête à piloter.`}
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base">
-                Suivez les voyages en cours, anticipez les incidents et gardez la maîtrise de vos performances.
-                Ce tableau de bord centralise les signaux utiles pour décider vite et agir au bon moment.
+                {shipmentsThisWeek.length > 0
+                  ? `${shipmentsThisWeek.length} voyage${shipmentsThisWeek.length > 1 ? 's' : ''} créé${shipmentsThisWeek.length > 1 ? 's' : ''} cette semaine, dont ${completedCount} terminé${completedCount > 1 ? 's' : ''} au total. Concentrez-vous sur les actions qui débloquent vos livraisons.`
+                  : `Aucun nouveau voyage cette semaine pour le moment. Les indicateurs ci-dessous reflètent l’état actuel de vos opérations.`}
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button variant="gradient" onClick={() => navigate('/shipments/create')}>
@@ -677,9 +681,13 @@ export default function VNextDashboard() {
               </div>
             </div>
             <div className="rounded-xl border border-primary/15 bg-primary/5 p-4">
-              <div className="text-sm font-medium">Conseil Fleetexia</div>
+              <div className="text-sm font-medium">Prochaine action recommandée</div>
               <p className="mt-1 text-sm text-muted-foreground">
-                Un tableau de bord utile n’est pas celui qui montre tout, mais celui qui met en évidence la prochaine action.
+                {openIssuesCount > 0
+                  ? `Traitez d’abord les ${openIssuesCount} incident${openIssuesCount > 1 ? 's' : ''} ouvert${openIssuesCount > 1 ? 's' : ''} pour sécuriser les livraisons en cours.`
+                  : readyCount > 0
+                    ? `${readyCount} voyage${readyCount > 1 ? 's' : ''} prêt${readyCount > 1 ? 's' : ''} au départ : lancez-les pour maintenir le flux.`
+                    : `Aucune action urgente détectée. Vérifiez les prochaines commandes à planifier.`}
               </p>
             </div>
           </CardContent>
