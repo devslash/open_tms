@@ -34,6 +34,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { tabNavItemClassName, tabsListClassName } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import {
   EMPTY_VALUE,
@@ -593,18 +594,13 @@ export default function VNextIssueDetail() {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-1 border-b border-border">
+          <div className={tabsListClassName}>
             {(['activity', 'details', ...(issue.status === 'resolved' || issue.status === 'closed' ? ['resolution'] : [])] as const).map(tab => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setActiveTab(tab as any)}
-                className={cn(
-                  '-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors',
-                  activeTab === tab
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-muted-foreground hover:text-foreground',
-                )}
+                className={tabNavItemClassName(activeTab === tab)}
               >
                 {tab === 'activity' ? 'Activité' : tab === 'details' ? 'Détails' : 'Résolution'}
               </button>

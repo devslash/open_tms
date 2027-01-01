@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { tabNavItemClassName, tabsListClassName } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 
 interface Tab {
@@ -36,7 +37,7 @@ const TABS: Tab[] = [
 export default function VNextIntegrationsLayout() {
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center gap-1 border-b border-border">
+      <div className={cn(tabsListClassName, 'mb-6')}>
         {TABS.map(tab => {
           const Icon = tab.icon;
           return (
@@ -44,14 +45,7 @@ export default function VNextIntegrationsLayout() {
               key={tab.to}
               to={tab.to}
               end={tab.end}
-              className={({ isActive }) =>
-                cn(
-                  'inline-flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors -mb-px border-b-2',
-                  isActive
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-muted-foreground hover:text-foreground',
-                )
-              }
+              className={({ isActive }) => tabNavItemClassName(isActive)}
             >
               <Icon className="h-4 w-4" />
               {tab.label}

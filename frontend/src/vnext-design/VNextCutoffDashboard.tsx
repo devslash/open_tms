@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { API_URL } from '../api';
 import { Button } from '@/components/ui/button';
@@ -38,29 +39,45 @@ export default function VNextCutoffDashboard() {
   const [severityFilter, setSeverityFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
+  const [error, setError] = useState('');
 
-  const load = () => {
+  const load = async () => {
     setLoading(true);
-    const params = new URLSearchParams();
-    if (severityFilter !== 'all') params.set('severity', severityFilter);
-    fetch(`${API_URL}/api/v1/cutoff-monitor/at-risk?${params}`)
-      .then(r => r.json())
-      .then(json => setShipments(json.data || []))
-      .finally(() => setLoading(false));
+    setError('');
+    try {
+      const params = new URLSearchParams();
+      if (severityFilter !== 'all') params.set('severity', severityFilter);
+      const res = await fetch(`${API_URL}/api/v1/cutoff-monitor/at-risk?${params}`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.error) throw new Error(json.error || 'Chargement impossible');
+      setShipments(json.data || []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Chargement impossible');
+      setShipments([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  useEffect(() => { load(); }, [severityFilter]);
+  useEffect(() => { void load(); }, [severityFilter]);
 
   const handleRunNow = async () => {
     setRunning(true);
     try {
       const res = await fetch(`${API_URL}/api/v1/cutoff-monitor/run`, { method: 'POST' });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.error) throw new Error(json.error || 'Analyse impossible');
       if (json.data) {
-        alert(`Analyse terminée : ${json.data.evaluated} expéditions évaluées, ${json.data.atRisk} à risque (${json.data.critical} critique, ${json.data.warning} avertissement), ${json.data.notified} notifiées.`);
+        toast.success(
+          `Analyse terminée : ${json.data.evaluated} expéditions évaluées, ${json.data.atRisk} à risque (${json.data.critical} critique, ${json.data.warning} avertissement), ${json.data.notified} notifiées.`,
+        );
       }
-      load();
-    } finally { setRunning(false); }
+      await load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Analyse impossible');
+    } finally {
+      setRunning(false);
+    }
   };
 
   const critical = shipments.filter(s => s.lastCutoffRiskSeverity === 'critical').length;
@@ -114,6 +131,7 @@ export default function VNextCutoffDashboard() {
             </SelectContent>
           </Select>
         </CardContent>
+        {error && <div className="px-4 pb-2 text-sm text-destructive">{error}</div>}
         <Table>
           <TableHeader>
             <TableRow>

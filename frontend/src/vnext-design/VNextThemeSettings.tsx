@@ -96,7 +96,7 @@ function Banner({
 }
 
 export default function VNextThemeSettings() {
-  const { reloadTheme } = useTheme();
+  const { reloadTheme, systemName } = useTheme();
   const [loading, setLoading] = useState(true);
   const [orgName, setOrgName] = useState('');
   const [themeColors, setThemeColors] = useState<Record<string, string>>({});
@@ -414,7 +414,7 @@ export default function VNextThemeSettings() {
             Jeton API admin
           </CardTitle>
           <CardDescription>
-            À utiliser dans curl ou depuis le mobile pour appeler l’API Fleetexia.
+            À utiliser dans curl ou depuis le mobile pour appeler l’API {systemName}.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -439,7 +439,8 @@ export default function VNextThemeSettings() {
           </div>
           <p className="text-xs text-muted-foreground">
             Exemple : <code className="block text-xs break-all bg-muted p-2 rounded">
-curl -X POST https://demo.fleetexia.com/api/v1/license/activate-demo -H "Authorization: Bearer &lt;JETON&gt;</code>
+{`curl -X POST ${window.location.origin}/api/v1/license/activate-demo -H "Authorization: Bearer <JETON>"`}
+            </code>
           </p>
         </CardContent>
       </Card>

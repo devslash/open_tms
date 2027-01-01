@@ -18,6 +18,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { tabNavItemClassName, tabsListClassName } from '@/components/ui/tabs';
 import {
   Table,
   TableBody,
@@ -178,7 +179,7 @@ export default function VNextQualityIssueSummaries() {
         <p className="mt-1 text-sm text-muted-foreground">Quality metrics by carrier, lane, location, and customer</p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1 border-b border-border">
+      <div className={tabsListClassName}>
         {TABS.map(tab => {
           const Icon = tab.icon;
           const active = activeTab === tab.key;
@@ -187,12 +188,7 @@ export default function VNextQualityIssueSummaries() {
               key={tab.key}
               type="button"
               onClick={() => { setActiveTab(tab.key); setSearch(''); }}
-              className={cn(
-                '-mb-px flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
-                active
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              )}
+              className={tabNavItemClassName(active)}
             >
               <Icon className="h-4 w-4" />
               {tab.label}

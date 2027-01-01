@@ -829,7 +829,7 @@ export default function VNextOrderDetail() {
       </Card>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="flex w-full justify-start overflow-x-auto">
+        <TabsList>
           {tabs.map(t => (
             <TabsTrigger key={t.value} value={t.value}>
               {t.label}

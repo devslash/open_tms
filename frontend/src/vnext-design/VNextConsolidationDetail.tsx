@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Archive, ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, CircleAlert, Loader2, MapPin, PackagePlus, Radio, Undo2, X } from 'lucide-react';
 
@@ -202,7 +202,7 @@ export default function VNextConsolidationDetail() {
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            {shipments.length} shipment{shipments.length === 1 ? '' : 's'} for {customers} customer{customers === 1 ? '' : 's'} Â· {consolidation.stops.length} stops
+            {shipments.length} shipment{shipments.length === 1 ? '' : 's'} for {customers} customer{customers === 1 ? '' : 's'} · {consolidation.stops.length} stops
           </p>
         </div>
         {canWrite && (
@@ -272,7 +272,7 @@ export default function VNextConsolidationDetail() {
                       <div className="mt-1 text-xs text-muted-foreground">
                         {[stop.location.city, stop.location.state].filter(Boolean).join(', ')}
                         {stop.shipmentStops.length > 0 && (
-                          <> Â· {stop.stopType === 'pickup' ? 'prend en charge' : stop.stopType === 'other' ? 'en route pour' : 'dépose'} {stop.shipmentStops.map((s) => referenceOf.get(s.shipmentId) ?? s.shipmentId).join(', ')}</>
+                          <> · {stop.stopType === 'pickup' ? 'prend en charge' : stop.stopType === 'other' ? 'en route pour' : 'dépose'} {stop.shipmentStops.map((s) => referenceOf.get(s.shipmentId) ?? s.shipmentId).join(', ')}</>
                         )}
                       </div>
                     </div>

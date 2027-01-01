@@ -70,7 +70,8 @@ const config: Config = {
         sm: 'calc(var(--shadcn-radius) - 4px)',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(135deg, hsl(217 91% 60%), hsl(258 90% 66%))',
+        'brand-gradient':
+          'linear-gradient(135deg, hsl(var(--shadcn-primary)), hsl(var(--shadcn-primary) / 0.78))',
         'shell-gradient':
           'linear-gradient(135deg, hsl(222 84% 5%) 0%, hsl(229 84% 21%) 50%, hsl(222 47% 11%) 100%)',
       },

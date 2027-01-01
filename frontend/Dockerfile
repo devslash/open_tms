@@ -42,7 +42,7 @@ RUN printf '%s\n' \
     '    add_header Referrer-Policy "strict-origin-when-cross-origin" always;' \
     '    add_header Permissions-Policy "geolocation=(), microphone=(), camera=()" always;' \
     '    location / {' \
-    '        try_files $uri $uri/ /index.html;' \
+    '        try_files $uri /index.html;' \
     '    }' \
     '    location = /index.html {' \
     '        add_header Cache-Control "no-store";' \

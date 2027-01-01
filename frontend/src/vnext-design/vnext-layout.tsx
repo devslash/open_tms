@@ -52,7 +52,6 @@ import {
   SlidersHorizontal,
   StickyNote,
   Sun,
-  SunMoon,
   Tags,
   Timer,
   TrendingUp,
@@ -68,12 +67,14 @@ import {
 } from 'lucide-react';
 
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { useTheme } from '../ThemeProvider';
 import { useCurrentUser } from '../hooks/useCurrentUser';
 import { logout } from '../authFetch';
 import { API_URL } from '../api';
 import { Logo } from '@/components/brand/Logo';
 import { MessageCircle } from 'lucide-react';
 import { NotificationBell } from '@/components/NotificationBell';
+import { TerminologyHelp } from '@/components/TerminologyHelp';
 import { Input } from '@/components/ui/input';
 import {
   Dialog,
@@ -93,37 +94,29 @@ import { cn } from '@/lib/utils';
 import { orderStatusLabel, shipmentStatusLabelFr } from '@/lib/fr';
 
 /* ── Theme mode ─────────────────────────────────────── */
+type ThemeMode = 'light' | 'dark';
+
+function resolveInitialThemeMode(): ThemeMode {
+  const saved = localStorage.getItem('theme-mode');
+  if (saved === 'light' || saved === 'dark') return saved;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
 function useThemeMode() {
-  const [mode, setMode] = useState<'light' | 'dark' | 'system'>(() => {
-    return (localStorage.getItem('theme-mode') as 'light' | 'dark' | 'system') || 'system';
-  });
+  const [mode, setMode] = useState<ThemeMode>(resolveInitialThemeMode);
 
   useEffect(() => {
     const root = document.documentElement;
-    const media = window.matchMedia('(prefers-color-scheme: light)');
-
-    const applyTheme = () => {
-      const resolved = mode === 'system' ? (media.matches ? 'light' : 'dark') : mode;
-      root.setAttribute('data-theme', resolved);
-      if (mode === 'system') {
-        localStorage.removeItem('theme-mode');
-      } else {
-        localStorage.setItem('theme-mode', mode);
-      }
-    };
-
-    applyTheme();
-    media.addEventListener('change', applyTheme);
-    return () => media.removeEventListener('change', applyTheme);
+    root.setAttribute('data-theme', mode);
+    localStorage.setItem('theme-mode', mode);
   }, [mode]);
 
-  const cycle = () =>
-    setMode(prev => (prev === 'light' ? 'dark' : prev === 'dark' ? 'system' : 'light'));
+  const toggle = () => setMode(prev => (prev === 'light' ? 'dark' : 'light'));
 
-  const Icon = mode === 'light' ? Sun : mode === 'dark' ? Moon : SunMoon;
-  const label = mode === 'light' ? 'Clair' : mode === 'dark' ? 'Sombre' : 'Système';
+  const Icon = mode === 'light' ? Sun : Moon;
+  const label = mode === 'light' ? 'Clair' : 'Sombre';
 
-  return { cycle, Icon, label };
+  return { toggle, Icon, label, mode };
 }
 
 /* ── App definitions ─────────────────────────────────── */
@@ -523,6 +516,7 @@ export default function VNextLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [appGridOpen, setAppGridOpen] = useState(false);
   const theme = useThemeMode();
+  const { systemName } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const { user, hasPermission } = useCurrentUser();
@@ -556,7 +550,7 @@ export default function VNextLayout() {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex w-[272px] shrink-0 flex-col border-r border-border/70 bg-card/95 backdrop-blur transition-transform lg:static lg:translate-x-0 print:hidden',
+          'fixed inset-y-0 left-0 z-40 flex w-[272px] shrink-0 flex-col border-r border-border/70 bg-card/95 backdrop-blur transition-transform lg:translate-x-0 print:hidden',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
@@ -631,7 +625,7 @@ export default function VNextLayout() {
       )}
 
       {/* Main column */}
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:pl-[272px]">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur-md md:px-6 print:hidden">
           <button
             type="button"
@@ -643,8 +637,8 @@ export default function VNextLayout() {
           </button>
 
           <div className="hidden min-w-0 lg:block">
-            <div className="text-sm font-semibold text-foreground">{activeApp.label}</div>
-            <div className="truncate text-xs text-muted-foreground">Espace de travail</div>
+            <div className="max-w-[200px] truncate text-sm font-semibold text-foreground">{systemName}</div>
+            <div className="truncate text-xs text-muted-foreground">{activeApp.label} · Espace de travail</div>
           </div>
 
           <div className="flex min-w-0 flex-1 justify-center px-0 md:px-4">
@@ -652,6 +646,7 @@ export default function VNextLayout() {
           </div>
 
           <div className="flex items-center gap-1.5">
+            <TerminologyHelp userRoles={user?.roles || []} />
             <NotificationBell />
 
             <button
@@ -666,10 +661,10 @@ export default function VNextLayout() {
 
             <button
               type="button"
-              onClick={theme.cycle}
+              onClick={theme.toggle}
               className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-transparent text-muted-foreground hover:border-border/60 hover:bg-muted/40 hover:text-foreground"
-              title={`Thème : ${theme.label}`}
-              aria-label={`Thème : ${theme.label}`}
+              title={`Thème ${theme.label} — basculer`}
+              aria-label={`Thème ${theme.label} — basculer`}
             >
               <ThemeIcon className="h-4 w-4" />
             </button>

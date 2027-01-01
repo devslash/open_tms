@@ -259,8 +259,8 @@ export default function VNextFinanceQueryDetail() {
             <Card>
               <CardContent className="p-5">
                 <h3 className="mb-2 text-base font-semibold">Credit Note</h3>
-                <Link to={`/finance/credit-notes/${q.creditNoteId}`} className="text-primary hover:underline">
-                  View Credit Note
+                <Link to="/finance/credit-notes" className="text-primary hover:underline">
+                  Voir les avoirs
                 </Link>
               </CardContent>
             </Card>

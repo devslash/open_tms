@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { tabNavItemClassName, tabsListClassName } from '@/components/ui/tabs';
 import {
   Table,
   TableBody,
@@ -165,15 +166,11 @@ export default function VNextPortalUsers() {
         )}
       </div>
 
-      <div className="flex gap-2 border-b border-border">
+      <div className={tabsListClassName}>
         <button
           type="button"
           onClick={() => setTab('customers')}
-          className={`flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-            tab === 'customers'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          }`}
+          className={tabNavItemClassName(tab === 'customers')}
         >
           <Building2 className="h-4 w-4" />
           Customers
@@ -181,11 +178,7 @@ export default function VNextPortalUsers() {
         <button
           type="button"
           onClick={() => setTab('carriers')}
-          className={`flex items-center gap-2 border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-            tab === 'carriers'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-muted-foreground hover:text-foreground'
-          }`}
+          className={tabNavItemClassName(tab === 'carriers')}
         >
           <Truck className="h-4 w-4" />
           Carriers

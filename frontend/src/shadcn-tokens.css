@@ -54,9 +54,11 @@
     --shadcn-ring: 217 91% 60%;
 
     --shadcn-radius: 0.625rem;
+    color-scheme: dark;
   }
 
   [data-theme='light'] {
+    color-scheme: light;
     --shadcn-background: 0 0% 100%;
     --shadcn-foreground: 222 47% 11%;
 

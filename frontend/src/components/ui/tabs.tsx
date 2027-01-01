@@ -38,16 +38,30 @@ const Tabs = React.forwardRef<
 });
 Tabs.displayName = TabsPrimitive.Root.displayName;
 
+// Shared tab bar look (same as the shipment detail section rail): a rounded
+// rail with pill triggers so every tabbed surface across the app matches.
+export const tabsListClassName =
+  'scroll-mt-20 flex h-auto w-full items-center justify-start gap-1 overflow-x-auto rounded-xl border border-border/70 bg-muted/40 p-1.5 text-muted-foreground';
+
+export const tabsTriggerClassName =
+  'inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/20 sm:text-sm';
+
+export function tabNavItemClassName(active: boolean) {
+  return cn(
+    'inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-sm',
+    active
+      ? 'bg-card text-primary shadow-sm ring-1 ring-primary/20'
+      : 'text-muted-foreground hover:bg-background/60 hover:text-foreground',
+  );
+}
+
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.List
     ref={ref}
-    className={cn(
-      'scroll-mt-20 inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground',
-      className,
-    )}
+    className={cn(tabsListClassName, className)}
     {...props}
   />
 ));
@@ -59,10 +73,7 @@ const TabsTrigger = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
-    className={cn(
-      'inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm',
-      className,
-    )}
+    className={cn(tabsTriggerClassName, className)}
     {...props}
   />
 ));

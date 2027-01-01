@@ -108,7 +108,7 @@ interface InvoiceData {
   paidCents: number;
   balanceCents: number;
   currency: string;
-  paymentTermsDays: number;
+  paymentTermsDays: number | null;
   issueDate: string;
   dueDate: string;
   sentAt?: string;
@@ -188,8 +188,17 @@ function paymentMethodLabel(method?: string | null): string {
   return labels[method] ?? method.replace(/_/g, ' ');
 }
 
-function paymentTermsLabel(days: number): string {
+function paymentTermsLabel(days?: number | null): string {
+  if (days == null) return '—';
+  if (days === 0) return 'Comptant';
   return `À ${days} jours`;
+}
+
+function rateSuffix(rate?: number | string | null): string {
+  if (rate == null || rate === '') return '';
+  const numeric = Number(rate);
+  if (Number.isNaN(numeric)) return '';
+  return ` (${numeric.toLocaleString('fr-FR')} %)`;
 }
 
 interface PrintOrgInfo {
@@ -414,13 +423,13 @@ function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrency
               </tr>
               {!!i.rasVatCents && (
                 <tr>
-                  <td className="py-0.5">Retenue TVA à la source ({Number(i.rasVatRate)} %)</td>
+                  <td className="py-0.5">Retenue TVA à la source{rateSuffix(i.rasVatRate)}</td>
                   <td className={`py-0.5 ${PRINT_NUM}`}>-{formatMoney(i.rasVatCents, i.currency)}</td>
                 </tr>
               )}
               {!!i.rasIsCents && (
                 <tr>
-                  <td className="py-0.5">Retenue IS ({Number(i.rasIsRate)} % du HT)</td>
+                  <td className="py-0.5">Retenue IS{rateSuffix(i.rasIsRate)} du HT</td>
                   <td className={`py-0.5 ${PRINT_NUM}`}>-{formatMoney(i.rasIsCents, i.currency)}</td>
                 </tr>
               )}
@@ -524,29 +533,31 @@ export default function VNextFinanceInvoiceDetail() {
         fetch(`${API_URL}/api/v1/invoices/${id}`),
         fetch(`${API_URL}/api/v1/organization/settings`),
       ]);
-      const invJson = await invRes.json();
-      if (invJson.error) throw new Error(invJson.error);
+      const invJson = await invRes.json().catch(() => ({}));
+      if (!invRes.ok || invJson.error) {
+        throw new Error(invJson.error || `Impossible de charger la facture (${invRes.status})`);
+      }
       setInvoice(invJson.data);
       // Récupération des infos de l'organisation pour l'en-tête de facture
       if (orgRes.ok) {
-        const orgJson = await orgRes.json();
-        const org = orgJson.data || {};
-        setOrgInfo({
-          name: org.name || org.systemName,
-          address1: org.companyLotAddress,
-          address2: undefined,
-          city: org.companyLotCity,
-          postalCode: undefined,
-          country: 'MA',
-          phone: org.companyGsmNumbers,
-          email: org.emailFromAddress,
-          rcNumber: org.companyRcNumber,
-          ifNumber: org.companyIfNumber,
-          cnssNumber: org.companyCnssNumber,
-          iceNumber: org.companyIceNumber,
-          patenteNumber: org.companyPatenteNumber,
-          capital: org.companyCapital,
-        });
+        try {
+          const orgJson = await orgRes.json();
+          const org = orgJson.data || {};
+          setOrgInfo({
+            name: org.name,
+            address1: org.companyLotAddress,
+            city: org.companyLotCity,
+            phone: org.companyGsmNumbers,
+            rcNumber: org.companyRcNumber,
+            ifNumber: org.companyIfNumber,
+            cnssNumber: org.companyCnssNumber,
+            iceNumber: org.companyIceNumber,
+            patenteNumber: org.companyPatenteNumber,
+            capital: org.companyCapital,
+          });
+        } catch {
+          // Les infos légales sont optionnelles : la facture reste imprimable.
+        }
       }
     } catch (e: any) {
       setError(e.message);
@@ -589,8 +600,8 @@ export default function VNextFinanceInvoiceDetail() {
         headers: { 'Content-Type': 'application/json' },
         body: body ? JSON.stringify(body) : '{}',
       });
-      const json = await res.json();
-      if (json.error) throw new Error(json.error);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.error) throw new Error(json.error || `Action impossible (${res.status})`);
       await load();
       return true;
     } catch (e: any) {
@@ -644,8 +655,15 @@ export default function VNextFinanceInvoiceDetail() {
     ? `1 ${i.sourceCurrency} = ${Number(i.exchangeRate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })} ${i.currency}`
     : null;
   const transportSnapshot = i.transportSnapshot || [];
+  const tractorPlates = Array.from(
+    new Set(
+      transportSnapshot
+        .map(trip => trip.tractorPlate)
+        .filter((plate): plate is string => Boolean(plate)),
+    ),
+  );
   const transportSegments = transportSnapshot.flatMap((trip) =>
-    trip.segments.map((segment, index) => ({
+    (trip.segments ?? []).map((segment, index) => ({
       ...segment,
       key: `${trip.shipmentReference}-${index}`,
       shipmentReference: trip.shipmentReference,
@@ -849,9 +867,9 @@ export default function VNextFinanceInvoiceDetail() {
           <Card className="overflow-hidden print-avoid-break">
             <div className="p-5">
               <h2 className="text-lg font-semibold">Détail des trajets</h2>
-              {transportSnapshot?.[0]?.tractorPlate && (
+              {tractorPlates.length > 0 && (
                 <span className="text-xs font-semibold text-muted-foreground">
-                  Tracteur : {transportSnapshot[0].tractorPlate}
+                  Tracteur : {tractorPlates.join(', ')}
                 </span>
               )}
             </div>
@@ -861,9 +879,7 @@ export default function VNextFinanceInvoiceDetail() {
                 <TableRow>
                   <TableHead className="text-left">Date</TableHead>
                   <TableHead className="text-left">Trajet</TableHead>
-                  {hasCurrencyConversion && (
-                    <TableHead className="text-right">KM</TableHead>
-                  )}
+                  <TableHead className="text-right">KM</TableHead>
                   <TableHead className="text-right">Montant ({i.currency})</TableHead>
                 </TableRow>
               </TableHeader>
@@ -882,15 +898,13 @@ export default function VNextFinanceInvoiceDetail() {
                       )}
                       {li.lineReference && (
                         <div className="text-xs text-muted-foreground mt-0.5">
-                          Ref: {li.lineReference}
+                          Réf. : {li.lineReference}
                         </div>
                       )}
                     </TableCell>
-                    {hasCurrencyConversion && (
-                      <TableCell className="text-right font-mono tabular-nums">
-                        {li.distanceKm != null ? li.distanceKm.toLocaleString('fr-FR') : '—'}
-                      </TableCell>
-                    )}
+                    <TableCell className="text-right font-mono tabular-nums">
+                      {li.distanceKm != null ? li.distanceKm.toLocaleString('fr-FR') : '—'}
+                    </TableCell>
                     <TableCell className="text-right font-mono tabular-nums font-medium">
                       {formatMoney(li.totalCents, i.currency)}
                     </TableCell>
@@ -936,13 +950,13 @@ export default function VNextFinanceInvoiceDetail() {
                 )}
                 {!!i.rasVatCents && (
                   <div className="flex justify-between text-muted-foreground">
-                    <span>RAS TVA ({Number(i.rasVatRate)} %)</span>
+                    <span>RAS TVA{rateSuffix(i.rasVatRate)}</span>
                     <span className="font-mono tabular-nums">-{formatMoney(i.rasVatCents, i.currency)}</span>
                   </div>
                 )}
                 {!!i.rasIsCents && (
                   <div className="flex justify-between text-muted-foreground">
-                    <span>RAS IS ({Number(i.rasIsRate)} % du HT)</span>
+                    <span>RAS IS{rateSuffix(i.rasIsRate)} du HT</span>
                     <span className="font-mono tabular-nums">-{formatMoney(i.rasIsCents, i.currency)}</span>
                   </div>
                 )}

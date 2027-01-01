@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { BRAND } from '@open-tms/shared';
+import { useTheme } from '@/ThemeProvider';
 import { cn } from '@/lib/utils';
 
 interface LogoProps {
@@ -32,8 +33,32 @@ export function Logo({
   className,
 }: LogoProps) {
   const dims = SIZES[size];
+  const { hasLogo, logoUrl, systemName } = useTheme();
 
   if (variant === 'default' && showWordmark && !wordmark) {
+    if (hasLogo && logoUrl) {
+      return (
+        <span className={cn('inline-flex min-w-0 items-center', className)}>
+          <img
+            src={logoUrl}
+            alt={systemName}
+            className={cn('w-auto max-w-[190px] object-contain', dims.lockup)}
+          />
+        </span>
+      );
+    }
+
+    if (systemName && systemName !== BRAND.name) {
+      return (
+        <span className={cn('inline-flex min-w-0 items-center gap-2.5 font-bold tracking-tight', className)}>
+          <span className={cn('flex shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground', dims.mark)}>
+            {systemName.slice(0, 2).toUpperCase()}
+          </span>
+          <span className={cn('max-w-[190px] truncate', dims.text)}>{systemName}</span>
+        </span>
+      );
+    }
+
     return (
       <span className={cn('inline-flex items-center', className)}>
         <img

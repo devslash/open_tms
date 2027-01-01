@@ -7,7 +7,6 @@ import {
   CircleAlert,
   DollarSign,
   Loader2,
-  Pencil,
   Rocket,
   TrendingUp,
   Truck,
@@ -190,11 +189,6 @@ export default function VNextFinanceQuoteDetail() {
                 Decline
               </Button>
             </>
-          )}
-          {!['accepted', 'expired'].includes(q.status) && (
-            <Button size="sm" variant="outline" onClick={() => navigate(`/finance/quotes/${q.id}/revise`)}>
-              <Pencil className="h-4 w-4" /> Revise
-            </Button>
           )}
         </div>
       </div>

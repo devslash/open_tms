@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Banknote, Loader2, Plus, RotateCcw } from 'lucide-react';
+import { Banknote, Loader2, Plus, RotateCcw, CircleAlert } from 'lucide-react';
 
 import { API_URL } from '../api';
 import { Button } from '@/components/ui/button';
@@ -55,29 +55,55 @@ function statusVariant(s: string): BadgeVariant {
 }
 
 function formatStatus(s: string): string {
-  return s.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  const map: Record<string, string> = {
+    requested: 'Demandé',
+    authorized: 'Autorisé',
+    in_transit: 'En transit',
+    received: 'Reçu',
+    inspecting: 'Inspection',
+    dispositioning: 'Disposition',
+    completed: 'Terminé',
+    rejected: 'Refusé',
+  };
+  return map[s] || s.replaceAll('_', ' ');
 }
 
 function formatReason(s: string): string {
-  return s.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  const map: Record<string, string> = {
+    damaged: 'Endommagé',
+    wrong_item: 'Mauvais article',
+    not_as_described: 'Non conforme',
+    other: 'Autre',
+  };
+  return map[s] || s.replaceAll('_', ' ');
+}
+
+function formatMoney(cents: number): string {
+  return (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MAD';
 }
 
 export default function VNextReturns() {
   const navigate = useNavigate();
   const [rmas, setRmas] = useState<Rma[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
 
   useEffect(() => {
     setLoading(true);
+    setError('');
     const url = statusFilter !== 'all'
       ? `${API_URL}/api/v1/rmas?status=${statusFilter}`
       : `${API_URL}/api/v1/rmas`;
     fetch(url)
-      .then(r => r.json())
-      .then(res => setRmas(res.data || []))
-      .catch(() => {})
+      .then(async r => {
+        const res = await r.json().catch(() => ({}));
+        if (!res.ok && r.status >= 400) throw new Error(res.error || 'Chargement impossible');
+        if (res.error) throw new Error(res.error);
+        setRmas(res.data || []);
+      })
+      .catch((e) => setError(e instanceof Error ? e.message : 'Chargement impossible'))
       .finally(() => setLoading(false));
   }, [statusFilter]);
 
@@ -89,17 +115,17 @@ export default function VNextReturns() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Returns</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Manage RMAs from request through disposition to refund</p>
+          <h1 className="text-3xl font-bold tracking-tight">Retours (RMA)</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Gérer les retours de la demande jusqu’au remboursement</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => navigate('/returns/refund-review')}>
             <Banknote className="h-4 w-4" />
-            Refund Review
+            Revue remboursements
           </Button>
           <Button variant="gradient" onClick={() => navigate('/returns/create')}>
             <Plus className="h-4 w-4" />
-            New RMA
+            Nouveau RMA
           </Button>
         </div>
       </div>
@@ -110,19 +136,26 @@ export default function VNextReturns() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Statuses</SelectItem>
-            <SelectItem value="requested">Requested</SelectItem>
-            <SelectItem value="authorized">Authorized</SelectItem>
-            <SelectItem value="in_transit">In Transit</SelectItem>
-            <SelectItem value="received">Received</SelectItem>
-            <SelectItem value="inspecting">Inspecting</SelectItem>
-            <SelectItem value="dispositioning">Dispositioning</SelectItem>
-            <SelectItem value="completed">Completed</SelectItem>
-            <SelectItem value="rejected">Rejected</SelectItem>
+            <SelectItem value="all">Tous les statuts</SelectItem>
+            <SelectItem value="requested">Demandé</SelectItem>
+            <SelectItem value="authorized">Autorisé</SelectItem>
+            <SelectItem value="in_transit">En transit</SelectItem>
+            <SelectItem value="received">Reçu</SelectItem>
+            <SelectItem value="inspecting">Inspection</SelectItem>
+            <SelectItem value="dispositioning">Disposition</SelectItem>
+            <SelectItem value="completed">Terminé</SelectItem>
+            <SelectItem value="rejected">Refusé</SelectItem>
           </SelectContent>
         </Select>
-        <Input placeholder="Search RMA number..." value={search} onChange={e => setSearch(e.target.value)} className="max-w-sm" />
+        <Input placeholder="Rechercher un n° RMA..." value={search} onChange={e => setSearch(e.target.value)} className="max-w-sm" />
       </div>
+
+      {error && (
+        <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+          <CircleAlert className="h-5 w-5" />
+          {error}
+        </div>
+      )}
 
       {loading ? (
         <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
@@ -132,8 +165,8 @@ export default function VNextReturns() {
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
             <RotateCcw className="h-12 w-12 text-muted-foreground" />
-            <h3 className="text-base font-medium">No RMAs</h3>
-            <p className="text-sm text-muted-foreground">Create an RMA manually or wait for customer portal requests.</p>
+            <h3 className="text-base font-medium">Aucun RMA</h3>
+            <p className="text-sm text-muted-foreground">Créez un RMA manuellement ou attendez une demande du portail client.</p>
           </CardContent>
         </Card>
       ) : (
@@ -141,14 +174,14 @@ export default function VNextReturns() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>RMA #</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Reason</TableHead>
+                <TableHead>N° RMA</TableHead>
+                <TableHead>Statut</TableHead>
+                <TableHead>Motif</TableHead>
                 <TableHead>Lines</TableHead>
                 <TableHead>Suggested Refund</TableHead>
                 <TableHead>Actual</TableHead>
                 <TableHead>Via</TableHead>
-                <TableHead>Requested</TableHead>
+                <TableHead>Demandé le</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -160,7 +193,7 @@ export default function VNextReturns() {
                   </TableCell>
                   <TableCell>{formatReason(r.returnReason)}</TableCell>
                   <TableCell>{r._count?.lines ?? 0}</TableCell>
-                  <TableCell>${(r.suggestedRefundCents / 100).toFixed(2)}</TableCell>
+                  <TableCell>{formatMoney(r.suggestedRefundCents)}</TableCell>
                   <TableCell>{r.actualRefundCents != null ? `$${(r.actualRefundCents / 100).toFixed(2)}` : '-'}</TableCell>
                   <TableCell><Badge variant="secondary">{formatStatus(r.initiatedVia)}</Badge></TableCell>
                   <TableCell>{new Date(r.requestedAt).toLocaleDateString()}</TableCell>

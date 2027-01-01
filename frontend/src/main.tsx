@@ -1,4 +1,5 @@
 
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
@@ -14,6 +15,7 @@ installAuthFetchInterceptor();
 // VNext Layout & Pages
 import VNextLayout from './vnext-design/vnext-layout';
 import VNextDashboard from './vnext-design/VNextDashboard';
+import { NotFoundPage } from './components/NotFoundPage';
 import VNextShipments from './vnext-design/VNextShipments';
 import VNextShipmentDetail from './vnext-design/VNextShipmentDetail';
 import VNextOrders from './vnext-design/VNextOrders';
@@ -173,25 +175,44 @@ import VNextRefundReview from './vnext-design/VNextRefundReview';
 
 import './shadcn-tokens.css';
 
+function ThemedToaster() {
+  const resolve = (): 'light' | 'dark' =>
+    document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const [theme, setTheme] = useState<'light' | 'dark'>(resolve);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const update = () => setTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+    update();
+    const observer = new MutationObserver(update);
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <Toaster
+      position="top-right"
+      theme={theme}
+      toastOptions={{
+        classNames: {
+          toast: 'group bg-card text-card-foreground border border-border shadow-lg',
+          title: 'text-sm font-semibold',
+          description: 'text-xs text-muted-foreground',
+          actionButton: 'bg-primary text-primary-foreground hover:bg-primary/90',
+          success: '!border-success/40',
+          error: '!border-destructive/40',
+        },
+      }}
+    />
+  );
+}
+
 const root = createRoot(document.getElementById('root')!);
 root.render(
   <BrowserRouter>
     <ThemeProvider>
       <MapProvider>
-      <Toaster
-        position="top-right"
-        theme="dark"
-        toastOptions={{
-          classNames: {
-            toast: 'group bg-card text-card-foreground border border-border shadow-lg',
-            title: 'text-sm font-semibold',
-            description: 'text-xs text-muted-foreground',
-            actionButton: 'bg-primary text-primary-foreground hover:bg-primary/90',
-            success: '!border-success/40',
-            error: '!border-destructive/40',
-          },
-        }}
-      />
+      <ThemedToaster />
       <Routes>
         {/* Main TMS auth pages (standalone — outside main layout) */}
         <Route path="/login" element={<Login />} />
@@ -424,6 +445,9 @@ root.render(
           <Route path="wms/*" element={<Navigate to="/" replace />} />
           <Route path="warehouse/*" element={<Navigate to="/" replace />} />
           <Route path="inventory-app/*" element={<Navigate to="/" replace />} />
+
+          {/* Any unknown path inside the authenticated shell gets a friendly page instead of a blank outlet. */}
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
       </MapProvider>

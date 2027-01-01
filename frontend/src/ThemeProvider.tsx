@@ -133,6 +133,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         root.style.setProperty(variable, value);
       }
     }
+
+    // When a custom primary colour is configured without an explicit
+    // on-primary colour, pick a readable foreground automatically so that
+    // primary buttons stay legible across light and dark modes.
+    if (config.primary && !config['on-primary']) {
+      const channels = colorToHslChannels(config.primary);
+      const lightness = channels ? Number(channels.split(' ')[2]?.replace('%', '')) : NaN;
+      if (!Number.isNaN(lightness)) {
+        root.style.setProperty(
+          '--shadcn-primary-foreground',
+          lightness > 62 ? '222 47% 11%' : '0 0% 100%',
+        );
+      }
+    }
   }, []);
 
   const loadTheme = useCallback(async () => {
@@ -177,6 +191,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     loadTheme();
   }, [loadTheme]);
+
+  useEffect(() => {
+    // Keep the browser tab title on the organisation name instead of the
+    // default brand shipped in index.html. Page-specific titles (invoice
+    // print) are left untouched once they have been set.
+    if (document.title === BRAND.name) {
+      document.title = systemName;
+    }
+  }, [systemName]);
 
   const reloadTheme = useCallback(() => {
     sessionStorage.removeItem(THEME_CACHE_KEY);

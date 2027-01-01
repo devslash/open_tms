@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Banknote, CheckCircle2, CircleAlert, Loader2, Receipt } from 'lucide-react';
 
@@ -30,7 +30,24 @@ interface RmaInQueue {
 type BadgeVariant = 'success' | 'info' | 'warning' | 'destructive' | 'muted' | 'secondary' | 'default';
 
 function formatStr(s: string): string {
-  return s.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  const map: Record<string, string> = {
+    damaged: 'Endommagé',
+    wrong_item: 'Mauvais article',
+    not_as_described: 'Non conforme',
+    other: 'Autre',
+    restock: 'Remise en stock',
+    refurb: 'Reconditionnement',
+    scrap: 'Rebut',
+    recycle: 'Recyclage',
+    donate: 'Don',
+    rtv: 'Retour fournisseur',
+    customer_keeps: 'Conservé client',
+  };
+  return map[s] || s.replaceAll('_', ' ');
+}
+
+function formatMoney(cents: number): string {
+  return (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MAD';
 }
 
 function dispositionVariant(d: string): BadgeVariant {
@@ -56,7 +73,7 @@ export default function VNextRefundReview() {
     fetch(`${API_URL}/api/v1/rmas/refund-review/queue`)
       .then(r => r.json())
       .then(res => setRmas(res.data || []))
-      .catch(() => setError('Échec du chargement queue'))
+      .catch((e) => setError(e instanceof Error ? e.message : 'Échec du chargement de la file'))
       .finally(() => setLoading(false));
   };
 
@@ -68,12 +85,12 @@ export default function VNextRefundReview() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Refund Review Queue</h1>
-          <p className="mt-1 text-sm text-muted-foreground">RMAs awaiting finance approval before refund is issued</p>
+          <h1 className="text-3xl font-bold tracking-tight">File de revue des remboursements</h1>
+          <p className="mt-1 text-sm text-muted-foreground">RMA en attente de validation finance avant émission du remboursement</p>
         </div>
         <Button variant="outline" onClick={() => navigate('/returns')}>
           <ArrowLeft className="h-4 w-4" />
-          Back to Returns
+          Retour aux retours
         </Button>
       </div>
 
@@ -91,7 +108,7 @@ export default function VNextRefundReview() {
               <Receipt className="h-5 w-5" />
             </div>
             <div className="mt-3 text-2xl font-bold tracking-tight">{rmas.length}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Pending Refunds</div>
+            <div className="mt-1 text-sm text-muted-foreground">Remboursements en attente</div>
           </CardContent>
         </Card>
         <Card>
@@ -99,8 +116,8 @@ export default function VNextRefundReview() {
             <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', 'bg-warning/15 text-warning')}>
               <Banknote className="h-5 w-5" />
             </div>
-            <div className="mt-3 text-2xl font-bold tracking-tight">${(totalPendingRefund / 100).toFixed(2)}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Total Refund Value</div>
+            <div className="mt-3 text-2xl font-bold tracking-tight">{formatMoney(totalPendingRefund)}</div>
+            <div className="mt-1 text-sm text-muted-foreground">Montant total à rembourser</div>
           </CardContent>
         </Card>
       </div>
@@ -113,8 +130,8 @@ export default function VNextRefundReview() {
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
             <CheckCircle2 className="h-12 w-12 text-success" />
-            <h3 className="text-base font-medium">Queue is empty</h3>
-            <p className="text-sm text-muted-foreground">No RMAs currently awaiting refund review.</p>
+            <h3 className="text-base font-medium">File vide</h3>
+            <p className="text-sm text-muted-foreground">Aucun RMA en attente de revue remboursement.</p>
           </CardContent>
         </Card>
       ) : (
@@ -126,21 +143,21 @@ export default function VNextRefundReview() {
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-lg font-semibold">{r.rmaNumber}</h3>
-                      <Badge variant="warning">Dispositioning</Badge>
+                      <Badge variant="warning">Disposition</Badge>
                       <Badge variant="secondary">{formatStr(r.returnReason)}</Badge>
                     </div>
                     <div className="mt-1 text-sm text-muted-foreground">
-                      Requested {new Date(r.requestedAt).toLocaleDateString()}
+                      Demandé le {new Date(r.requestedAt).toLocaleDateString()}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-xs text-muted-foreground">Suggested refund</div>
-                    <div className="text-2xl font-bold text-primary">${(r.suggestedRefundCents / 100).toFixed(2)}</div>
+                    <div className="text-xs text-muted-foreground">Remboursement suggéré</div>
+                    <div className="text-2xl font-bold text-primary">{formatMoney(r.suggestedRefundCents)}</div>
                   </div>
                 </div>
 
                 <div>
-                  <div className="mb-2 text-sm font-semibold">Line Dispositions</div>
+                  <div className="mb-2 text-sm font-semibold">Dispositions des lignes</div>
                   <div className="flex flex-wrap gap-2">
                     {r.lines.map(l => (
                       <Badge key={l.id} variant={dispositionVariant(l.disposition)}>

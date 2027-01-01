@@ -3576,14 +3576,12 @@ export default function VNextShipmentDetail() {
             <TabsList
               ref={tabsListRef}
               aria-label="Sections de la fiche voyage"
-              className="flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-xl border border-border/70 bg-muted/40 p-1.5"
             >
               {tabs.map(({ value, label, Icon }) => (
                 <TabsTrigger
                   key={value}
                   value={value}
                   title={label}
-                  className="h-10 shrink-0 gap-2 rounded-lg px-3 text-xs data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/20 sm:text-sm"
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{label}</span>

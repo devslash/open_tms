@@ -15,8 +15,14 @@
   </head>
   <body>
     <script>
-      // Apply saved theme before React renders to prevent flash
-      (function(){var t=localStorage.getItem('theme-mode');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)})();
+      // Apply saved theme (or OS preference on first visit) before React renders to prevent flash
+      (function(){
+        var t = localStorage.getItem('theme-mode');
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      })();
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

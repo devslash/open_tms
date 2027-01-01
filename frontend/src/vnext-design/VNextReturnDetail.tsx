@@ -393,7 +393,7 @@ export default function VNextReturnDetail() {
             {rma.creditNoteId && (
               <div>
                 <div className="text-xs text-muted-foreground">Credit Note</div>
-                <Button variant="outline" size="sm" onClick={() => navigate(`/finance/credit-notes/${rma.creditNoteId}`)}>View</Button>
+                <Button variant="outline" size="sm" onClick={() => navigate('/finance/credit-notes')}>Voir</Button>
               </div>
             )}
           </div>
