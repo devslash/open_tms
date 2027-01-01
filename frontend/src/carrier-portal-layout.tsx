@@ -13,10 +13,10 @@ import {
 } from './pages/carrier-portal/carrierSession';
 
 const NAV: { to: string; label: string; end?: boolean }[] = [
-  { to: '/carrier-portal', label: 'Dashboard', end: true },
-  { to: '/carrier-portal/history', label: 'Tender History' },
-  { to: '/carrier-portal/bids', label: 'Bid History' },
-  { to: '/carrier-portal/profile', label: 'Profile' },
+  { to: '/carrier-portal', label: 'Tableau de bord', end: true },
+  { to: '/carrier-portal/history', label: 'Historique des appels d\'offres' },
+  { to: '/carrier-portal/bids', label: 'Historique des offres' },
+  { to: '/carrier-portal/profile', label: 'Profil' },
 ];
 
 export function CarrierPortalLayout() {
@@ -43,7 +43,7 @@ export function CarrierPortalLayout() {
     <div className="min-h-screen bg-background text-foreground font-sans">
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border bg-background/80 px-4 backdrop-blur md:px-6">
         <div className="flex items-center gap-3">
-          <Logo size="sm" wordmark={<>Carrier <span className="text-primary">Portal</span></>} />
+          <Logo size="sm" wordmark={<>Portail <span className="text-primary">transporteur</span></>} />
           {user.carrierName && (
             <>
               <Separator orientation="vertical" className="h-5" />

@@ -183,13 +183,13 @@ export default function CarrierUserManagement({ carrierId, carrierName }: Props)
       {loading ? (
         <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
           <Loader2 className="h-6 w-6 animate-spin" />
-          <span className="text-sm">Chargement..</span>
+          <span className="text-sm">Chargement…</span>
         </div>
       ) : users.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
           <UserX className="h-10 w-10 opacity-50" />
           <p className="max-w-md text-center text-sm">
-            No portal users yet. Create one so the carrier can log in and respond to tenders.
+            No portal users yet. Create one so the carrier can log in et répondre aux appels d’offres.
           </p>
         </div>
       ) : (
@@ -249,7 +249,7 @@ export default function CarrierUserManagement({ carrierId, carrierName }: Props)
                       <Button
                         variant="ghost"
                         size="icon"
-                        title={u.active ? 'Deactivate' : 'Activate'}
+                        title={u.active ? 'Désactiver' : 'Activer'}
                         onClick={() => handleToggleActive(u)}
                       >
                         <UserCog className={u.active ? 'h-4 w-4 text-destructive' : 'h-4 w-4 text-success'} />
@@ -257,7 +257,7 @@ export default function CarrierUserManagement({ carrierId, carrierName }: Props)
                       <Button
                         variant="ghost"
                         size="icon"
-                        title="Reset password"
+                        title="Réinitialiser le mot de passe"
                         onClick={() => {
                           setShowResetPassword(u.id);
                           setResetPassword('');
@@ -278,36 +278,36 @@ export default function CarrierUserManagement({ carrierId, carrierName }: Props)
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Create portal user</DialogTitle>
+            <DialogTitle>Créer un utilisateur portail</DialogTitle>
             <DialogDescription>
-              Create a login for <strong>{carrierName}</strong> so they can access the carrier portal
-              and respond to tenders.
+              Créez un accès pour <strong>{carrierName}</strong> afin qu’il puisse utiliser le portail transporteur
+              et répondre aux appels d’offres.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreate} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="cu-name">Full name *</Label>
+              <Label htmlFor="cu-name">Nom complet *</Label>
               <Input
                 id="cu-name"
                 value={newName}
                 onChange={e => setNewName(e.target.value)}
                 required
-                placeholder="John Doe"
+                placeholder="Jean Dupont"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cu-email">Email *</Label>
+              <Label htmlFor="cu-email">E-mail *</Label>
               <Input
                 id="cu-email"
                 type="email"
                 value={newEmail}
                 onChange={e => setNewEmail(e.target.value)}
                 required
-                placeholder="user@carrier.com"
+                placeholder="utilisateur@transporteur.com"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cu-password">Password *</Label>
+              <Label htmlFor="cu-password">Mot de passe *</Label>
               <Input
                 id="cu-password"
                 type="password"
@@ -315,21 +315,21 @@ export default function CarrierUserManagement({ carrierId, carrierName }: Props)
                 onChange={e => setNewPassword(e.target.value)}
                 required
                 minLength={8}
-                placeholder="Min 8 chars, upper, lower, number"
+                placeholder="Min. 8 caractères, majuscule, minuscule, chiffre"
               />
               <p className="text-xs text-muted-foreground">
-                Must contain uppercase, lowercase, and a number
+                Doit contenir une majuscule, une minuscule et un chiffre
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cu-role">Role</Label>
+              <Label htmlFor="cu-role">Rôle</Label>
               <Select value={newRole} onValueChange={setNewRole}>
                 <SelectTrigger id="cu-role">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="dispatcher">Dispatcher</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="dispatcher">Planificateur</SelectItem>
+                  <SelectItem value="admin">Administrateur</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -337,7 +337,7 @@ export default function CarrierUserManagement({ carrierId, carrierName }: Props)
               <Button type="button" variant="outline" onClick={() => setShowCreate(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="gradient">Create user</Button>
+              <Button type="submit" variant="gradient">Créer l’utilisateur</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -346,9 +346,9 @@ export default function CarrierUserManagement({ carrierId, carrierName }: Props)
       <Dialog open={showResetPassword !== null} onOpenChange={open => !open && setShowResetPassword(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Reset password</DialogTitle>
+            <DialogTitle>Réinitialiser le mot de passe</DialogTitle>
             <DialogDescription>
-              Set a new password for <strong>{users.find(u => u.id === showResetPassword)?.email}</strong>
+              Définissez un nouveau mot de passe pour <strong>{users.find(u => u.id === showResetPassword)?.email}</strong>
             </DialogDescription>
           </DialogHeader>
           {error && (
@@ -357,17 +357,17 @@ export default function CarrierUserManagement({ carrierId, carrierName }: Props)
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="cu-reset">New password</Label>
+            <Label htmlFor="cu-reset">Nouveau mot de passe</Label>
             <Input
               id="cu-reset"
               type="password"
               value={resetPassword}
               onChange={e => setResetPassword(e.target.value)}
               minLength={8}
-              placeholder="Min 8 chars, upper, lower, number"
+              placeholder="Min. 8 caractères, majuscule, minuscule, chiffre"
             />
             <p className="text-xs text-muted-foreground">
-              Must contain uppercase, lowercase, and a number
+              Doit contenir une majuscule, une minuscule et un chiffre
             </p>
           </div>
           <DialogFooter>

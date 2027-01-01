@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import ConsolidationShipmentPicker from './ConsolidationShipmentPicker';
-import ConsolidationRunMap from './ConsolidationRunMap';
+import ConsolidationCourseMap from './ConsolidationRunMap';
 import { consolidationStatusVariant } from './consolidationStatus';
 import { stopTypeLabelFr } from '@/lib/fr';
 
@@ -245,7 +245,7 @@ export default function VNextConsolidationDetail() {
       <Card>
         <CardHeader><CardTitle>Carte</CardTitle></CardHeader>
         <CardContent>
-          <ConsolidationRunMap reference={consolidation.reference} stops={consolidation.stops} position={consolidation.position} />
+          <ConsolidationCourseMap reference={consolidation.reference} stops={consolidation.stops} position={consolidation.position} />
         </CardContent>
       </Card>
 
@@ -325,12 +325,12 @@ export default function VNextConsolidationDetail() {
               <Input
                 id="carrier-rate"
                 inputMode="decimal"
-                placeholder="What the carrier charges for the run"
+                placeholder="Ce que le transporteur facture pour la course"
                 value={rate}
                 disabled={!canWrite}
                 onChange={(e) => setRate(e.target.value)}
               />
-              {rateCents === undefined && <p className="text-xs text-destructive">Enter an amount, like 1250.00.</p>}
+              {rateCents === undefined && <p className="text-xs text-destructive">Saisissez un montant, par exemple 1250.00.</p>}
               {consolidation.carrierRateCents != null && (
                 <p className="text-xs text-muted-foreground">
                   Split across the shipments {weighed ? 'by the weight of their orders' : 'evenly, since none of their orders are weighed'}.
@@ -344,7 +344,7 @@ export default function VNextConsolidationDetail() {
                 value={notes}
                 disabled={!canWrite}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Dock times, loading order..."
+                placeholder="Horaires de quai, ordre de chargement..."
                 className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               />
             </div>
@@ -363,7 +363,7 @@ export default function VNextConsolidationDetail() {
             )}
             <div className="space-y-2 border-t pt-4">
               <Label className="flex items-center gap-2"><Radio className="h-4 w-4" /> Appareils de suivi</Label>
-              <p className="text-xs text-muted-foreground">Pings from a device here update every shipment on the run.</p>
+              <p className="text-xs text-muted-foreground">Les positions envoyées par un appareil ici mettent à jour chaque expédition de la course.</p>
               {consolidation.devices.length === 0 && <p className="text-sm text-muted-foreground">Aucun appareil encore.</p>}
               {consolidation.devices.map((d) => (
                 <div key={d.id} className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm">
@@ -411,7 +411,7 @@ export default function VNextConsolidationDetail() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Shipments</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Expéditions</CardTitle></CardHeader>
         <CardContent className="p-0">
           {shipments.length === 0 ? (
             <p className="p-6 text-sm text-muted-foreground">Aucune expédition sur ce regroupement.</p>
@@ -465,7 +465,7 @@ export default function VNextConsolidationDetail() {
                           size="sm"
                           disabled={busy}
                           onClick={() => act(`/shipments/${s.id}/remove`)}
-                          aria-label={`Remove ${s.reference}`}
+                          aria-label={`Retirer ${s.reference}`}
                         >
                           <X className="h-4 w-4" />
                         </Button>
@@ -482,8 +482,8 @@ export default function VNextConsolidationDetail() {
       <ConsolidationShipmentPicker
         open={picking}
         onOpenChange={setPicking}
-        title={`Add shipments to ${consolidation.reference}`}
-        confirmLabel="Add shipments"
+        title={`Ajouter des expéditions to ${consolidation.reference}`}
+        confirmLabel="Ajouter des expéditions"
         onConfirm={(shipmentIds) => call('/shipments', { shipmentIds })}
       />
     </div>

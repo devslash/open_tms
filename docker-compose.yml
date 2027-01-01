@@ -84,6 +84,8 @@ services:
       NODE_ENV: development
       JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me-32chars-min}
       CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:-dev-only-credentials-key-change-me-32}
+      # Backend runs migrations on startup; worker must not race it in dev either.
+      SKIP_MIGRATIONS: "true"
       WORKER_MODE: all           # "all" | "events" | "integrations"
       S3_ENDPOINT: http://minio:9000
       S3_BUCKET: open-tms

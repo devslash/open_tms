@@ -131,8 +131,3 @@ NEW_REF=$(git describe --tags --always 2>/dev/null || git rev-parse --short HEAD
 echo "==> Healthy: $NEW_REF (backend + worker)"
 echo "==> Update complete. Previous version: $PREV_REF"
 exit 0
-
-echo "Health check failed." >&2
-echo "Inspect: docker compose -f docker-compose.prod.yml --env-file deploy/.env logs --tail=200 backend worker" >&2
-echo "Rollback: git checkout $PREV_REF && docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build" >&2
-exit 1

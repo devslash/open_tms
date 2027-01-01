@@ -182,7 +182,7 @@ export default function CustomerUserManagement({ customerId, customerName }: Pro
       {loading ? (
         <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
           <Loader2 className="h-6 w-6 animate-spin" />
-          <span className="text-sm">Chargement..</span>
+          <span className="text-sm">Chargement…</span>
         </div>
       ) : users.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
@@ -248,7 +248,7 @@ export default function CustomerUserManagement({ customerId, customerName }: Pro
                       <Button
                         variant="ghost"
                         size="icon"
-                        title={u.active ? 'Deactivate' : 'Activate'}
+                        title={u.active ? 'Désactiver' : 'Activer'}
                         onClick={() => handleToggleActive(u)}
                       >
                         <UserCog className={u.active ? 'h-4 w-4 text-destructive' : 'h-4 w-4 text-success'} />
@@ -256,7 +256,7 @@ export default function CustomerUserManagement({ customerId, customerName }: Pro
                       <Button
                         variant="ghost"
                         size="icon"
-                        title="Reset password"
+                        title="Réinitialiser le mot de passe"
                         onClick={() => {
                           setShowResetPassword(u.id);
                           setResetPassword('');
@@ -277,36 +277,36 @@ export default function CustomerUserManagement({ customerId, customerName }: Pro
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Create portal user</DialogTitle>
+            <DialogTitle>Créer un utilisateur portail</DialogTitle>
             <DialogDescription>
-              Create a login for <strong>{customerName}</strong> so they can access the customer
-              portal.
+              Créez un accès pour <strong>{customerName}</strong> afin qu’il puisse utiliser le portail client.
+              
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleCreate} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="cust-name">Full name *</Label>
+              <Label htmlFor="cust-name">Nom complet *</Label>
               <Input
                 id="cust-name"
                 value={newName}
                 onChange={e => setNewName(e.target.value)}
                 required
-                placeholder="John Doe"
+                placeholder="Jean Dupont"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cust-email">Email *</Label>
+              <Label htmlFor="cust-email">E-mail *</Label>
               <Input
                 id="cust-email"
                 type="email"
                 value={newEmail}
                 onChange={e => setNewEmail(e.target.value)}
                 required
-                placeholder="user@customer.com"
+                placeholder="utilisateur@client.com"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cust-password">Password *</Label>
+              <Label htmlFor="cust-password">Mot de passe *</Label>
               <Input
                 id="cust-password"
                 type="password"
@@ -314,21 +314,21 @@ export default function CustomerUserManagement({ customerId, customerName }: Pro
                 onChange={e => setNewPassword(e.target.value)}
                 required
                 minLength={8}
-                placeholder="Min 8 chars, upper, lower, number"
+                placeholder="Min. 8 caractères, majuscule, minuscule, chiffre"
               />
               <p className="text-xs text-muted-foreground">
-                Must contain uppercase, lowercase, and a number
+                Doit contenir une majuscule, une minuscule et un chiffre
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cust-role">Role</Label>
+              <Label htmlFor="cust-role">Rôle</Label>
               <Select value={newRole} onValueChange={setNewRole}>
                 <SelectTrigger id="cust-role">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="viewer">Viewer</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="viewer">Lecteur</SelectItem>
+                  <SelectItem value="admin">Administrateur</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -336,7 +336,7 @@ export default function CustomerUserManagement({ customerId, customerName }: Pro
               <Button type="button" variant="outline" onClick={() => setShowCreate(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="gradient">Create user</Button>
+              <Button type="submit" variant="gradient">Créer l’utilisateur</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -345,9 +345,9 @@ export default function CustomerUserManagement({ customerId, customerName }: Pro
       <Dialog open={showResetPassword !== null} onOpenChange={open => !open && setShowResetPassword(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Reset password</DialogTitle>
+            <DialogTitle>Réinitialiser le mot de passe</DialogTitle>
             <DialogDescription>
-              Set a new password for <strong>{users.find(u => u.id === showResetPassword)?.email}</strong>
+              Définissez un nouveau mot de passe pour <strong>{users.find(u => u.id === showResetPassword)?.email}</strong>
             </DialogDescription>
           </DialogHeader>
           {error && (
@@ -356,17 +356,17 @@ export default function CustomerUserManagement({ customerId, customerName }: Pro
             </div>
           )}
           <div className="space-y-2">
-            <Label htmlFor="cust-reset">New password</Label>
+            <Label htmlFor="cust-reset">Nouveau mot de passe</Label>
             <Input
               id="cust-reset"
               type="password"
               value={resetPassword}
               onChange={e => setResetPassword(e.target.value)}
               minLength={8}
-              placeholder="Min 8 chars, upper, lower, number"
+              placeholder="Min. 8 caractères, majuscule, minuscule, chiffre"
             />
             <p className="text-xs text-muted-foreground">
-              Must contain uppercase, lowercase, and a number
+              Doit contenir une majuscule, une minuscule et un chiffre
             </p>
           </div>
           <DialogFooter>

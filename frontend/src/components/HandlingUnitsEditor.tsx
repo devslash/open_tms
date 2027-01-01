@@ -447,11 +447,11 @@ export default function HandlingUnitsEditor({
       {!readOnly && (
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setShowNewUnit(s => !s)}>
-            <Plus className="h-4 w-4" /> New handling unit
+            <Plus className="h-4 w-4" /> Nouvelle unité de manutention
           </Button>
           {mergeFrom && (
             <Badge variant="warning">
-              Merge mode: select a target unit. <button className="ml-2 underline" onClick={cancelMerge}>cancel</button>
+              Mode fusion : sélectionnez une unité cible. <button className="ml-2 underline" onClick={cancelMerge}>annuler</button>
             </Badge>
           )}
         </div>
@@ -459,39 +459,39 @@ export default function HandlingUnitsEditor({
 
       {showNewUnit && !readOnly && (
         <Card>
-          <CardHeader><CardTitle>New handling unit</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Nouvelle unité de manutention</CardTitle></CardHeader>
           <CardContent>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div className="space-y-1">
-                <Label className="text-xs">Identifier *</Label>
+                <Label className="text-xs">Identifiant *</Label>
                 <Input value={newDraft.identifier} onChange={e => setNewDraft(d => ({ ...d, identifier: e.target.value }))} placeholder="PALLET-001" />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Unit type</Label>
+                <Label className="text-xs">Type d'unité</Label>
                 <Input value={newDraft.unitType} onChange={e => setNewDraft(d => ({ ...d, unitType: e.target.value }))} />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Packaging type</Label>
+                <Label className="text-xs">Type d'emballage</Label>
                 <Select value={newDraft.packagingTypeId || 'none'} onValueChange={v => setNewDraft(d => ({ ...d, packagingTypeId: v === 'none' ? '' : v }))}>
-                  <SelectTrigger><SelectValue placeholder="select" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Sélectionner" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">- none -</SelectItem>
+                    <SelectItem value="none">- aucun -</SelectItem>
                     {packagingTypes.map(p => <SelectItem key={p.id} value={p.id}>{p.kind}: {p.code}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Stackable</Label>
+                <Label className="text-xs">Gerbable</Label>
                 <Select value={String(newDraft.stackable)} onValueChange={v => setNewDraft(d => ({ ...d, stackable: v === 'true' }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="true">Yes</SelectItem>
-                    <SelectItem value="false">No</SelectItem>
+                    <SelectItem value="true">Oui</SelectItem>
+                    <SelectItem value="false">Non</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Weight override</Label>
+                <Label className="text-xs">Poids (dérogation)</Label>
                 <div className="flex gap-1">
                   <Input type="number" step="0.1" value={newDraft.weight} onChange={e => setNewDraft(d => ({ ...d, weight: e.target.value }))} />
                   <Select value={newDraft.weightUnit} onValueChange={v => setNewDraft(d => ({ ...d, weightUnit: v }))}>
@@ -503,7 +503,7 @@ export default function HandlingUnitsEditor({
                 </div>
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">L × W × H override</Label>
+                <Label className="text-xs">L × l × H (dérogation)</Label>
                 <div className="flex gap-1">
                   <Input type="number" placeholder="L" value={newDraft.length} onChange={e => setNewDraft(d => ({ ...d, length: e.target.value }))} />
                   <Input type="number" placeholder="W" value={newDraft.width} onChange={e => setNewDraft(d => ({ ...d, width: e.target.value }))} />
@@ -518,7 +518,7 @@ export default function HandlingUnitsEditor({
               </div>
             </div>
             <div className="mt-3 flex gap-2">
-              <Button size="sm" onClick={createUnit}>Create unit</Button>
+              <Button size="sm" onClick={createUnit}>Créer l'unité</Button>
               <Button size="sm" variant="outline" onClick={() => { setShowNewUnit(false); setNewDraft(emptyDraft()); }}>Annuler</Button>
             </div>
           </CardContent>
@@ -530,14 +530,14 @@ export default function HandlingUnitsEditor({
           {/* Unassigned lines column */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Unassigned line items</CardTitle>
-              <p className="text-xs text-muted-foreground">Drag these onto a handling unit to allocate them.</p>
+              <CardTitle className="text-base">Lignes non affectées</CardTitle>
+              <p className="text-xs text-muted-foreground">Faites glisser ces lignes sur une unité de manutention pour les affecter.</p>
             </CardHeader>
             <CardContent>
               <UnitDropZone id={UNASSIGNED_ZONE_ID}>
                 <div className="space-y-1">
                   {(linesByUnit[UNASSIGNED_ZONE_ID] ?? []).length === 0 && (
-                    <div className="text-xs text-muted-foreground">All lines are allocated.</div>
+                    <div className="text-xs text-muted-foreground">Toutes les lignes sont affectées.</div>
                   )}
                   {(linesByUnit[UNASSIGNED_ZONE_ID] ?? []).map(li => (
                     <DraggableLineItem key={li.id} line={li} disabled={readOnly} />
@@ -568,20 +568,20 @@ export default function HandlingUnitsEditor({
                     <div className="flex flex-wrap items-center gap-1">
                       {isMergeTarget ? (
                         <Button size="sm" variant="default" onClick={() => finishMerge(u.id)}>
-                          <Combine className="h-3 w-3" /> Merge into this
+                          <Combine className="h-3 w-3" /> Fusionner ici
                         </Button>
                       ) : (
                         <>
-                          <Button size="sm" variant="ghost" onClick={() => generateBarcode(u.id)} title="Generate barcode">
+                          <Button size="sm" variant="ghost" onClick={() => generateBarcode(u.id)} title="Générer le code-barres">
                             <Wand2 className="h-3 w-3" />
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => openSplit(u.id)} title="Split unit">
+                          <Button size="sm" variant="ghost" onClick={() => openSplit(u.id)} title="Diviser l'unité">
                             <Split className="h-3 w-3" />
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => beginMerge(u.id)} title="Merge into another">
+                          <Button size="sm" variant="ghost" onClick={() => beginMerge(u.id)} title="Fusionner avec une autre">
                             <Combine className="h-3 w-3" />
                           </Button>
-                          <Button size="sm" variant="ghost" className="text-destructive" onClick={() => deleteUnit(u.id)} title="Delete">
+                          <Button size="sm" variant="ghost" className="text-destructive" onClick={() => deleteUnit(u.id)} title="Supprimer">
                             <X className="h-3 w-3" />
                           </Button>
                         </>
@@ -602,7 +602,7 @@ export default function HandlingUnitsEditor({
                   {!readOnly && (
                     <div className="grid gap-2 sm:grid-cols-3">
                       <div className="space-y-1">
-                        <Label className="text-xs">Weight (override)</Label>
+                        <Label className="text-xs">Poids (dérogation)</Label>
                         <div className="flex gap-1">
                           <Input
                             type="number"
@@ -629,15 +629,15 @@ export default function HandlingUnitsEditor({
                         </div>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs">Stackable</Label>
+                        <Label className="text-xs">Gerbable</Label>
                         <Select value={String((isEditing ? e.stackable : u.stackable) ?? true)} onValueChange={v => setUnitField(u.id, 'stackable', v === 'true')}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
-                          <SelectContent><SelectItem value="true">Yes</SelectItem><SelectItem value="false">No</SelectItem></SelectContent>
+                          <SelectContent><SelectItem value="true">Oui</SelectItem><SelectItem value="false">Non</SelectItem></SelectContent>
                         </Select>
                       </div>
                       {isEditing && (
                         <div className="sm:col-span-3 flex gap-2">
-                          <Button size="sm" onClick={() => saveUnit(u.id)}>Save unit</Button>
+                          <Button size="sm" onClick={() => saveUnit(u.id)}>Enregistrer l'unité</Button>
                           <Button size="sm" variant="outline" onClick={() => cancelUnitEdit(u.id)}>Annuler</Button>
                         </div>
                       )}
@@ -647,7 +647,7 @@ export default function HandlingUnitsEditor({
                   <UnitDropZone id={u.id} label="Line items">
                     <div className="space-y-1">
                       {(linesByUnit[u.id] ?? []).length === 0 && (
-                        <div className="text-xs text-muted-foreground">No lines yet — drag here from another unit or the unassigned list.</div>
+                        <div className="text-xs text-muted-foreground">Aucune ligne pour l'instant — glissez-en depuis une autre unité ou la liste non affectée.</div>
                       )}
                       {(linesByUnit[u.id] ?? []).map(li => (
                         <DraggableLineItem key={li.id} line={li} disabled={readOnly} />

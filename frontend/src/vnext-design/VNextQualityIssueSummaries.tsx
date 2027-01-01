@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowDown,
@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 
-interface QualitySummary {
+interface QualitéySummary {
   id: string;
   orgId: string;
   dimensionType: string;
@@ -97,10 +97,10 @@ const TABS: { key: DimensionTab; label: string; icon: React.ComponentType<{ clas
   { key: 'customer', label: 'Customers', icon: Building2 },
 ];
 
-export default function VNextQualityIssueSummaries() {
+export default function VNextQualitéyIssueSummaries() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<DimensionTab>('carrier');
-  const [summaries, setSummaries] = useState<QualitySummary[]>([]);
+  const [summaries, setSummaries] = useState<QualitéySummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -119,14 +119,14 @@ export default function VNextQualityIssueSummaries() {
           sortOrder: sortOrder,
           limit: '50',
         });
-        const res = await fetch(`${API_URL}/api/v1/quality/summaries?${params}`);
-        if (!res.ok) throw new Error(`Échec du chargement summaries (${res.status})`);
+        const res = await fetch(`${API_URL}/api/v1/qualitéy/summaries?${params}`);
+        if (!res.ok) throw new Error(`ÉÉchec du chargement summaries (${res.status})`);
         const json = await res.json();
         if (!cancelled) {
           setSummaries(json.data || []);
         }
       } catch (err: any) {
-        if (!cancelled) setError(err.message || 'Échec du chargement quality summaries');
+        if (!cancelled) setError(err.message || 'ÉÉchec du chargement qualitéy summaries');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -158,7 +158,7 @@ export default function VNextQualityIssueSummaries() {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Chargement...</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
@@ -176,7 +176,7 @@ export default function VNextQualityIssueSummaries() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Issue analysis</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Quality metrics by carrier, lane, location, and customer</p>
+        <p className="mt-1 text-sm text-muted-foreground">Qualitéy metrics by carrier, lane, location, and customer</p>
       </div>
 
       <div className={tabsListClassName}>
@@ -219,7 +219,7 @@ export default function VNextQualityIssueSummaries() {
             <p className="text-sm">
               {search
                 ? `No ${TABS.find(t => t.key === activeTab)?.label.toLowerCase() || 'results'} match your search.`
-                : `No quality issue data available for ${TABS.find(t => t.key === activeTab)?.label.toLowerCase() || 'this dimension'} yet.`}
+                : `No qualitéy issue data available for ${TABS.find(t => t.key === activeTab)?.label.toLowerCase() || 'this dimension'} yet.`}
             </p>
           </div>
         ) : (

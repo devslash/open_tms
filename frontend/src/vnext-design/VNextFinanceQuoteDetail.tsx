@@ -49,12 +49,12 @@ interface QuoteData {
   revisions?: { id: string; quoteNumber: string; version: number; status: string }[];
   serviceLevel: string;
   equipmentType?: string;
-  totalRevenueCents: number;
-  totalCostCents: number;
+  totalRevenuCents: number;
+  totalCoûtCents: number;
   marginCents: number;
   marginPercent: string;
   currency: string;
-  validFrom: string;
+  validDu: string;
   validUntil: string;
   orderId?: string;
   notes?: string;
@@ -62,12 +62,12 @@ interface QuoteData {
   createdAt: string;
 }
 
-function formatMoney(cents: number): string {
-  return `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+function formatMoney(cents: number, currency = 'MAD'): string {
+  return `${(cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
 }
 function formatDate(d?: string): string {
   if (!d) return '-';
-  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(d).toLocaleDateString('fr-FR', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' | 'muted';
@@ -96,7 +96,7 @@ export default function VNextFinanceQuoteDetail() {
   const [quote, setQuote] = useState<QuoteData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [actionLoading, setActionLoading] = useState('');
+  const [actionChargement, setActionChargement] = useState('');
   const { isBroker } = useOrgContext();
 
   const load = async () => {
@@ -113,7 +113,7 @@ export default function VNextFinanceQuoteDetail() {
   useEffect(() => { load(); }, [id]);
 
   const doAction = async (action: string, body?: any) => {
-    setActionLoading(action);
+    setActionChargement(action);
     try {
       const res = await fetch(`${API_URL}/api/v1/quotes/${id}/${action}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -131,14 +131,14 @@ export default function VNextFinanceQuoteDetail() {
       }
       await load();
     } catch (e: any) { alert(e.message); }
-    finally { setActionLoading(''); }
+    finally { setActionChargement(''); }
   };
 
   if (loading) {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
-        <h3 className="text-lg font-medium">Chargement..</h3>
+        <h3 className="text-lg font-medium">Chargement…</h3>
       </div>
     );
   }
@@ -152,13 +152,13 @@ export default function VNextFinanceQuoteDetail() {
   }
 
   const q = quote;
-  const isExpired = new Date(q.validUntil) < new Date() && !['accepted', 'expired', 'superseded'].includes(q.status);
+  const isExpiré = new Date(q.validUntil) < new Date() && !['accepted', 'expired', 'superseded'].includes(q.status);
 
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2 text-sm">
         <Button variant="ghost" size="sm" onClick={() => navigate('/finance/quotes')}>
-          <ArrowLeft className="h-4 w-4" /> Quotes
+          <ArrowLeft className="h-4 w-4" /> Devis
         </Button>
         <span className="text-muted-foreground">/ {q.quoteNumber}</span>
       </div>
@@ -169,23 +169,23 @@ export default function VNextFinanceQuoteDetail() {
           <div className="mt-2 flex items-center gap-2">
             {q.version > 1 && <Badge variant="info">v{q.version}</Badge>}
             <Badge variant={statusVariant(q.status)}>{q.status}</Badge>
-            {isExpired && <Badge variant="destructive">EXPIRED</Badge>}
+            {isExpiré && <Badge variant="destructive">EXPIRED</Badge>}
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {['draft', 'sent'].includes(q.status) && !isExpired && (
+          {['draft', 'sent'].includes(q.status) && !isExpiré && (
             <>
               {isBroker && (
-                <Button size="sm" onClick={() => doAction('accept', { createShipment: true })} disabled={!!actionLoading}>
+                <Button size="sm" onClick={() => doAction('accept', { createShipment: true })} disabled={!!actionChargement}>
                   <Rocket className="h-4 w-4" />
-                  {actionLoading === 'accept' ? 'Booking...' : 'Accept & Book'}
+                  {actionChargement === 'accept' ? 'Booking...' : 'Accept & Book'}
                 </Button>
               )}
-              <Button size="sm" variant="default" onClick={() => doAction('accept')} disabled={!!actionLoading}>
+              <Button size="sm" variant="default" onClick={() => doAction('accept')} disabled={!!actionChargement}>
                 <Check className="h-4 w-4" />
-                {actionLoading === 'accept' ? 'Accepting...' : 'Accept'}
+                {actionChargement === 'accept' ? 'Accepting...' : 'Accept'}
               </Button>
-              <Button size="sm" variant="outline" onClick={() => doAction('decline', { reason: 'Declined by user' })} disabled={!!actionLoading}>
+              <Button size="sm" variant="outline" onClick={() => doAction('decline', { reason: 'Refusé by user' })} disabled={!!actionChargement}>
                 Decline
               </Button>
             </>
@@ -199,8 +199,8 @@ export default function VNextFinanceQuoteDetail() {
             <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', TONES.primary)}>
               <DollarSign className="h-5 w-5" />
             </div>
-            <div className="mt-3 text-2xl font-bold tracking-tight font-mono tabular-nums">{formatMoney(q.totalRevenueCents)}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Revenue (Customer Pays)</div>
+            <div className="mt-3 text-2xl font-bold tracking-tight font-mono tabular-nums">{formatMoney(q.totalRevenuCents)}</div>
+            <div className="mt-1 text-sm text-muted-foreground">Revenu (Client Pays)</div>
           </CardContent>
         </Card>
         <Card>
@@ -208,8 +208,8 @@ export default function VNextFinanceQuoteDetail() {
             <div className={cn('flex h-10 w-10 items-center justify-center rounded-lg', TONES.warning)}>
               <Truck className="h-5 w-5" />
             </div>
-            <div className="mt-3 text-2xl font-bold tracking-tight font-mono tabular-nums">{formatMoney(q.totalCostCents)}</div>
-            <div className="mt-1 text-sm text-muted-foreground">Cost (Carrier)</div>
+            <div className="mt-3 text-2xl font-bold tracking-tight font-mono tabular-nums">{formatMoney(q.totalCoûtCents)}</div>
+            <div className="mt-1 text-sm text-muted-foreground">Coût (Transporteur)</div>
           </CardContent>
         </Card>
         <Card>
@@ -220,7 +220,7 @@ export default function VNextFinanceQuoteDetail() {
             <div className={cn('mt-3 text-2xl font-bold tracking-tight font-mono tabular-nums', q.marginCents >= 0 ? 'text-success' : 'text-destructive')}>
               {formatMoney(q.marginCents)} ({q.marginPercent}%)
             </div>
-            <div className="mt-1 text-sm text-muted-foreground">Margin</div>
+            <div className="mt-1 text-sm text-muted-foreground">Marge</div>
           </CardContent>
         </Card>
       </div>
@@ -229,7 +229,7 @@ export default function VNextFinanceQuoteDetail() {
         <div className="space-y-6">
           <Card>
             <div className="p-5">
-              <h2 className="text-lg font-semibold">Line Items</h2>
+              <h2 className="text-lg font-semibold">Lignes</h2>
             </div>
             <Separator />
             <Table>
@@ -238,7 +238,7 @@ export default function VNextFinanceQuoteDetail() {
                   <TableHead>Description</TableHead>
                   <TableHead>Type</TableHead>
                   <TableHead className="text-right">Qty</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead className="text-right">Montant</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -259,8 +259,8 @@ export default function VNextFinanceQuoteDetail() {
             </Table>
             <div className="border-t p-5">
               <div className="flex justify-between text-sm font-bold">
-                <span>Total (Cost Basis)</span>
-                <span className="font-mono tabular-nums">{formatMoney(q.totalCostCents)}</span>
+                <span>Total (Coût Basis)</span>
+                <span className="font-mono tabular-nums">{formatMoney(q.totalCoûtCents)}</span>
               </div>
             </div>
           </Card>
@@ -270,7 +270,7 @@ export default function VNextFinanceQuoteDetail() {
               <CardContent className="p-5">
                 <h3 className="mb-2 text-base font-semibold">Revision History</h3>
                 <p className="text-sm">
-                  This is a revision of{' '}
+                  This is a revision sur{' '}
                   <Link to={`/finance/quotes/${q.parentQuote.id}`} className="text-primary hover:underline">
                     {q.parentQuote.quoteNumber}
                   </Link>{' '}
@@ -286,7 +286,7 @@ export default function VNextFinanceQuoteDetail() {
               <div>
                 Quote accepted -{' '}
                 <Link to={`/orders/${q.orderId}`} className="font-semibold hover:underline">
-                  View Order
+                  Voir Order
                 </Link>
               </div>
             </div>
@@ -296,10 +296,10 @@ export default function VNextFinanceQuoteDetail() {
         <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">
           <Card>
             <CardContent className="p-5">
-              <h3 className="mb-4 text-base font-semibold">Quote Details</h3>
+              <h3 className="mb-4 text-base font-semibold">Quote Détails</h3>
               <dl className="space-y-3 text-sm">
                 <div>
-                  <dt className="text-xs text-muted-foreground">Customer</dt>
+                  <dt className="text-xs text-muted-foreground">Client</dt>
                   <dd>{q.customer.name}</dd>
                 </div>
                 <div>
@@ -313,15 +313,15 @@ export default function VNextFinanceQuoteDetail() {
                   </div>
                 )}
                 <div>
-                  <dt className="text-xs text-muted-foreground">Valid From</dt>
-                  <dd>{formatDate(q.validFrom)}</dd>
+                  <dt className="text-xs text-muted-foreground">Valid Du</dt>
+                  <dd>{formatDate(q.validDu)}</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-muted-foreground">Valid Until</dt>
-                  <dd className={cn(isExpired && 'text-destructive')}>{formatDate(q.validUntil)}</dd>
+                  <dd className={cn(isExpiré && 'text-destructive')}>{formatDate(q.validUntil)}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-foreground">Created</dt>
+                  <dt className="text-xs text-muted-foreground">Créé le</dt>
                   <dd>{formatDate(q.createdAt)}</dd>
                 </div>
                 {q.notes && (

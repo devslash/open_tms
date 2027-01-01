@@ -51,20 +51,20 @@ const APPS: CpAppDef[] = [
   {
     key: 'portal', icon: Building2, label: 'Portail client', basePath: '/customer-portal',
     sections: [
-      { title: 'Overview', items: [
+      { title: 'Vue d\'ensemble', items: [
         { to: '/customer-portal', icon: LayoutDashboard, label: 'Tableau de bord', end: true },
       ]},
-      { title: 'Operations', items: [
+      { title: 'Opérations', items: [
         { to: '/customer-portal/orders', icon: Package, label: 'Commandes' },
-        { to: '/customer-portal/shipments', icon: Truck, label: 'Voyages' },
+        { to: '/customer-portal/shipments', icon: Truck, label: 'Expéditions' },
         { to: '/customer-portal/issues', icon: Bug, label: 'Incidents' },
         { to: '/customer-portal/returns', icon: Undo2, label: 'Retours' },
       ]},
-      { title: 'Finance & Docs', items: [
+      { title: 'Finance et documents', items: [
         { to: '/customer-portal/invoices', icon: FileSpreadsheet, label: 'Factures' },
         { to: '/customer-portal/documents', icon: FileText, label: 'Documents' },
       ]},
-      { title: 'Account', items: [
+      { title: 'Compte', items: [
         { to: '/customer-portal/profile', icon: User, label: 'Profil' },
       ]},
     ],
@@ -72,14 +72,14 @@ const APPS: CpAppDef[] = [
   {
     key: 'developer', icon: Code, label: 'Espace développeur', basePath: '/customer-portal/developer',
     sections: [
-      { title: 'Overview', items: [
+      { title: 'Vue d\'ensemble', items: [
         { to: '/customer-portal/developer', icon: LayoutDashboard, label: 'Tableau de bord', end: true },
       ]},
-      { title: 'Access', items: [
+      { title: 'Accès', items: [
         { to: '/customer-portal/developer/api-keys', icon: Key, label: 'Clés API' },
         { to: '/customer-portal/developer/webhooks', icon: Webhook, label: 'Webhooks' },
       ]},
-      { title: 'Integrations', items: [
+      { title: 'Intégrations', items: [
         { to: '/customer-portal/developer/edi', icon: Cable, label: 'Configuration EDI' },
         { to: '/customer-portal/developer/logs', icon: History, label: 'Journaux d’intégration' },
       ]},
@@ -209,7 +209,7 @@ export function CustomerPortalLayout() {
               onClick={() => setAppGridOpen(true)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground"
               aria-label="Changer d’application"
-              title="Switch app"
+              title="Changer d’application"
             >
               <Grid3x3 className="h-4 w-4" />
             </button>
