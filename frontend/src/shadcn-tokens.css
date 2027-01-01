@@ -180,6 +180,39 @@
   .relative.w-full.overflow-auto {
     overflow: visible !important;
   }
+
+  /* La facture imprimée est portalisée hors de l'application. Évite que les
+     animations/transformations de l'app ne créent un nouveau conteneur pour
+     le pied de page fixed et ne le rognent à l'impression. */
+  #root {
+    display: none !important;
+  }
+
+  #invoice-print-portal {
+    display: block !important;
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: visible !important;
+  }
+
+  .invoice-print-sheet,
+  .invoice-print-sheet * {
+    transform: none !important;
+    filter: none !important;
+    perspective: none !important;
+  }
+
+  .invoice-print-footer {
+    position: fixed !important;
+    left: 12mm !important;
+    right: 12mm !important;
+    bottom: 7mm !important;
+    margin: 0 !important;
+    padding-top: 2mm !important;
+    background: #fff !important;
+  }
 }
 
 /*

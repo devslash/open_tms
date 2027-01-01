@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -266,7 +267,7 @@ function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrency
   ];
 
   return (
-    <div className="hidden print:block text-[9pt] leading-snug text-black" style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}>
+    <div id="invoice-print-portal" className="invoice-print-sheet hidden print:block text-[9pt] leading-snug text-black" style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}>
       <header className="flex items-start justify-between gap-6 border-b-2 border-black pb-3">
         <div className="flex items-start gap-4">
           {logoUrl && <img src={logoUrl} alt={issuerName} className="h-14 w-auto max-w-[160px] object-contain" />}
@@ -457,7 +458,7 @@ function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrency
         <p className="mt-4 text-[8.5pt]"><span className="font-bold">Remarques :</span> {i.notes}</p>
       )}
 
-      <footer className="hidden print:fixed print:bottom-0 print:left-0 print:right-0 print:block border-t border-black bg-white pt-1 text-[7.5pt] text-[#333]">
+      <footer className="invoice-print-footer hidden print:fixed print:bottom-0 print:left-0 print:right-0 print:block border-t border-black bg-white pt-1 text-[7.5pt] text-[#333]">
         <div className="flex items-end justify-between gap-4">
           <div>
             <div className="font-bold">{issuerName}</div>
@@ -607,14 +608,17 @@ export default function VNextFinanceInvoiceDetail() {
   );
 
   return (
-    <div>
-      <InvoicePrintSheet
-        invoice={i}
-        orgInfo={orgInfo}
-        transportSegments={transportSegments}
-        hasCurrencyConversion={hasCurrencyConversion}
-        exchangeRateLabel={exchangeRateLabel}
-      />
+    <>
+      {createPortal(
+        <InvoicePrintSheet
+          invoice={i}
+          orgInfo={orgInfo}
+          transportSegments={transportSegments}
+          hasCurrencyConversion={hasCurrencyConversion}
+          exchangeRateLabel={exchangeRateLabel}
+        />,
+        document.body,
+      )}
 
       <div className="space-y-6 print:hidden">
       <div className="flex items-center gap-2 text-sm print:hidden">
@@ -1016,6 +1020,6 @@ export default function VNextFinanceInvoiceDetail() {
           if (ok) setVoidOpen(false);
         }}
       />
-    </div>
+    </>
   );
 }

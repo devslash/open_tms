@@ -89,7 +89,7 @@ describe('Invoice Command Handlers', () => {
       customerType: 'company', serviceNature: 'transport',
       customer: {
         id: 'cust-1', name: 'Acme Corp', customerType: 'company',
-        withholdsVat: true, taxCertificateValidUntil: new Date('2027-01-01T00:00:00.000Z'),
+        withholdsVat: true, taxCertificateValidUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
       },
     };
 
