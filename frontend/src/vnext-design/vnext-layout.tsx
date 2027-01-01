@@ -372,13 +372,13 @@ function GlobalSearch() {
   const count = resultCount(results);
 
   return (
-    <div ref={containerRef} className="relative min-w-0 max-w-lg flex-1">
+    <div ref={containerRef} className="relative w-full min-w-0 max-w-2xl">
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="search"
         placeholder="Rechercher un voyage, une commande, un client…"
         aria-label="Recherche globale"
-        className="pl-9 pr-9"
+        className="h-10 rounded-xl border-border/60 bg-muted/20 pl-9 pr-9 shadow-none"
         value={query}
         onChange={e => setQuery(e.target.value)}
         onFocus={() => setOpen(true)}
@@ -556,12 +556,15 @@ export default function VNextLayout() {
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-border bg-card transition-transform lg:static lg:translate-x-0 print:hidden',
+          'fixed inset-y-0 left-0 z-40 flex w-[272px] shrink-0 flex-col border-r border-border/70 bg-card/95 backdrop-blur transition-transform lg:static lg:translate-x-0 print:hidden',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="flex h-16 items-center px-5">
+        <div className="flex h-16 items-center justify-between border-b border-border/60 px-5">
           <Logo size="md" />
+          <span className="hidden rounded-full border border-border/70 bg-muted/30 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground lg:inline-flex">
+            {activeApp.label}
+          </span>
         </div>
         <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
           {activeApp.sections
@@ -569,10 +572,10 @@ export default function VNextLayout() {
             .filter(section => section.items.length > 0)
             .map(section => (
             <div key={section.title}>
-              <div className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/80">
                 {section.title}
               </div>
-              <ul className="space-y-0.5">
+              <ul className="space-y-1">
                 {section.items.map(item => {
                   const ItemIcon = item.icon;
                   return (
@@ -583,19 +586,25 @@ export default function VNextLayout() {
                         onClick={() => setSidebarOpen(false)}
                         className={({ isActive }) =>
                           cn(
-                            'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                            'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all',
                             isActive
-                              ? 'bg-primary/10 text-primary'
-                              : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground',
+                              ? 'bg-primary/10 text-primary shadow-sm ring-1 ring-primary/10'
+                              : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
                           )
                         }
                       >
-                        <ItemIcon className="h-4 w-4" />
-                        <span className="flex-1">{item.label}</span>
-                        {item.badge && (
-                          <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                            {item.badge}
-                          </span>
+                        {({ isActive }) => (
+                          <>
+                            <span className={cn('flex h-8 w-8 items-center justify-center rounded-lg transition-colors', isActive ? 'bg-primary/15 text-primary' : 'bg-muted/40 text-muted-foreground group-hover:bg-background group-hover:text-foreground')}>
+                              <ItemIcon className="h-4 w-4" />
+                            </span>
+                            <span className="flex-1 truncate">{item.label}</span>
+                            {item.badge && (
+                              <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                                {item.badge}
+                              </span>
+                            )}
+                          </>
                         )}
                       </NavLink>
                     </li>
@@ -605,6 +614,12 @@ export default function VNextLayout() {
             </div>
           ))}
         </nav>
+        <div className="border-t border-border/60 p-4">
+          <div className="rounded-xl bg-muted/30 p-3">
+            <div className="text-xs font-medium text-foreground">{user ? `${user.firstName} ${user.lastName}` : 'Utilisateur'}</div>
+            <div className="mt-1 truncate text-xs text-muted-foreground">{user?.email || ''}</div>
+          </div>
+        </div>
       </aside>
 
       {/* Mobile overlay */}
@@ -617,25 +632,32 @@ export default function VNextLayout() {
 
       {/* Main column */}
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:px-6 print:hidden">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur-md md:px-6 print:hidden">
           <button
             type="button"
             onClick={() => setSidebarOpen(o => !o)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border/60 bg-card text-muted-foreground hover:bg-muted/40 hover:text-foreground lg:hidden"
             aria-label="Afficher ou masquer le menu"
           >
             <Menu className="h-5 w-5" />
           </button>
 
-          <GlobalSearch />
+          <div className="hidden min-w-0 lg:block">
+            <div className="text-sm font-semibold text-foreground">{activeApp.label}</div>
+            <div className="truncate text-xs text-muted-foreground">Espace de travail</div>
+          </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex min-w-0 flex-1 justify-center px-0 md:px-4">
+            <GlobalSearch />
+          </div>
+
+          <div className="flex items-center gap-1.5">
             <NotificationBell />
 
             <button
               type="button"
               onClick={() => setAppGridOpen(true)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-transparent text-muted-foreground hover:border-border/60 hover:bg-muted/40 hover:text-foreground"
               aria-label="Changer d'application"
               title="Changer d'application"
             >
@@ -645,21 +667,28 @@ export default function VNextLayout() {
             <button
               type="button"
               onClick={theme.cycle}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-transparent text-muted-foreground hover:border-border/60 hover:bg-muted/40 hover:text-foreground"
               title={`Thème : ${theme.label}`}
               aria-label={`Thème : ${theme.label}`}
             >
               <ThemeIcon className="h-4 w-4" />
             </button>
 
+            <div className="mx-1 hidden h-6 w-px bg-border/70 sm:block" />
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-brand-gradient text-xs font-semibold text-white"
+                  className="ml-1 flex h-9 items-center gap-2 rounded-full border border-border/60 bg-card pl-1 pr-3 text-sm hover:bg-muted/30"
                   title={user ? `${user.firstName} ${user.lastName}` : 'Compte'}
                 >
-                  {initials || '?'}
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-gradient text-[11px] font-semibold text-white">
+                    {initials || '?'}
+                  </span>
+                  <span className="hidden max-w-[120px] truncate text-xs font-medium text-foreground md:block">
+                    {user?.firstName || 'Compte'}
+                  </span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
@@ -687,7 +716,7 @@ export default function VNextLayout() {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8 print:p-0">
+        <main className="min-w-0 flex-1 bg-muted/10 px-4 py-6 md:px-8 md:py-8 print:bg-transparent print:p-0">
           <div className="tms-fade-in mx-auto max-w-[1440px] print:max-w-none">
             <ErrorBoundary>
               <Outlet />

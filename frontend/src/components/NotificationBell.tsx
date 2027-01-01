@@ -123,8 +123,8 @@ export function NotificationBell() {
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-96 p-0">
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+      <PopoverContent align="end" className="w-[420px] rounded-xl p-0">
+        <div className="flex items-center justify-between border-b border-border/70 bg-muted/20 px-4 py-3">
           <div>
             <p className="text-sm font-semibold">Notifications</p>
             <p className="text-xs text-muted-foreground" aria-live="polite">
@@ -157,23 +157,23 @@ export function NotificationBell() {
               type="button"
               onClick={() => void handleClick(notification)}
               className={cn(
-                'flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left last:border-b-0 hover:bg-muted/40',
-                !notification.read && 'bg-primary/5',
+                'flex w-full items-start gap-3 border-b border-border/60 px-4 py-3.5 text-left transition-colors last:border-b-0 hover:bg-muted/40',
+                !notification.read && 'bg-primary/[0.04]',
               )}
             >
               <span
                 className={cn(
-                  'mt-1.5 h-2 w-2 shrink-0 rounded-full',
+                  'mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-4 ring-background',
                   SEVERITY_DOT[notification.severity] || SEVERITY_DOT.info,
                 )}
                 aria-hidden="true"
               />
               <span className="min-w-0 flex-1">
-                <span className={cn('block text-sm', notification.read ? 'text-muted-foreground' : 'font-medium text-foreground')}>
+                <span className={cn('block text-sm leading-5', notification.read ? 'text-muted-foreground' : 'font-medium text-foreground')}>
                   {notification.title}
                 </span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">{notification.body}</span>
-                <span className="mt-1 block text-[11px] text-muted-foreground">{formatDate(notification.createdAt)}</span>
+                <span className="mt-1 block text-xs leading-5 text-muted-foreground">{notification.body}</span>
+                <span className="mt-2 block text-[11px] text-muted-foreground">{formatDate(notification.createdAt)}</span>
               </span>
             </button>
           ))}
