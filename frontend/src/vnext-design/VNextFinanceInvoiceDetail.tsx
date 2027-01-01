@@ -257,7 +257,6 @@ function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrency
     orgInfo?.patenteNumber && `Patente : ${orgInfo.patenteNumber}`,
     orgInfo?.capital && `Capital : ${orgInfo.capital}`,
   ].filter(Boolean).join(' · ');
-  const printedAt = new Date().toLocaleString('fr-FR');
   const metaRows: Array<{ label: string; value: string }> = [
     { label: 'Date d’émission', value: formatDate(i.issueDate) },
     { label: 'Date d’échéance', value: formatDate(i.dueDate) },
@@ -280,6 +279,7 @@ function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrency
 
   return (
     <div id="invoice-print-portal" className="invoice-print-sheet hidden print:block text-[9pt] leading-snug text-black" style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}>
+      <style>{`@media print { @page { margin: 0; size: A4 portrait; } body { margin: 0 !important; } }`}</style>
       <header className="flex items-start justify-between gap-6 border-b-2 border-black pb-3">
         <div className="flex items-start gap-4">
           {logoUrl && <img src={logoUrl} alt={issuerName} className="h-14 w-auto max-w-[160px] object-contain" />}
@@ -490,20 +490,12 @@ function InvoicePrintSheet({ invoice: i, orgInfo, transportSegments, hasCurrency
         <p className="mt-4 text-[8.5pt]"><span className="font-bold">Remarques :</span> {i.notes}</p>
       )}
 
-      <footer className="invoice-print-footer hidden print:fixed print:bottom-0 print:left-0 print:right-0 print:block border-t border-black bg-white pt-1 text-[7.5pt] text-[#333]">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <div className="font-bold">{issuerName}</div>
-            {[issuerAddress, contact].filter(Boolean).length > 0 && (
-              <div>{[issuerAddress, contact].filter(Boolean).join(' · ')}</div>
-            )}
-            {legal && <div>{legal}</div>}
-          </div>
-          <div className="text-right">
-            <div>Facture {i.invoiceNumber}</div>
-            <div>Imprimée le {printedAt}</div>
-          </div>
-        </div>
+      <footer className="invoice-print-footer hidden print:fixed print:bottom-0 print:left-0 print:right-0 print:block border-t border-black bg-white pt-2 text-[7.5pt] leading-relaxed text-[#333]">
+        <div className="font-bold">{issuerName}</div>
+        {[issuerAddress, contact].filter(Boolean).length > 0 && (
+          <div>{[issuerAddress, contact].filter(Boolean).join(' · ')}</div>
+        )}
+        {legal && <div>{legal}</div>}
       </footer>
     </div>
   );
@@ -564,6 +556,30 @@ export default function VNextFinanceInvoiceDetail() {
   };
 
   useEffect(() => { load(); }, [id]);
+
+  useEffect(() => {
+    if (!invoice?.invoiceNumber) return;
+    const previousTitle = document.title;
+    document.title = `Facture ${invoice.invoiceNumber}`;
+
+    const handleBeforePrint = () => {
+      document.title = `Facture ${invoice.invoiceNumber}`;
+      document.body.classList.add('printing-invoice');
+    };
+    const handleAfterPrint = () => {
+      document.title = `Facture ${invoice.invoiceNumber}`;
+      document.body.classList.remove('printing-invoice');
+    };
+
+    window.addEventListener('beforeprint', handleBeforePrint);
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', handleBeforePrint);
+      window.removeEventListener('afterprint', handleAfterPrint);
+      document.body.classList.remove('printing-invoice');
+      document.title = previousTitle;
+    };
+  }, [invoice?.invoiceNumber]);
 
   const doAction = async (action: string, body?: any): Promise<boolean> => {
     setActionLoading(action);

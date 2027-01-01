@@ -162,6 +162,12 @@
     print-color-adjust: exact;
   }
 
+  /* Impression facture : supprime les en-têtes/pieds navigateur (titre, date, URL)
+     en retirant la marge de page et en gérant le padding dans le document. */
+  body.printing-invoice {
+    margin: 0 !important;
+  }
+
   .print-avoid-break {
     break-inside: avoid;
   }
@@ -195,6 +201,10 @@
     margin: 0;
     padding: 0;
     overflow: visible !important;
+  }
+
+  #invoice-print-portal {
+    padding: 12mm 12mm 28mm !important;
   }
 
   .invoice-print-sheet,
