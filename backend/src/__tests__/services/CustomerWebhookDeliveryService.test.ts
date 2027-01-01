@@ -1,5 +1,10 @@
 import { CustomerWebhookDeliveryService, signPayload, verifySignature } from '../../services/webhooks/CustomerWebhookDeliveryService';
 
+jest.mock('node:dns/promises', () => ({
+  lookup: jest.fn().mockResolvedValue([{ address: '93.184.216.34', family: 4 }]),
+}));
+
+
 describe('webhook signing', () => {
   const secret = 'whsec_test_abc123';
   const body = JSON.stringify({ event: 'rma.authorized', data: { rmaId: 'rma-1' } });
@@ -143,5 +148,21 @@ describe('CustomerWebhookDeliveryService.deliver', () => {
 
     expect(result.status).toBe('failed');
     expect(result.errorMessage).toMatch(/ECONNREFUSED/);
+  });
+
+  it('blocks SSRF targets before making any request', async () => {
+    const mockFetch = jest.spyOn(global, 'fetch' as any).mockResolvedValue(new Response('ok', { status: 200 }) as any);
+    const prisma = makePrisma();
+    const svc = new CustomerWebhookDeliveryService(prisma);
+
+    const result = await svc.deliver({
+      webhook: { ...baseWebhook, url: 'http://127.0.0.1:8080/internal' },
+      eventType: 'rma.authorized',
+      payload: {},
+    });
+
+    expect(mockFetch).not.toHaveBeenCalled();
+    expect(result.status).toBe('failed');
+    expect(result.errorMessage).toMatch(/private or internal/i);
   });
 });

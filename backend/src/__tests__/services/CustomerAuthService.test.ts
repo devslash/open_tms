@@ -1,4 +1,11 @@
 import { CustomerAuthService } from '../../services/CustomerAuthService';
+import { createHash, randomBytes } from 'node:crypto';
+
+function legacyHash(password: string): string {
+  const salt = randomBytes(16).toString('hex');
+  const hash = createHash('sha256').update(`${salt}:${password}`).digest('hex');
+  return `${salt}:${hash}`;
+}
 
 function buildMockRepo(overrides: any = {}) {
   const mockUser = {
@@ -225,6 +232,25 @@ describe('CustomerAuthService', () => {
       // updateLastLogin resets failedLoginAttempts and lockedUntil at the repo layer
       expect(repo.updateLastLogin).toHaveBeenCalledWith('cu-1', 'org-1');
       expect(repo.applyFailedAttempt).not.toHaveBeenCalled();
+    });
+
+    it('upgrades legacy sha256 password hash to scrypt on successful login', async () => {
+      const repo = buildMockRepo();
+      const service = new CustomerAuthService(repo as any);
+      repo.findByEmail.mockResolvedValue({
+        ...repo._mockUser,
+        email: 'login@acme.com',
+        passwordHash: legacyHash('SecurePass1'),
+      });
+
+      await service.login('login@acme.com', 'SecurePass1');
+
+      expect(repo.updatePassword).toHaveBeenCalledWith(
+        'cu-1',
+        'org-1',
+        expect.stringMatching(/^scrypt\$/),
+      );
+      expect(repo.updateLastLogin).toHaveBeenCalledWith('cu-1', 'org-1');
     });
   });
 

@@ -1,4 +1,11 @@
 import { CarrierAuthService } from '../../services/CarrierAuthService';
+import { createHash, randomBytes } from 'node:crypto';
+
+function legacyHash(password: string): string {
+  const salt = randomBytes(16).toString('hex');
+  const hash = createHash('sha256').update(`${salt}:${password}`).digest('hex');
+  return `${salt}:${hash}`;
+}
 
 function buildMockRepo(overrides: any = {}) {
   const mockUser = {
@@ -33,6 +40,25 @@ describe('CarrierAuthService', () => {
   beforeEach(() => jest.clearAllMocks());
 
   describe('login lockout via DB', () => {
+    it('upgrades legacy sha256 password hash to scrypt on successful login', async () => {
+      const repo = buildMockRepo();
+      repo.findByEmail.mockResolvedValue({
+        ...repo._mockUser,
+        passwordHash: legacyHash('SecurePass1'),
+      });
+      const service = new CarrierAuthService(repo as any);
+
+      const result = await service.login('driver@swift.com', 'SecurePass1');
+
+      expect(result.token).toBeDefined();
+      expect(repo.updatePassword).toHaveBeenCalledWith(
+        'cu-1',
+        'org-1',
+        expect.stringMatching(/^scrypt\$/),
+      );
+      expect(repo.updateLastLogin).toHaveBeenCalledWith('cu-1', 'org-1');
+    });
+
     it('persists incremented failed-attempt count', async () => {
       const repo = buildMockRepo();
       repo.findByEmail.mockResolvedValue({
