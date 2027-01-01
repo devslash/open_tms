@@ -5,8 +5,10 @@ import { IQueueAdapter } from '../queue/IQueueAdapter.js';
 import { QUEUES } from '../queue/events.js';
 import { PgBossQueueAdapter } from '../queue/PgBossQueueAdapter.js';
 import { IWebhookLogRepository } from '../repositories/WebhookLogRepository.js';
+import { guardWrites } from '../auth/guardWrites.js';
 
 export async function queueMonitoringRoutes(server: FastifyInstance) {
+  server.addHook('preHandler', guardWrites('settings'));
   const webhookLogRepo = container.resolve<IWebhookLogRepository>(TOKENS.IWebhookLogRepository);
   // Get stats for all queues
   server.get('/api/v1/queues/stats', async (_req: FastifyRequest, _reply: FastifyReply) => {

@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { z } from 'zod';
 import { randomUUID } from 'crypto';
 import { ICarrierTrackingIntegrationRepository } from '../repositories/CarrierTrackingIntegrationRepository.js';
@@ -108,6 +109,7 @@ export async function carrierTrackingRoutes(server: FastifyInstance) {
   const commandBus = container.resolve<ICommandBus>(TOKENS.ICommandBus);
 
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('integrations'));
 
   async function dispatchIntegrationCommand(
     req: FastifyRequest,

@@ -6,6 +6,7 @@
  */
 
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { registerOrgScope } from '../auth/orgScopeMiddleware.js';
 import { randomUUID } from 'crypto';
 import { container, TOKENS } from '../di/index.js';
@@ -25,6 +26,7 @@ export async function qualityCentreRoutes(server: FastifyInstance) {
   // org-scope hook, never from organization.findFirst() (which silently
   // picks the first org for every caller once a second org exists).
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('issues'));
 
   // ─── Dashboard Stats ───────────────────────────────────────────────────────
 

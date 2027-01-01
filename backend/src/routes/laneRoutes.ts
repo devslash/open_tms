@@ -6,6 +6,7 @@
  */
 
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import {
@@ -20,6 +21,7 @@ export async function laneRouteRoutes(server: FastifyInstance) {
   // Tenant comes from the caller's token via registerOrgScope, not from whichever
   // Organization row comes back first (#117).
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('lanes'));
 
   const prisma = server.prisma as PrismaClient;
   const directionsService: IGoogleMapsDirectionsService = new GoogleMapsDirectionsService();

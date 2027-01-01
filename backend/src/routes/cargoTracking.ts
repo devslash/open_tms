@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { randomUUID } from 'crypto';
 import { ICargoTrackingRepository } from '../repositories/CargoTrackingRepository.js';
 import { ICommandBus } from '../commands/CommandBus.js';
@@ -21,6 +22,7 @@ const uuidParam = (name: string) => ({
 export async function cargoTrackingRoutes(server: FastifyInstance) {
   // Without these, req.orgId is undefined and Prisma reads `orgId: undefined` as no filter at all.
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('shipments'));
   server.addHook('preHandler', requireOrgScope);
 
   const cargoRepo = container.resolve<ICargoTrackingRepository>(TOKENS.ICargoTrackingRepository);

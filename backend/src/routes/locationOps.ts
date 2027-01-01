@@ -6,10 +6,12 @@
  */
 
 import { FastifyPluginAsync } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { registerOrgScope } from '../auth/orgScopeMiddleware.js';
 
 export const locationOpsRoutes: FastifyPluginAsync = async (server) => {
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('locations'));
 
   // GET /api/v1/locations/:id/operations — full operational snapshot
   server.get<{ Params: { id: string } }>('/api/v1/locations/:id/operations', {

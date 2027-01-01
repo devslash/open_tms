@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { randomUUID } from 'crypto';
 import { IColdChainRepository } from '../repositories/ColdChainRepository.js';
 import { ColdChainService } from '../services/ColdChainService.js';
@@ -27,6 +28,7 @@ export async function coldChainRoutes(server: FastifyInstance) {
   // Tenant comes from the caller's token via registerOrgScope, not from whichever
   // Organization row comes back first (#117).
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('shipments'));
 
   const coldChainRepo = container.resolve<IColdChainRepository>(TOKENS.IColdChainRepository);
   const coldChainService = container.resolve<ColdChainService>(TOKENS.IColdChainService);

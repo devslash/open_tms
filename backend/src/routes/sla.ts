@@ -3,6 +3,7 @@
  */
 
 import { FastifyPluginAsync } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { container } from '../di/container.js';
 import { TOKENS } from '../di/tokens.js';
 import { ISlaRepository } from '../repositories/SlaRepository.js';
@@ -18,6 +19,7 @@ export const slaRoutes: FastifyPluginAsync = async (server) => {
   // Resolves req.orgId from the caller's token. Every handler below scopes on it; previously each
   // one took whichever Organization row came back first, which is the caller's only by luck (#117).
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('settings'));
 
   // ── Policy CRUD ──
 
