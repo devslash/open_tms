@@ -8,6 +8,7 @@
  */
 
 import { FastifyPluginAsync } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import crypto from 'crypto';
 import { DEFAULT_TRIAGE_PROMPT, DEFAULT_TRIAGE_EVENTS } from '../events/handlers/TriageAgentHandler.js';
 import { EVENT_TYPES } from '../events/eventTypes.js';
@@ -61,6 +62,7 @@ export const agentConfigRoutes: FastifyPluginAsync = async (server) => {
   // Tenant comes from the caller's token via registerOrgScope, not from whichever
   // Organization row comes back first (#117).
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('settings'));
 
   const commandBus = container.resolve<ICommandBus>(TOKENS.ICommandBus);
 

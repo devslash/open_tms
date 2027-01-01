@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { z } from 'zod';
 import { IArrivalCriteriaRepository } from '../repositories/ArrivalCriteriaRepository.js';
 import { ILocationsRepository } from '../repositories/LocationsRepository.js';
@@ -10,6 +11,7 @@ export async function arrivalCriteriaRoutes(server: FastifyInstance) {
   // Tenant comes from the caller's token via registerOrgScope, not from whichever
   // Organization row comes back first (#117).
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('settings'));
 
   const arrivalCriteriaRepo = container.resolve<IArrivalCriteriaRepository>(TOKENS.IArrivalCriteriaRepository);
   const locationsRepo = container.resolve<ILocationsRepository>(TOKENS.ILocationsRepository);

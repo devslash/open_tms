@@ -1,4 +1,5 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { z } from 'zod';
 import { ICarrierAuthService } from '../services/CarrierAuthService.js';
 import { ICarrierUserRepository } from '../repositories/CarrierUserRepository.js';
@@ -7,6 +8,7 @@ import { PortalAccountNotFoundError, PortalUserNotFoundError } from '../services
 import { container, TOKENS } from '../di/index.js';
 
 export async function carrierUserRoutes(server: FastifyInstance) {
+  server.addHook('preHandler', guardWrites('carriers'));
   const authService = container.resolve<ICarrierAuthService>(TOKENS.ICarrierAuthService);
   const carrierUserRepo = container.resolve<ICarrierUserRepository>(TOKENS.ICarrierUserRepository);
 

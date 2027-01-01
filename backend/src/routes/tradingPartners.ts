@@ -4,6 +4,7 @@ import { ITradingPartnerRepository } from '../repositories/TradingPartnerReposit
 import { IEdiRouterService } from '../services/EdiRouterService.js';
 import { container, TOKENS } from '../di/index.js';
 import { registerOrgScopeForEdi } from '../auth/orgScopeMiddleware.js';
+import { guardWrites } from '../auth/guardWrites.js';
 
 export async function tradingPartnerRoutes(server: FastifyInstance) {
   const partnerRepo = container.resolve<ITradingPartnerRepository>(TOKENS.ITradingPartnerRepository);
@@ -11,6 +12,7 @@ export async function tradingPartnerRoutes(server: FastifyInstance) {
   // Multi-tenancy: registerOrgScopeForEdi sets req.orgId from the admin token, or from the
   // partner row on per-partner EDI calls. Every handler reads req.orgId, never the token directly.
   await registerOrgScopeForEdi(server);
+  server.addHook('preHandler', guardWrites('settings'));
 
   // List all trading partners
   server.get('/api/v1/trading-partners', {

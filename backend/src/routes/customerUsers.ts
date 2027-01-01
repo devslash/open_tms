@@ -4,6 +4,7 @@
  */
 
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { guardWrites } from '../auth/guardWrites.js';
 import { z } from 'zod';
 import { container, TOKENS } from '../di/index.js';
 import { ICustomerAuthService } from '../services/CustomerAuthService.js';
@@ -12,6 +13,7 @@ import { computeLockoutStatus } from '../services/auth/lockout.js';
 import { PortalAccountNotFoundError, PortalUserNotFoundError } from '../services/auth/portalUserErrors.js';
 
 export async function customerUserRoutes(server: FastifyInstance) {
+  server.addHook('preHandler', guardWrites('customers'));
   const authService = container.resolve<ICustomerAuthService>(TOKENS.ICustomerAuthService);
   const userRepo = container.resolve<ICustomerUserRepository>(TOKENS.ICustomerUserRepository);
 
