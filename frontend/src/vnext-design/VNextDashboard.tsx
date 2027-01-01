@@ -35,6 +35,50 @@ import {
 import { cn } from '@/lib/utils';
 import { DonutChart } from '@/components/visuals/DonutChart';
 
+function FleetHeroIllustration(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 520 320" fill="none" aria-hidden="true" {...props}>
+      <defs>
+        <linearGradient id="heroRoad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="hsl(var(--shadcn-primary))" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="hsl(var(--shadcn-accent))" stopOpacity="0.15" />
+        </linearGradient>
+      </defs>
+      <rect x="20" y="20" width="480" height="280" rx="28" fill="url(#heroRoad)" />
+      <circle cx="410" cy="86" r="46" fill="hsl(var(--shadcn-primary))" fillOpacity="0.10" />
+      <circle cx="448" cy="72" r="18" fill="hsl(var(--shadcn-accent))" fillOpacity="0.18" />
+      <path d="M70 240C130 210 170 255 230 220C290 185 330 130 420 150" stroke="hsl(var(--shadcn-primary))" strokeWidth="4" strokeLinecap="round" strokeDasharray="10 10" />
+      <circle cx="70" cy="240" r="8" fill="hsl(var(--shadcn-success))" />
+      <circle cx="230" cy="220" r="8" fill="hsl(var(--shadcn-warning))" />
+      <circle cx="420" cy="150" r="8" fill="hsl(var(--shadcn-primary))" />
+      <path d="M58 228h24l6 10h-36z" fill="hsl(var(--shadcn-success))" fillOpacity="0.18" />
+      <g transform="translate(150 118)">
+        <rect x="0" y="28" width="132" height="58" rx="10" fill="hsl(var(--shadcn-card))" stroke="hsl(var(--shadcn-border))" />
+        <path d="M132 48h38l24 28v10h-62z" fill="hsl(var(--shadcn-primary))" fillOpacity="0.20" stroke="hsl(var(--shadcn-primary))" strokeWidth="2" />
+        <rect x="146" y="56" width="28" height="18" rx="4" fill="hsl(var(--shadcn-background))" stroke="hsl(var(--shadcn-primary))" strokeOpacity="0.5" />
+        <circle cx="42" cy="94" r="16" fill="hsl(var(--shadcn-foreground))" fillOpacity="0.12" stroke="hsl(var(--shadcn-foreground))" strokeOpacity="0.45" strokeWidth="4" />
+        <circle cx="150" cy="94" r="16" fill="hsl(var(--shadcn-foreground))" fillOpacity="0.12" stroke="hsl(var(--shadcn-foreground))" strokeOpacity="0.45" strokeWidth="4" />
+        <path d="M16 44h34M16 58h24" stroke="hsl(var(--shadcn-primary))" strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="78" y="8" width="46" height="20" rx="10" fill="hsl(var(--shadcn-success))" fillOpacity="0.18" />
+        <text x="101" y="22" textAnchor="middle" fontSize="10" fontFamily="Inter, sans-serif" fill="hsl(var(--shadcn-success))">EN ROUTE</text>
+      </g>
+      <g transform="translate(332 200)">
+        <rect x="0" y="0" width="128" height="72" rx="14" fill="hsl(var(--shadcn-card))" stroke="hsl(var(--shadcn-border))" />
+        <text x="16" y="24" fontSize="11" fontFamily="Inter, sans-serif" fill="hsl(var(--shadcn-muted-foreground))">Livraison estimée</text>
+        <text x="16" y="48" fontSize="20" fontFamily="Inter, sans-serif" fontWeight="700" fill="hsl(var(--shadcn-foreground))">98.4%</text>
+        <path d="M86 50l10-10 8 6 14-20" stroke="hsl(var(--shadcn-success))" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <g transform="translate(44 58)">
+        <rect x="0" y="0" width="148" height="82" rx="14" fill="hsl(var(--shadcn-card))" stroke="hsl(var(--shadcn-border))" />
+        <text x="16" y="24" fontSize="11" fontFamily="Inter, sans-serif" fill="hsl(var(--shadcn-muted-foreground))">Tour du jour</text>
+        <text x="16" y="48" fontSize="18" fontFamily="Inter, sans-serif" fontWeight="700" fill="hsl(var(--shadcn-foreground))">12 arrêts</text>
+        <circle cx="116" cy="42" r="18" fill="hsl(var(--shadcn-primary))" fillOpacity="0.12" />
+        <path d="M109 42l5 5 10-12" stroke="hsl(var(--shadcn-primary))" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </svg>
+  );
+}
+
 interface Shipment {
   id: string;
   status?: string;
@@ -321,9 +365,100 @@ export default function VNextDashboard() {
     );
   }
 
+  const openIssuesCount = issues.filter(i => i.status === 'open' || i.status === 'in_progress').length;
+  const readyCount = shipments.filter(s => s.status === 'ready').length;
+  const completionRate = shipments.length > 0 ? Math.round((completedCount / shipments.length) * 100) : 0;
+
   return (
     <div className="tms-fade-up space-y-8">
       {pageHeader}
+
+      <Card className="overflow-hidden border-primary/15 bg-gradient-to-br from-primary/5 via-background to-accent/5">
+        <CardContent className="p-0">
+          <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+            <div className="p-6 md:p-8">
+              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/80 px-3 py-1 text-xs font-semibold text-primary">
+                <Truck className="h-3.5 w-3.5" />
+                Vue opérationnelle Fleetexia
+              </div>
+              <h2 className="mt-4 max-w-xl text-2xl font-bold tracking-tight md:text-3xl">
+                Pilotez vos flux transport avec une vision claire, du départ à la livraison.
+              </h2>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base">
+                Suivez les voyages en cours, anticipez les incidents et gardez la maîtrise de vos performances.
+                Ce tableau de bord centralise les signaux utiles pour décider vite et agir au bon moment.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button variant="gradient" onClick={() => navigate('/shipments/create')}>
+                  <Plus className="h-4 w-4" />
+                  Planifier un voyage
+                </Button>
+                <Button variant="outline" onClick={() => navigate('/orders')}>
+                  Voir les commandes
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-border/60 bg-background/80 p-4">
+                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Prêts au départ</div>
+                  <div className="mt-2 text-2xl font-bold">{readyCount}</div>
+                  <p className="mt-1 text-xs text-muted-foreground">Voyages prêts à être lancés.</p>
+                </div>
+                <div className="rounded-xl border border-border/60 bg-background/80 p-4">
+                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Incidents ouverts</div>
+                  <div className="mt-2 text-2xl font-bold">{openIssuesCount}</div>
+                  <p className="mt-1 text-xs text-muted-foreground">Points à traiter en priorité.</p>
+                </div>
+                <div className="rounded-xl border border-border/60 bg-background/80 p-4">
+                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Taux de complétion</div>
+                  <div className="mt-2 text-2xl font-bold">{completionRate}%</div>
+                  <p className="mt-1 text-xs text-muted-foreground">Part des voyages terminés.</p>
+                </div>
+              </div>
+            </div>
+            <div className="relative px-6 pb-6 lg:p-8">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,hsl(var(--shadcn-primary)/0.12),transparent_45%)]" />
+              <FleetHeroIllustration className="relative mx-auto h-auto w-full max-w-[560px]" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card className="tms-lift cursor-pointer hover:border-primary/40" onClick={() => navigate('/tracking')}>
+          <CardContent className="flex items-start gap-4 p-5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Truck className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="font-semibold">Suivi en direct</div>
+              <p className="mt-1 text-sm text-muted-foreground">Visualisez les positions, les arrêts et l’avancement des tournées.</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="tms-lift cursor-pointer hover:border-primary/40" onClick={() => navigate('/issues')}>
+          <CardContent className="flex items-start gap-4 p-5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-warning/15 text-warning">
+              <AlertTriangle className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="font-semibold">Gestion des incidents</div>
+              <p className="mt-1 text-sm text-muted-foreground">Traitez les exceptions avant qu’elles n’impactent vos clients.</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="tms-lift cursor-pointer hover:border-primary/40" onClick={() => navigate('/finance/invoices')}>
+          <CardContent className="flex items-start gap-4 p-5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success/15 text-success">
+              <CheckCircle2 className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="font-semibold">Facturation maîtrisée</div>
+              <p className="mt-1 text-sm text-muted-foreground">Passez du voyage livré à la facture sans rupture d’information.</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       <div className="tms-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map(stat => {
@@ -489,23 +624,67 @@ export default function VNextDashboard() {
         </Card>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Performance de livraison</CardTitle>
-          <CardDescription>Statut de tous les voyages.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <DonutChart
-            segments={[
-              { label: 'Terminés', value: completedCount, strokeClass: 'stroke-success', dotClass: 'bg-success' },
-              { label: 'En cours', value: inProgressCount, strokeClass: 'stroke-warning', dotClass: 'bg-warning' },
-              { label: 'Autres', value: Math.max(0, shipments.length - completedCount - inProgressCount), strokeClass: 'stroke-destructive', dotClass: 'bg-destructive' },
-            ]}
-            centerValue={shipments.length}
-            centerLabel="voyages"
-          />
-        </CardContent>
-      </Card>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Performance de livraison</CardTitle>
+            <CardDescription>Répartition actuelle de tous les voyages.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DonutChart
+              segments={[
+                { label: 'Terminés', value: completedCount, strokeClass: 'stroke-success', dotClass: 'bg-success' },
+                { label: 'En cours', value: inProgressCount, strokeClass: 'stroke-warning', dotClass: 'bg-warning' },
+                { label: 'Autres', value: Math.max(0, shipments.length - completedCount - inProgressCount), strokeClass: 'stroke-destructive', dotClass: 'bg-destructive' },
+              ]}
+              centerValue={shipments.length}
+              centerLabel="voyages"
+            />
+          </CardContent>
+        </Card>
+
+        <Card className="overflow-hidden">
+          <CardHeader>
+            <CardTitle>Priorités opérationnelles</CardTitle>
+            <CardDescription>Les actions qui font gagner du temps aujourd’hui.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-medium">Voyages à surveiller</div>
+                  <p className="mt-1 text-xs text-muted-foreground">Contrôlez les voyages en cours et les retards potentiels.</p>
+                </div>
+                <Badge variant="info">{inProgressCount}</Badge>
+              </div>
+            </div>
+            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-medium">Incidents à traiter</div>
+                  <p className="mt-1 text-xs text-muted-foreground">Réduisez l’impact client en traitant les exceptions rapidement.</p>
+                </div>
+                <Badge variant={openIssuesCount > 0 ? 'warning' : 'success'}>{openIssuesCount}</Badge>
+              </div>
+            </div>
+            <div className="rounded-xl border border-border/60 bg-muted/20 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-medium">Prêts à facturer / lancer</div>
+                  <p className="mt-1 text-xs text-muted-foreground">Les voyages prêts peuvent être lancés ou suivis de près.</p>
+                </div>
+                <Badge variant="muted">{readyCount}</Badge>
+              </div>
+            </div>
+            <div className="rounded-xl border border-primary/15 bg-primary/5 p-4">
+              <div className="text-sm font-medium">Conseil Fleetexia</div>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Un tableau de bord utile n’est pas celui qui montre tout, mais celui qui met en évidence la prochaine action.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
