@@ -60,6 +60,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/ui/page-header';
 import { deliveryStatusLabel, deliveryStatusVariant } from '@/lib/orderDeliveryStatus';
 import { shipTogetherMode, shipTogetherProblem } from '@/lib/shipmentFromOrders';
 import { EMPTY_VALUE, fmtDateShortFr, orderStatusLabel, pluralFr } from '@/lib/fr';
@@ -484,12 +485,10 @@ export default function VNextOrders() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Commandes</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{pluralFr(orders.length - counts.archived, 'commande')}</p>
-        </div>
-        <div className="flex gap-2">
+      <PageHeader
+        title="Commandes"
+        description={pluralFr(orders.length - counts.archived, 'commande')}
+        actions={<div className="flex gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline">
@@ -515,8 +514,8 @@ export default function VNextOrders() {
               Nouvelle commande
             </Button>
           )}
-        </div>
-      </div>
+        </div>}
+      />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {deliveryStats.map(stat => {

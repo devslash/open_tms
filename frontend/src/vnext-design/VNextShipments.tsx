@@ -58,6 +58,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/ui/page-header';
 import { keepMapSized, worldBoundsMapOptions, capWorldZoomOut, addBaseTileLayer, disposeMap, DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM } from '../lib/leafletMap';
 
 interface Shipment {
@@ -697,12 +698,10 @@ export default function VNextShipments() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Voyages</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{shipments.length} voyages au total</p>
-        </div>
-        <div className="flex gap-2">
+      <PageHeader
+        title="Voyages"
+        description={`${shipments.length} voyage${shipments.length > 1 ? 's' : ''} au total`}
+        actions={<>
           <Button variant="outline" onClick={() => exportShipmentsCsv(filtered)}>
             <Download className="h-4 w-4" />
             Exporter
@@ -711,8 +710,8 @@ export default function VNextShipments() {
             <Plus className="h-4 w-4" />
             Nouveau voyage
           </Button>
-        </div>
-      </div>
+        </>}
+      />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map(stat => {
