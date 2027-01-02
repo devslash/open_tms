@@ -742,19 +742,19 @@ export default function VNextFinanceInvoiceDetail() {
         <CardContent className="p-5 space-y-4">
           <div>
             <h3 className="text-base font-semibold">Workflow facture</h3>
-            <p className="text-sm text-muted-foreground">Contrôle rapide avant émission/envoi.</p>
+            <p className="text-sm text-muted-foreground">Suivi du statut et contrôles utiles avant émission/envoi.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {['draft', 'approved', 'sent', 'partial_paid', 'paid'].map((step) => {
-              const active = i.status === step || (step === 'sent' && i.status === 'overdue');
-              const done =
-                (step === 'draft' && !!i.invoiceNumber) ||
-                (step === 'approved' && ['approved', 'sent', 'partial_paid', 'paid', 'overdue'].includes(i.status)) ||
-                (step === 'sent' && ['sent', 'partial_paid', 'paid', 'overdue'].includes(i.status)) ||
-                (step === 'partial_paid' && ['partial_paid', 'paid'].includes(i.status)) ||
-                (step === 'paid' && i.status === 'paid');
+            {(['draft', 'approved', 'sent', 'partial_paid', 'paid'] as const).map((step) => {
+              const rank: Record<string, number> = { draft: 0, approved: 1, sent: 2, overdue: 2, partial_paid: 3, paid: 4, void: -1 };
+              const current = i.status;
+              const currentRank = rank[current] ?? -1;
+              const stepRank = rank[step];
+              const active = current === step || (current === 'overdue' && step === 'sent');
+              const done = !active && currentRank > stepRank && current !== 'void' && !(step === 'partial_paid' && current === 'paid');
+              const variant = done || (active && step === 'paid') ? 'success' : active ? 'info' : 'muted';
               return (
-                <Badge key={step} variant={active ? 'info' : done ? 'success' : 'muted'}>
+                <Badge key={step} variant={variant as any}>
                   {statusLabel(step)}
                 </Badge>
               );
@@ -769,7 +769,9 @@ export default function VNextFinanceInvoiceDetail() {
               { ok: (i.totalCents || 0) > 0, label: 'Montant total valide' },
               { ok: !!i.issueDate, label: "Date d'émission renseignée" },
               { ok: !!i.dueDate, label: "Date d'échéance renseignée" },
-              { ok: i.status !== 'draft' || (i.lineItems?.length || 0) > 0, label: 'Prête pour approbation/envoi' },
+              ...((['draft', 'approved'] as string[]).includes(i.status)
+                ? [{ ok: (i.lineItems?.length || 0) > 0 && (i.totalCents || 0) > 0 && !!i.customer?.name, label: 'Prête pour approbation/envoi' }]
+                : []),
             ].map((item) => (
               <div key={item.label} className={cn('rounded-md border px-3 py-2', item.ok ? 'border-success/30 bg-success/5' : 'border-warning/30 bg-warning/5')}>
                 <span className={item.ok ? 'text-success' : 'text-warning'}>{item.ok ? '✓' : '•'}</span>{' '}

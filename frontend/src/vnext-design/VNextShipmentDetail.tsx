@@ -3085,7 +3085,7 @@ export default function VNextShipmentDetail() {
       {!shipment.archived && !shipment.deletedAt && (() => {
         const st = shipment.status || 'draft';
         const action =
-          st === 'draft' ? { title: 'Compléter le brouillon', desc: 'Vérifiez les informations du voyage puis passez-le à « Prêt ».', cta: 'Voir le statut', tab: null as string | null } :
+          st === 'draft' ? { title: 'Compléter le brouillon', desc: 'Vérifiez les informations du voyage puis passez-le à « Prêt ».', cta: 'Voir les détails', tab: 'details' as string | null } :
           st === 'ready' ? { title: 'Démarrer le voyage', desc: 'Confirmez le transporteur et les détails, puis passez le voyage en cours.', cta: 'Voir le suivi', tab: 'carrier-tracking' as string | null } :
           st === 'in_progress' ? { title: 'Suivre la livraison', desc: 'Surveillez la progression, gérez les documents et clôturez à la livraison.', cta: 'Ouvrir le suivi', tab: 'carrier-tracking' as string | null } :
           st === 'complete' ? { title: 'Voyage terminé', desc: 'Contrôlez les documents et la facturation associée.', cta: 'Voir les documents', tab: 'documents' as string | null } :
