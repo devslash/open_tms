@@ -188,6 +188,8 @@ interface LaneGeo {
   route: [number, number][] | null;
 }
 
+const SHIPMENTS_VIEW_KEY = 'vnext.shipments.quickView';
+
 export default function VNextShipments() {
   const navigate = useNavigate();
   const { hasPermission } = useCurrentUser();
@@ -197,7 +199,7 @@ export default function VNextShipments() {
   const laneLinesRef = useRef<L.LayerGroup | null>(null);
   const laneFetchedIds = useRef<Set<string>>(new Set());
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState(() => localStorage.getItem(SHIPMENTS_VIEW_KEY) || 'all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [createdFrom, setCreatedFrom] = useState('');
   const [createdTo, setCreatedTo] = useState('');
@@ -221,6 +223,10 @@ export default function VNextShipments() {
   const [bulkArchiving, setBulkArchiving] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem(SHIPMENTS_VIEW_KEY, statusFilter);
+  }, [statusFilter]);
 
   useEffect(() => {
     fetch(`${API_URL}/api/v1/shipment-types`)
@@ -833,6 +839,26 @@ export default function VNextShipments() {
       </div>
 
       <Card className={cn(viewMode !== 'table' && 'hidden')}>
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-4">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground mr-1">Vues rapides</span>
+          {[
+            { key: 'all', label: 'Tous' },
+            { key: 'ready', label: 'Prêts' },
+            { key: 'in_progress', label: 'En cours' },
+            { key: 'complete', label: 'Terminés' },
+            { key: 'issue', label: 'Incidents' },
+          ].map((v) => (
+            <Button
+              key={v.key}
+              type="button"
+              size="sm"
+              variant={statusFilter === v.key ? 'secondary' : 'outline'}
+              onClick={() => setStatusFilter(v.key)}
+            >
+              {v.label}
+            </Button>
+          ))}
+        </div>
         <div className="flex flex-wrap items-center gap-3 p-4">
           <div className="relative min-w-[280px] max-w-sm flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -894,11 +920,27 @@ export default function VNextShipments() {
             variant="outline"
             size="icon"
             onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-            title={sortOrder === 'asc' ? 'Croissant (plus ancien d’abord)' : 'Décroissant (plus récent d’abord)'}
-            aria-label="Inverser l’ordre de tri"
+            title={sortOrder === 'asc' ? "Croissant (plus ancien d'abord)" : "Décroissant (plus récent d'abord)"}
+            aria-label="Inverser l'ordre de tri"
           >
             {sortOrder === 'asc' ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
           </Button>
+
+          {(search || statusFilter !== 'all' || typeFilter !== 'all' || hasDateFilters) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSearch('');
+                setStatusFilter('all');
+                setTypeFilter('all');
+                clearDateFilters();
+              }}
+            >
+              <X className="h-4 w-4" />
+              Réinitialiser
+            </Button>
+          )}
         </div>
 
         <Separator />

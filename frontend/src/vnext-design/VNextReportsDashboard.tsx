@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
-  BadgeCheck,
+  ArrowRight,
   Bug,
   CheckCircle2,
   Clock,
   CreditCard,
+  FileWarning,
   Loader2,
   Plane,
   Receipt,
@@ -248,7 +250,7 @@ export default function VNextReportsDashboard() {
           Icon={CheckCircle2}
           iconClass="bg-success/15 text-success"
           value={shipments.complete}
-          label="Livrés"
+          label="Terminés"
         />
       </div>
 
@@ -323,6 +325,83 @@ export default function VNextReportsDashboard() {
         />
       </div>
 
+      {/* Action queue */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0">
+          <div>
+            <CardTitle className="text-base">À traiter maintenant</CardTitle>
+            <p className="mt-1 text-sm text-muted-foreground">Priorités opérationnelles et financières</p>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {[
+            {
+              label: 'Incidents critiques',
+              value: issues.critical,
+              hint: issues.critical > 0 ? 'Nécessite une action immédiate' : 'Aucun incident critique',
+              to: '/issues',
+              icon: AlertTriangle,
+              tone: issues.critical > 0 ? 'text-destructive bg-destructive/10' : 'text-success bg-success/15',
+            },
+            {
+              label: 'Incidents actifs',
+              value: issues.open + issues.inProgress,
+              hint: `${issues.open} ouvert${issues.open > 1 ? 's' : ''}, ${issues.inProgress} en cours`,
+              to: '/issues',
+              icon: Bug,
+              tone: (issues.open + issues.inProgress) > 0 ? 'text-warning bg-warning/15' : 'text-success bg-success/15',
+            },
+            {
+              label: 'Factures en retard',
+              value: invoices.overdueCount,
+              hint: formatCents(invoices.overdueBalanceCents) + ' en retard',
+              to: '/finance/invoices',
+              icon: Clock,
+              tone: invoices.overdueCount > 0 ? 'text-destructive bg-destructive/10' : 'text-success bg-success/15',
+            },
+            {
+              label: 'Factures impayées',
+              value: invoices.outstanding,
+              hint: formatCents(invoices.totalBalanceCents) + ' de solde',
+              to: '/finance/invoices',
+              icon: Receipt,
+              tone: invoices.outstanding > 0 ? 'text-info bg-info/15' : 'text-success bg-success/15',
+            },
+            {
+              label: 'Voyages à facturer',
+              value: financial.notInvoiced,
+              hint: 'Non encore facturés',
+              to: '/finance/invoices',
+              icon: FileWarning,
+              tone: financial.notInvoiced > 0 ? 'text-warning bg-warning/15' : 'text-success bg-success/15',
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.label}
+                to={item.to}
+                className="flex items-center justify-between gap-4 rounded-lg border p-3 transition-colors hover:bg-muted/40"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-md', item.tone)}>
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium">{item.label}</div>
+                    <div className="text-xs text-muted-foreground truncate">{item.hint}</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="text-lg font-semibold">{item.value}</span>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                </div>
+              </Link>
+            );
+          })}
+        </CardContent>
+      </Card>
+
       {/* Two-column detail grid */}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -342,7 +421,7 @@ export default function VNextReportsDashboard() {
             <CardTitle className="text-base">Statut de livraison des commandes</CardTitle>
           </CardHeader>
           <CardContent>
-            <StatusBar label="Pas encore parti" count={orders.byDeliveryStatus['not_moving'] || 0} total={orders.total} colorClass="bg-muted-foreground" />
+            <StatusBar label="Sans mouvement" count={orders.byDeliveryStatus['not_moving'] || 0} total={orders.total} colorClass="bg-muted-foreground" />
             <StatusBar label="En transit" count={orders.byDeliveryStatus['in_transit'] || 0} total={orders.total} colorClass="bg-primary" />
             <StatusBar label="Livrée" count={orders.byDeliveryStatus['delivered'] || 0} total={orders.total} colorClass="bg-success" />
             <StatusBar label="Exception" count={orders.byDeliveryStatus['exception'] || 0} total={orders.total} colorClass="bg-destructive" />
