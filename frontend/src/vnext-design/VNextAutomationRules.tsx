@@ -340,7 +340,7 @@ export default function VNextAutomationRules() {
                       </Badge>
                     </TableCell>
                     <TableCell onClick={e => e.stopPropagation()}>
-                      <Button variant="ghost" size="icon" onClick={() => deleteRule(rule.id)} title="Delete" className="text-destructive hover:text-destructive">
+                      <Button variant="ghost" size="icon" onClick={() => deleteRule(rule.id)} title="Supprimer" className="text-destructive hover:text-destructive">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </TableCell>
@@ -491,7 +491,7 @@ export default function VNextAutomationRules() {
                   <div className="md:col-span-2 space-y-2">
                     <Label>Skill chain</Label>
                     <Select value={formSkillChainId} onValueChange={setFormSkillChainId}>
-                      <SelectTrigger><SelectValue placeholder="Select a skill chain..." /></SelectTrigger>
+                      <SelectTrigger><SelectValue placeholder="Sélectionner une chaîne de compétences..." /></SelectTrigger>
                       <SelectContent>
                         {skillChains.map(sc => (
                           <SelectItem key={sc.id} value={sc.id}>

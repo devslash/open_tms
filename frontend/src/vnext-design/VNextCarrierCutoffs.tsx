@@ -88,7 +88,7 @@ export default function VNextCarrierCutoffs() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this cutoff row?')) return;
+    if (!confirm('Supprimer cette ligne de cutoff ?')) return;
     await fetch(`${API_URL}/api/v1/carrier-cutoffs/${id}`, { method: 'DELETE' });
     loadCutoffs(selectedCarrier);
   };
@@ -217,7 +217,7 @@ export default function VNextCarrierCutoffs() {
                   <TableCell className="text-right">
                     <div className="inline-flex gap-2">
                       <Button variant="outline" size="sm" onClick={() => handleToggle(c)}>{c.active ? 'Disable' : 'Enable'}</Button>
-                      <Button variant="outline" size="sm" className="text-destructive" onClick={() => handleDelete(c.id)}>Delete</Button>
+                      <Button variant="outline" size="sm" className="text-destructive" onClick={() => handleDelete(c.id)}>Supprimer</Button>
                     </div>
                   </TableCell>
                 </TableRow>

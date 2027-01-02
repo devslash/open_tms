@@ -284,7 +284,7 @@ export default function VNextCarrierTrackingSetup() {
       <Button variant="ghost" size="sm" asChild className="-ml-3 self-start">
         <Link to="/integrations/carrier-tracking">
           <ArrowLeft className="h-4 w-4" />
-          Back to carrier tracking
+          Retour au suivi transporteur
         </Link>
       </Button>
 
@@ -320,14 +320,14 @@ export default function VNextCarrierTrackingSetup() {
         <div className="flex items-center gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
           <CircleAlert className="h-5 w-5" />
           <span className="flex-1">{error}</span>
-          <Button variant="ghost" size="sm" onClick={() => setError(null)}>Dismiss</Button>
+          <Button variant="ghost" size="sm" onClick={() => setError(null)}>Fermer</Button>
         </div>
       )}
 
       {step === 0 && (
         <Card className="space-y-4 p-6">
           <div>
-            <h2 className="text-lg font-semibold">Select carrier</h2>
+            <h2 className="text-lg font-semibold">Sélectionner un transporteur</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Choose the carrier you want to set up tracking for. Only carriers without an existing integration are shown.
             </p>
@@ -336,13 +336,13 @@ export default function VNextCarrierTrackingSetup() {
           {availableCarriers.length === 0 ? (
             <div className="flex flex-col items-center gap-2 rounded-md border-2 border-dashed border-border p-8 text-center text-muted-foreground">
               <Truck className="h-10 w-10 opacity-40" />
-              <p>All carriers already have tracking integrations, or no carriers exist yet.</p>
+              <p>Tous les transporteurs ont déjà une intégration de suivi, ou aucun transporteur n’existe encore.</p>
             </div>
           ) : (
             <div className="space-y-2">
-              <Label>Carrier</Label>
+              <Label>Transporteur</Label>
               <Select value={selectedCarrierId} onValueChange={setSelectedCarrierId}>
-                <SelectTrigger><SelectValue placeholder="Select a carrier..." /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Sélectionner un transporteur..." /></SelectTrigger>
                 <SelectContent>
                   {availableCarriers.map(c => (
                     <SelectItem key={c.id} value={c.id}>
@@ -366,7 +366,7 @@ export default function VNextCarrierTrackingSetup() {
       {step === 1 && (
         <Card className="space-y-4 p-6">
           <div>
-            <h2 className="text-lg font-semibold">Select provider</h2>
+            <h2 className="text-lg font-semibold">Sélectionner un fournisseur</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Choose how you want to receive tracking updates for {selectedCarrier?.name || 'this carrier'}.
             </p>
@@ -456,18 +456,18 @@ export default function VNextCarrierTrackingSetup() {
 
           {providerDef.supportsPolling && (
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold">Polling configuration</h3>
+              <h3 className="text-sm font-semibold">Configuration du polling</h3>
               <label className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={pollingEnabled}
                   onChange={e => setPollingEnabled(e.target.checked)}
                 />
-                Enable automatic polling
+                Activer le polling automatique
               </label>
               {pollingEnabled && (
                 <div className="space-y-2">
-                  <Label>Polling interval</Label>
+                  <Label>Intervalle de polling</Label>
                   <Select value={String(pollingInterval)} onValueChange={v => setPollingInterval(Number(v))}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -488,7 +488,7 @@ export default function VNextCarrierTrackingSetup() {
               rel="noopener noreferrer"
               className="text-muted-foreground underline"
             >
-              Instructions did not work? Create an issue
+              Les instructions n’ont pas fonctionné ? Créer un ticket
             </a>
           </div>
 
@@ -499,7 +499,7 @@ export default function VNextCarrierTrackingSetup() {
             </Button>
             <Button variant="gradient" disabled={!canProceedStep2 || saving} onClick={handleCreateIntegration}>
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-              {saving ? 'Creating...' : 'Create integration'}
+              {saving ? 'Création...' : "Créer l'intégration"}
             </Button>
           </div>
         </Card>
@@ -507,9 +507,9 @@ export default function VNextCarrierTrackingSetup() {
 
       {step === 3 && (
         <Card className="space-y-4 p-6 text-center">
-          <h2 className="text-lg font-semibold">Test connection</h2>
+          <h2 className="text-lg font-semibold">Tester la connexion</h2>
           <p className="text-sm text-muted-foreground">
-            Integration created successfully. Test the connection to make sure everything is working.
+            Intégration créée avec succès. Testez la connexion pour vérifier que tout fonctionne.
           </p>
 
           {testResult && (
@@ -549,14 +549,14 @@ export default function VNextCarrierTrackingSetup() {
               <Button variant="gradient" asChild>
                 <Link to={`/integrations/carrier-tracking/${createdId}`}>
                   <Eye className="h-4 w-4" />
-                  View integration
+                  Voir l'intégration
                 </Link>
               </Button>
             )}
             <Button variant="outline" asChild>
               <Link to="/integrations/carrier-tracking">
                 <ListIcon className="h-4 w-4" />
-                Back to list
+                Retour à la liste
               </Link>
             </Button>
           </div>

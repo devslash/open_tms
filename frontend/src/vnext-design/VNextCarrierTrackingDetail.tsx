@@ -475,7 +475,7 @@ export default function VNextCarrierTrackingDetail() {
             <Card className="space-y-3 p-4">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-semibold">Credentials</h4>
-                <Button variant="ghost" size="icon" title="Edit credentials" onClick={() => setEditingCredentials(!editingCredentials)}>
+                <Button variant="ghost" size="icon" title="Modifier les identifiants" onClick={() => setEditingCredentials(!editingCredentials)}>
                   {editingCredentials ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
                 </Button>
               </div>
@@ -512,7 +512,7 @@ export default function VNextCarrierTrackingDetail() {
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-semibold">Notes</h4>
               {!editingNotes && (
-                <Button variant="ghost" size="icon" title="Edit notes" onClick={() => setEditingNotes(true)}>
+                <Button variant="ghost" size="icon" title="Modifier les notes" onClick={() => setEditingNotes(true)}>
                   <Pencil className="h-4 w-4" />
                 </Button>
               )}
@@ -523,14 +523,14 @@ export default function VNextCarrierTrackingDetail() {
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
                   rows={4}
-                  placeholder="Add notes about this integration..."
+                  placeholder="Ajouter des notes sur cette intégration..."
                   className="w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" size="sm" onClick={() => { setEditingNotes(false); setNotes(integration.notes || ''); }}>
                     Cancel
                   </Button>
-                  <Button size="sm" onClick={handleSaveNotes}>Save</Button>
+                  <Button size="sm" onClick={handleSaveNotes}>Enregistrer</Button>
                 </div>
               </div>
             ) : (
@@ -553,7 +553,7 @@ export default function VNextCarrierTrackingDetail() {
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>Annuler</Button>
-            <Button variant="destructive" onClick={handleDelete}>Delete</Button>
+            <Button variant="destructive" onClick={handleDelete}>Supprimer</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

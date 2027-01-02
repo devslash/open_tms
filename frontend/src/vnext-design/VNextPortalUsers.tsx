@@ -152,7 +152,7 @@ export default function VNextPortalUsers() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Portal users</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Utilisateurs du portail</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Manage logins for the customer and carrier portals. Pick an entity to add users, change
             roles, reset passwords, or unlock accounts.
@@ -161,7 +161,7 @@ export default function VNextPortalUsers() {
         {totalLocked > 0 && (
           <Badge variant="destructive" className="gap-1">
             <Lock className="h-3 w-3" />
-            {totalLocked} locked across {tab}
+            {totalLocked} verrouillé(s) sur {tab === 'customers' ? 'les clients' : 'les transporteurs'}
           </Badge>
         )}
       </div>
@@ -190,7 +190,7 @@ export default function VNextPortalUsers() {
       <div className="relative max-w-sm">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder={`Search ${tab}...`}
+          placeholder={tab === 'customers' ? 'Rechercher un client...' : 'Rechercher un transporteur...'}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="pl-9"
@@ -230,7 +230,7 @@ export default function VNextPortalUsers() {
                   <TableHead>Name</TableHead>
                   <TableHead>{tab === 'customers' ? 'Contact email' : 'SCAC'}</TableHead>
                   <TableHead>Location</TableHead>
-                  <TableHead className="text-right">Portal users</TableHead>
+                  <TableHead className="text-right">Utilisateurs du portail</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="w-[100px]"></TableHead>
                 </TableRow>

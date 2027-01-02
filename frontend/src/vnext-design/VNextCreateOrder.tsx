@@ -210,7 +210,7 @@ export default function VNextCreateOrder() {
             <Label htmlFor="customer">Customer</Label>
             <Select value={customer} onValueChange={setCustomer} disabled={isEdit}>
               <SelectTrigger id="customer">
-                <SelectValue placeholder="Select customer..." />
+                <SelectValue placeholder="Sélectionner un client..." />
               </SelectTrigger>
               <SelectContent>
                 {customers.map((c: any) => (
@@ -244,7 +244,7 @@ export default function VNextCreateOrder() {
             <Label htmlFor="svc">Service level</Label>
             <Select value={serviceLevel} onValueChange={setServiceLevel}>
               <SelectTrigger id="svc">
-                <SelectValue placeholder="Select service level..." />
+                <SelectValue placeholder="Sélectionner un niveau de service..." />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="FTL">FTL</SelectItem>
@@ -267,7 +267,7 @@ export default function VNextCreateOrder() {
             <Label htmlFor="origin">Origin location</Label>
             <Select value={originLocation} onValueChange={setOriginLocation}>
               <SelectTrigger id="origin">
-                <SelectValue placeholder="Select origin..." />
+                <SelectValue placeholder="Sélectionner une origine..." />
               </SelectTrigger>
               <SelectContent>
                 {locations.map((l: any) => (
@@ -280,7 +280,7 @@ export default function VNextCreateOrder() {
             <Label htmlFor="dest">Destination location</Label>
             <Select value={destLocation} onValueChange={setDestLocation}>
               <SelectTrigger id="dest">
-                <SelectValue placeholder="Select destination..." />
+                <SelectValue placeholder="Sélectionner une destination..." />
               </SelectTrigger>
               <SelectContent>
                 {locations.map((l: any) => (

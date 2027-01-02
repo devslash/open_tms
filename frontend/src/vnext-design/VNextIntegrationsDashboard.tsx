@@ -166,17 +166,17 @@ export default function VNextIntegrationsDashboard() {
           {queues.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
               <ListChecks className="h-8 w-8" />
-              <h3 className="text-base font-medium">No queue data available</h3>
-              <p className="text-sm">Queue statistics are not currently available.</p>
+              <h3 className="text-base font-medium">Aucune donnée de file disponible</h3>
+              <p className="text-sm">Les statistiques des files ne sont pas disponibles pour le moment.</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Queue name</TableHead>
-                  <TableHead className="text-right">Queued</TableHead>
-                  <TableHead className="text-right">Active</TableHead>
-                  <TableHead className="text-right">Dead letter</TableHead>
+                  <TableHead>Nom de la file</TableHead>
+                  <TableHead className="text-right">En attente</TableHead>
+                  <TableHead className="text-right">Actifs</TableHead>
+                  <TableHead className="text-right">Échecs (dead letter)</TableHead>
                   <TableHead></TableHead>
                 </TableRow>
               </TableHeader>
@@ -212,12 +212,12 @@ export default function VNextIntegrationsDashboard() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Recent activity</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Activité récente</CardTitle></CardHeader>
           <CardContent>
             <div className="flex flex-col gap-3">
               {integrations.length === 0 && apiKeys.length === 0 && ediPartners.length === 0 ? (
                 <div className="py-6 text-center text-sm text-muted-foreground">
-                  No recent activity to display.
+                  Aucune activité récente à afficher.
                 </div>
               ) : (
                 <>

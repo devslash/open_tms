@@ -244,7 +244,7 @@ export default function VNextApiKeys() {
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <CardTitle>API keys</CardTitle>
           <Input
-            placeholder="Search keys..."
+            placeholder="Rechercher des clés..."
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="w-56"

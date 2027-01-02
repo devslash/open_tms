@@ -471,7 +471,7 @@ export default function VNextAutomationRuleDetail() {
               />
               <InfoRow label="Executions" value={String(rule.executionCount)} />
               <InfoRow label="Last run" value={timeAgo(rule.lastExecutedAt)} />
-              <InfoRow label="Created" value={new Date(rule.createdAt).toLocaleDateString()} />
+              <InfoRow label="Créé le" value={new Date(rule.createdAt).toLocaleDateString()} />
             </CardContent>
           </Card>
 
@@ -543,7 +543,7 @@ export default function VNextAutomationRuleDetail() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowTest(false)}>Close</Button>
+            <Button variant="outline" onClick={() => setShowTest(false)}>Fermer</Button>
             <Button variant="gradient" onClick={runTest} disabled={testing}>
               {testing ? 'Testing...' : 'Run test'}
             </Button>

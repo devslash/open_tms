@@ -64,7 +64,7 @@ export default function VNextBolView() {
     try {
       const res = await fetch(`${API_URL}/api/v1/documents/${id}/download`);
       if (!res.ok) {
-        let message = `Download failed (${res.status})`;
+        let message = `Échec du téléchargement (${res.status})`;
         try {
           const json = await res.json();
           if (json?.error) message = json.error;
@@ -354,7 +354,7 @@ export default function VNextBolView() {
           <Total label="Orders" value={totals.orderCount ?? 0} />
           <Total label="Units" value={totals.unitCount ?? 0} />
           <Total label="Items" value={totals.itemCount ?? 0} />
-          <Total label="Total Weight" value={`${totals.totalWeight ?? 0} kg`} />
+          <Total label="Poids total" value={`${totals.totalWeight ?? 0} kg`} />
         </div>
 
         {/* Special Instructions */}

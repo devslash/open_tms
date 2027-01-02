@@ -596,7 +596,7 @@ export default function VNextQualitySopChecklists() {
       <Card>
         <div className="flex flex-wrap items-center gap-3 p-4">
           <div className="min-w-[240px] flex-1">
-            <Input placeholder="Search checklists..." value={search} onChange={e => setSearch(e.target.value)} />
+            <Input placeholder="Rechercher des checklists..." value={search} onChange={e => setSearch(e.target.value)} />
           </div>
           <Select value={filterCategory} onValueChange={setFilterCategory}>
             <SelectTrigger className="w-[180px]"><SelectValue /></SelectTrigger>
@@ -671,7 +671,7 @@ export default function VNextQualitySopChecklists() {
                       </Badge>
                     </TableCell>
                     <TableCell onClick={e => e.stopPropagation()}>
-                      <Button variant="ghost" size="icon" onClick={() => openEdit(cl.id)} title="Edit checklist">
+                      <Button variant="ghost" size="icon" onClick={() => openEdit(cl.id)} title="Modifier la checklist">
                         <Pencil className="h-4 w-4" />
                       </Button>
                     </TableCell>

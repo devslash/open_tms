@@ -314,7 +314,7 @@ export default function VNextTradingPartners() {
           <div className="relative min-w-[240px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search by name..."
+              placeholder="Rechercher par nom..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="pl-9"
@@ -356,19 +356,19 @@ export default function VNextTradingPartners() {
                   {p.transactions.filter(t => t.enabled).map(t => t.transactionType).join(', ') || 'None'}
                 </TableCell>
                 <TableCell>
-                  <Badge variant={p.active ? 'success' : 'secondary'}>{p.active ? 'Active' : 'Inactive'}</Badge>
+                  <Badge variant={p.active ? 'success' : 'secondary'}>{p.active ? 'Actif' : 'Inactif'}</Badge>
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
                   {p.lastPolledAt ? new Date(p.lastPolledAt).toLocaleString() : 'Never'}
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-1">
-                    <Button size="sm" variant="outline" onClick={() => openEdit(p)}>Edit</Button>
+                    <Button size="sm" variant="outline" onClick={() => openEdit(p)}>Modifier</Button>
                     <Button
                       size="sm"
                       variant="ghost"
                       onClick={() => deletePartner(p)}
-                      title="Delete partner"
+                      title="Supprimer le partenaire"
                       className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     >
                       <Trash2 className="h-4 w-4" />

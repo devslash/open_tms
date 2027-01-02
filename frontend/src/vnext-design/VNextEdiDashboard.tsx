@@ -127,7 +127,7 @@ export default function VNextEdiDashboard() {
     { label: 'Successful', value: stats.success, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
     { label: 'Errors', value: stats.error, icon: CircleAlert, tone: 'bg-destructive/10 text-destructive' },
     { label: 'Pending', value: stats.pending + stats.processing, icon: Hourglass, tone: 'bg-warning/15 text-warning' },
-    { label: 'Entities created', value: stats.totalEntitiesCreated, icon: Package, tone: 'bg-info/15 text-info' },
+    { label: 'Entités créées', value: stats.totalEntitiesCreated, icon: Package, tone: 'bg-info/15 text-info' },
   ];
 
   return (
@@ -182,7 +182,7 @@ export default function VNextEdiDashboard() {
           <h2 className="text-base font-semibold">Recent activity</h2>
           <Button variant="ghost" size="sm" asChild>
             <Link to="/integrations/edi/logs">
-              View all
+              Voir tout
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>

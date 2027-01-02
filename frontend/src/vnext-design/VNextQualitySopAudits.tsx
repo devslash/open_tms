@@ -585,7 +585,7 @@ export default function VNextQualitySopAudits() {
             <div className="space-y-2">
               <Label>Checklist *</Label>
               <Select value={startChecklistId} onValueChange={setStartChecklistId}>
-                <SelectTrigger><SelectValue placeholder="Select a checklist..." /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder="Sélectionner une checklist..." /></SelectTrigger>
                 <SelectContent>
                   {checklists.map(c => <SelectItem key={c.id} value={c.id}>{c.title} ({c.category})</SelectItem>)}
                 </SelectContent>

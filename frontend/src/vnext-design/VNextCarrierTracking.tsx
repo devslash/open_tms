@@ -124,7 +124,7 @@ export default function VNextCarrierTracking() {
   useEffect(() => { fetchIntegrations(); }, [fetchIntegrations]);
 
   const handleDelete = async (id: string, carrierName: string) => {
-    if (!confirm(`Delete tracking integration for ${carrierName}? This cannot be undone.`)) return;
+    if (!confirm(`Supprimer l’intégration de suivi pour ${carrierName} ? Cette action est irréversible.`)) return;
     setDeleting(id);
     try {
       const res = await fetch(`${API_URL}/api/v1/carrier-tracking/integrations/${id}`, { method: 'DELETE' });
@@ -290,7 +290,7 @@ export default function VNextCarrierTracking() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          title="Delete"
+                          title="Supprimer"
                           onClick={() => handleDelete(integration.id, integration.carrierName)}
                           disabled={deleting === integration.id}
                           className={cn('text-destructive hover:text-destructive')}

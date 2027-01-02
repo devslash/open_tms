@@ -172,7 +172,7 @@ export default function VNextDocumentTemplates() {
   }
 
   async function deleteTemplate(id: string) {
-    if (!confirm('Are you sure you want to delete this template?')) return;
+    if (!confirm('Voulez-vous vraiment supprimer ce modèle ?')) return;
     setError('');
     setSuccess('');
     try {
@@ -244,7 +244,7 @@ export default function VNextDocumentTemplates() {
       {showForm && (
         <Card>
           <CardHeader>
-            <CardTitle>{editing ? 'Edit template' : 'Create template'}</CardTitle>
+            <CardTitle>{editing ? 'Modifier le modèle' : 'Créer un modèle'}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
@@ -325,7 +325,7 @@ export default function VNextDocumentTemplates() {
               <Button variant="outline" onClick={cancelForm}>Annuler</Button>
               <Button variant="gradient" onClick={saveTemplate} disabled={saving}>
                 <Save className="h-4 w-4" />
-                {saving ? 'Enregistrement...' : editing ? 'Update template' : 'Create template'}
+                {saving ? 'Enregistrement...' : editing ? 'Mettre à jour le modèle' : 'Créer le modèle'}
               </Button>
             </div>
           </CardContent>
@@ -341,7 +341,7 @@ export default function VNextDocumentTemplates() {
             <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
               <FileText className="h-8 w-8" />
               <h3 className="text-base font-medium">No document templates</h3>
-              <p className="text-sm">Create your first template to get started.</p>
+              <p className="text-sm">Créez votre premier modèle pour commencer.</p>
             </div>
           ) : (
             <Table>
@@ -366,7 +366,7 @@ export default function VNextDocumentTemplates() {
                       {t.isDefault && <CheckCircle2 className="h-4 w-4 text-primary" />}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={t.active ? 'success' : 'destructive'}>{t.active ? 'Active' : 'Inactive'}</Badge>
+                      <Badge variant={t.active ? 'success' : 'destructive'}>{t.active ? 'Actif' : 'Inactif'}</Badge>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {t.createdAt ? new Date(t.createdAt).toLocaleDateString() : ''}

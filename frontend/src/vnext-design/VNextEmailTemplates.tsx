@@ -181,7 +181,7 @@ export default function VNextEmailTemplates() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm('Are you sure you want to delete this template?')) return;
+    if (!confirm('Voulez-vous vraiment supprimer ce modèle ?')) return;
     setAlert(null);
     try {
       const res = await fetch(`${API_URL}/api/v1/email/templates/${id}`, { method: 'DELETE' });
@@ -266,7 +266,7 @@ export default function VNextEmailTemplates() {
                     <TableCell className="text-sm text-muted-foreground">{t.eventType}</TableCell>
                     <TableCell className="max-w-[200px] truncate text-sm">{t.subject}</TableCell>
                     <TableCell>
-                      <Badge variant={t.active ? 'success' : 'secondary'}>{t.active ? 'Active' : 'Inactive'}</Badge>
+                      <Badge variant={t.active ? 'success' : 'secondary'}>{t.active ? 'Actif' : 'Inactif'}</Badge>
                     </TableCell>
                     <TableCell>
                       {t.isDefault ? <Badge variant="info">Default</Badge> : <span className="text-muted-foreground">--</span>}
@@ -305,7 +305,7 @@ export default function VNextEmailTemplates() {
                 <Label>Event type</Label>
                 <Select value={form.eventType} onValueChange={v => handleFormChange('eventType', v)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select event type..." />
+                    <SelectValue placeholder="Sélectionner un type d’événement..." />
                   </SelectTrigger>
                   <SelectContent>
                     {supportedEventTypes.map(et => (

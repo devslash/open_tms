@@ -203,7 +203,7 @@ export default function VNextDevices() {
               <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="pl-8"
-                placeholder="Search devices by name, ID, or model..."
+                placeholder="Rechercher un appareil par nom, ID ou modèle..."
                 value={search}
                 onChange={e => setSearch(e.target.value)}
               />

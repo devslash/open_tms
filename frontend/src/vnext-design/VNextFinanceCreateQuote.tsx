@@ -132,7 +132,7 @@ export default function VNextFinanceCreateQuote() {
                 <div className="space-y-1.5">
                   <Label>Customer</Label>
                   <Select value={customerId} onValueChange={setCustomerId}>
-                    <SelectTrigger><SelectValue placeholder="Select customer..." /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder="Sélectionner un client..." /></SelectTrigger>
                     <SelectContent>
                       {customers.filter(c => !c.archived).map(c => (
                         <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
@@ -247,7 +247,7 @@ export default function VNextFinanceCreateQuote() {
                   rows={3}
                   value={notes}
                   onChange={e => setNotes(e.target.value)}
-                  placeholder="Internal or customer-facing notes..."
+                  placeholder="Notes internes ou destinées au client..."
                 />
               </div>
             </CardContent>

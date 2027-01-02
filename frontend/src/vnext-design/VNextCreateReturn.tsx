@@ -159,7 +159,7 @@ export default function VNextCreateReturn() {
               <Label>Customer *</Label>
               <Select value={selectedCustomer} onValueChange={(v) => { setSelectedCustomer(v); setSelectedOrderId(''); setLineSelections({}); }}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select customer..." />
+                  <SelectValue placeholder="Sélectionner un client..." />
                 </SelectTrigger>
                 <SelectContent>
                   {customers.map(c => (
@@ -172,7 +172,7 @@ export default function VNextCreateReturn() {
               <Label>Order *</Label>
               <Select value={selectedOrderId} onValueChange={(v) => { setSelectedOrderId(v); setLineSelections({}); }} disabled={!selectedCustomer}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select order..." />
+                  <SelectValue placeholder="Sélectionner une commande..." />
                 </SelectTrigger>
                 <SelectContent>
                   {orders.map(o => (

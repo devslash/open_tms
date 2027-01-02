@@ -347,11 +347,11 @@ export default function VNextAgentConfig() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Event subscriptions</CardTitle>
+              <CardTitle>Abonnements aux événements</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                Select which events trigger this agent. Unchecked events are ignored without restarting the worker.
+                Sélectionnez les événements qui déclenchent cet agent. Les événements décochés sont ignorés sans redémarrer le worker.
               </p>
               {Object.entries(eventsByDomain).map(([domain, events]) => (
                 <div key={domain}>
@@ -445,7 +445,7 @@ export default function VNextAgentConfig() {
           <div className="flex justify-end">
             <Button variant="gradient" onClick={handleSaveSettings} disabled={saving}>
               <Save className="h-4 w-4" />
-              {saving ? 'Enregistrement...' : 'Save configuration'}
+              {saving ? 'Enregistrement...' : 'Enregistrer la configuration'}
             </Button>
           </div>
         </div>

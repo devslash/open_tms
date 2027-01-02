@@ -598,7 +598,7 @@ export default function VNextSlaPolicies() {
               <Label>Customer</Label>
               <Select value={selectedCustomerId || ''} onValueChange={v => setSelectedCustomerId(v || null)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a customer..." />
+                  <SelectValue placeholder="Sélectionner un client..." />
                 </SelectTrigger>
                 <SelectContent>
                   {customerPolicies.map(p => (
@@ -661,7 +661,7 @@ export default function VNextSlaPolicies() {
             <Label>Customer</Label>
             <Select value={cloneCustomerId} onValueChange={setCloneCustomerId}>
               <SelectTrigger>
-                <SelectValue placeholder="Select customer..." />
+                <SelectValue placeholder="Sélectionner un client..." />
               </SelectTrigger>
               <SelectContent>
                 {customersWithoutPolicy.map(c => (

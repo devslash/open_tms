@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { shipmentStatusLabelFr } from '@/lib/fr';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -314,7 +315,7 @@ export default function VNextMessages() {
         : raw.slice(0, 50).map((shipment: any) => ({
             id: shipment.id,
             label: shipment.reference || `Trajet ${shipment.id.slice(0, 8)}`,
-            sublabel: shipment.status || '',
+            sublabel: shipmentStatusLabelFr(shipment.status),
             type: 'shipment',
             url: `/shipments/${shipment.id}`,
           }));

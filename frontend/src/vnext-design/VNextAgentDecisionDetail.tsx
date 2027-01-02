@@ -364,7 +364,7 @@ export default function VNextAgentDecisionDetail() {
               />
               <InfoRow label="Model" value={decision.modelId || '-'} />
               <InfoRow label="Provider" value={decision.modelProvider || '-'} />
-              <InfoRow label="Created" value={formatDate(decision.createdAt)} />
+              <InfoRow label="Créé le" value={formatDate(decision.createdAt)} />
             </CardContent>
           </Card>
 

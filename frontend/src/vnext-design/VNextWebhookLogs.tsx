@@ -126,7 +126,7 @@ export default function VNextWebhookLogs() {
     { label: 'Total', value: stats.total, icon: ListChecks, tone: 'bg-primary/10 text-primary' },
     { label: 'Successful', value: stats.successful, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
     { label: 'Errors', value: stats.errors, icon: XCircle, tone: 'bg-destructive/15 text-destructive' },
-    { label: 'Updates', value: stats.updates, icon: RefreshCw, tone: 'bg-info/15 text-info' },
+    { label: 'Mises à jour', value: stats.updates, icon: RefreshCw, tone: 'bg-info/15 text-info' },
   ];
 
   return (
@@ -168,7 +168,7 @@ export default function VNextWebhookLogs() {
           <CardTitle>Logs</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
             <Input
-              placeholder="Search device, shipment..."
+              placeholder="Rechercher un appareil, une expédition..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="w-56"

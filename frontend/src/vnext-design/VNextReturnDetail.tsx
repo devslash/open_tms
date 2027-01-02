@@ -454,7 +454,7 @@ export default function VNextReturnDetail() {
                       }}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select carrier (optional)" />
+                        <SelectValue placeholder="Sélectionner un transporteur (optionnel)" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="none">None</SelectItem>
@@ -607,7 +607,7 @@ export default function VNextReturnDetail() {
                             <Label>Received Quantity</Label>
                             <Input type="number" min="0" max={line.requestedQuantity} value={receiveQty} onChange={e => setReceiveQty(e.target.value)} className="w-32" />
                           </div>
-                          <Button variant="gradient" onClick={handleReceive} disabled={!!busy}>Save</Button>
+                          <Button variant="gradient" onClick={handleReceive} disabled={!!busy}>Enregistrer</Button>
                           <Button variant="outline" onClick={() => setReceivingLineId(null)}>Annuler</Button>
                         </div>
                       </TableCell>
