@@ -3082,6 +3082,33 @@ export default function VNextShipmentDetail() {
         </div>
       )}
 
+      {!shipment.archived && !shipment.deletedAt && (() => {
+        const st = shipment.status || 'draft';
+        const action =
+          st === 'draft' ? { title: 'Compléter le brouillon', desc: 'Vérifiez les informations du voyage puis passez-le à « Prêt ».', cta: 'Voir le statut', tab: null as string | null } :
+          st === 'ready' ? { title: 'Démarrer le voyage', desc: 'Confirmez le transporteur et les détails, puis passez le voyage en cours.', cta: 'Voir le suivi', tab: 'carrier-tracking' as string | null } :
+          st === 'in_progress' ? { title: 'Suivre la livraison', desc: 'Surveillez la progression, gérez les documents et clôturez à la livraison.', cta: 'Ouvrir le suivi', tab: 'carrier-tracking' as string | null } :
+          st === 'complete' ? { title: 'Voyage terminé', desc: 'Contrôlez les documents et la facturation associée.', cta: 'Voir les documents', tab: 'documents' as string | null } :
+          null;
+        if (!action) return null;
+        return (
+          <Card className="border-primary/20 bg-primary/5">
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div>
+                <p className="text-sm font-semibold">Prochaine action</p>
+                <p className="text-sm text-foreground mt-1">{action.title}</p>
+                <p className="text-sm text-muted-foreground mt-1">{action.desc}</p>
+              </div>
+              {action.tab && (
+                <Button variant="outline" size="sm" onClick={() => setActiveTab(action.tab as any)}>
+                  {action.cta}
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        );
+      })()}
+
       {/* Soft-delete confirmation (admin) */}
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>
