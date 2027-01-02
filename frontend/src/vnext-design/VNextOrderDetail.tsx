@@ -26,6 +26,7 @@ import { API_URL } from '../api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { OrderStatusBadge, ShipmentStatusBadge } from '@/components/ui/status-badge';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -674,7 +675,7 @@ export default function VNextOrderDetail() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{order.orderNumber || order.id}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <Badge variant={statusVariant(order.status)}>{orderStatusLabel(order.status)}</Badge>
+            <OrderStatusBadge status={order.status} />
             {order.deliveryStatus && (
               <Badge variant={deliveryStatusVariant(order.deliveryStatus)}>{deliveryStatusLabelFr(order.deliveryStatus)}</Badge>
             )}
@@ -1143,7 +1144,7 @@ export default function VNextOrderDetail() {
                       <TableRow key={os.shipment.id}>
                         <TableCell className="font-mono text-sm font-semibold">{os.shipment.reference || os.shipment.id}</TableCell>
                         <TableCell>
-                          <Badge variant={statusVariant(os.shipment.status)}>{shipmentStatusLabelFr(os.shipment.status)}</Badge>
+                          <ShipmentStatusBadge status={os.shipment.status} />
                         </TableCell>
                         <TableCell>
                           <Button asChild variant="ghost" size="sm">
