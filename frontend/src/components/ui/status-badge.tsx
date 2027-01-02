@@ -47,19 +47,22 @@ function issueTone(status?: string | null): Tone {
   switch (status) {
     case 'resolved':
     case 'closed': return 'success';
-    case 'in_progress':
+    case 'in_progress': return 'warning';
+    case 'open': return 'info';
     case 'acknowledged': return 'info';
+    case 'snoozed':
     case 'cancelled': return 'muted';
-    default: return 'warning';
+    default: return 'muted';
   }
 }
 
 function priorityTone(priority?: string | null): Tone {
   switch (priority) {
     case 'critical':
-    case 'urgent': return 'destructive';
-    case 'high': return 'warning';
-    case 'medium': return 'info';
+    case 'urgent':
+    case 'high': return 'destructive';
+    case 'medium': return 'warning';
+    case 'low': return 'muted';
     default: return 'muted';
   }
 }

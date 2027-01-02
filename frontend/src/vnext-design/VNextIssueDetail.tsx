@@ -33,6 +33,7 @@ import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { IssuePriorityBadge, IssueStatusBadge, OrderStatusBadge, ShipmentStatusBadge } from '@/components/ui/status-badge';
 import { Separator } from '@/components/ui/separator';
 import { tabNavItemClassName, tabsListClassName } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
@@ -115,20 +116,6 @@ interface IssueDetail {
   commentCount?: number;
 }
 
-type BadgeVariant = 'success' | 'destructive' | 'warning' | 'info' | 'secondary' | 'muted' | 'default';
-
-function priorityVariant(priority: string): BadgeVariant {
-  if (priority === 'critical' || priority === 'high') return 'destructive';
-  if (priority === 'medium') return 'warning';
-  return 'secondary';
-}
-
-function statusVariant(status: string): BadgeVariant {
-  if (status === 'open') return 'info';
-  if (status === 'in_progress') return 'warning';
-  if (status === 'resolved') return 'success';
-  return 'secondary';
-}
 
 function SourceEntityCard({ entityType, entityId }: { entityType: string | null; entityId: string | null }) {
   const [data, setData] = useState<any>(null);
@@ -179,9 +166,7 @@ function SourceEntityCard({ entityType, entityId }: { entityType: string | null;
         <CardContent className="space-y-2 px-4 pb-4 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold">{data.reference || data.id?.slice(0, 8)}</span>
-            <Badge variant={data.status === 'delivered' ? 'success' : data.status === 'in_transit' ? 'warning' : 'info'}>
-              {shipmentStatusLabelFr(data.status)}
-            </Badge>
+            <ShipmentStatusBadge status={data.status} />
           </div>
           {data.origin && (
             <div className="flex items-center gap-2"><MapPin className="h-3 w-3 text-success" />{data.origin.name || data.origin.city}</div>
@@ -231,7 +216,7 @@ function SourceEntityCard({ entityType, entityId }: { entityType: string | null;
             <span className="font-mono text-xs text-muted-foreground">{data.id.slice(0, 8)}</span>
           )}
         </div>
-        <div>Statut : <Badge variant="info">{orderStatusLabel(data.status)}</Badge></div>
+        <div className="flex items-center gap-2">Statut : <OrderStatusBadge status={data.status} /></div>
         {data.customer && <div>Client : {data.customer.name}</div>}
         <Button variant="link" size="sm" asChild className="h-auto p-0">
           <Link to={`/orders/${entityId}`}>
@@ -463,8 +448,8 @@ export default function VNextIssueDetail() {
             </h1>
           )}
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={priorityVariant(issue.priority)}>{priorityLabel}</Badge>
-            <Badge variant={statusVariant(issue.status)}>{statusLabel}</Badge>
+            <IssuePriorityBadge priority={issue.priority} />
+            <IssueStatusBadge status={issue.status} />
             {showCategoryBadge && <Badge variant="muted">{categoryLabel}</Badge>}
             {issue.needsCapa && (
               <Badge variant="warning"><ClipboardList className="h-3 w-3" />CAPA requise</Badge>
