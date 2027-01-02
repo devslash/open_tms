@@ -380,7 +380,7 @@ export default function VNextShipments() {
       const originLabel = s.origin ? `${s.origin.city}, ${s.origin.state}` : '';
       const destLabel = s.destination ? `${s.destination.city}, ${s.destination.state}` : '';
       L.marker([lat, lng], { icon }).addTo(markersRef.current!)
-        .bindPopup(`<strong>${s.reference || s.id}</strong><br/>${originLabel} -> ${destLabel}<br/><em>${s.status}</em>`);
+        .bindPopup(`<strong>${s.reference || s.id}</strong><br/>${originLabel} -> ${destLabel}<br/><em>${SHIPMENT_STATUS_LABELS[s.status] ?? s.status}</em>`);
     });
   }, [mapShipments]);
 

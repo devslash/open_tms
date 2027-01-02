@@ -3,6 +3,7 @@ import { Loader2, Search } from 'lucide-react';
 
 import { API_URL } from '../api';
 import { Button } from '@/components/ui/button';
+import { ShipmentStatusBadge } from '@/components/ui/status-badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -101,7 +102,7 @@ export default function ConsolidationShipmentPicker({ open, title, confirmLabel,
               <div className="min-w-0 flex-1 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{c.reference}</span>
-                  <span className="text-xs capitalize text-muted-foreground">{c.status}</span>
+                  <ShipmentStatusBadge status={c.status} className="text-xs" />
                 </div>
                 <div className="text-muted-foreground">{c.customerName}</div>
                 <div className="truncate text-xs text-muted-foreground">

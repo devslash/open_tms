@@ -13,7 +13,7 @@ import { FileSearch, ChevronRight, ChevronDown } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { IssueStatusBadge } from '@/components/ui/status-badge';
+import { IssuePriorityBadge, IssueStatusBadge } from '@/components/ui/status-badge';
 
 import {
   triageApi, SpotCheckResult, IssueTypeDef, fmtDuration, timeAgo,
@@ -160,7 +160,7 @@ export default function VNextTriageSpotCheck() {
                           <Field label="Type">
                             {i.issueType ? typeNames[i.issueType] ?? i.issueType : i.category}
                           </Field>
-                          <Field label="Priority">{i.priority}</Field>
+                          <Field label="Priorité"><IssuePriorityBadge priority={i.priority} /></Field>
                           <Field label="Assignee">{i.assigneeName ?? 'unassigned'}</Field>
                           <Field label="Raised">{timeAgo(i.createdAt)}</Field>
                           <Field label="First response">{fmtDuration(i.timeToFirstResponseMins)}</Field>

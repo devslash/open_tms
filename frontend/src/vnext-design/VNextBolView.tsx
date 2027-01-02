@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { ShipmentStatusBadge } from '@/components/ui/status-badge';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -171,8 +172,8 @@ export default function VNextBolView() {
               <span className="ml-2 font-semibold">{shipment.reference}</span>
             </div>
             <div>
-              <span className="text-xs uppercase text-muted-foreground">Status</span>
-              <span className="ml-2 font-semibold">{shipment.status}</span>
+              <span className="text-xs uppercase text-muted-foreground">Statut</span>
+              <span className="ml-2 font-semibold inline-flex align-middle"><ShipmentStatusBadge status={shipment.status} /></span>
             </div>
           </div>
         </div>

@@ -39,6 +39,7 @@ import {
 } from './triage/components';
 import { CreateIssueDialog } from './triage/CreateIssueDialog';
 import { issuePriorityLabelFr } from '@/lib/fr';
+import { IssueStatusBadge } from '@/components/ui/status-badge';
 
 const PER_PAGE = 100;
 
@@ -440,7 +441,7 @@ export default function VSuivantTriageBoard() {
                   <td className="p-2.5 text-muted-foreground">
                     {i.issueType ? typeNames[i.issueType] ?? i.issueType : i.category}
                   </td>
-                  <td className="p-2.5">{STATUS_LABEL[i.status] ?? i.status}</td>
+                  <td className="p-2.5"><IssueStatusBadge status={i.status} /></td>
                   <td className="p-2.5">{issuePriorityLabelFr(i.priority)}</td>
                   <td className="min-w-[120px] p-2.5">
                     <ConfidenceMeter score={i.signalScore} signalCount={i.signalCount} compact />

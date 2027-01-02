@@ -13,6 +13,8 @@ import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react'
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import Supercluster from 'supercluster';
+
+import { issuePriorityLabelFr, issueStatusLabelFr, orderStatusLabel, shipmentStatusLabelFr } from '@/lib/fr';
 import {
   AlertTriangle,
   Bell,
@@ -142,7 +144,7 @@ function buildPopupHtml(entityType: EntityType, props: Record<string, any>): str
           <strong style="font-size:14px">${props.reference}</strong>
         </div>
         <div style="font-size:12px;line-height:1.6">
-          <div><strong>Status:</strong> ${props.status}</div>
+          <div><strong>Statut :</strong> ${orderStatusLabel(props.status)}</div>
           <div><strong>Delivery:</strong> ${props.deliveryStatus || 'N/A'}</div>
           ${props.customerName ? `<div><strong>Customer:</strong> ${props.customerName}</div>` : ''}
           <div><strong>Origin:</strong> ${props.originName || ''}${props.originCity ? `, ${props.originCity}` : ''}</div>
@@ -203,7 +205,7 @@ function buildIssuePopupHtml(props: Record<string, any>): string {
         <div><strong>Category:</strong> ${props.category}</div>
         ${props.assigneeName ? `<div><strong>Assigned:</strong> ${props.assigneeName}</div>` : `<div style="color:${COLOR_WARNING}">Unassigned</div>`}
         <div style="margin-top:4px;padding-top:4px;border-top:1px solid #e2e8f0">
-          <strong>Shipment:</strong> ${props.shipmentReference} (${props.shipmentStatus})
+          <strong>Voyage :</strong> ${props.shipmentReference} (${shipmentStatusLabelFr(props.shipmentStatus)})
         </div>
         ${props.customerName ? `<div><strong>Customer:</strong> ${props.customerName}</div>` : ''}
       </div>
