@@ -1,6 +1,8 @@
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export async function locationReportRoutes(server: FastifyInstance) {
+  server.addHook('preHandler', requirePermission('shipments:read'));
   /**
    * GET /api/v1/reports/locations/activity
    *

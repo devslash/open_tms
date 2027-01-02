@@ -7,6 +7,7 @@ import { RAISE_QUERY, RaiseQueryPayload } from '../commands/queries/RaiseQueryCo
 import { RESOLVE_QUERY, ResolveQueryPayload } from '../commands/queries/ResolveQueryCommand.js';
 import { commandFailureStatus } from '../commands/types.js';
 import { registerOrgScope } from '../auth/orgScopeMiddleware.js';
+import { guardWrites } from '../auth/guardWrites.js';
 
 export async function financialQueryRoutes(server: FastifyInstance) {
   const queryRepo = container.resolve<IFinancialQueryRepository>(TOKENS.IFinancialQueryRepository);
@@ -14,6 +15,7 @@ export async function financialQueryRoutes(server: FastifyInstance) {
   const commandBus = container.resolve<ICommandBus>(TOKENS.ICommandBus);
 
   await registerOrgScope(server);
+  server.addHook('preHandler', guardWrites('invoices'));
 
   // List financial queries
   server.get('/api/v1/financial-queries', {

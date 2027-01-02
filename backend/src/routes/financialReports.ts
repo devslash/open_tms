@@ -5,6 +5,7 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { container, TOKENS } from '../di/index.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 interface AgingBucket {
   current: number;    // not yet due

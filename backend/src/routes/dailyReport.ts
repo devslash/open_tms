@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { container } from '../di/container.js';
 import { TOKENS } from '../di/tokens.js';
 import { IDailyReportService } from '../services/DailyReportService.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 const errorResponse = {
   type: 'object',
@@ -12,6 +13,7 @@ const errorResponse = {
 } as const;
 
 export async function dailyReportRoutes(server: FastifyInstance) {
+  server.addHook('preHandler', requirePermission('shipments:read'));
   const reportService = container.resolve<IDailyReportService>(TOKENS.IDailyReportService);
 
   // GET /api/v1/reports/daily/summary?date=2026-03-30

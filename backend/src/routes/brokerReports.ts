@@ -6,8 +6,10 @@
 import { FastifyInstance, FastifyRequest } from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { container, TOKENS } from '../di/index.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export async function brokerReportRoutes(server: FastifyInstance) {
+  server.addHook('preHandler', requirePermission('margin:view'));
   const prisma = container.resolve<PrismaClient>(TOKENS.PrismaClient);
 
   // Margin by customer

@@ -7,8 +7,10 @@
  */
 
 import { FastifyInstance, FastifyRequest } from 'fastify';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export async function reportsDashboardRoutes(server: FastifyInstance) {
+  server.addHook('preHandler', requirePermission('margin:view'));
 
   server.get('/api/v1/reports/dashboard', {
     schema: {

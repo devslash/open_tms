@@ -6,8 +6,10 @@
  */
 
 import { FastifyPluginAsync } from 'fastify';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export const slaReportRoutes: FastifyPluginAsync = async (server) => {
+  server.addHook('preHandler', requirePermission('shipments:read'));
   // GET /api/v1/reports/sla-compliance — download SLA compliance report as CSV
   server.get<{
     Querystring: {
