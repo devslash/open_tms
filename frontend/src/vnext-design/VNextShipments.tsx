@@ -33,6 +33,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { ShipmentStatusBadge } from '@/components/ui/status-badge';
 import { Separator } from '@/components/ui/separator';
 import {
   Dialog,
@@ -1114,7 +1115,7 @@ export default function VNextShipments() {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5">
-                        <Badge variant={statusVariant(s.status)}>{statusLabel(s.status)}</Badge>
+                        <ShipmentStatusBadge status={s.status} />
                         {s.hasException && (
                           <Badge variant="destructive" className="gap-1" title="Exception ouverte">
                             <AlertTriangle className="h-3 w-3" />

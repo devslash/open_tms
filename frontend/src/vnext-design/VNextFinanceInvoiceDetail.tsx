@@ -738,6 +738,48 @@ export default function VNextFinanceInvoiceDetail() {
         </div>
       </div>
 
+      <Card className="print:hidden">
+        <CardContent className="p-5 space-y-4">
+          <div>
+            <h3 className="text-base font-semibold">Workflow facture</h3>
+            <p className="text-sm text-muted-foreground">Contrôle rapide avant émission/envoi.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {['draft', 'approved', 'sent', 'partial_paid', 'paid'].map((step) => {
+              const active = i.status === step || (step === 'sent' && i.status === 'overdue');
+              const done =
+                (step === 'draft' && !!i.invoiceNumber) ||
+                (step === 'approved' && ['approved', 'sent', 'partial_paid', 'paid', 'overdue'].includes(i.status)) ||
+                (step === 'sent' && ['sent', 'partial_paid', 'paid', 'overdue'].includes(i.status)) ||
+                (step === 'partial_paid' && ['partial_paid', 'paid'].includes(i.status)) ||
+                (step === 'paid' && i.status === 'paid');
+              return (
+                <Badge key={step} variant={active ? 'info' : done ? 'success' : 'muted'}>
+                  {statusLabel(step)}
+                </Badge>
+              );
+            })}
+            {i.status === 'overdue' && <Badge variant="destructive">En retard</Badge>}
+            {i.status === 'void' && <Badge variant="destructive">Annulée</Badge>}
+          </div>
+          <div className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { ok: !!i.customer?.name, label: 'Client renseigné' },
+              { ok: (i.lineItems?.length || 0) > 0, label: 'Lignes de facture présentes' },
+              { ok: (i.totalCents || 0) > 0, label: 'Montant total valide' },
+              { ok: !!i.issueDate, label: "Date d'émission renseignée" },
+              { ok: !!i.dueDate, label: "Date d'échéance renseignée" },
+              { ok: i.status !== 'draft' || (i.lineItems?.length || 0) > 0, label: 'Prête pour approbation/envoi' },
+            ].map((item) => (
+              <div key={item.label} className={cn('rounded-md border px-3 py-2', item.ok ? 'border-success/30 bg-success/5' : 'border-warning/30 bg-warning/5')}>
+                <span className={item.ok ? 'text-success' : 'text-warning'}>{item.ok ? '✓' : '•'}</span>{' '}
+                <span>{item.label}</span>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
       {showPayment && (
         <Card className="print:hidden">
           <CardContent className="p-5">
