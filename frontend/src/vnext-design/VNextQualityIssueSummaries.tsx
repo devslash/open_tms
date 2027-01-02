@@ -81,19 +81,19 @@ function timeAgo(dateStr: string | null): string {
   if (!dateStr) return 'N/A';
   const diff = Date.now() - new Date(dateStr).getTime();
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return "à l'instant";
+  if (mins < 60) return `il y a ${mins} min`;
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return `il y a ${hours} h`;
   const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
+  if (days < 30) return `il y a ${days} j`;
   return new Date(dateStr).toLocaleDateString();
 }
 
 const TABS: { key: DimensionTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { key: 'carrier', label: 'Carriers', icon: Truck },
+  { key: 'carrier', label: 'Transporteurs', icon: Truck },
   { key: 'lane', label: 'Lanes', icon: Route },
-  { key: 'location', label: 'Locations', icon: MapPin },
+  { key: 'location', label: 'Emplacements', icon: MapPin },
   { key: 'customer', label: 'Customers', icon: Building2 },
 ];
 
@@ -120,7 +120,7 @@ export default function VNextQualitéyIssueSummaries() {
           limit: '50',
         });
         const res = await fetch(`${API_URL}/api/v1/qualitéy/summaries?${params}`);
-        if (!res.ok) throw new Error(`ÉÉchec du chargement summaries (${res.status})`);
+        if (!res.ok) throw new Error(`Échec du chargement des synthèses (${res.status})`);
         const json = await res.json();
         if (!cancelled) {
           setSummaries(json.data || []);
@@ -175,8 +175,8 @@ export default function VNextQualitéyIssueSummaries() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Issue analysis</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Qualitéy metrics by carrier, lane, location, and customer</p>
+        <h1 className="text-3xl font-bold tracking-tight">Analyse des incidents</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Indicateurs qualité par transporteur, ligne, emplacement et client</p>
       </div>
 
       <div className={tabsListClassName}>
@@ -245,7 +245,7 @@ export default function VNextQualitéyIssueSummaries() {
                   <TableCell>
                     <div className="font-semibold">{s.dimensionName}</div>
                     <div className="text-xs text-muted-foreground">
-                      {s.openCount} open / {s.inProgressCount} in progress / {s.resolvedCount} resolved
+                      {s.openCount} ouverts / {s.inProgressCount} en cours / {s.resolvedCount} résolus
                     </div>
                   </TableCell>
                   <TableCell className="text-right font-semibold">{s.totalIssues}</TableCell>

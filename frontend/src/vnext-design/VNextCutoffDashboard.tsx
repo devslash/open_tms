@@ -7,6 +7,7 @@ import { API_URL } from '../api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { ShipmentStatusBadge } from '@/components/ui/status-badge';
 import {
   Select,
   SelectContent,
@@ -166,7 +167,7 @@ export default function VNextCutoffDashboard() {
                     {s.reference}
                   </Link>
                 </TableCell>
-                <TableCell>{s.status}</TableCell>
+                <TableCell><ShipmentStatusBadge status={s.status} /></TableCell>
                 <TableCell>{s.carrier?.name ?? '-'}</TableCell>
                 <TableCell>{s.customer?.name ?? '-'}</TableCell>
                 <TableCell>

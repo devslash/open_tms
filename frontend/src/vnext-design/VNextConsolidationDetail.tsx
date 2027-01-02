@@ -7,6 +7,7 @@ import { useCurrentUser } from '../hooks/useCurrentUser';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { ShipmentStatusBadge } from '@/components/ui/status-badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -457,7 +458,7 @@ export default function VNextConsolidationDetail() {
                     >
                       {costOf.get(s.id) ? money(costOf.get(s.id)!.marginCents, consolidation.currency) : '—'}
                     </TableCell>
-                    <TableCell className="capitalize">{s.status.replace('_', ' ')}</TableCell>
+                    <TableCell><ShipmentStatusBadge status={s.status} /></TableCell>
                     {editable && (
                       <TableCell className="text-right">
                         <Button

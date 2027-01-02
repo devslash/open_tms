@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 import { triageApi, TriageReport, fmtDuration } from './triage/api';
+import { IssuePriorityBadge } from '@/components/ui/status-badge';
 import { TriageLoading, TriageError, TriageEmpty, StatTile, StatGrid } from './triage/components';
 
 function isoDay(d: Date): string {
@@ -19,9 +20,9 @@ function isoDay(d: Date): string {
 }
 
 const PRESETS = [
-  { label: '7 days', days: 7 },
-  { label: '30 days', days: 30 },
-  { label: '90 days', days: 90 },
+  { label: '7 jours', days: 7 },
+  { label: '30 jours', days: 30 },
+  { label: '90 jours', days: 90 },
 ];
 
 export default function VNextTriageReports() {
@@ -60,7 +61,7 @@ export default function VNextTriageReports() {
     <div className="grid gap-4">
       <header className="flex flex-wrap items-center gap-3">
         <BarChart3 className="h-5 w-5" aria-hidden="true" />
-        <h1 className="m-0 flex-1 text-xl font-semibold">Triage Reports</h1>
+        <h1 className="m-0 flex-1 text-xl font-semibold">Rapports de triage</h1>
       </header>
 
       <Card className="flex flex-wrap items-end gap-3 p-3">
@@ -81,43 +82,43 @@ export default function VNextTriageReports() {
         </div>
         {invalid && (
           <span className="text-sm text-destructive" role="alert">
-            The start date must be on or before the end date.
+            La date de début doit être antérieure ou égale à la date de fin.
           </span>
         )}
       </Card>
 
-      {loading && <TriageLoading label="Building report" />}
+      {loading && <TriageLoading label="Génération du rapport" />}
       {error && !loading && <TriageError message={error} onRetry={load} />}
 
       {report && !loading && !error && (
         <>
           <div aria-live="polite"><StatGrid>
-            <StatTile label="Issues raised" value={report.total} />
+            <StatTile label="Incidents signalés" value={report.total} />
             <StatTile
-              label="SLA breaches"
+              label="Dépassements SLA"
               value={report.slaBreaches}
               tone={report.slaBreaches ? 'error' : 'success'}
             />
             <StatTile
-              label="Breach rate"
+              label="Taux de dépassement"
               value={`${report.breachRate}%`}
               tone={report.breachRate > 20 ? 'error' : report.breachRate > 5 ? 'warning' : 'success'}
             />
-            <StatTile label="Mean time to resolve" value={fmtDuration(report.avgTimeToResolutionMins)} />
-            <StatTile label="Mean first response" value={fmtDuration(report.avgTimeToFirstResponseMins)} />
+            <StatTile label="Temps moyen de résolution" value={fmtDuration(report.avgTimeToResolutionMins)} />
+            <StatTile label="Temps moyen de première réponse" value={fmtDuration(report.avgTimeToFirstResponseMins)} />
           </StatGrid></div>
 
           <Card className="p-4">
-            <h2 className="mb-3 mt-0 text-[15px] font-semibold">Daily volume</h2>
+            <h2 className="mb-3 mt-0 text-[15px] font-semibold">Volume quotidien</h2>
             {report.daily.length === 0
-              ? <TriageEmpty title="No issues in this range" />
+              ? <TriageEmpty title="Aucun incident sur cette période" />
               : <DailyChart data={report.daily} />}
           </Card>
 
           <div className="grid gap-4 xl:grid-cols-2">
             <Card className="overflow-x-auto p-4">
-              <h2 className="mb-3 mt-0 text-[15px] font-semibold">By issue type</h2>
-              {report.byType.length === 0 ? <TriageEmpty title="No data" /> : (
+              <h2 className="mb-3 mt-0 text-[15px] font-semibold">Par type d'incident</h2>
+              {report.byType.length === 0 ? <TriageEmpty title="Aucune donnée" /> : (
                 <table className="w-full border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-border text-left">
@@ -142,14 +143,14 @@ export default function VNextTriageReports() {
             </Card>
 
             <Card className="overflow-x-auto p-4">
-              <h2 className="mb-3 mt-0 text-[15px] font-semibold">By assignee</h2>
+              <h2 className="mb-3 mt-0 text-[15px] font-semibold">Par responsable</h2>
               {report.byAssignee.length === 0
-                ? <TriageEmpty title="Nothing assigned in this range" />
+                ? <TriageEmpty title="Aucune affectation sur cette période" />
                 : (
                   <table className="w-full border-collapse text-sm">
                     <thead>
                       <tr className="border-b border-border text-left">
-                        <th className="p-2">Assignee</th>
+                        <th className="p-2">Responsable</th>
                         <th className="p-2">Count</th>
                         <th className="p-2">MTTR</th>
                       </tr>
@@ -169,12 +170,12 @@ export default function VNextTriageReports() {
           </div>
 
           <Card className="p-4">
-            <h2 className="mb-3 mt-0 text-[15px] font-semibold">By priority</h2>
+            <h2 className="mb-3 mt-0 text-[15px] font-semibold">Par priorité</h2>
             {report.byPriority.length === 0 ? <TriageEmpty title="No data" /> : (
               <div className="flex flex-wrap gap-3">
                 {report.byPriority.map((p) => (
                   <div key={p.priority} className="rounded-md border border-border px-3.5 py-2">
-                    <div className="text-xs text-muted-foreground">{p.priority}</div>
+                    <div className="mb-1"><IssuePriorityBadge priority={p.priority} /></div>
                     <div className="text-xl font-semibold tabular-nums">{p.count}</div>
                   </div>
                 ))}
@@ -201,7 +202,7 @@ function DailyChart({ data }: { data: { day: string; count: number }[] }) {
         viewBox="0 0 100 40"
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Daily issue volume, peak ${max} on a single day`}
+        aria-label={`Volume quotidien d'incidents, pic de ${max} sur une journée`}
         className="h-40 w-full"
         // Computed minimum width so a long range stays readable and scrolls.
         style={{ minWidth: Math.max(280, data.length * 12) }}
@@ -224,7 +225,7 @@ function DailyChart({ data }: { data: { day: string; count: number }[] }) {
       </svg>
       <div className="mt-1 flex justify-between text-[11px] text-muted-foreground">
         <span>{data[0]?.day}</span>
-        <span>peak {max}</span>
+        <span>pic {max}</span>
         <span>{data[data.length - 1]?.day}</span>
       </div>
     </div>

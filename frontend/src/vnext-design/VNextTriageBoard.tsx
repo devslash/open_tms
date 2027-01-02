@@ -38,10 +38,11 @@ import {
   TriageLoading, TriageError, TriageEmpty, TriageFilterBar, IssueCard, ConfidenceMeter, SlaPill,
 } from './triage/components';
 import { CreateIssueDialog } from './triage/CreateIssueDialog';
+import { issuePriorityLabelFr } from '@/lib/fr';
 
 const PER_PAGE = 100;
 
-export default function VNextTriageBoard() {
+export default function VSuivantTriageBoard() {
   const navigate = useNavigate();
   const { boardId } = useParams();
   const [searchParams] = useSearchParams();
@@ -178,7 +179,7 @@ export default function VNextTriageBoard() {
       setBoardName('');
       setBanner(`Saved board "${board.name}".`);
     } catch (e) {
-      setBanner(e instanceof Error ? e.message : 'Could not save board');
+      setBanner(e instanceof Error ? e.message : "Impossible d'enregistrer la vue");
     }
   };
 
@@ -222,10 +223,10 @@ export default function VNextTriageBoard() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       });
-      if (!res.ok) throw new Error(`Status change failed (${res.status})`);
+      if (!res.ok) throw new Error(`Échec du changement de statut (${res.status})`);
     } catch (err) {
       setIssues((prev) => prev.map((i) => (i.id === issueId ? { ...i, status: previousStatus } : i)));
-      setBanner(err instanceof Error ? err.message : 'Could not move that issue');
+      setBanner(err instanceof Error ? err.message : 'Impossible de déplacer cet incident');
     }
   };
 
@@ -241,39 +242,39 @@ export default function VNextTriageBoard() {
     <div className="grid gap-4">
       <header className="flex flex-wrap items-center gap-3">
         <Bug className="h-5 w-5" aria-hidden="true" />
-        <h1 className="m-0 text-xl font-semibold">All Issues</h1>
+        <h1 className="m-0 text-xl font-semibold">Tous les incidents</h1>
         <Badge variant="secondary">{total}</Badge>
         <div className="flex-1" />
 
-        <div className="flex gap-1" role="group" aria-label="View mode">
+        <div className="flex gap-1" role="group" aria-label="Mode d'affichage">
           <Button
             size="sm"
             variant={view === 'kanban' ? 'default' : 'outline'}
             onClick={() => setView('kanban')}
           >
-            <Columns3 className="h-3.5 w-3.5" aria-hidden="true" /> Board
+            <Columns3 className="h-3.5 w-3.5" aria-hidden="true" /> Tableau
           </Button>
           <Button
             size="sm"
             variant={view === 'list' ? 'default' : 'outline'}
             onClick={() => setView('list')}
           >
-            <LayoutList className="h-3.5 w-3.5" aria-hidden="true" /> List
+            <LayoutList className="h-3.5 w-3.5" aria-hidden="true" /> Liste
           </Button>
         </div>
 
         <Button size="sm" onClick={() => setCreating(true)}>
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Report issue
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Signaler un incident
         </Button>
 
         <Button size="sm" variant="outline" onClick={() => setSavingBoard((v) => !v)}>
-          <Save className="h-3.5 w-3.5" aria-hidden="true" /> Save as board
+          <Save className="h-3.5 w-3.5" aria-hidden="true" /> Enregistrer la vue
         </Button>
       </header>
 
       {boards.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-muted-foreground">Saved boards:</span>
+          <span className="text-xs text-muted-foreground">Vues enregistrées :</span>
           {boards.map((b) => (
             <Button
               key={b.id}
@@ -286,7 +287,7 @@ export default function VNextTriageBoard() {
           ))}
           {boardId && (
             <Button size="sm" variant="ghost" onClick={() => navigate('/triage/board')}>
-              <X className="h-3.5 w-3.5" aria-hidden="true" /> Clear
+              <X className="h-3.5 w-3.5" aria-hidden="true" /> Effacer
             </Button>
           )}
         </div>
@@ -295,16 +296,16 @@ export default function VNextTriageBoard() {
       {savingBoard && (
         <Card className="flex flex-wrap items-center gap-2 p-3">
           <Input
-            placeholder="Board name, e.g. Cold chain critical"
+            placeholder="Nom de la vue, ex. Chaîne du froid critique"
             value={boardName}
-            aria-label="Board name"
+            aria-label="Nom de la vue"
             onChange={(e) => setBoardName(e.target.value)}
             className="max-w-xs"
           />
           <Button size="sm" onClick={saveBoard} disabled={!boardName.trim()}>Save</Button>
           <Button size="sm" variant="ghost" onClick={() => setSavingBoard(false)}>Annuler</Button>
           <span className="text-xs text-muted-foreground">
-            Saves the current filters and view mode.
+            Enregistre les filtres et le mode d'affichage actuels.
           </span>
         </Card>
       )}
@@ -326,26 +327,26 @@ export default function VNextTriageBoard() {
           </Button>
           <Button size="sm" variant="outline"
             onClick={() => runBatch(ids, () => triageApi.batchTransition(ids, 'resolved', 'Bulk resolved from the triage board'), 'Resolved', { status: 'resolved' })}>
-            <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" /> Resolve
+            <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" /> Résoudre
           </Button>
           <Button size="sm" variant="outline"
             onClick={() => runBatch(ids, () => triageApi.batchDismissNoise(ids), 'Dismissed', { status: 'closed', isNoise: true })}>
-            <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> Dismiss as noise
+            <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> Écarter comme bruit
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Clear</Button>
+          <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Effacer</Button>
           <span className="text-xs text-muted-foreground">
-            Latched safety issues cannot be dismissed as noise.
+            Les incidents de sécurité verrouillés ne peuvent pas être écartés comme bruit.
           </span>
         </Card>
       )}
 
-      {loading && <TriageLoading label="Loading issues" />}
+      {loading && <TriageLoading label="Chargement des incidents" />}
       {error && !loading && <TriageError message={error} onRetry={load} />}
 
       {!loading && !error && issues.length === 0 && (
         <TriageEmpty
-          title="No issues match these filters"
-          hint="Try widening the window, or tick 'Show suppressed' to include noise."
+          title="Aucun incident ne correspond à ces filtres"
+          hint="Essayez d'élargir la période, ou cochez « Afficher les éléments masqués » pour inclure le bruit."
         />
       )}
 
@@ -373,7 +374,7 @@ export default function VNextTriageBoard() {
                 ))}
                 {(columns[col] ?? []).length === 0 && (
                   <div className="rounded-md border border-dashed border-border/60 p-3 text-center text-xs text-muted-foreground">
-                    Drop an issue here
+                    Déposez un incident ici
                   </div>
                 )}
               </DroppableColumn>
@@ -405,19 +406,19 @@ export default function VNextTriageBoard() {
                 <th className="w-8 p-2.5">
                   <input
                     type="checkbox"
-                    aria-label="Select all on this page"
+                    aria-label="Tout sélectionner sur cette page"
                     checked={selected.size === issues.length && issues.length > 0}
                     onChange={(e) => setSelected(e.target.checked ? new Set(issues.map((i) => i.id)) : new Set())}
                   />
                 </th>
-                <th className="p-2.5">Issue</th>
+                <th className="p-2.5">Incident</th>
                 <th className="p-2.5">Type</th>
-                <th className="p-2.5">Status</th>
-                <th className="p-2.5">Priority</th>
-                <th className="p-2.5">Confidence</th>
+                <th className="p-2.5">Statut</th>
+                <th className="p-2.5">Priorité</th>
+                <th className="p-2.5">Confiance</th>
                 <th className="p-2.5">SLA</th>
-                <th className="p-2.5">Assignee</th>
-                <th className="p-2.5">Age</th>
+                <th className="p-2.5">Assigné</th>
+                <th className="p-2.5">Ancienneté</th>
               </tr>
             </thead>
             <tbody>
@@ -430,7 +431,7 @@ export default function VNextTriageBoard() {
                   <td className="p-2.5" onClick={(e) => e.stopPropagation()}>
                     <input
                       type="checkbox"
-                      aria-label={`Select ${i.title}`}
+                      aria-label={`Sélectionner ${i.title}`}
                       checked={selected.has(i.id)}
                       onChange={() => toggle(i.id)}
                     />
@@ -440,14 +441,14 @@ export default function VNextTriageBoard() {
                     {i.issueType ? typeNames[i.issueType] ?? i.issueType : i.category}
                   </td>
                   <td className="p-2.5">{STATUS_LABEL[i.status] ?? i.status}</td>
-                  <td className="p-2.5">{i.priority}</td>
+                  <td className="p-2.5">{issuePriorityLabelFr(i.priority)}</td>
                   <td className="min-w-[120px] p-2.5">
                     <ConfidenceMeter score={i.signalScore} signalCount={i.signalCount} compact />
                   </td>
                   <td className="p-2.5">
                     <SlaPill deadline={i.slaDeadline} breached={i.slaBreach} />
                   </td>
-                  <td className="p-2.5 text-muted-foreground">{i.assigneeName ?? 'unassigned'}</td>
+                  <td className="p-2.5 text-muted-foreground">{i.assigneeName ?? 'Non assigné'}</td>
                   <td className="p-2.5 text-muted-foreground">{timeAgo(i.createdAt)}</td>
                 </tr>
               ))}
@@ -464,10 +465,10 @@ export default function VNextTriageBoard() {
             disabled={page <= 1}
             onClick={() => { setPage((p) => p - 1); setSelected(new Set()); }}
           >
-            Previous
+            Précédent
           </Button>
           <span className="text-sm text-muted-foreground">
-            Page {page} of {Math.ceil(total / PER_PAGE)}
+            Page {page} sur {Math.ceil(total / PER_PAGE)}
           </span>
           <Button
             size="sm"
@@ -499,7 +500,7 @@ function DroppableColumn({
     // The lane carries its own surface and border so the board reads as four
     // columns rather than a loose grid of cards.
     <section
-      aria-label={`${STATUS_LABEL[status] ?? status} column`}
+      aria-label={`Colonne ${STATUS_LABEL[status] ?? status}`}
       className={cn(
         'flex flex-col rounded-lg border border-border bg-muted/20 transition-colors',
         isOver && 'border-primary/40 bg-primary/5',

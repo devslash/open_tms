@@ -13,8 +13,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 import {
-  triageApi, TriageIssue, IssueTypeDef, TriageFilterState, STATUS_LABEL, timeAgo, fmtDuration,
+  triageApi, TriageIssue, IssueTypeDef, TriageFilterState, timeAgo, fmtDuration,
 } from './triage/api';
+import { IssueStatusBadge } from '@/components/ui/status-badge';
 import { cn } from '@/lib/utils';
 import {
   TriageLoading, TriageError, TriageEmpty, TriageFilterBar, ConfidenceMeter, SlaPill, PlainSelect,
@@ -22,13 +23,13 @@ import {
 
 const PER_PAGE = 50;
 const SORTS = [
-  { value: 'createdAt', label: 'Newest' },
-  { value: 'signalScore', label: 'Confidence' },
-  { value: 'slaDeadline', label: 'SLA deadline' },
+  { value: 'createdAt', label: 'Plus récents' },
+  { value: 'signalScore', label: 'Confiance' },
+  { value: 'slaDeadline', label: 'Échéance SLA' },
   { value: 'lastActivityAt', label: 'Last activity' },
 ];
 
-export default function VNextTriageSearch() {
+export default function VSuivantTriageSearch() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -80,13 +81,13 @@ export default function VNextTriageSearch() {
     <div className="grid gap-4">
       <header className="flex flex-wrap items-center gap-3">
         <SearchIcon className="h-5 w-5" aria-hidden="true" />
-        <h1 className="m-0 text-xl font-semibold">Search</h1>
-        <Badge variant="secondary">{total} match{total === 1 ? '' : 'es'}</Badge>
+        <h1 className="m-0 text-xl font-semibold">Recherche</h1>
+        <Badge variant="secondary">{total} résultat{total === 1 ? '' : 's'}</Badge>
         <div className="flex-1" />
         <label className="flex items-center gap-1.5 text-sm">
           Sort
           <PlainSelect
-            label="Sort results"
+            label="Trier les résultats"
             value={sortBy}
             onChange={(v) => { setSortBy(v); setPage(1); }}
           >
@@ -98,7 +99,7 @@ export default function VNextTriageSearch() {
       {entityId && (
         <Card className="flex items-center gap-2 p-3">
           <span className="text-sm">Filtered to entity <code>{entityId}</code></span>
-          <Button size="sm" variant="ghost" onClick={() => navigate('/triage/search')}>Clear</Button>
+          <Button size="sm" variant="ghost" onClick={() => navigate('/triage/search')}>Effacer</Button>
         </Card>
       )}
 
@@ -108,10 +109,10 @@ export default function VNextTriageSearch() {
         issueTypes={types}
       />
 
-      {loading && <TriageLoading label="Searching" />}
+      {loading && <TriageLoading label="Recherche en cours" />}
       {error && !loading && <TriageError message={error} onRetry={load} />}
       {!loading && !error && issues.length === 0 && (
-        <TriageEmpty title="Nothing matched" hint="Try removing a filter or widening the window." />
+        <TriageEmpty title="Aucun résultat" hint="Essayez de retirer un filtre ou d'élargir la période." />
       )}
 
       {!loading && !error && issues.length > 0 && (
@@ -119,13 +120,13 @@ export default function VNextTriageSearch() {
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-border text-left">
-                <th className="p-2.5">Issue</th>
+                <th className="p-2.5">Incident</th>
                 <th className="p-2.5">Type</th>
-                <th className="p-2.5">Status</th>
-                <th className="p-2.5">Confidence</th>
+                <th className="p-2.5">Statut</th>
+                <th className="p-2.5">Confiance</th>
                 <th className="p-2.5">SLA</th>
-                <th className="p-2.5">Resolved in</th>
-                <th className="p-2.5">Raised</th>
+                <th className="p-2.5">Résolu en</th>
+                <th className="p-2.5">Signalé le</th>
               </tr>
             </thead>
             <tbody>
@@ -139,7 +140,7 @@ export default function VNextTriageSearch() {
                   <td className="p-2.5 text-muted-foreground">
                     {i.issueType ? typeNames[i.issueType] ?? i.issueType : i.category}
                   </td>
-                  <td className="p-2.5">{STATUS_LABEL[i.status] ?? i.status}</td>
+                  <td className="p-2.5"><IssueStatusBadge status={i.status} /></td>
                   <td className="min-w-[120px] p-2.5">
                     <ConfidenceMeter score={i.signalScore} signalCount={i.signalCount} compact />
                   </td>
@@ -158,7 +159,7 @@ export default function VNextTriageSearch() {
       {total > PER_PAGE && (
         <div className="flex items-center justify-center gap-2">
           <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-            Previous
+            Précédent
           </Button>
           <span className="text-sm text-muted-foreground">
             Page {page} of {Math.ceil(total / PER_PAGE)}

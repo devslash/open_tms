@@ -20,10 +20,10 @@ import {
 } from './triage/components';
 
 const RANGES = [
-  { value: '24h', label: '24 hours' },
-  { value: '7d', label: '7 days' },
-  { value: '30d', label: '30 days' },
-  { value: '90d', label: '90 days' },
+  { value: '24h', label: '24 heures' },
+  { value: '7d', label: '7 jours' },
+  { value: '30d', label: '30 jours' },
+  { value: '90d', label: '90 jours' },
 ];
 
 export default function VNextTriageDashboard() {
@@ -54,8 +54,8 @@ export default function VNextTriageDashboard() {
     <div className="grid gap-5">
       <header className="flex flex-wrap items-center gap-3">
         <Radar className="h-5 w-5" aria-hidden="true" />
-        <h1 className="m-0 flex-1 text-xl font-semibold">Signal Dashboard</h1>
-        <div className="flex gap-1" role="group" aria-label="Date range">
+        <h1 className="m-0 flex-1 text-xl font-semibold">Tableau de bord des signaux</h1>
+        <div className="flex gap-1" role="group" aria-label="Période">
           {RANGES.map((r) => (
             <Button
               key={r.value}
@@ -69,48 +69,48 @@ export default function VNextTriageDashboard() {
         </div>
       </header>
 
-      {loading && <TriageLoading label="Loading signal data" />}
+      {loading && <TriageLoading label="Chargement des données de signalement" />}
       {error && !loading && <TriageError message={error} onRetry={load} />}
 
       {summary && !loading && !error && (
         <>
           <div aria-live="polite">
             <StatGrid>
-              <StatTile label="Issues raised" value={summary.total} sub={`in the last ${range}`} />
+              <StatTile label="Incidents signalés" value={summary.total} sub={`sur les ${RANGES.find(r=>r.value===range)?.label.toLowerCase() ?? range}`} />
               <StatTile
-                label="Real signal"
+                label="Signal réel"
                 value={summary.signalCount}
-                sub={`${100 - summary.noiseRatio}% of volume`}
+                sub={`${100 - summary.noiseRatio}% du volume`}
                 tone="success"
               />
               <StatTile
-                label="Suppressed as noise"
+                label="Écartés comme bruit"
                 value={summary.noiseCount}
-                sub={`${summary.noiseRatio}% of volume`}
+                sub={`${summary.noiseRatio}% du volume`}
                 tone={summary.noiseRatio > 50 ? 'warning' : undefined}
               />
-              <StatTile label="Mean confidence" value={`${summary.avgSignalScore}/100`} />
+              <StatTile label="Confiance moyenne" value={`${summary.avgSignalScore}/100`} />
               <StatTile
-                label="SLA breached"
+                label="SLA dépassés"
                 value={summary.slaBreaches}
                 tone={summary.slaBreaches ? 'error' : undefined}
               />
               <StatTile
-                label="At risk now"
+                label="À risque maintenant"
                 value={summary.slaAtRisk}
-                sub="open and past deadline"
+                sub="ouverts et en retard"
                 tone={summary.slaAtRisk ? 'warning' : undefined}
               />
-              <StatTile label="Mean time to resolve" value={fmtDuration(summary.avgTimeToResolutionMins)} />
-              <StatTile label="Mean first response" value={fmtDuration(summary.avgTimeToFirstResponseMins)} />
+              <StatTile label="Temps moyen de résolution" value={fmtDuration(summary.avgTimeToResolutionMins)} />
+              <StatTile label="Temps moyen de première réponse" value={fmtDuration(summary.avgTimeToFirstResponseMins)} />
             </StatGrid>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="p-4">
-              <h2 className="mb-3 mt-0 text-[15px] font-semibold">By issue type</h2>
+              <h2 className="mb-3 mt-0 text-[15px] font-semibold">Par type d'incident</h2>
               {summary.byType.length === 0
-                ? <TriageEmpty title="Nothing raised in this window" />
+                ? <TriageEmpty title="Aucun incident sur cette période" />
                 : (
                   <BarList
                     rows={summary.byType.map((t) => ({ label: t.name, count: t.count }))}
@@ -120,9 +120,9 @@ export default function VNextTriageDashboard() {
             </Card>
 
             <Card className="p-4">
-              <h2 className="mb-3 mt-0 text-[15px] font-semibold">By status</h2>
+              <h2 className="mb-3 mt-0 text-[15px] font-semibold">Par statut</h2>
               {Object.keys(summary.byStatus).length === 0
-                ? <TriageEmpty title="Nothing raised in this window" />
+                ? <TriageEmpty title="Aucun incident sur cette période" />
                 : (
                   <BarList
                     rows={Object.entries(summary.byStatus).map(([k, v]) => ({
