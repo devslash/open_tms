@@ -21,6 +21,7 @@ import { API_URL } from '../api';
 import { GradientText } from '@/components/brand/GradientText';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ShipmentStatusBadge } from '@/components/ui/status-badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -117,26 +118,6 @@ interface SlaSummary {
   total: number;
 }
 
-const STATUS_VARIANT = {
-  draft: 'muted',
-  ready: 'warning',
-  in_progress: 'info',
-  complete: 'success',
-} as const;
-
-const STATUS_LABEL: Record<string, string> = {
-  draft: 'Brouillon',
-  ready: 'Prêt',
-  in_progress: 'En cours',
-  complete: 'Terminé',
-};
-
-function statusToBadge(status?: string) {
-  if (!status) return { label: 'Inconnu', variant: 'muted' as const };
-  const variant = (STATUS_VARIANT as Record<string, string>)[status] ?? 'muted';
-  const label = STATUS_LABEL[status] ?? status;
-  return { label, variant: variant as 'success' | 'info' | 'warning' | 'muted' };
-}
 
 function relativeTime(iso?: string): string {
   if (!iso) return '';
@@ -517,9 +498,8 @@ export default function VNextDashboard() {
                 </TableHeader>
                 <TableBody>
                   {recentShipments.map(s => {
-                    const badge = statusToBadge(s.status);
-                    const origin = s.originCity && s.originState ? `${s.originCity}, ${s.originState}` : s.originCity || '—';
-                    const dest = s.destinationCity && s.destinationState ? `${s.destinationCity}, ${s.destinationState}` : s.destinationCity || '—';
+                    const origin = s.originCity && s.originState ? `${s.originCity}, ${s.originState}` : s.originCity || '-';
+                    const dest = s.destinationCity && s.destinationState ? `${s.destinationCity}, ${s.destinationState}` : s.destinationCity || '-';
                     return (
                       <TableRow
                         key={s.id}
@@ -534,7 +514,7 @@ export default function VNextDashboard() {
                           <div className="text-xs text-muted-foreground">vers {dest}</div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={badge.variant}>{badge.label}</Badge>
+                          <ShipmentStatusBadge status={s.status} />
                         </TableCell>
                       </TableRow>
                     );
