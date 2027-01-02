@@ -26,6 +26,7 @@ import {
 
 import { API_URL } from '../api';
 import { Badge } from '@/components/ui/badge';
+import { ShipmentStatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -39,7 +40,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { getLocationTypeMeta } from './locationTypesMeta';
-import { countryLabelFr, fmtDateTimeFr, shipmentStatusLabelFr, stopTypeLabelFr } from '@/lib/fr';
+import { countryLabelFr, fmtDateTimeFr, stopTypeLabelFr } from '@/lib/fr';
 
 interface LocationOps {
   location: any;
@@ -363,9 +364,7 @@ export default function VNextLocationOps() {
                     <TableCell>{s.customerName || '--'}</TableCell>
                     <TableCell>{s.carrierName || '--'}</TableCell>
                     <TableCell>
-                      <Badge variant={s.status === 'in_progress' ? 'warning' : 'info'}>
-                        {shipmentStatusLabelFr(s.status)}
-                      </Badge>
+                      <ShipmentStatusBadge status={s.status} />
                     </TableCell>
                     <TableCell><DwellBadge minutes={s.dwellMinutes} /></TableCell>
                     <TableCell>{s.destinationName}{s.destinationCity ? `, ${s.destinationCity}` : ''}</TableCell>
@@ -442,9 +441,7 @@ export default function VNextLocationOps() {
                       </Link>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={s.status === 'in_transit' ? 'info' : s.status === 'dispatched' ? 'warning' : 'muted'}>
-                        {shipmentStatusLabelFr(s.status)}
-                      </Badge>
+                      <ShipmentStatusBadge status={s.status} />
                     </TableCell>
                     <TableCell>{s.customerName || '--'}</TableCell>
                     <TableCell>{s.carrierName || '--'}</TableCell>

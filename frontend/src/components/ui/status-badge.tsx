@@ -19,7 +19,8 @@ const toneClass: Record<Tone, string> = {
 
 function shipmentTone(status?: string | null): Tone {
   switch (status) {
-    case 'ready': return 'warning';
+    case 'ready':
+    case 'dispatched': return 'warning';
     case 'in_progress':
     case 'in_transit': return 'info';
     case 'complete':
