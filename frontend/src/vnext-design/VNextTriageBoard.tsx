@@ -177,7 +177,7 @@ export default function VSuivantTriageBoard() {
       setBoards((b) => [...b, board]);
       setSavingBoard(false);
       setBoardName('');
-      setBanner(`Saved board "${board.name}".`);
+      setBanner(`Vue "${board.name}" enregistrée.`);
     } catch (e) {
       setBanner(e instanceof Error ? e.message : "Impossible d'enregistrer la vue");
     }
@@ -320,10 +320,10 @@ export default function VSuivantTriageBoard() {
 
       {selected.size > 0 && (
         <Card className="flex flex-wrap items-center gap-2 p-3">
-          <strong className="text-sm">{selected.size} selected</strong>
+          <strong className="text-sm">{selected.size} sélectionné(s)</strong>
           <Button size="sm" variant="outline"
-            onClick={() => runBatch(ids, () => triageApi.batchTransition(ids, 'in_progress'), 'Started', { status: 'in_progress' })}>
-            <Users className="h-3.5 w-3.5" aria-hidden="true" /> Start
+            onClick={() => runBatch(ids, () => triageApi.batchTransition(ids, 'in_progress'), 'Démarrés', { status: 'in_progress' })}>
+            <Users className="h-3.5 w-3.5" aria-hidden="true" /> Démarrer
           </Button>
           <Button size="sm" variant="outline"
             onClick={() => runBatch(ids, () => triageApi.batchTransition(ids, 'resolved', 'Bulk resolved from the triage board'), 'Resolved', { status: 'resolved' })}>
