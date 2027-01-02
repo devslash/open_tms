@@ -13,9 +13,10 @@ import { FileSearch, ChevronRight, ChevronDown } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { IssueStatusBadge } from '@/components/ui/status-badge';
 
 import {
-  triageApi, SpotCheckResult, IssueTypeDef, fmtDuration, timeAgo, STATUS_LABEL,
+  triageApi, SpotCheckResult, IssueTypeDef, fmtDuration, timeAgo,
 } from './triage/api';
 import {
   TriageLoading, TriageError, TriageEmpty, StatTile, StatGrid, ConfidenceMeter, SlaPill,
@@ -146,7 +147,7 @@ export default function VNextTriageSpotCheck() {
                         ? <ChevronDown className="h-4 w-4" aria-hidden="true" />
                         : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
                       <span className="flex-1 text-sm font-medium">{i.title}</span>
-                      <Badge variant="secondary">{STATUS_LABEL[i.status] ?? i.status}</Badge>
+                      <IssueStatusBadge status={i.status} />
                       <SlaPill deadline={i.slaDeadline} breached={i.slaBreach} />
                       <span className="min-w-[70px] text-right text-xs text-muted-foreground">
                         {fmtDuration(i.timeToResolutionMins)}

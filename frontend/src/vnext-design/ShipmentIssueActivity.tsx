@@ -4,6 +4,7 @@ import { Activity, AlertTriangle, Lock } from 'lucide-react';
 import { API_URL } from '../api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { IssueStatusBadge } from '@/components/ui/status-badge';
+import { issueStatusLabelFr } from '@/lib/fr';
 
 // ─── Types ───────────────────────────────────────────────────────────────
 interface Signal {
@@ -179,7 +180,7 @@ function IssuesTimeline({ issues }: { issues: IssueRow[] }) {
                   width: `${Math.min(width, 100 - left)}%`,
                   opacity: openEnded ? 0.9 : 0.55,
                 }}
-                title={`${PRIORITY_LABELS[issue.priority] || issue.priority} · ${ISSUE_STATUS_LABELS[issue.status] || issue.status}${openEnded ? ' (en cours)' : ''}`}
+                title={`${PRIORITY_LABELS[issue.priority] || issue.priority} · ${issueStatusLabelFr(issue.status)}${openEnded ? ' (en cours)' : ''}`}
               />
             </div>
             <IssueStatusBadge status={issue.status} className="shrink-0" />

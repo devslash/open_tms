@@ -61,6 +61,7 @@ import { API_URL } from '../api';
 import { PrintButton, PrintFooter, PrintHeader } from '@/components/print/PrintDocument';
 import { CountryFlag } from '@/components/CountryFlag';
 import { Badge } from '@/components/ui/badge';
+import { ShipmentStatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -2974,7 +2975,7 @@ export default function VNextShipmentDetail() {
                       disabled={transitioning || targets.length === 0}
                       title="Changer le statut du voyage"
                     >
-                      <Badge variant={shipmentStatusVariant(status)}>{shipmentStatusLabel(status)}</Badge>
+                      <ShipmentStatusBadge status={status} />
                       <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -3234,9 +3235,7 @@ export default function VNextShipmentDetail() {
               <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                 Suivi du voyage
               </span>
-              <Badge variant={shipmentStatusVariant(shipment.status || 'draft')}>
-                {shipmentStatusLabel(shipment.status || 'draft')}
-              </Badge>
+              <ShipmentStatusBadge status={shipment.status || 'draft'} />
               {shipment.hasException && (
                 <Badge variant="destructive">
                   <AlertTriangle className="mr-1 h-3 w-3" />
@@ -3628,11 +3627,7 @@ export default function VNextShipmentDetail() {
                 <Detail label="Référence" value={shipment.reference || EMPTY_VALUE} />
                 <Detail
                   label="Statut"
-                  value={
-                    <Badge variant={shipmentStatusVariant(shipment.status || 'draft')}>
-                      {shipmentStatusLabel(shipment.status || 'draft')}
-                    </Badge>
-                  }
+                  value={<ShipmentStatusBadge status={shipment.status || 'draft'} />}
                 />
                 <Detail label="Client" value={shipment.customer?.name || EMPTY_VALUE} />
                 <Detail label="Transporteur" value={shipment.carrier?.name || EMPTY_VALUE} />

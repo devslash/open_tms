@@ -15,7 +15,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { issueCategoryLabelFr, issuePriorityLabelFr, pluralFr } from '@/lib/fr';
+import { issueCategoryLabelFr, pluralFr } from '@/lib/fr';
 import { IssuePriorityBadge } from '@/components/ui/status-badge';
 
 import {

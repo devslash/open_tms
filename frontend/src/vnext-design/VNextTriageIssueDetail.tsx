@@ -17,14 +17,14 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 import {
-  triageApi, TriageContext, fmtDuration, timeAgo, STATUS_LABEL, PRIORITY_VARIANT,
+  triageApi, TriageContext, fmtDuration, timeAgo,
 } from './triage/api';
 import {
   issueCategoryLabelFr,
-  issuePriorityLabelFr,
   issueSourceTypeLabelFr,
   pluralFr,
 } from '@/lib/fr';
+import { IssuePriorityBadge, IssueStatusBadge } from '@/components/ui/status-badge';
 import {
   TriageLoading, TriageError, TriageEmpty, ConfidenceMeter, SlaPill, StatTile, StatGrid,
 } from './triage/components';
@@ -94,10 +94,8 @@ export default function VNextTriageIssueDetail() {
       {issue && !loading && !error && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={(PRIORITY_VARIANT[issue.priority] ?? 'secondary') as never}>
-              {issuePriorityLabelFr(issue.priority)}
-            </Badge>
-            <Badge variant="secondary">{STATUS_LABEL[issue.status] ?? 'Inconnu'}</Badge>
+            <IssuePriorityBadge priority={issue.priority} />
+            <IssueStatusBadge status={issue.status} />
             {issue.category && (
               <Badge variant="muted">{issueCategoryLabelFr(issue.category)}</Badge>
             )}
@@ -174,7 +172,7 @@ export default function VNextTriageIssueDetail() {
                       key={s.id}
                       className="flex items-center gap-2.5 rounded-md border border-border px-2.5 py-1.5 text-sm"
                     >
-                      <Badge variant="outline">{issuePriorityLabelFr(s.priority)}</Badge>
+                      <IssuePriorityBadge priority={s.priority} />
                       <code className="flex-1 text-xs">{s.eventType}</code>
                       <span className="text-xs text-muted-foreground">{timeAgo(s.occurredAt)}</span>
                     </div>
@@ -201,9 +199,7 @@ export default function VNextTriageIssueDetail() {
                       onClick={() => navigate(`/triage/issues/${s.id}`)}
                       className="flex cursor-pointer items-center gap-2.5 rounded-md border border-border bg-transparent px-2.5 py-2 text-left text-foreground hover:bg-primary/10"
                     >
-                      <Badge variant={(PRIORITY_VARIANT[s.priority] ?? 'secondary') as never}>
-                        {issuePriorityLabelFr(s.priority)}
-                      </Badge>
+                      <IssuePriorityBadge priority={s.priority} />
                       <span className="flex-1 text-sm">{s.title}</span>
                       <span className="text-xs text-muted-foreground">{timeAgo(s.createdAt)}</span>
                     </button>

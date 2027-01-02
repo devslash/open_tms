@@ -26,7 +26,7 @@ import { API_URL } from '../api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { OrderStatusBadge, ShipmentStatusBadge } from '@/components/ui/status-badge';
+import { IssuePriorityBadge, OrderStatusBadge, ShipmentStatusBadge } from '@/components/ui/status-badge';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -1177,7 +1177,7 @@ export default function VNextOrderDetail() {
                   className="block rounded-md border border-border p-4 text-sm hover:bg-muted/40"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant={issuePriorityVariant(issue.priority)}>{issuePriorityLabelFr(issue.priority)}</Badge>
+                    <IssuePriorityBadge priority={issue.priority} />
                     <span className="text-xs text-muted-foreground">{issueStatusLabelFr(issue.status)}</span>
                   </div>
                   <div className="mt-2 font-medium">{issue.title}</div>
