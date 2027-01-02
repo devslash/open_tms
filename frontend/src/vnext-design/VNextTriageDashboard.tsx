@@ -14,7 +14,8 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
-import { triageApi, SignalSummary, ActionableIssue, fmtDuration, STATUS_LABEL } from './triage/api';
+import { triageApi, SignalSummary, ActionableIssue, fmtDuration } from './triage/api';
+import { issueStatusLabelFr } from '@/lib/fr';
 import {
   TriageLoading, TriageError, TriageEmpty, StatTile, StatGrid, IssueCard, BarList,
 } from './triage/components';
@@ -126,7 +127,7 @@ export default function VNextTriageDashboard() {
                 : (
                   <BarList
                     rows={Object.entries(summary.byStatus).map(([k, v]) => ({
-                      label: STATUS_LABEL[k] ?? k, count: v,
+                      label: issueStatusLabelFr(k), count: v,
                     }))}
                   />
                 )}

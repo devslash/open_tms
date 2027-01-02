@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { readApiError } from '@/lib/apiFeedback';
 import { downloadApiFile } from '@/lib/fileDownload';
 import { cn } from '@/lib/utils';
+import { SHIPMENT_STATUS_LABELS } from '@/lib/fr';
 
 interface DailySummary {
   date: string;
@@ -28,12 +29,6 @@ interface DailySummary {
   exceptionCount: number;
 }
 
-const SHIPMENT_STATUS_LABELS: Record<string, string> = {
-  draft: 'Brouillon',
-  ready: 'Prêt au départ',
-  in_progress: 'En route',
-  complete: 'Terminé',
-};
 
 const DELIVERY_STATUS_LABELS: Record<string, string> = {
   not_moving: 'Sans mouvement',
