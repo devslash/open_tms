@@ -58,6 +58,7 @@ export const PERMISSIONS = {
   // Documents
   DOCUMENTS_READ: 'documents:read',
   DOCUMENTS_GENERATE: 'documents:generate',
+  DOCUMENTS_WRITE: 'documents:write',
 
   // Financial
   QUOTES_READ: 'quotes:read',
@@ -70,6 +71,8 @@ export const PERMISSIONS = {
   CARRIER_INVOICES_READ: 'carrier_invoices:read',
   CARRIER_INVOICES_WRITE: 'carrier_invoices:write',
   FINANCIAL_REPORTS: 'financial_reports:read',
+  COMMISSIONS_READ: 'commissions:read',
+  COMMISSIONS_WRITE: 'commissions:write',
 
   // Tendering
   TENDERS_READ: 'tenders:read',
@@ -95,6 +98,10 @@ export const PERMISSIONS = {
   // Returns (RMAs: authorise, receive, inspect, refund, return labels and pickups)
   RETURNS_READ: 'returns:read',
   RETURNS_WRITE: 'returns:write',
+
+  // Collaboration
+  COMMENTS_READ: 'comments:read',
+  COMMENTS_WRITE: 'comments:write',
 
   // Admin
   SETTINGS_READ: 'settings:read',
@@ -138,6 +145,7 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
       'shipments:*', 'orders:*', 'carriers:read', 'customers:read',
       'locations:read', 'lanes:read', 'devices:read', 'fleet:*',
       'issues:*', 'documents:*', 'tenders:*',
+      'comments:*',
       'quotes:read', 'charges:read', 'invoices:read',
       'margin:view', 'credit:check', 'rate_confirmation:generate',
       'returns:read',
@@ -151,8 +159,9 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
       'shipments:*', 'orders:*', 'carriers:*', 'customers:*',
       'locations:*', 'lanes:*', 'devices:read', 'fleet:*',
       'issues:*', 'documents:*', 'tenders:*',
+      'comments:*',
       'quotes:*', 'charges:*', 'invoices:*', 'carrier_invoices:*',
-      'financial_reports:read',
+      'financial_reports:read', 'commissions:*',
       'margin:view', 'credit:check', 'rate_confirmation:generate',
       'edi:*', 'integrations:*',
       'agent_decisions:*', 'automation_rules:*',
@@ -170,7 +179,8 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
       'carriers:read', 'customers:read',
       'locations:read', 'lanes:read', 'fleet:read',
       'issues:read', 'issues:write',
-      'documents:read', 'documents:generate',
+      'documents:read', 'documents:generate', 'documents:write',
+      'comments:read', 'comments:write',
       'tenders:read', 'tenders:write',
       'quotes:*', 'charges:read',
       'invoices:read',
@@ -184,7 +194,7 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
     permissions: [
       'shipments:read', 'orders:read', 'carriers:read', 'customers:read',
       'locations:read', 'lanes:read', 'devices:read', 'fleet:read',
-      'issues:read', 'documents:read',
+      'issues:read', 'documents:read', 'comments:read',
       'quotes:read', 'charges:read', 'invoices:read', 'carrier_invoices:read',
       'financial_reports:read',
       'margin:view',
@@ -200,9 +210,10 @@ export const SYSTEM_ROLES: RoleDefinition[] = [
     permissions: [
       'shipments:read', 'orders:read', 'carriers:read', 'customers:read', 'fleet:read',
       'quotes:*', 'charges:*', 'invoices:*', 'carrier_invoices:*',
-      'financial_reports:read',
+      'financial_reports:read', 'commissions:*',
       'margin:view', 'credit:check',
-      'documents:read', 'documents:generate',
+      'documents:read', 'documents:generate', 'documents:write',
+      'comments:read', 'comments:write',
     ],
     isSystem: true,
   },

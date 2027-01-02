@@ -85,10 +85,10 @@ const errorResponse = {
 } as const;
 
 export async function attachmentRoutes(server: FastifyInstance) {
-  // Reads/downloads remain available to authenticated org users; mutations require an existing doc permission.
+  // Reads/downloads remain available to authenticated org users; mutations require documents:write.
   server.addHook('preHandler', async (req, reply) => {
     if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return;
-    await requirePermission('documents:generate')(req, reply);
+    await requirePermission('documents:write')(req, reply);
   });
   const attachmentRepo = container.resolve<IAttachmentRepository>(TOKENS.IAttachmentRepository);
   const storageProvider = container.resolve<IBinaryStorageProvider>(TOKENS.IBinaryStorageProvider);

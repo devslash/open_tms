@@ -12,8 +12,8 @@ export async function commissionRoutes(server: FastifyInstance) {
   // Tenant comes from the caller's token via registerOrgScope, not from whichever
   // Organization row comes back first (#117).
   await registerOrgScope(server);
-  server.addHook('preHandler', requirePermission('invoices:read'));
-  server.addHook('preHandler', guardWrites('invoices'));
+  server.addHook('preHandler', requirePermission('commissions:read'));
+  server.addHook('preHandler', guardWrites('commissions'));
 
   // List commissions with filters
   server.get('/api/v1/commissions', {
