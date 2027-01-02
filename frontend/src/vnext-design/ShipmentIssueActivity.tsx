@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, AlertTriangle, Lock } from 'lucide-react';
 import { API_URL } from '../api';
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { IssueStatusBadge } from '@/components/ui/status-badge';
 
 // ─── Types ───────────────────────────────────────────────────────────────
 interface Signal {
@@ -46,12 +46,6 @@ const PRIORITY_BAR: Record<string, string> = {
   medium: 'bg-info',
   high: 'bg-warning',
   critical: 'bg-destructive',
-};
-const PRIORITY_BADGE: Record<string, 'muted' | 'info' | 'warning' | 'destructive'> = {
-  low: 'muted',
-  medium: 'info',
-  high: 'warning',
-  critical: 'destructive',
 };
 const ISSUE_STATUS_LABELS: Record<string, string> = {
   open: 'Ouvert',
@@ -188,9 +182,7 @@ function IssuesTimeline({ issues }: { issues: IssueRow[] }) {
                 title={`${PRIORITY_LABELS[issue.priority] || issue.priority} · ${ISSUE_STATUS_LABELS[issue.status] || issue.status}${openEnded ? ' (en cours)' : ''}`}
               />
             </div>
-            <Badge variant={PRIORITY_BADGE[issue.priority] || 'muted'} className="shrink-0">
-              {ISSUE_STATUS_LABELS[issue.status] || issue.status}
-            </Badge>
+            <IssueStatusBadge status={issue.status} className="shrink-0" />
             {issue.latched && <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label="Verrouillé" />}
           </div>
         );

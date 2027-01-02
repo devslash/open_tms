@@ -16,10 +16,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { issueCategoryLabelFr, issuePriorityLabelFr, pluralFr } from '@/lib/fr';
+import { IssuePriorityBadge } from '@/components/ui/status-badge';
 
 import {
   TriageIssue, IssueTypeDef, TriageFilterState,
-  fmtDuration, timeAgo, scoreTone, PRIORITY_VARIANT, STATUS_LABEL,
+  fmtDuration, timeAgo, scoreTone, STATUS_LABEL,
 } from './api';
 
 /* ── State surfaces ──────────────────────────────────────────────────── */
@@ -178,9 +179,7 @@ export function IssueCard({
         )}
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-            <Badge variant={(PRIORITY_VARIANT[issue.priority] ?? 'secondary') as never}>
-              {issuePriorityLabelFr(issue.priority)}
-            </Badge>
+            <IssuePriorityBadge priority={issue.priority} />
             {issue.latched && (
               <Badge
                 variant="outline"
