@@ -111,11 +111,13 @@ function buildShipQueryString(...orders: Order[]): string {
   return new URLSearchParams({ orderIds: orders.map(o => o.id).join(',') }).toString();
 }
 
+const ORDERS_VIEW_KEY = 'vnext.orders.quickView';
+
 export default function VNextOrders() {
   const navigate = useNavigate();
   const { hasPermission } = useCurrentUser();
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState(() => localStorage.getItem(ORDERS_VIEW_KEY) || 'all');
   const [deliveryFilter, setDeliveryFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
   const [orders, setOrders] = useState<Order[]>([]);
@@ -128,6 +130,10 @@ export default function VNextOrders() {
   const [bulkArchiving, setBulkArchiving] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem(ORDERS_VIEW_KEY, statusFilter);
+  }, [statusFilter]);
   const [openIssueOrderIds, setOpenIssueOrderIds] = useState<Set<string>>(new Set());
   // LTL "Ship" flow: pick an existing eligible shipment instead of always
   // spinning up a new one, since LTL's whole economics depend on consolidating
@@ -543,6 +549,20 @@ export default function VNextOrders() {
       </div>
 
       <Card>
+        <div className="flex flex-wrap items-center gap-2 px-4 pt-4">
+          <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground mr-1">Vues rapides</span>
+          {[
+            { key: 'all', label: 'Toutes' },
+            { key: 'pending', label: 'En attente' },
+            { key: 'verified', label: 'Vérifiées' },
+            { key: 'assigned', label: 'Affectées' },
+            { key: 'issue', label: 'À traiter' },
+          ].map((v) => (
+            <Button key={v.key} type="button" size="sm" variant={statusFilter === v.key ? 'secondary' : 'outline'} onClick={() => setStatusFilter(v.key)}>
+              {v.label}
+            </Button>
+          ))}
+        </div>
         <div className="flex flex-wrap items-center gap-3 p-4">
           <div className="relative min-w-[280px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
