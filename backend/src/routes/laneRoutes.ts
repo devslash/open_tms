@@ -21,7 +21,8 @@ export async function laneRouteRoutes(server: FastifyInstance) {
   // Tenant comes from the caller's token via registerOrgScope, not from whichever
   // Organization row comes back first (#117).
   await registerOrgScope(server);
-  server.addHook('preHandler', guardWrites('lanes'));
+  // calculate/check-deviation are compute/preview endpoints (no writes).
+  server.addHook('preHandler', guardWrites('lanes', { readPaths: ['/route/calculate', '/route/check-deviation'] }));
 
   const prisma = server.prisma as PrismaClient;
   const directionsService: IGoogleMapsDirectionsService = new GoogleMapsDirectionsService();

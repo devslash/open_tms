@@ -3,10 +3,13 @@ import { z } from 'zod';
 import { container } from '../di/container.js';
 import { TOKENS } from '../di/tokens.js';
 import { IWebhookLogRepository, WebhookLogFilters } from '../repositories/WebhookLogRepository.js';
-import { registerReadWriteGuard } from '../auth/readWriteGuard.js';
+import { registerOrgScope } from '../auth/orgScopeMiddleware.js';
+import { guardWrites } from '../auth/guardWrites.js';
 
 export async function webhookLogRoutes(server: FastifyInstance) {
-  await registerReadWriteGuard(server, 'integrations');
+  await registerOrgScope(server);
+  // Read remains available to authenticated org users; no write endpoints currently exist.
+  server.addHook('preHandler', guardWrites('integrations'));
   const webhookLogRepo = container.resolve<IWebhookLogRepository>(TOKENS.IWebhookLogRepository);
 
   // Get webhook logs with filtering and pagination

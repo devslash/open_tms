@@ -12,7 +12,8 @@ const MATERIALS = ['wood', 'plastic', 'metal', 'cardboard', 'composite', 'fiber'
 
 export async function packagingTypesRoutes(server: FastifyInstance) {
   await registerOrgScope(server);
-  server.addHook('preHandler', guardWrites('settings'));
+  // /plan and /recommend are pure compute endpoints (no writes) used by ops UIs.
+  server.addHook('preHandler', guardWrites('settings', { readPaths: ['/plan', '/recommend'] }));
   const prisma = container.resolve<PrismaClient>(TOKENS.PrismaClient);
 
   server.get('/api/v1/packaging-types', {
