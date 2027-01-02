@@ -15,12 +15,12 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { issueCategoryLabelFr, pluralFr } from '@/lib/fr';
+import { issueCategoryLabelFr, pluralFr, ISSUE_PRIORITY_LABELS, ISSUE_STATUS_LABELS } from '@/lib/fr';
 import { IssuePriorityBadge } from '@/components/ui/status-badge';
 
 import {
   TriageIssue, IssueTypeDef, TriageFilterState,
-  fmtDuration, timeAgo, scoreTone, STATUS_LABEL,
+  fmtDuration, timeAgo, scoreTone,
 } from './api';
 
 /* ── State surfaces ──────────────────────────────────────────────────── */
@@ -225,12 +225,6 @@ export function IssueCard({
 
 const PRIORITIES = ['critical', 'high', 'medium', 'low'];
 const STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
-const PRIORITY_LABELS: Record<string, string> = {
-  critical: 'Critique',
-  high: 'Haute',
-  medium: 'Moyenne',
-  low: 'Basse',
-};
 
 function Chips({
   options, selected, onChange, labels,
@@ -318,13 +312,13 @@ export function TriageFilterBar({
           options={STATUSES}
           selected={filters.status}
           onChange={(v) => set({ status: v })}
-          labels={STATUS_LABEL}
+          labels={ISSUE_STATUS_LABELS as unknown as Record<string, string>}
         />
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="text-xs text-muted-foreground">Priorité</span>
-        <Chips options={PRIORITIES} selected={filters.priority} onChange={(v) => set({ priority: v })} labels={PRIORITY_LABELS} />
+        <Chips options={PRIORITIES} selected={filters.priority} onChange={(v) => set({ priority: v })} labels={ISSUE_PRIORITY_LABELS as unknown as Record<string, string>} />
       </div>
 
       {issueTypes.length > 0 && (
