@@ -235,7 +235,7 @@ export default function VNextSlaDashboard() {
                         >
                           {e.entityReference || e.entityId.slice(0, 8)}
                         </Link>
-                        <div className="text-xs text-muted-foreground">{e.entityType === 'shipment' ? 'Voyage' : e.entityType}</div>
+                        <div className="text-xs text-muted-foreground">{e.entityType === 'shipment' ? 'Voyage' : e.entityType === 'issue' ? 'Incident' : e.entityType}</div>
                       </TableCell>
                       <TableCell>
                         <div className="text-sm">{e.ruleName}</div>
@@ -290,7 +290,7 @@ export default function VNextSlaDashboard() {
                         >
                           {e.entityReference || e.entityId.slice(0, 8)}
                         </Link>
-                        <div className="text-xs text-muted-foreground">{e.entityType === 'shipment' ? 'Voyage' : e.entityType}</div>
+                        <div className="text-xs text-muted-foreground">{e.entityType === 'shipment' ? 'Voyage' : e.entityType === 'issue' ? 'Incident' : e.entityType}</div>
                       </TableCell>
                       <TableCell>
                         <div className="text-sm">{e.ruleName}</div>
