@@ -106,7 +106,7 @@ export default function ConsolidationShipmentPicker({ open, title, confirmLabel,
                 <div className="text-muted-foreground">{c.customerName}</div>
                 <div className="truncate text-xs text-muted-foreground">
                   {c.originName ?? '—'} → {c.destinationName ?? '—'}
-                  {c.pickupDate && ` Â· picks up ${new Date(c.pickupDate).toLocaleDateString()}`}
+                  {c.pickupDate && ` · ramassage ${new Date(c.pickupDate).toLocaleDateString('fr-FR')}`}
                 </div>
               </div>
             </label>

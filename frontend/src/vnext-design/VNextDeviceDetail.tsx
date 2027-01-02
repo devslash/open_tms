@@ -212,7 +212,7 @@ export default function VNextDeviceDetail() {
             <CardContent>
               <TimeSeriesChart
                 points={readingsToSeries(readings, 'temperature')}
-                unit="Â°"
+                unit="°"
                 band={(() => {
                   const t = [...readings].find(r => r.tempMin != null || r.tempMax != null);
                   return t ? { min: t.tempMin ?? null, max: t.tempMax ?? null } : null;
@@ -238,7 +238,7 @@ export default function VNextDeviceDetail() {
                   {readings.slice(0, 20).map(r => (
                     <TableRow key={r.id}>
                       <TableCell className="text-sm">{new Date(r.eventTime).toLocaleString()}</TableCell>
-                      <TableCell>{r.temperature != null ? `${r.temperature}Â°` : '-'}</TableCell>
+                      <TableCell>{r.temperature != null ? `${r.temperature}°` : '-'}</TableCell>
                       <TableCell>{r.batteryLevel != null ? `${r.batteryLevel}%` : '-'}</TableCell>
                       <TableCell>{r.lightLevel != null ? r.lightLevel : '-'}</TableCell>
                       <TableCell>{r.impactG != null ? r.impactG : '-'}</TableCell>
