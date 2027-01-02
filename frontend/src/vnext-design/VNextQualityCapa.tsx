@@ -377,7 +377,7 @@ export default function VNextQualityCapa() {
             ) : followUps.length === 0 ? (
               <div className="flex items-start gap-3 rounded-md border border-info/30 bg-info/10 p-3 text-sm text-info">
                 <Info className="mt-0.5 h-4 w-4" />
-                No follow-ups scheduled yet. Click "Planifier 30/60/90" to create automatic review checkpoints.
+                Aucun suivi planifié pour le moment. Cliquez sur « Planifier 30/60/90 » pour créer des points de contrôle automatiques.
               </div>
             ) : (
               <div className="flex flex-col gap-3">

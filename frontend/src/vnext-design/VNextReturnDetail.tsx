@@ -444,7 +444,7 @@ export default function VNextReturnDetail() {
               <div className="rounded-md bg-muted p-4">
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Carrier</Label>
+                    <Label>Transporteur</Label>
                     <Select
                       value={labelForm.carrierId || 'none'}
                       onValueChange={(v) => {
@@ -465,7 +465,7 @@ export default function VNextReturnDetail() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Provider Override</Label>
+                    <Label>Fournisseur de remplacement</Label>
                     <Select value={labelForm.providerOverride} onValueChange={v => setLabelForm(f => ({ ...f, providerOverride: v }))}>
                       <SelectTrigger>
                         <SelectValue />
@@ -480,32 +480,32 @@ export default function VNextReturnDetail() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Service Level</Label>
+                    <Label>Niveau de service</Label>
                     <Input value={labelForm.serviceLevel} placeholder="ground" onChange={e => setLabelForm(f => ({ ...f, serviceLevel: e.target.value }))} />
                   </div>
                   <div className="space-y-2">
-                    <Label>Parcel Weight (kg)</Label>
+                    <Label>Poids du colis (kg)</Label>
                     <Input type="number" step="0.1" value={labelForm.weightKg} onChange={e => setLabelForm(f => ({ ...f, weightKg: e.target.value }))} />
                   </div>
                 </div>
                 <h4 className="mt-4 text-sm font-semibold">From (customer)</h4>
                 <div className="mt-2 grid gap-3 md:grid-cols-2">
-                  <Input placeholder="Name" value={labelForm.fromName} onChange={e => setLabelForm(f => ({ ...f, fromName: e.target.value }))} />
-                  <Input placeholder="Address line 1" value={labelForm.fromAddress1} onChange={e => setLabelForm(f => ({ ...f, fromAddress1: e.target.value }))} />
-                  <Input placeholder="City" value={labelForm.fromCity} onChange={e => setLabelForm(f => ({ ...f, fromCity: e.target.value }))} />
-                  <Input placeholder="Postal code" value={labelForm.fromPostalCode} onChange={e => setLabelForm(f => ({ ...f, fromPostalCode: e.target.value }))} />
-                  <Input placeholder="Country" value={labelForm.fromCountry} onChange={e => setLabelForm(f => ({ ...f, fromCountry: e.target.value }))} />
+                  <Input placeholder="Nom" value={labelForm.fromName} onChange={e => setLabelForm(f => ({ ...f, fromName: e.target.value }))} />
+                  <Input placeholder="Adresse ligne 1" value={labelForm.fromAddress1} onChange={e => setLabelForm(f => ({ ...f, fromAddress1: e.target.value }))} />
+                  <Input placeholder="Ville" value={labelForm.fromCity} onChange={e => setLabelForm(f => ({ ...f, fromCity: e.target.value }))} />
+                  <Input placeholder="Code postal" value={labelForm.fromPostalCode} onChange={e => setLabelForm(f => ({ ...f, fromPostalCode: e.target.value }))} />
+                  <Input placeholder="Pays" value={labelForm.fromCountry} onChange={e => setLabelForm(f => ({ ...f, fromCountry: e.target.value }))} />
                 </div>
                 <h4 className="mt-4 text-sm font-semibold">To (receiving warehouse)</h4>
                 <div className="mt-2 grid gap-3 md:grid-cols-2">
-                  <Input placeholder="Name" value={labelForm.toName} onChange={e => setLabelForm(f => ({ ...f, toName: e.target.value }))} />
-                  <Input placeholder="Address line 1" value={labelForm.toAddress1} onChange={e => setLabelForm(f => ({ ...f, toAddress1: e.target.value }))} />
-                  <Input placeholder="City" value={labelForm.toCity} onChange={e => setLabelForm(f => ({ ...f, toCity: e.target.value }))} />
-                  <Input placeholder="Postal code" value={labelForm.toPostalCode} onChange={e => setLabelForm(f => ({ ...f, toPostalCode: e.target.value }))} />
-                  <Input placeholder="Country" value={labelForm.toCountry} onChange={e => setLabelForm(f => ({ ...f, toCountry: e.target.value }))} />
+                  <Input placeholder="Nom" value={labelForm.toName} onChange={e => setLabelForm(f => ({ ...f, toName: e.target.value }))} />
+                  <Input placeholder="Adresse ligne 1" value={labelForm.toAddress1} onChange={e => setLabelForm(f => ({ ...f, toAddress1: e.target.value }))} />
+                  <Input placeholder="Ville" value={labelForm.toCity} onChange={e => setLabelForm(f => ({ ...f, toCity: e.target.value }))} />
+                  <Input placeholder="Code postal" value={labelForm.toPostalCode} onChange={e => setLabelForm(f => ({ ...f, toPostalCode: e.target.value }))} />
+                  <Input placeholder="Pays" value={labelForm.toCountry} onChange={e => setLabelForm(f => ({ ...f, toCountry: e.target.value }))} />
                 </div>
                 <div className="mt-4 flex gap-2">
-                  <Button variant="gradient" onClick={handleGenerateLabel} disabled={!!busy}>Generate</Button>
+                  <Button variant="gradient" onClick={handleGenerateLabel} disabled={!!busy}>Générer</Button>
                   <Button variant="outline" onClick={() => setShowLabelForm(false)} disabled={!!busy}>Annuler</Button>
                 </div>
               </div>
@@ -515,35 +515,35 @@ export default function VNextReturnDetail() {
               <div className="rounded-md bg-muted p-4">
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Pickup Date/Time</Label>
+                    <Label>Date/heure du ramassage</Label>
                     <DatePicker type="datetime-local" value={pickupForm.pickupDate} onChange={e => setPickupForm(f => ({ ...f, pickupDate: e.target.value }))} />
                   </div>
                   <div className="space-y-2">
-                    <Label>Window (optional)</Label>
+                    <Label>Plage horaire (optionnel)</Label>
                     <Input placeholder="09:00-12:00" value={pickupForm.pickupWindow} onChange={e => setPickupForm(f => ({ ...f, pickupWindow: e.target.value }))} />
                   </div>
                 </div>
                 <h4 className="mt-4 text-sm font-semibold">Pickup address</h4>
                 <div className="mt-2 grid gap-3 md:grid-cols-2">
-                  <Input placeholder="Name" value={pickupForm.pickupName} onChange={e => setPickupForm(f => ({ ...f, pickupName: e.target.value }))} />
-                  <Input placeholder="Address line 1" value={pickupForm.pickupAddress1} onChange={e => setPickupForm(f => ({ ...f, pickupAddress1: e.target.value }))} />
-                  <Input placeholder="City" value={pickupForm.pickupCity} onChange={e => setPickupForm(f => ({ ...f, pickupCity: e.target.value }))} />
-                  <Input placeholder="Postal code" value={pickupForm.pickupPostalCode} onChange={e => setPickupForm(f => ({ ...f, pickupPostalCode: e.target.value }))} />
-                  <Input placeholder="Country" value={pickupForm.pickupCountry} onChange={e => setPickupForm(f => ({ ...f, pickupCountry: e.target.value }))} />
+                  <Input placeholder="Nom" value={pickupForm.pickupName} onChange={e => setPickupForm(f => ({ ...f, pickupName: e.target.value }))} />
+                  <Input placeholder="Adresse ligne 1" value={pickupForm.pickupAddress1} onChange={e => setPickupForm(f => ({ ...f, pickupAddress1: e.target.value }))} />
+                  <Input placeholder="Ville" value={pickupForm.pickupCity} onChange={e => setPickupForm(f => ({ ...f, pickupCity: e.target.value }))} />
+                  <Input placeholder="Code postal" value={pickupForm.pickupPostalCode} onChange={e => setPickupForm(f => ({ ...f, pickupPostalCode: e.target.value }))} />
+                  <Input placeholder="Pays" value={pickupForm.pickupCountry} onChange={e => setPickupForm(f => ({ ...f, pickupCountry: e.target.value }))} />
                 </div>
                 <div className="mt-3 space-y-2">
-                  <Label>Notes (optional)</Label>
+                  <Label>Notes (optionnel)</Label>
                   <Input value={pickupForm.notes} onChange={e => setPickupForm(f => ({ ...f, notes: e.target.value }))} />
                 </div>
                 <div className="mt-4 flex gap-2">
-                  <Button variant="gradient" onClick={handleSchedulePickup} disabled={!!busy}>Schedule</Button>
+                  <Button variant="gradient" onClick={handleSchedulePickup} disabled={!!busy}>Planifier</Button>
                   <Button variant="outline" onClick={() => setShowPickupForm(false)} disabled={!!busy}>Annuler</Button>
                 </div>
               </div>
             )}
 
             {!rma.returnLabelStorageKey && rma.status === 'requested' && (
-              <div className="text-sm text-muted-foreground">Authorize the RMA to enable label generation.</div>
+              <div className="text-sm text-muted-foreground">Autorisez le RMA pour permettre la génération de l'étiquette.</div>
             )}
           </CardContent>
         </Card>
@@ -551,19 +551,19 @@ export default function VNextReturnDetail() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Return Lines</CardTitle>
+          <CardTitle>Lignes du retour</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>SKU</TableHead>
-                <TableHead>Requested</TableHead>
-                <TableHead>Received</TableHead>
-                <TableHead>Customer Wanted</TableHead>
+                <TableHead>UGS</TableHead>
+                <TableHead>Demandé</TableHead>
+                <TableHead>Reçu</TableHead>
+                <TableHead>Souhait du client</TableHead>
                 <TableHead>Disposition</TableHead>
                 <TableHead>Inspection</TableHead>
-                <TableHead>Refund</TableHead>
+                <TableHead>Remboursement</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
@@ -577,7 +577,7 @@ export default function VNextReturnDetail() {
                     <TableCell>{line.requestedDisposition ? formatStr(line.requestedDisposition) : '-'}</TableCell>
                     <TableCell>
                       {line.disposition === 'pending'
-                        ? <Badge variant="secondary">Pending</Badge>
+                        ? <Badge variant="secondary">En attente</Badge>
                         : <Badge variant={statusVariant(line.disposition)}>{formatStr(line.disposition)}</Badge>}
                     </TableCell>
                     <TableCell>
@@ -634,7 +634,7 @@ export default function VNextReturnDetail() {
                             <Label>Disposition *</Label>
                             <Select value={inspectionForm.disposition} onValueChange={v => setInspectionForm({ ...inspectionForm, disposition: v })}>
                               <SelectTrigger>
-                                <SelectValue placeholder="Select..." />
+                                <SelectValue placeholder="Sélectionner..." />
                               </SelectTrigger>
                               <SelectContent>
                                 {DISPOSITIONS.map(d => (
@@ -670,7 +670,7 @@ export default function VNextReturnDetail() {
       {canComplete && allLinesInspected && !showComplete && (
         <div className="flex items-center gap-3 rounded-md border border-info/30 bg-info/10 p-4 text-sm text-info">
           <Info className="h-5 w-5" />
-          All lines inspected. Click <strong>Complete &amp; Refund</strong> to finalize and generate the credit note.
+          Toutes les lignes ont été inspectées. Cliquez sur <strong>Terminer et rembourser</strong> pour finaliser et générer la note de crédit.
         </div>
       )}
 

@@ -347,12 +347,12 @@ export default function VNextDocumentTemplates() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
+                  <TableHead>Nom</TableHead>
                   <TableHead>Type</TableHead>
                   <TableHead>Description</TableHead>
                   <TableHead>Default</TableHead>
-                  <TableHead>Active</TableHead>
-                  <TableHead>Created</TableHead>
+                  <TableHead>Actif</TableHead>
+                  <TableHead>Créé le</TableHead>
                   <TableHead className="w-32">Actions</TableHead>
                 </TableRow>
               </TableHeader>

@@ -197,11 +197,11 @@ export default function VNextCommissions() {
             <TableHeader>
               <TableRow>
                 <TableHead>Agent</TableHead>
-                <TableHead>Shipment</TableHead>
+                <TableHead>Expédition</TableHead>
                 <TableHead>Basis</TableHead>
                 <TableHead className="text-right">Rate</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Statut</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -222,7 +222,7 @@ export default function VNextCommissions() {
                     </TableCell>
                     <TableCell>
                       {c.status === 'accrued' && (
-                        <Button size="sm" onClick={() => handleAction(c.id, 'approve')}>Approve</Button>
+                        <Button size="sm" onClick={() => handleAction(c.id, 'approve')}>Approuver</Button>
                       )}
                       {c.status === 'approved' && (
                         <Button size="sm" onClick={() => handleAction(c.id, 'pay')}>Mark Paid</Button>

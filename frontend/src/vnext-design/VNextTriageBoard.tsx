@@ -303,7 +303,7 @@ export default function VSuivantTriageBoard() {
             onChange={(e) => setBoardName(e.target.value)}
             className="max-w-xs"
           />
-          <Button size="sm" onClick={saveBoard} disabled={!boardName.trim()}>Save</Button>
+          <Button size="sm" onClick={saveBoard} disabled={!boardName.trim()}>Enregistrer</Button>
           <Button size="sm" variant="ghost" onClick={() => setSavingBoard(false)}>Annuler</Button>
           <span className="text-xs text-muted-foreground">
             Enregistre les filtres et le mode d'affichage actuels.

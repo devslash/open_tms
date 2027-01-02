@@ -251,10 +251,10 @@ export default function VNextEmailTemplates() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
+                  <TableHead>Nom</TableHead>
                   <TableHead>Event type</TableHead>
                   <TableHead>Subject</TableHead>
-                  <TableHead>Active</TableHead>
+                  <TableHead>Actif</TableHead>
                   <TableHead>Default</TableHead>
                   <TableHead className="w-32">Actions</TableHead>
                 </TableRow>

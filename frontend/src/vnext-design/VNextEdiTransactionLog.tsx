@@ -176,9 +176,9 @@ export default function VNextEdiTransactionLog() {
               <SelectItem value="all">All statuses</SelectItem>
               <SelectItem value="success">Success</SelectItem>
               <SelectItem value="error">Error</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="pending">En attente</SelectItem>
               <SelectItem value="processing">Processing</SelectItem>
-              <SelectItem value="duplicate">Duplicate</SelectItem>
+              <SelectItem value="duplicate">Doublon</SelectItem>
             </SelectContent>
           </Select>
           <div className="relative min-w-[240px] flex-1">
@@ -198,11 +198,11 @@ export default function VNextEdiTransactionLog() {
           <TableHeader>
             <TableRow>
               <TableHead>Date</TableHead>
-              <TableHead>Partner</TableHead>
+              <TableHead>Partenaire</TableHead>
               <TableHead>Type</TableHead>
               <TableHead>Direction</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Reference</TableHead>
+              <TableHead>Statut</TableHead>
+              <TableHead>Référence</TableHead>
               <TableHead>Source</TableHead>
               <TableHead className="w-[80px]"></TableHead>
             </TableRow>
@@ -211,7 +211,7 @@ export default function VNextEdiTransactionLog() {
             {loading ? (
               <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">Chargement..</TableCell></TableRow>
             ) : logs.length === 0 ? (
-              <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">No transactions found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">Aucune transaction trouvée</TableCell></TableRow>
             ) : logs.map(log => (
               <TableRow key={log.id} onClick={() => fetchLogDetail(log.id)} className="cursor-pointer">
                 <TableCell className="whitespace-nowrap text-sm text-muted-foreground">{new Date(log.createdAt).toLocaleString()}</TableCell>
@@ -238,7 +238,7 @@ export default function VNextEdiTransactionLog() {
         <div className="flex items-center justify-center gap-3">
           <Button variant="outline" disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous</Button>
           <span className="text-sm text-muted-foreground">Page {page + 1} of {totalPages}</span>
-          <Button variant="outline" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Next</Button>
+          <Button variant="outline" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Suivant</Button>
         </div>
       )}
 

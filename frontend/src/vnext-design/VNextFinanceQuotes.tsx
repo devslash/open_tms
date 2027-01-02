@@ -212,15 +212,15 @@ export default function VNextFinanceQuotes() {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
             <FileText className="h-8 w-8" />
-            <h3 className="text-base font-medium">No quotes found</h3>
+            <h3 className="text-base font-medium">Aucun devis trouvé</h3>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Quote #</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Client</TableHead>
+                <TableHead>Statut</TableHead>
                 <TableHead>Service</TableHead>
                 <TableHead className="text-right">Revenue</TableHead>
                 <TableHead className="text-right">Cost</TableHead>

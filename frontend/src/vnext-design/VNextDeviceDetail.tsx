@@ -400,8 +400,8 @@ export default function VNextDeviceDetail() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Ref</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Assigned</TableHead>
+                      <TableHead>Statut</TableHead>
+                      <TableHead>Assigné</TableHead>
                       <TableHead>Removed</TableHead>
                     </TableRow>
                   </TableHeader>

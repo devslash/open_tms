@@ -619,8 +619,8 @@ export default function VNextQualitySopChecklists() {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
             <ClipboardCheck className="h-10 w-10 opacity-40" />
-            <h3 className="text-base font-medium">No checklists found</h3>
-            <p className="text-sm">Create your first SOP checklist to start tracking compliance audits.</p>
+            <h3 className="text-base font-medium">Aucune liste de contrôle trouvée</h3>
+            <p className="text-sm">Créez votre première liste de contrôle SOP pour commencer le suivi des audits de conformité.</p>
           </div>
         ) : (
           <Table>
@@ -633,7 +633,7 @@ export default function VNextQualitySopChecklists() {
                 <TableHead>Next due</TableHead>
                 <TableHead>Last completed</TableHead>
                 <TableHead>Audits</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Statut</TableHead>
                 <TableHead className="w-[60px]"></TableHead>
               </TableRow>
             </TableHeader>

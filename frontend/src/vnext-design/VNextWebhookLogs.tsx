@@ -202,19 +202,19 @@ export default function VNextWebhookLogs() {
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
               <ListChecks className="h-8 w-8" />
-              <h3 className="text-base font-medium">No webhook logs found</h3>
-              <p className="text-sm">Logs will appear here when webhooks are received.</p>
+              <h3 className="text-base font-medium">Aucun journal de webhooks trouvé</h3>
+              <p className="text-sm">Les journaux apparaîtront ici lorsque des webhooks seront reçus.</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Time</TableHead>
-                  <TableHead>Device</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Shipment</TableHead>
-                  <TableHead>Location</TableHead>
-                  <TableHead>Updated</TableHead>
+                  <TableHead>Heure</TableHead>
+                  <TableHead>Appareil</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead>Expédition</TableHead>
+                  <TableHead>Localisation</TableHead>
+                  <TableHead>Mis à jour</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

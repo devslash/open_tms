@@ -258,7 +258,7 @@ export default function VNextSkillChains() {
   }
 
   async function deleteChain(chainId: string) {
-    if (!confirm('Delete this skill chain?')) return;
+    if (!confirm('Supprimer cette chaîne de compétences ?')) return;
     await fetch(`${API_URL}/api/v1/skill-chains/${chainId}`, { method: 'DELETE' });
     await loadData();
     setSuccessMsg('Chain deleted');
@@ -513,7 +513,7 @@ export default function VNextSkillChains() {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowAddStep(false)}>Annuler</Button>
-            <Button variant="gradient" onClick={confirmAddStep}>Add</Button>
+            <Button variant="gradient" onClick={confirmAddStep}>Ajouter</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

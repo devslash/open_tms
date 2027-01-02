@@ -157,11 +157,11 @@ export default function VNextFinanceCreditNotes() {
               <TableRow>
                 <TableHead>Note #</TableHead>
                 <TableHead>Type</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Statut</TableHead>
                 <TableHead>Reason</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
                 <TableHead>Description</TableHead>
-                <TableHead>Created</TableHead>
+                <TableHead>Créé le</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

@@ -202,8 +202,8 @@ export default function VNextCarrierBidding() {
         <Card>
           <div className="flex flex-col items-center gap-3 py-24 text-muted-foreground">
             <Gavel className="h-12 w-12 opacity-50" />
-            <h3 className="text-lg font-medium">No tenders found</h3>
-            <p className="text-sm">Create a new bid request to get started</p>
+            <h3 className="text-lg font-medium">Aucun appel d'offres trouvé</h3>
+            <p className="text-sm">Créez une nouvelle demande de soumission pour commencer</p>
           </div>
         </Card>
       </div>

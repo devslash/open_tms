@@ -327,12 +327,12 @@ export default function VNextTradingPartners() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
+              <TableHead>Nom</TableHead>
               <TableHead>Type</TableHead>
               <TableHead>Linked to</TableHead>
               <TableHead>Directions</TableHead>
               <TableHead>Transactions</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>Statut</TableHead>
               <TableHead>Last polled</TableHead>
               <TableHead className="w-[80px]"></TableHead>
             </TableRow>
@@ -341,7 +341,7 @@ export default function VNextTradingPartners() {
             {loading ? (
               <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">Chargement..</TableCell></TableRow>
             ) : filtered.length === 0 ? (
-              <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">No trading partners found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="py-8 text-center text-muted-foreground">Aucun partenaire commercial trouvé</TableCell></TableRow>
             ) : filtered.map(p => (
               <TableRow key={p.id}>
                 <TableCell className="font-medium">{p.name}</TableCell>
@@ -390,7 +390,7 @@ export default function VNextTradingPartners() {
             <div className="space-y-3">
               <div className="grid gap-3 md:grid-cols-2">
                 <div className="md:col-span-2 space-y-2">
-                  <Label>Name</Label>
+                  <Label>Nom</Label>
                   <Input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
                 </div>
                 <div className="space-y-2">
@@ -524,7 +524,7 @@ export default function VNextTradingPartners() {
                       <TableRow>
                         <TableHead>Type</TableHead>
                         <TableHead>Direction</TableHead>
-                        <TableHead>Status</TableHead>
+                        <TableHead>Statut</TableHead>
                         <TableHead className="w-[80px]"></TableHead>
                       </TableRow>
                     </TableHeader>
@@ -558,7 +558,7 @@ export default function VNextTradingPartners() {
                       <SelectItem value="outbound">Outbound</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Button onClick={() => addTransaction(editingPartner.id)}>Add</Button>
+                  <Button onClick={() => addTransaction(editingPartner.id)}>Ajouter</Button>
                 </div>
               </div>
             )}

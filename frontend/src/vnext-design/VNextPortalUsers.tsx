@@ -227,11 +227,11 @@ export default function VNextPortalUsers() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
+                  <TableHead>Nom</TableHead>
                   <TableHead>{tab === 'customers' ? 'Contact email' : 'SCAC'}</TableHead>
                   <TableHead>Location</TableHead>
                   <TableHead className="text-right">Utilisateurs du portail</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>Statut</TableHead>
                   <TableHead className="w-[100px]"></TableHead>
                 </TableRow>
               </TableHeader>

@@ -357,13 +357,13 @@ export default function VNextQualityDashboard() {
           {topCarriers.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-8 text-muted-foreground">
               <CheckCircle2 className="h-10 w-10 opacity-50" />
-              No carrier issues found
+              Aucun problème transporteur trouvé
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Carrier</TableHead>
+                  <TableHead>Transporteur</TableHead>
                   <TableHead className="text-right">Issues</TableHead>
                   <TableHead className="text-right">Critical</TableHead>
                   <TableHead className="text-right">Avg resolution</TableHead>
@@ -401,7 +401,7 @@ export default function VNextQualityDashboard() {
           {topLanes.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-8 text-muted-foreground">
               <CheckCircle2 className="h-10 w-10 opacity-50" />
-              No lane issues found
+              Aucun problème de corridor trouvé
             </div>
           ) : (
             <Table>
@@ -470,7 +470,7 @@ export default function VNextQualityDashboard() {
             </div>
             <div>
               <div className="text-xl font-bold">{d.sop.failedAudits}</div>
-              <div className="text-xs text-muted-foreground">Failed</div>
+              <div className="text-xs text-muted-foreground">Échoués</div>
             </div>
           </div>
           <Button variant="secondary" className="mt-4 w-full">View SOP audits</Button>

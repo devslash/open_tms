@@ -109,7 +109,7 @@ export default function VNextApiKeys() {
   }
 
   async function deleteKey(id: string) {
-    if (!confirm('Are you sure you want to delete this API key?')) return;
+    if (!confirm('Voulez-vous vraiment supprimer cette clé API ?')) return;
     setError('');
     try {
       const res = await fetch(`${API_URL}/api/v1/api-keys/${id}`, { method: 'DELETE' });
@@ -207,7 +207,7 @@ export default function VNextApiKeys() {
             </div>
             <div>
               <div className="text-2xl font-semibold">{activeCount}</div>
-              <div className="text-xs text-muted-foreground">Active</div>
+              <div className="text-xs text-muted-foreground">Actives</div>
             </div>
           </CardContent>
         </Card>
@@ -254,18 +254,18 @@ export default function VNextApiKeys() {
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
               <KeyRound className="h-8 w-8" />
-              <h3 className="text-base font-medium">No API keys found</h3>
-              <p className="text-sm">Create an API key to get started with integrations.</p>
+              <h3 className="text-base font-medium">Aucune clé API trouvée</h3>
+              <p className="text-sm">Créez une clé API pour commencer vos intégrations.</p>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Key</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Last used</TableHead>
-                  <TableHead>Created</TableHead>
+                  <TableHead>Nom</TableHead>
+                  <TableHead>Clé</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead>Dernière utilisation</TableHead>
+                  <TableHead>Créé le</TableHead>
                   <TableHead className="w-24">Actions</TableHead>
                 </TableRow>
               </TableHeader>

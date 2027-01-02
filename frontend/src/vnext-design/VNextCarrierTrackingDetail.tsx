@@ -545,7 +545,7 @@ export default function VNextCarrierTrackingDetail() {
       <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Delete integration</DialogTitle>
+            <DialogTitle>Supprimer l'intégration</DialogTitle>
             <DialogDescription>
               Are you sure you want to delete the tracking integration for <strong>{integration.carrierName}</strong>?
               This will stop all tracking updates from this carrier. This action cannot be undone.

@@ -283,7 +283,7 @@ export default function VNextQualitySopAudits() {
   const statTiles = [
     { label: 'Total audits', value: stats.total, icon: FileCheck, tone: 'bg-primary/10 text-primary' },
     { label: 'Completed', value: stats.completed, icon: CheckCircle2, tone: 'bg-success/15 text-success' },
-    { label: 'Failed', value: stats.failed, icon: XCircle, tone: 'bg-destructive/10 text-destructive' },
+    { label: 'Échoués', value: stats.failed, icon: XCircle, tone: 'bg-destructive/10 text-destructive' },
     { label: 'Avg score', value: stats.avgScore != null ? `${stats.avgScore}%` : 'N/A', icon: Gauge, tone: 'bg-info/15 text-info' },
   ];
 
@@ -325,7 +325,7 @@ export default function VNextQualitySopAudits() {
               <SelectItem value="all">All statuses</SelectItem>
               <SelectItem value="in_progress">In progress</SelectItem>
               <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="failed">Failed</SelectItem>
+              <SelectItem value="failed">Échoués</SelectItem>
             </SelectContent>
           </Select>
           <Select value={checklistFilter} onValueChange={setChecklistFilter}>
@@ -497,7 +497,7 @@ export default function VNextQualitySopAudits() {
                 </Card>
                 <Card className="p-4 text-center">
                   <div className="text-3xl font-bold text-destructive">{detail.failCount}</div>
-                  <div className="text-xs text-muted-foreground">Failed</div>
+                  <div className="text-xs text-muted-foreground">Échoués</div>
                 </Card>
                 <Card className="p-4 text-center">
                   <div className="text-3xl font-bold text-muted-foreground">{detail.naCount}</div>
@@ -524,7 +524,7 @@ export default function VNextQualitySopAudits() {
           ) : audits.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
               <ClipboardCheck className="h-10 w-10 opacity-40" />
-              No audits found. Start a new audit to begin.
+              Aucun audit trouvé. Lancez un nouvel audit pour commencer.
             </div>
           ) : (
             <Table>
@@ -533,7 +533,7 @@ export default function VNextQualitySopAudits() {
                   <TableHead>Audit #</TableHead>
                   <TableHead>Checklist</TableHead>
                   <TableHead>Category</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>Statut</TableHead>
                   <TableHead>Score</TableHead>
                   <TableHead>Auditor</TableHead>
                   <TableHead>Date</TableHead>

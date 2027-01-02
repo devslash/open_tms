@@ -159,10 +159,10 @@ export default function VNextStyleGuide() {
                 <Input placeholder="Type something..." />
               </div>
               <div className="space-y-2">
-                <Label>Select</Label>
+                <Label>Sélection</Label>
                 <Select>
                   <SelectTrigger>
-                    <SelectValue placeholder="Choose an option..." />
+                    <SelectValue placeholder="Choisir une option..." />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="a">Option A</SelectItem>
@@ -220,8 +220,8 @@ export default function VNextStyleGuide() {
         <Tabs defaultValue="overview">
           <TabsList>
             <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="details">Details</TabsTrigger>
-            <TabsTrigger value="settings">Settings</TabsTrigger>
+            <TabsTrigger value="details">Détails</TabsTrigger>
+            <TabsTrigger value="settings">Paramètres</TabsTrigger>
           </TabsList>
           <TabsContent value="overview" className="mt-4">
             <Card><CardContent className="p-6 text-sm">Overview content.</CardContent></Card>
@@ -253,7 +253,7 @@ export default function VNextStyleGuide() {
                   <TableRow key={i}>
                     <TableCell className="font-mono text-xs">SHP-{i.toString().padStart(4, '0')}</TableCell>
                     <TableCell>Sample row {i}</TableCell>
-                    <TableCell><Badge variant="success">Active</Badge></TableCell>
+                    <TableCell><Badge variant="success">Actif</Badge></TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="icon"><Trash2 className="h-4 w-4" /></Button>
                     </TableCell>
@@ -294,7 +294,7 @@ export default function VNextStyleGuide() {
             <p className="text-sm text-muted-foreground">Body content goes here.</p>
             <DialogFooter>
               <Button variant="outline" onClick={() => setModalOpen(false)}>Annuler</Button>
-              <Button variant="gradient" onClick={() => setModalOpen(false)}>Confirm</Button>
+              <Button variant="gradient" onClick={() => setModalOpen(false)}>Confirmer</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

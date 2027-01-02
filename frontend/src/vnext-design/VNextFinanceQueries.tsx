@@ -208,19 +208,19 @@ export default function VNextFinanceQueries() {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
             <HelpCircle className="h-8 w-8" />
-            <h3 className="text-base font-medium">No queries found</h3>
+            <h3 className="text-base font-medium">Aucune requête trouvée</h3>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Query #</TableHead>
+                <TableHead>N° de requête</TableHead>
                 <TableHead>Type</TableHead>
-                <TableHead>Reason</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Motif</TableHead>
+                <TableHead>Statut</TableHead>
                 <TableHead className="text-right">Disputed</TableHead>
                 <TableHead className="text-right">Adjustment</TableHead>
-                <TableHead>Created</TableHead>
+                <TableHead>Créé le</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

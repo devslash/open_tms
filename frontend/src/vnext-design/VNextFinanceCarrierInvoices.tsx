@@ -214,20 +214,20 @@ export default function VNextFinanceCarrierInvoices() {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
             <Truck className="h-8 w-8" />
-            <h3 className="text-base font-medium">No carrier invoices found</h3>
+            <h3 className="text-base font-medium">Aucune facture transporteur trouvée</h3>
           </div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Invoice #</TableHead>
-                <TableHead>Carrier</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Transporteur</TableHead>
+                <TableHead>Statut</TableHead>
                 <TableHead>Match</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
                 <TableHead className="text-right">Variance</TableHead>
                 <TableHead>Received</TableHead>
-                <TableHead>Due</TableHead>
+                <TableHead>Échéance</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

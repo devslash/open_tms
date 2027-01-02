@@ -182,7 +182,7 @@ export default function VNextPendingLaneRequests() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Statuses</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="pending">En attente</SelectItem>
               <SelectItem value="approved">Approved</SelectItem>
               <SelectItem value="rejected">Rejected</SelectItem>
               <SelectItem value="lanecreated">Lane Created</SelectItem>
@@ -195,12 +195,12 @@ export default function VNextPendingLaneRequests() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Order</TableHead>
+              <TableHead>Commande</TableHead>
               <TableHead>Route</TableHead>
-              <TableHead>Service Level</TableHead>
-              <TableHead>Requirements</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Created</TableHead>
+              <TableHead>Niveau de service</TableHead>
+              <TableHead>Exigences</TableHead>
+              <TableHead>Statut</TableHead>
+              <TableHead>Créé le</TableHead>
               <TableHead></TableHead>
             </TableRow>
           </TableHeader>
@@ -208,7 +208,7 @@ export default function VNextPendingLaneRequests() {
             {filtered.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="py-8 text-center text-sm text-muted-foreground">
-                  No pending lane requests found
+                  Aucune demande de corridor en attente trouvée
                 </TableCell>
               </TableRow>
             ) : (

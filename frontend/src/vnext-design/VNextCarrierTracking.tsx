@@ -238,11 +238,11 @@ export default function VNextCarrierTracking() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Carrier</TableHead>
-                <TableHead>Provider</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Last polled</TableHead>
-                <TableHead>Errors</TableHead>
+                <TableHead>Transporteur</TableHead>
+                <TableHead>Fournisseur</TableHead>
+                <TableHead>Statut</TableHead>
+                <TableHead>Dernier sondage</TableHead>
+                <TableHead>Erreurs</TableHead>
                 <TableHead className="w-[140px]">Actions</TableHead>
               </TableRow>
             </TableHeader>

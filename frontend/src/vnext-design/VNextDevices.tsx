@@ -212,8 +212,8 @@ export default function VNextDevices() {
               <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All statuses</SelectItem>
-                <SelectItem value="active">Active</SelectItem>
-                <SelectItem value="inactive">Inactive</SelectItem>
+                <SelectItem value="active">Actif</SelectItem>
+                <SelectItem value="inactive">Inactif</SelectItem>
                 <SelectItem value="retired">Retired</SelectItem>
               </SelectContent>
             </Select>
@@ -222,9 +222,9 @@ export default function VNextDevices() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
+                <TableHead>Nom</TableHead>
                 <TableHead>Model</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Statut</TableHead>
                 <TableHead>Battery</TableHead>
                 <TableHead>Last seen</TableHead>
                 <TableHead>Assigned to</TableHead>
@@ -281,8 +281,8 @@ export default function VNextDevices() {
                   <TableCell colSpan={7}>
                     <div className="flex flex-col items-center gap-2 py-12 text-center text-muted-foreground">
                       <Activity className="h-8 w-8" />
-                      <h3 className="text-base font-medium">No devices found</h3>
-                      <p className="text-sm">Register a device to get started with IoT tracking.</p>
+                      <h3 className="text-base font-medium">Aucun appareil trouvé</h3>
+                      <p className="text-sm">Enregistrez un appareil pour commencer le suivi IoT.</p>
                     </div>
                   </TableCell>
                 </TableRow>

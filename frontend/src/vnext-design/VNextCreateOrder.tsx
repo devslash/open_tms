@@ -227,7 +227,7 @@ export default function VNextCreateOrder() {
             <Input
               id="po"
               type="text"
-              placeholder="Enter PO number"
+              placeholder="Saisir le numéro de bon de commande"
               value={poNumber}
               onChange={e => setPoNumber(e.target.value)}
             />
@@ -329,7 +329,7 @@ export default function VNextCreateOrder() {
             <textarea
               id="instructions"
               rows={3}
-              placeholder="Enter any special instructions..."
+              placeholder="Saisir des instructions particulières..."
               value={specialInstructions}
               onChange={e => setSpecialInstructions(e.target.value)}
               className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"

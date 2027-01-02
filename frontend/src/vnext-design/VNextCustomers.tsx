@@ -271,7 +271,7 @@ export default function VNextCustomers() {
                 <TableHead>Nom</TableHead>
                 <TableHead>Code</TableHead>
                 <TableHead>Zone</TableHead>
-                <TableHead>Email</TableHead>
+                <TableHead>E-mail</TableHead>
                 <TableHead>Voyages</TableHead>
                 <TableHead>Commandes</TableHead>
                 <TableHead>Statut</TableHead>

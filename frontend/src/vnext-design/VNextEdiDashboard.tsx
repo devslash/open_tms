@@ -199,11 +199,11 @@ export default function VNextEdiDashboard() {
             <TableHeader>
               <TableRow>
                 <TableHead>Date</TableHead>
-                <TableHead>Partner</TableHead>
+                <TableHead>Partenaire</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Direction</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Reference</TableHead>
+                <TableHead>Statut</TableHead>
+                <TableHead>Référence</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
