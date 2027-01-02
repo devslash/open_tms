@@ -24,6 +24,7 @@ interface PaymentResult {
 }
 
 import { registerOrgScopeForEdi, requireOrgScope } from '../auth/orgScopeMiddleware.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export async function edi820Routes(server: FastifyInstance) {
   const commandBus = container.resolve<ICommandBus>(TOKENS.ICommandBus);
@@ -32,6 +33,12 @@ export async function edi820Routes(server: FastifyInstance) {
   const edi820ParseService = new EDI820ParseService();
 
   await registerOrgScopeForEdi(server);
+  // API-key/collector flows are tenant-scoped by registerOrgScopeForEdi. For JWT interne => exiger edi:write.
+  server.addHook('preHandler', async (req, reply) => {
+    if (req.user) {
+      await requirePermission('edi:write')(req, reply);
+    }
+  });
   // Invoice numbers are matched within the tenant, so a request with no tenant is refused rather
   // than applied to whichever org holds a matching number.
   server.addHook('preHandler', requireOrgScope);

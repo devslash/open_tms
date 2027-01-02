@@ -12,6 +12,7 @@ import { mapEdi214Status, getDefaultStatusMapping } from '../services/edi214Stat
 import { CommandBus } from '../commands/CommandBus.js';
 import crypto from 'crypto';
 import { registerOrgScopeForEdi } from '../auth/orgScopeMiddleware.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export async function edi214Routes(server: FastifyInstance) {
   const prisma = container.resolve<PrismaClient>(TOKENS.PrismaClient);
@@ -23,6 +24,12 @@ export async function edi214Routes(server: FastifyInstance) {
   const tradingPartnerRepo = container.resolve<ITradingPartnerRepository>(TOKENS.ITradingPartnerRepository);
 
   await registerOrgScopeForEdi(server);
+  // API-key/collector flows are tenant-scoped by registerOrgScopeForEdi. For JWT interne => exiger edi:write.
+  server.addHook('preHandler', async (req, reply) => {
+    if (req.user) {
+      await requirePermission('edi:write')(req, reply);
+    }
+  });
 
   /**
    * POST /api/v1/edi/214/inbound — Receive inbound EDI 214 from carrier

@@ -10,6 +10,7 @@ import { RECEIVE_CARRIER_INVOICE, ReceiveCarrierInvoicePayload } from '../comman
 import { PrismaClient } from '@prisma/client';
 import { EdiReferenceRepository } from '../repositories/EdiReferenceRepository.js';
 import { registerOrgScopeForEdi, requireOrgScope } from '../auth/orgScopeMiddleware.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export async function edi210Routes(server: FastifyInstance) {
   const commandBus = container.resolve<ICommandBus>(TOKENS.ICommandBus);
@@ -19,6 +20,12 @@ export async function edi210Routes(server: FastifyInstance) {
   const edi810Service = new EDI810Service();
 
   await registerOrgScopeForEdi(server);
+  // API-key/collector flows are tenant-scoped by registerOrgScopeForEdi. For JWT interne => exiger edi:write.
+  server.addHook('preHandler', async (req, reply) => {
+    if (req.user) {
+      await requirePermission('edi:write')(req, reply);
+    }
+  });
   // Every lookup below is by a reference that is only unique within an org, so a request that
   // resolves no tenant is refused rather than matched against every tenant.
   server.addHook('preHandler', requireOrgScope);

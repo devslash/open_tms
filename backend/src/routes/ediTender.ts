@@ -9,6 +9,7 @@ import { container, TOKENS } from '../di/index.js';
 import { PrismaClient } from '@prisma/client';
 
 import { registerOrgScopeForEdi } from '../auth/orgScopeMiddleware.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export async function ediTenderRoutes(server: FastifyInstance) {
   const tenderRepo = container.resolve<ITenderRepository>(TOKENS.ITenderRepository);
@@ -19,6 +20,12 @@ export async function ediTenderRoutes(server: FastifyInstance) {
   const edi990Parser = new EDI990ParseService();
 
   await registerOrgScopeForEdi(server);
+  // API-key/collector flows are tenant-scoped by registerOrgScopeForEdi. For JWT interne => exiger edi:write.
+  server.addHook('preHandler', async (req, reply) => {
+    if (req.user) {
+      await requirePermission('edi:write')(req, reply);
+    }
+  });
 
   // Preview EDI 204 for a tender offer
   server.post('/api/v1/edi/tender/204/preview', {

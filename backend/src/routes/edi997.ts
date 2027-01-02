@@ -19,12 +19,19 @@ import { IEDI997Service } from '../services/EDI997Service.js';
 import { ITradingPartnerRepository } from '../repositories/TradingPartnerRepository.js';
 
 import { registerOrgScopeForEdi } from '../auth/orgScopeMiddleware.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export async function edi997Routes(server: FastifyInstance) {
   const edi997Service = container.resolve<IEDI997Service>(TOKENS.IEDI997Service);
   const tradingPartnerRepo = container.resolve<ITradingPartnerRepository>(TOKENS.ITradingPartnerRepository);
 
   await registerOrgScopeForEdi(server);
+  // API-key/collector flows are tenant-scoped by registerOrgScopeForEdi. For JWT interne => exiger edi:write.
+  server.addHook('preHandler', async (req, reply) => {
+    if (req.user) {
+      await requirePermission('edi:write')(req, reply);
+    }
+  });
 
   server.post('/api/v1/edi/997/inbound', {
     schema: {

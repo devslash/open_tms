@@ -27,6 +27,7 @@ import { PrismaClient } from '@prisma/client';
 import { container, TOKENS } from '../di/index.js';
 import { ICommandBus } from '../commands/CommandBus.js';
 import { CREATE_COMMENT, UPDATE_COMMENT, DELETE_COMMENT } from '../commands/comments/index.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 const dataObject = {
   type: 'object' as const,
@@ -67,7 +68,24 @@ function isAdmin(req: FastifyRequest): boolean {
   return roles.includes('admin') || permissions.includes('*') || permissions.includes('comments:*');
 }
 
+function canWriteComments(user: { permissions?: string[] } | undefined): boolean {
+  const perms = user?.permissions ?? [];
+  if (perms.includes('*')) return true;
+  return perms.some((p) => p.endsWith(':write') || p.endsWith(':*'));
+}
+
 export const commentRoutes: FastifyPluginAsync = async (server) => {
+  // Read open to authenticated org users; writes require any domain write permission (blocks readonly).
+  server.addHook('preHandler', async (req, reply) => {
+    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return;
+    if (!req.user) {
+      reply.code(401).send({ data: null, error: 'Not authenticated' });
+      return;
+    }
+    if (!canWriteComments(req.user)) {
+      reply.code(403).send({ data: null, error: 'Insufficient permissions' });
+    }
+  });
   const prisma = container.resolve<PrismaClient>(TOKENS.PrismaClient);
   const commandBus = container.resolve<ICommandBus>(TOKENS.ICommandBus);
 

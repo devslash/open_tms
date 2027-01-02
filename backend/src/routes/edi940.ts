@@ -9,6 +9,7 @@ import { IEDI940ParseService } from '../services/EDI940ParseService.js';
 import { IEDI945Service, EDI945Data, EDI945LineData, EDI945Address } from '../services/EDI945Service.js';
 
 import { registerOrgScopeForEdi } from '../auth/orgScopeMiddleware.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export async function edi940Routes(server: FastifyInstance) {
   const commandBus = container.resolve<ICommandBus>(TOKENS.ICommandBus);
@@ -17,6 +18,12 @@ export async function edi940Routes(server: FastifyInstance) {
   const generateService = container.resolve<IEDI945Service>(TOKENS.IEDI945Service);
 
   await registerOrgScopeForEdi(server);
+  // API-key/collector flows are tenant-scoped by registerOrgScopeForEdi. For JWT interne => exiger edi:write.
+  server.addHook('preHandler', async (req, reply) => {
+    if (req.user) {
+      await requirePermission('edi:write')(req, reply);
+    }
+  });
 
   // POST /api/v1/edi/940/inbound — parse a 940 and create an Order
   server.post('/api/v1/edi/940/inbound', {

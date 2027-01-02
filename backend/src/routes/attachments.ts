@@ -4,6 +4,7 @@ import { container } from '../di/container.js';
 import { TOKENS } from '../di/tokens.js';
 import { ATTACHABLE_ENTITY_TYPES, AttachableEntityType, IAttachmentRepository } from '../repositories/AttachmentRepository.js';
 import { IBinaryStorageProvider } from '../storage/IBinaryStorageProvider.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 const VALID_ENTITY_TYPES: readonly string[] = ATTACHABLE_ENTITY_TYPES;
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
@@ -84,6 +85,11 @@ const errorResponse = {
 } as const;
 
 export async function attachmentRoutes(server: FastifyInstance) {
+  // Reads/downloads remain available to authenticated org users; mutations require an existing doc permission.
+  server.addHook('preHandler', async (req, reply) => {
+    if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return;
+    await requirePermission('documents:generate')(req, reply);
+  });
   const attachmentRepo = container.resolve<IAttachmentRepository>(TOKENS.IAttachmentRepository);
   const storageProvider = container.resolve<IBinaryStorageProvider>(TOKENS.IBinaryStorageProvider);
   const storageBackend = process.env.S3_ENDPOINT && process.env.S3_BUCKET ? 's3' : 'database';

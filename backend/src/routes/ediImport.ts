@@ -8,6 +8,7 @@ import { container, TOKENS } from '../di/index.js';
 import { PrismaClient } from '@prisma/client';
 
 import { registerOrgScopeForEdi } from '../auth/orgScopeMiddleware.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export async function ediImportRoutes(server: FastifyInstance) {
   const ediImportService = container.resolve<IEdiImportService>(TOKENS.IEdiImportService);
@@ -16,6 +17,12 @@ export async function ediImportRoutes(server: FastifyInstance) {
   const prisma = container.resolve<PrismaClient>(TOKENS.PrismaClient);
 
   await registerOrgScopeForEdi(server);
+  // API-key/collector flows are tenant-scoped by registerOrgScopeForEdi. For JWT interne => exiger edi:write.
+  server.addHook('preHandler', async (req, reply) => {
+    if (req.user) {
+      await requirePermission('edi:write')(req, reply);
+    }
+  });
 
   // Import EDI content — creates orders
   server.post('/api/v1/orders/import/edi', async (req: FastifyRequest, reply: FastifyReply) => {

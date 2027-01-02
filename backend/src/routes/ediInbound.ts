@@ -20,6 +20,7 @@ import { X12EnvelopeParser } from '../services/edi/X12EnvelopeParser.js';
 import * as crypto from 'crypto';
 
 import { registerOrgScopeForEdi } from '../auth/orgScopeMiddleware.js';
+import { requirePermission } from '../middleware/jwtAuth.js';
 
 export async function ediInboundRoutes(server: FastifyInstance) {
   const ediRouter = container.resolve<IEdiRouterService>(TOKENS.IEdiRouterService);
@@ -31,6 +32,12 @@ export async function ediInboundRoutes(server: FastifyInstance) {
   // Multi-tenancy: hybrid hook so unauthed webhook ingest derives orgId
   // from body.partnerId; authed admin calls use the JWT.
   await registerOrgScopeForEdi(server);
+  // API-key/collector flows are tenant-scoped by registerOrgScopeForEdi. For JWT interne => exiger edi:write.
+  server.addHook('preHandler', async (req, reply) => {
+    if (req.user) {
+      await requirePermission('edi:write')(req, reply);
+    }
+  });
 
   server.post('/api/v1/edi/inbound', {
     schema: {
