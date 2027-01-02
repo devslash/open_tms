@@ -20,21 +20,26 @@ const toneClass: Record<Tone, string> = {
 function shipmentTone(status?: string | null): Tone {
   switch (status) {
     case 'ready': return 'warning';
-    case 'in_progress': return 'info';
-    case 'complete': return 'success';
-    case 'archived': return 'destructive';
+    case 'in_progress':
+    case 'in_transit': return 'info';
+    case 'complete':
+    case 'delivered': return 'success';
+    case 'exception':
+    case 'delayed': return 'destructive';
+    case 'archived': return 'muted';
     default: return 'muted';
   }
 }
 
 function orderTone(status?: string | null): Tone {
   switch (status) {
-    case 'verified': return 'info';
-    case 'assigned': return 'success';
-    case 'issue': return 'destructive';
+    case 'verified': return 'success';
+    case 'assigned': return 'info';
+    case 'issue':
     case 'cancelled':
-    case 'archived': return 'muted';
-    default: return 'warning';
+    case 'archived': return 'destructive';
+    case 'pending': return 'warning';
+    default: return 'muted';
   }
 }
 

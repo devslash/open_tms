@@ -29,6 +29,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { OrderStatusBadge } from '@/components/ui/status-badge';
 import { Separator } from '@/components/ui/separator';
 import {
   Dialog,
@@ -720,7 +721,7 @@ export default function VNextOrders() {
                     ) : EMPTY_VALUE}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={orderStatusVariant(o.status)}>{orderStatusLabel(o.status)}</Badge>
+                    <OrderStatusBadge status={o.status} />
                   </TableCell>
                   <TableCell onClick={e => e.stopPropagation()}>
                     <div className="flex items-center justify-end gap-1">
